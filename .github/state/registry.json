@@ -7099,6 +7099,23 @@
           "error": null,
           "active": true,
           "license": "MIT"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/praxis/pfQuest",
+          "folder": "pfQuest",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "praxis",
+            "repo": "pfQuest",
+            "name": "pfQuest",
+            "url": "https://octowow.st/git/praxis/pfQuest",
+            "api": "https://octowow.st/git/api/v1/repos/praxis/pfQuest"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "MIT"
         }
       ],
       "active": true,
@@ -29405,6 +29422,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/praxis/pfQuest-turtle",
+          "folder": "pfQuest-turtle--praxis",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "praxis",
+            "repo": "pfQuest-turtle",
+            "name": "pfQuest-turtle",
+            "url": "https://octowow.st/git/praxis/pfQuest-turtle",
+            "api": "https://octowow.st/git/api/v1/repos/praxis/pfQuest-turtle"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "MIT"
         }
       ],
       "active": true,

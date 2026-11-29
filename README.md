@@ -249,7 +249,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Outfitter](O/Outfitter/) | Bags & Inventory | 4 | mirrored, error |
 | [Overhead](O/Overhead/) | Unit Frames | 1 | mirrored |
 | [PaladinSalvaRemover](P/PaladinSalvaRemover/) | Class | 1 | mirrored |
-| [pfQuest](P/pfQuest/) | Quests & Leveling | 2 | mirrored |
+| [pfQuest](P/pfQuest/) | Quests & Leveling | 3 | mirrored |
 | [pfUI](P/pfUI/) | UI & Appearance | 4 | mirrored |
 | [PizzaWorldBuffs](P/PizzaWorldBuffs/) | Buffs & Debuffs | 2 | mirrored |
 | [PriestBiS](P/PriestBiS/) | Class | 1 | mirrored |
@@ -1012,7 +1012,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [VimWowSettings](V/VimWowSettings/) | Professions | 1 | mirrored |
 | [Misspelled](M/Misspelled/) | Chat & Social | 1 | mirrored |
 | [OctoArmoryLink](O/OctoArmoryLink/) | Miscellaneous | 1 | mirrored |
-| [pfQuest-turtle](P/pfQuest-turtle/) | Quests & Leveling | 2 | mirrored |
+| [pfQuest-turtle](P/pfQuest-turtle/) | Quests & Leveling | 3 | mirrored |
 | [unitscan-turtle-hc](U/unitscan-turtle-hc/) | Hardcore | 1 | mirrored |
 | [UnitXP_SP3_Addon](U/UnitXP_SP3_Addon/) | Miscellaneous | 1 | mirrored |
 | [Freewood-OctoWoW-Codex](F/Freewood-OctoWoW-Codex/) | Miscellaneous | 1 | mirrored |

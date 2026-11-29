@@ -1,0 +1,42 @@
+## Interface: 16001
+## X-Port: OctoWoW Forever (70334) build of the pfQuest fork; ops/pfquest_port/build.py
+## Title: |cff33ffccpf|cffffffffQuest |cffcccccc[TurtleWoW DB]
+## Author: Shagu, Rivi
+## Contributors: Gurky, Antealis, HumbleKagu, KasVital, Haaxor1689, IcemanHHW, fatpowaranga, Bennylavaa
+## Notes: A TurtleWoW DB extension for pfQuest
+## Version: 1.0.39
+## Dependencies: pfQuest
+## SavedVariables: pfQuest_turtlecount
+
+db\items-turtle.lua
+db\units-turtle.lua
+db\objects-turtle.lua
+db\refloot-turtle.lua
+db\quests-itemreq-turtle.lua
+db\quests-turtle.lua
+db\patches-turtle.lua
+db\feature-compat.lua
+db\zones-turtle.lua
+db\minimap-turtle.lua
+db\areatrigger-turtle.lua
+db\meta-turtle.lua
+db\enUS\items-turtle.lua
+db\enUS\units-turtle.lua
+db\enUS\objects-turtle.lua
+db\enUS\quests-turtle.lua
+db\enUS\zones-turtle.lua
+db\enUS\professions-turtle.lua
+overwrites.lua
+patchtable.lua
+pfQuest-trees.lua
+pfquest-arrow.lua
+pfQuest-config.lua
+pfQuest-worldmap.lua
+pfQuest-lootpanel.lua
+pfquest-questlog.lua
+pfQuest-updater.lua
+pfQuest-nameplates.lua
+pfQuest-announce.lua
+pfQuest-partyprogress.lua
+pfQuest-config-resize.lua
+changelog-data.lua

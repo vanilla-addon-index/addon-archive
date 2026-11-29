@@ -3,7 +3,7 @@
 | Addon | Kind | Components | Status |
 |---|---|---:|---|
 | [PaladinSalvaRemover](PaladinSalvaRemover/) | Class | 1 | mirrored |
-| [pfQuest](pfQuest/) | Quests & Leveling | 2 | mirrored |
+| [pfQuest](pfQuest/) | Quests & Leveling | 3 | mirrored |
 | [pfUI](pfUI/) | UI & Appearance | 4 | mirrored |
 | [PizzaWorldBuffs](PizzaWorldBuffs/) | Buffs & Debuffs | 2 | mirrored |
 | [PriestBiS](PriestBiS/) | Class | 1 | mirrored |
@@ -64,7 +64,7 @@
 | [PizzaLoot](PizzaLoot/) | UI & Appearance | 1 | mirrored |
 | [PizzaPocket](PizzaPocket/) | Class | 1 | mirrored |
 | [PizzaTonno](PizzaTonno/) | Professions | 1 | mirrored |
-| [pfQuest-turtle](pfQuest-turtle/) | Quests & Leveling | 2 | mirrored |
+| [pfQuest-turtle](pfQuest-turtle/) | Quests & Leveling | 3 | mirrored |
 | [pfQuest-Router](pfQuest-Router/) | Map & Minimap | 1 | mirrored |
 | [PandaMap](PandaMap/) | Map & Minimap | 1 | mirrored |
 | [PandaQuest](PandaQuest/) | Quests & Leveling | 1 | mirrored |

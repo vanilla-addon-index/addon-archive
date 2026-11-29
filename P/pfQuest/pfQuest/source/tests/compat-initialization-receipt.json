@@ -1,0 +1,23 @@
+{
+  "source_commit": "8c85ed6f96dd1e478bf5d56c8b45f73afcad482a",
+  "current_checks": "19 PASS actual forever.lua and client.lua; no runtime changes",
+  "retained_errors": {
+    "count": 19,
+    "first_t": 341990.413,
+    "last_t": 342003.113,
+    "first_error": "Interface/AddOns/pfQuest/compat/forever.lua:283: hooksecurefunc(): SetAbandonQuest is not a function",
+    "stored_in_report": false
+  },
+  "source_hashes": {
+    "compat/forever.lua": "cdc23485bdf808738515d3ec3aa9775ce6c7617066620e6dfc9dbdcea95fe467",
+    "compat/client.lua": "50afd93661d7c90079fe962274a4cd5cd797c256b56c7926b1cd5b35af7682a7",
+    "map.lua": "2089202d0e69a50caa16856e085fa919bf597d476619907b0bddce34e9687d1c",
+    "tracker.lua": "f59facba71ad0867c2ac069127927efd879116354a24f6f419ec47f296be9ba1"
+  },
+  "limits": [
+    "Saved error stack line283 SetAbandonQuest does not match current source (guarded call at357).",
+    "Chronological file order is retained; GetTime values are not wall-clock dates.",
+    "No current load fingerprint or per-session boundary supplied with the errors.",
+    "Native map/widget mocks test initialization only, not full UI, taint or live behavior."
+  ]
+}
