@@ -36,12 +36,53 @@ function AA.Broadcast()
   for _, m in ipairs(Encode(AA.me)) do AA.Send(m) end
 end
 
+-- characters removed with /ade del: db.gone[key] = time of removal. Data older than that is never
+-- accepted again (chat or shared file), so a dead / deleted character does not come back, while a new
+-- character created later with the same name (newer data) is accepted normally.
+local function Blocked(k, ts)
+  if AA.db.ignored and AA.db.ignored[k] then return true end
+  local g = AA.db.gone and AA.db.gone[k]
+  if g and (ts or 0) <= g then return true end
+  return false
+end
+
+-- newest timestamp of anything we know about a character
+local function Newest(c)
+  local t = math.max(c.updated or 0, c.dataTs or 0, c.invTs or 0, c.bankTs or 0, c.eqTs or 0,
+    c.invBagsTs or 0, c.bankBagsTs or 0)
+  for _, p in pairs(c.prof or {}) do
+    t = math.max(t, p.ts or 0, p.rts or 0)
+  end
+  return t
+end
+
+-- drop characters whose data is not newer than their removal
+function AA.PurgeGone()
+  if not AA.db or not AA.db.gone then return 0 end
+  local n = 0
+  for k, c in pairs(AA.db.chars) do
+    local g = AA.db.gone[k]
+    if g and k ~= AA.myKey and Newest(c) <= g then
+      AA.db.chars[k] = nil
+      n = n + 1
+    end
+  end
+  return n
+end
+
+function AA.RemoveChar(k)
+  AA.db.gone = AA.db.gone or {}
+  AA.db.gone[k] = time()
+  AA.db.chars[k] = nil
+  AA.fileDirty = true
+end
+
 function AA.ReceiveRecord(text)
   local _, _, name, realm, class, upd, body = string.find(text, "^C%^([^%^]*)%^([^%^]*)%^([^%^]*)%^(%d*)%^(.*)$")
   if not name or name == "" then return false end
   upd = tonumber(upd) or 0
   local k = name .. "-" .. realm
-  if AA.db.ignored and AA.db.ignored[k] then return false end
+  if Blocked(k, upd) then return false end
   local c = AA.db.chars[k]
   if c and (c.updated or 0) > upd then return false end -- we already have newer data
   if not c then
@@ -85,13 +126,13 @@ local function ReceiveAlt(text)
     string.find(text, "^A%^([^%^]*)%^([^%^]*)%^([^%^]*)%^(%d*)%^(%d*)%^(%d*)%^(%d*)%^(%d*)%^([^%^]*)%^(.*)$")
   if not name or name == "" then return false end
   local k = name .. "-" .. realm
-  if AA.db.ignored and AA.db.ignored[k] then return false end
+  dts, its, bts = tonumber(dts) or 0, tonumber(its) or 0, tonumber(bts) or 0
+  if Blocked(k, math.max(dts, its, bts)) then return false end
   local c = AA.db.chars[k]
   if not c then
     c = { name = name, realm = realm, class = class, cds = {}, remote = true }
     AA.db.chars[k] = c
   end
-  dts, its, bts = tonumber(dts) or 0, tonumber(its) or 0, tonumber(bts) or 0
   local ch = false
   if dts > (c.dataTs or 0) then
     c.dataTs = dts
@@ -136,7 +177,7 @@ local function ReceiveProf(text)
   local gone = (tonumber(m) or 0) == 0 and (tonumber(r) or 0) == 0     -- tombstone: profession was dropped
   if not gone and AA.BadProf(pname, tonumber(m)) then return false end
   local k = name .. "-" .. realm
-  if AA.db.ignored and AA.db.ignored[k] then return false end
+  if Blocked(k, math.max(tonumber(ts) or 0, tonumber(rts) or 0)) then return false end
   local c = AA.db.chars[k]
   if not c then
     c = { name = name, realm = realm, cds = {}, remote = true }
@@ -190,7 +231,7 @@ local function ReceiveEquip(text)
   local _, _, name, realm, ts, body = string.find(text, "^E%^([^%^]*)%^([^%^]*)%^(%d*)%^(.*)$")
   if not name or name == "" then return false end
   local k = name .. "-" .. realm
-  if AA.db.ignored and AA.db.ignored[k] then return false end
+  if Blocked(k, tonumber(ts) or 0) then return false end
   local c = AA.db.chars[k]
   if not c then
     c = { name = name, realm = realm, cds = {}, remote = true }
@@ -218,7 +259,7 @@ local function ReceiveBags(text)
     string.find(text, "^B%^([^%^]*)%^([^%^]*)%^(%d*)%^(%d*)%^([^%^]*)%^(.*)$")
   if not name or name == "" then return false end
   local k = name .. "-" .. realm
-  if AA.db.ignored and AA.db.ignored[k] then return false end
+  if Blocked(k, math.max(tonumber(its) or 0, tonumber(bts) or 0)) then return false end
   local c = AA.db.chars[k]
   if not c then
     c = { name = name, realm = realm, cds = {}, remote = true }
@@ -250,6 +291,19 @@ end
 
 local function MergeText(txt)
   local n = 0
+  -- removal marks first, so nothing from a removed character is accepted below
+  for line in string.gfind(txt, "[^\r\n]+") do
+    if string.sub(line, 1, 2) == "D^" then
+      local _, _, name, realm, ts = string.find(line, "^D%^([^%^]*)%^([^%^]*)%^(%d+)$")
+      if name then
+        local k = name .. "-" .. realm
+        AA.db.gone = AA.db.gone or {}
+        ts = tonumber(ts) or 0
+        if ts > (AA.db.gone[k] or 0) then AA.db.gone[k] = ts; n = n + 1 end
+      end
+    end
+  end
+  if AA.PurgeGone() > 0 then n = n + 1 end
   for line in string.gfind(txt, "[^\r\n]+") do
     local t = string.sub(line, 1, 2)
     if t == "C^" then
@@ -286,6 +340,10 @@ end
 local function FileWrite()
   if not (ImportFile and ExportFile) or not AA.db then return end
   local parts, seen = {}, {}
+  for k, ts in pairs(AA.db.gone or {}) do
+    local _, _, nm, rl = string.find(k, "^(.-)%-([^%-]*)$")
+    if nm then table.insert(parts, "D^" .. nm .. "^" .. rl .. "^" .. ts) end
+  end
   for k, c in pairs(AA.db.chars) do
     for _, m in ipairs(Encode(c)) do table.insert(parts, m) end
     if c.dataTs or c.invTs or c.bankTs then table.insert(parts, EncodeAlt(c)) end
@@ -363,7 +421,7 @@ table.insert(UISpecialFrames, "AdeAltsIO")
 
 local iotitle = io:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 iotitle:SetPoint("TOPLEFT", io, "TOPLEFT", 12, -10)
-iotitle:SetText("Copy (Ctrl+C) to export, or paste (Ctrl+V) and press Import")
+AA.SetT(iotitle, "Copy (Ctrl+C) to export, or paste (Ctrl+V) and press Import")
 
 local eb = CreateFrame("EditBox", "AdeAltsIOEdit", io)
 eb:SetWidth(410)
@@ -385,17 +443,17 @@ eb:SetScript("OnEscapePressed", function() this:ClearFocus() end)
 local bimp = CreateFrame("Button", nil, io, "UIPanelButtonTemplate")
 bimp:SetWidth(90); bimp:SetHeight(22)
 bimp:SetPoint("BOTTOMLEFT", io, "BOTTOMLEFT", 15, 10)
-bimp:SetText("Import")
+AA.SetT(bimp, "Import")
 bimp:SetScript("OnClick", function()
   local n = ImportString(eb:GetText() or "")
-  AA.Print("imported " .. n .. " record(s).")
+  AA.Print(AA.TF("imported %d record(s).", n))
   AA.Refresh()
 end)
 
 local bclose = CreateFrame("Button", nil, io, "UIPanelButtonTemplate")
 bclose:SetWidth(90); bclose:SetHeight(22)
 bclose:SetPoint("BOTTOMRIGHT", io, "BOTTOMRIGHT", -15, 10)
-bclose:SetText("Close")
+AA.SetT(bclose, "Close")
 bclose:SetScript("OnClick", function() io:Hide() end)
 
 function AA.ShowIO(exportMode)

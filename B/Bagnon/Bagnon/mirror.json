@@ -9,8 +9,12 @@
     "url": "https://github.com/Fostercare5988/Bagnon",
     "api": "https://api.github.com/repos/Fostercare5988/Bagnon"
   },
-  "commit": "762b69ed853a0dc98ce331a101fd813c3fb54f9c",
+  "commit": "0ae11e4c4c6fefa3dbbe5f171b2e60eaff6f8ad0",
   "sourceFiles": {
+    ".github/workflows/release.yml": {
+      "sha256": "a62607845bbf9c16f91e3887669e00ab7577fefaa88e76873cb8d4c11a04a2fc",
+      "bytes": 1128
+    },
     "assets/bank.blp": {
       "sha256": "09e903a796b2d7cb7de17ff9b0ec709b47f4f14d6e98e55b5e7d90e94d309654",
       "bytes": 6660
@@ -36,80 +40,80 @@
       "bytes": 16428
     },
     "Bagnon.lua": {
-      "sha256": "b46da0c25dd1b99db5c59875d2a8d27919b28a9b23ba07730f3d37024e033520",
-      "bytes": 4269
+      "sha256": "099c3406bd2e7b865e632610f40fd773e7c95feef89f0690ebd5336daf569b18",
+      "bytes": 4246
     },
     "Bagnon.toc": {
-      "sha256": "d36910f0a04b1e1258f6406ca0a7fcf9e06edc268bd1150e0ea8d8877964abb1",
-      "bytes": 968
+      "sha256": "ae8a9bf9bf4568dae3e2381784a791ad13dd8b53f8d0e6a90c470a92d67bc149",
+      "bytes": 754
     },
     "Bagnon.xml": {
-      "sha256": "02317fe71edc4c55a4ed91884605807ab2ee00ce9d445a1e111b162c12cbfc27",
-      "bytes": 5563
+      "sha256": "9e206f199698b469e4598f98fa902ff018424099832954507e6b0c07ae110e0e",
+      "bytes": 5557
     },
     "BagnonForever.lua": {
-      "sha256": "745386c7157c0283c3908ec351af99175910ad2aa14f92bdf82e5215f7ae7de3",
-      "bytes": 7351
+      "sha256": "bdb20a14fc142c9ac20981c33549535a97d49f6e93a26b98ec4b275b1be6b6e2",
+      "bytes": 7333
     },
     "Banknon.lua": {
-      "sha256": "13acdfd085ba1e7c0a1ff78e895a177fd267a897854c9c08c4f654faf692ffa8",
-      "bytes": 3038
+      "sha256": "6e477d2174671780aaf1922c6b5a29c0420b5d07890ddbe0eee17fed86463c22",
+      "bytes": 3006
     },
     "Banknon.xml": {
-      "sha256": "20170518908d1e15e1787caf7845560fac80559965ed76ef4b4aa0952966cb82",
-      "bytes": 3478
+      "sha256": "ff2552ba004c4564a90972578669b08808867a040c9aa6c321e970c0cb0ac112",
+      "bytes": 3472
     },
     "Bindings.xml": {
       "sha256": "5cf95ca825f4452416d6ca2a030a035fcbe7e4bc8afce649b9446288e880e4f2",
       "bytes": 376
     },
     "Bootstrap.lua": {
-      "sha256": "5fbdbe20cbc00f77571a75b65a9cd933af922868408b3fa428b4a1c2b032cd3e",
-      "bytes": 940
+      "sha256": "a14d0d033401be74fea9aab8daa97229c24f4155fbf0c7d8a2620dedca931a37",
+      "bytes": 1177
     },
     "core/Bag.lua": {
-      "sha256": "cceb8d7058c91816aa28afe7860fc1ea0c89100937a1ff59ff542e5df6b487b8",
-      "bytes": 10687
+      "sha256": "033f41c7144dd359dac5a979ab3487381fc0f8571a1305c0d01e12ae5bd1a1a0",
+      "bytes": 10715
     },
     "core/Bag.xml": {
       "sha256": "48b3cb07b70a9b1ff1ff6d35c3aaa755545e787a1895255904280cd88962739f",
       "bytes": 1797
     },
     "core/Frame.lua": {
-      "sha256": "3f8c7069bdebf718591cfd0707e375fb92b4e88f7d7b6053da8d83eb68b6ef53",
-      "bytes": 25749
+      "sha256": "00f1a4a64c1f3f3e2f9a6e07e20bf88c14abc32b3ea972ee40811e50a94772a7",
+      "bytes": 26819
     },
     "core/Frame.xml": {
-      "sha256": "e90610203bcfec4ed203f8e161ae2e8672e29846b1e734574848319104d167c9",
-      "bytes": 7979
+      "sha256": "ec06b48685d7860ecd58e2e22bb1ac453facb25de19b082847969c070106f78d",
+      "bytes": 7967
     },
     "core/Item.lua": {
-      "sha256": "f99ffe7c2b967e621765760ecc8c47390f720af81cfcc82ebfb4fdfc23fd13d3",
-      "bytes": 12561
+      "sha256": "d2ad7f7e4a2e628cc2320f8692e919d70aa7e52e862cc21168f2809d53b84ecd",
+      "bytes": 12543
     },
     "core/Item.xml": {
       "sha256": "f3af636d8065a3b458f55b04ace72152077fde8ee5abe218f6d6406ab293e34e",
       "bytes": 1099
     },
     "core/Overrides.lua": {
-      "sha256": "e9e9495ff85df64cd308c864c8aaea0c3b43510212e9b455a6a97c73deac8952",
-      "bytes": 1683
+      "sha256": "fb42ee2ef561ac01d09d6720ad6d45ec901d5f1896270dbaf8d9b2d302e8b21a",
+      "bytes": 1635
     },
     "core/Search.lua": {
-      "sha256": "ff51922cd68b7609c7dea6f8d04579c09e43bb312dae09eb4b37e1bf2a3bf702",
-      "bytes": 2384
+      "sha256": "5e9617f99f40199fa50ab17dbed9a5aa293b5f286b1114ede7f478267ccb69da",
+      "bytes": 2485
     },
     "core/Utility.lua": {
-      "sha256": "37c690783404c1d416e592629b0942546e59b8440193590420bb8261e25bd4df",
-      "bytes": 3655
+      "sha256": "81244224b6287928bb421bb43546db0ead9081107dbab98c3471c26de329dba1",
+      "bytes": 3509
     },
     "database/database.lua": {
-      "sha256": "c7a188eba894d4a50cf1aaaade0a5b281e120c7ae10d902e93eb26c2fba42778",
-      "bytes": 10098
+      "sha256": "177bba6276ebfa037d8e067f1608226048c92904e3a3b60a502f934d29d04a28",
+      "bytes": 10080
     },
     "database/ui.lua": {
-      "sha256": "2a92c92ffd1fff1a9e64f60effd5b54cec510fdae72a2b61ed081c389a8bab21",
-      "bytes": 2389
+      "sha256": "e8c44585be94ce79c3094906da5ed6a02f91e78a7bf8847b0e484981b653935c",
+      "bytes": 2371
     },
     "database/ui.xml": {
       "sha256": "6768fe4dd8f4aa3cea245e528e5f9cc19206cfc881bee21cff0f8ca644db249b",
@@ -120,16 +124,12 @@
       "bytes": 3376
     },
     "Events.lua": {
-      "sha256": "3456c6a4439111a7ae394c204305eefdccdff36698150becdb18534ea1165442",
-      "bytes": 7648
+      "sha256": "fcdf0710b536db538e588b4219af85e8e25e052d9579053ed0f3020e802760e9",
+      "bytes": 7085
     },
     "ForgeUI.lua": {
       "sha256": "4c2c06a7249c50c8f3b0d482526dfd3a9ca47e769b6a7688cfa2441b5ff082f3",
       "bytes": 18856
-    },
-    "localization.lua": {
-      "sha256": "a5d22734f98a1153d4f4bec62cd1d4fd0fa0055112a480235188741240a037a9",
-      "bytes": 3715
     },
     "Media/Close.tga": {
       "sha256": "f07813415b7c27422d0e4e45386fde9c903c21f399c7e6927339306e305e1146",
@@ -144,42 +144,42 @@
       "bytes": 16402
     },
     "options/Options.lua": {
-      "sha256": "4c53a54f67b748b4de565820fab48cd6ee388764430e4e3231228a6f9f02c741",
-      "bytes": 9528
+      "sha256": "5a77ee54d0cbe66e7ba51f9e66bf084aeac50860e0d477834f2b9cc164e41bce",
+      "bytes": 9181
     },
     "README.md": {
-      "sha256": "06824f12ea96ad80fdeb7fa69eee90bd160ca0afa68ad801429c264b8463a896",
-      "bytes": 3673
+      "sha256": "408e55d53fdbde6c62567cc693b6ce23faa5a05ab2f0b88ad8d42df131e28d94",
+      "bytes": 3584
     },
     "Slash.lua": {
-      "sha256": "cec20dc617fe6a553d608b6c218411bf8f495fc80914625972f079a350f34f5d",
-      "bytes": 2291
+      "sha256": "420238098ea1ff261eb778ded5f47021688aafe6818879d0575eef20df5929cb",
+      "bytes": 2438
     },
     "tooltips.lua": {
-      "sha256": "f3b073e76a44165a233228fec1a3e8c544f6b4756dad491eb073d1f5ecd4207a",
-      "bytes": 2872
+      "sha256": "685ebb2e9bbbda6a32edd136f2d5737ae88b1f98c94ecabb72c3a12e1fea7efc",
+      "bytes": 2785
     }
   },
   "symlinks": {},
   "releases": {
-    "431487585": {
-      "tag": "v1.0.0",
-      "folder": "v1.0.0--431487585",
+    "449898913": {
+      "tag": "v1.0.3",
+      "folder": "v1.0.3--449898913",
       "assets": {
-        "701833627": {
-          "sha256": "fd7b91e3c8c7b04b7fe27ced452ceec310cc36a1aa258ad7026006307f86f852",
-          "bytes": 61162,
-          "id": "701833627",
-          "name": "Bagnon-1.0.0.zip",
-          "url": "https://github.com/Fostercare5988/Bagnon/releases/download/v1.0.0/Bagnon-1.0.0.zip",
-          "path": "releases/v1.0.0--431487585/assets/Bagnon-1.0.0.zip"
+        "763164400": {
+          "sha256": "c5ddd66cd1756f10f5191d13aeb6caad2c91f05376dc240d649d8d10898b33ce",
+          "bytes": 955440,
+          "id": "763164400",
+          "name": "Bagnon.zip",
+          "url": "https://github.com/Fostercare5988/Bagnon/releases/download/v1.0.3/Bagnon.zip",
+          "path": "releases/v1.0.3--449898913/assets/Bagnon.zip"
         }
       },
       "source": {
-        "sha256": "e54f720230146edb6ba30d1071244b971d388285ea61b770c0a24b59f4de7abf",
-        "bytes": 946404,
-        "path": "releases/v1.0.0--431487585/upstream-source.tar.gz",
-        "url": "https://api.github.com/repos/Fostercare5988/Bagnon/tarball/v1.0.0"
+        "sha256": "5eb2f162db3fb85aa72deda03319aac0892532ae85ceea424d86b9432eb571d4",
+        "bytes": 945919,
+        "path": "releases/v1.0.3--449898913/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/Fostercare5988/Bagnon/tarball/v1.0.3"
       }
     }
   }

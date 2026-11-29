@@ -36,7 +36,7 @@ driver:SetScript("OnUpdate", function()
   local nowt = time()
   for key, exp in pairs(AA.me.cds) do
     if exp > 0 and exp <= nowt then
-      AA.Print("|cff40ff40" .. key .. " is ready!|r")
+      AA.Print("|cff40ff40" .. AA.TF("%s is ready!", AA.CDName(key)) .. "|r")
       AA.me.cds[key] = 0
       AA.me.updated = time()
       AA.dirty = true
@@ -101,6 +101,7 @@ ev:SetScript("OnEvent", function()
       end
       AA.ApplyStyle()
       AA.ApplyConfig()
+      AA.Relabel()
       AA.db.angle = AA.db.angle or 200
       if AA.db.hidden then AA.btn:Hide() end
       AA.PlaceButton()
@@ -204,7 +205,7 @@ SlashCmdList["PROFCD"] = function(msg)
     AA.Send("R")
     AA.Broadcast()
     AA.FileSync()
-    AA.Print("synced (shared file: " .. ((ImportFile and ExportFile) and "on" or "off") .. ", chat sync " .. (AA.db.chat and "on" or "off") .. ").")
+    AA.Print(AA.TF("synced (shared file: %s, chat sync %s).", AA.T((ImportFile and ExportFile) and "on" or "off"), AA.T(AA.db.chat and "on" or "off")))
   elseif cmd == "scan" then
     AA.Print("client reports: level=" .. tostring(UnitLevel("player")) .. " gold(copper)=" .. tostring(GetMoney()))
     AA.ScanSelf()
@@ -212,13 +213,13 @@ SlashCmdList["PROFCD"] = function(msg)
     AA.FileSync()
   elseif cmd == "status" then
     if ImportFile and ExportFile then
-      AA.Print("SuperWoW file sync: |cff40ff40ON|r (imports\\" .. AA.FILE .. ".txt, shared by all accounts in this game folder)")
+      AA.Print(AA.TF("SuperWoW file sync: |cff40ff40ON|r (imports\\%s.txt, shared by all accounts in this game folder)", AA.FILE))
     else
-      AA.Print("SuperWoW file sync: |cffff6060OFF|r (SuperWoW not detected). Only guild/party/raid chat sync works.")
+      AA.Print(AA.T("SuperWoW file sync: |cffff6060OFF|r (SuperWoW not detected). Only guild/party/raid chat sync works."))
     end
     local n = 0
     for k in pairs(AA.db.chars) do n = n + 1 end
-    AA.Print(n .. " character(s) known.")
+    AA.Print(AA.TF("%d character(s) known.", n))
   elseif cmd == "export" then
     AA.ShowIO(true)
   elseif cmd == "import" then
@@ -226,10 +227,10 @@ SlashCmdList["PROFCD"] = function(msg)
   elseif cmd == "minimap" then
     AA.db.hidden = not AA.db.hidden
     if AA.db.hidden then AA.btn:Hide() else AA.btn:Show(); AA.After(1, AA.DockInPfUI) end
-    AA.Print("minimap button " .. (AA.db.hidden and "hidden" or "shown") .. ".")
+    AA.Print(AA.T(AA.db.hidden and "minimap button hidden." or "minimap button shown."))
   elseif cmd == "alert" then
     AA.db.noAlert = not AA.db.noAlert
-    AA.Print("login alert " .. (AA.db.noAlert and "disabled" or "enabled") .. ".")
+    AA.Print(AA.T(AA.db.noAlert and "login alert disabled." or "login alert enabled."))
   elseif cmd == "test" then
     AA.ShowReadyAlert(true)
   elseif cmd == "debug" then
@@ -263,19 +264,20 @@ SlashCmdList["PROFCD"] = function(msg)
   elseif cmd == "reset" then
     for k in pairs(AA.me.cds) do AA.me.cds[k] = 0 end
     AA.dirty = true
-    AA.Print("cooldowns of this character reset to Ready.")
+    AA.Print(AA.T("cooldowns of this character reset to Ready."))
   elseif cmd == "del" and arg ~= "" then
     local a = string.lower(arg)
     local n = 0
-    AA.db.ignored = AA.db.ignored or {}
+    local del = {}
     for k, c in pairs(AA.db.chars) do
       if k ~= AA.myKey and (string.lower(c.name) == a or string.lower(k) == a) then
-        AA.db.chars[k] = nil
-        AA.db.ignored[k] = true     -- do not accept this character again from chat / shared file
-        n = n + 1
+        table.insert(del, k)
       end
     end
-    AA.Print("removed " .. n .. " character(s) and ignoring them from now on (/ade unignore <name> undoes it).")
+    -- the removal is remembered (shared with the other accounts); a new character created later
+    -- with the same name has newer data and is accepted normally
+    for _, k in ipairs(del) do AA.RemoveChar(k); n = n + 1 end
+    AA.Print(AA.TF("removed %d character(s); they will not come back from other accounts (a new character with the same name is fine).", n))
     AA.fileDirty = true
     AA.Refresh()
     if AA.RefreshManager then AA.RefreshManager() end
@@ -288,24 +290,36 @@ SlashCmdList["PROFCD"] = function(msg)
         n = n + 1
       end
     end
-    AA.Print("no longer ignoring " .. n .. " character(s).")
+    AA.Print(AA.TF("no longer ignoring %d character(s).", n))
   elseif cmd == "style" then
     local a = string.lower(arg or "")
     if a == "blizz" or a == "blizzard" then AA.db.style = "blizz"
     elseif a == "pfui" then AA.db.style = "pfui"
     elseif a == "auto" then AA.db.style = nil
     else
-      AA.Print("window style: " .. (AA.db.style or "auto") .. "  -  use /ade style auto | blizz | pfui")
+      AA.Print(AA.TF("window style: %s  -  use /ade style auto | blizz | pfui", AA.db.style or "auto"))
       return
     end
     AA.ApplyStyle()
     if AA.UpdateStyleBtn then AA.UpdateStyleBtn() end
-    AA.Print("window style: " .. (AA.db.style or "auto") .. (AA.UsePf() and " (pfUI look)" or " (Blizzard look)"))
+    AA.Print(AA.TF(AA.UsePf() and "window style: %s (pfUI look)" or "window style: %s (Blizzard look)", AA.db.style or "auto"))
   elseif cmd == "chat" then
     AA.db.chat = not AA.db.chat
-    AA.Print("guild / party / raid sync " .. (AA.db.chat and "|cff40ff40ON|r (cooldowns are sent to and accepted from guild / party / raid)" or "|cffff6060OFF|r (default; nothing is sent or accepted from chat)") .. ".")
+    AA.Print(AA.T(AA.db.chat and "guild / party / raid sync |cff40ff40ON|r (cooldowns are sent to and accepted from guild / party / raid)." or "guild / party / raid sync |cffff6060OFF|r (default; nothing is sent or accepted from chat)."))
+  elseif cmd == "lang" or cmd == "language" then
+    local a = string.lower(arg or "")
+    if a == "ru" or a == "russian" then AA.SetLang("ru")
+    elseif a == "en" or a == "english" then AA.SetLang("en")
+    elseif a == "auto" then AA.SetLang(nil)
+    else
+      AA.Print("language: " .. (AA.db.lang or "auto") .. "  -  /ade lang auto | en | ru")
+      return
+    end
+    AA.Print(AA.TF("language: %s", AA.db.lang or "auto"))
   else
-    AA.Print("/ade - alts window | cd (cooldowns) | find <item> | list | sync | scan | status | debug | bags | chat | unignore <name> | export | import | minimap | alert | reset | del <name>")
+    if AA.curLang == "ru" then AA.Print(AA.T("HELP")) else
+      AA.Print("/ade - alts window | cd (cooldowns) | find <item> | list | sync | scan | status | debug | bags | chat | lang | style | unignore <name> | export | import | minimap | alert | reset | del <name>")
+    end
   end
 end
 

@@ -9,7 +9,7 @@
     "url": "https://octowow.st/git/OEVG/Bagshui",
     "api": "https://octowow.st/git/api/v1/repos/OEVG/Bagshui"
   },
-  "commit": "66208c503264a7e73b9ac18f8d188002e648cca5",
+  "commit": "165e230841cae8d99c72075dc9977fae3985048e",
   "sourceFiles": {
     ".git-blame-ignore-revs": {
       "sha256": "1812a9c0865b9aec8f82d5b74b75ee602473355da3f26db832a48aa97946474a",
@@ -64,7 +64,7 @@
       "bytes": 40376
     },
     "Bagshui.toc": {
-      "sha256": "b318f8c329e2da22c5630f872e2ef95cf6d20360d0833262decf098d270f5149",
+      "sha256": "6f2becf5bd9ef2c9e768af31a5ad92088493aead2eb196bab33c21d226f7a903",
       "bytes": 436
     },
     "Bagshui.xml": {
@@ -76,8 +76,8 @@
       "bytes": 1073
     },
     "Changelog.md": {
-      "sha256": "940b97f52529c1f81d22c2a7d34d4b5c8a0e14e9d2ebac7f1bdcd0d0d9dab0a3",
-      "bytes": 37168
+      "sha256": "6edff2dbbb30ebbff03d0d524b451cfa91053764c7e08b1c8ba8f2d2fc0f0e83",
+      "bytes": 44808
     },
     "Components/About.lua": {
       "sha256": "6c047062aa01742280973898c0c3abcdb33d6664ce1e4a87b0c835013a4e9f34",
@@ -128,8 +128,8 @@
       "bytes": 10555
     },
     "Components/Catalog.lua": {
-      "sha256": "f887d5b6667c71e44e2237b433613f72dd879485da320ddfeca09009d1b5e5df",
-      "bytes": 54020
+      "sha256": "9fbeb82d84760d0242233e8ef4db97ffc1fafc09eac69d7f92699fba6482cb9b",
+      "bytes": 54763
     },
     "Components/Categories.lua": {
       "sha256": "ff322d10b2d071d4c05d70f31917a1db7ae220bd64f4822ba20ec7d7b12c7f1f",
@@ -164,24 +164,24 @@
       "bytes": 7961
     },
     "Components/Inventory.Actions.lua": {
-      "sha256": "4bb2add09c9eeeaaac612bad93c1a2b661ef4ca24c12610ce3e6070a845ce005",
-      "bytes": 50435
+      "sha256": "5bd95f2e7b4a8efdf2145bf2bd7a0fa5b27b094287c04fc4c8c3d10042b8a52a",
+      "bytes": 65189
     },
     "Components/Inventory.Cache.lua": {
-      "sha256": "c00a64a146b39539088afe3fa271c6e76a2c1757bd3b6b71dd29f71a8edb63af",
-      "bytes": 30456
+      "sha256": "ebdda27891df8bf7cf5c4a6eee26993f701d82e057ec77cd213965e448ef1dae",
+      "bytes": 33300
     },
     "Components/Inventory.EditMode.lua": {
       "sha256": "062f3d084ea66a8c0ae43074965e78e5ea613e9b08641ee866dddbd346f484e3",
       "bytes": 25917
     },
     "Components/Inventory.Layout.lua": {
-      "sha256": "70d27f27c638618439126a57948caca4643a35e19f75add99fa7e70dda2c1ea3",
-      "bytes": 118590
+      "sha256": "3ece3f04962c4312f1f718b5528cbb2024caf788ceb863ffc5666684790ccb73",
+      "bytes": 120358
     },
     "Components/Inventory.lua": {
-      "sha256": "0e813f3bd8fd540b3ffd57113914514b3b8a6918c1a900566ac09e04cedc1ba8",
-      "bytes": 45796
+      "sha256": "ce14c47c7bfae7b595c19d5aa9c4c9eaf704f735792bdb6e25fc34e1788d2e4d",
+      "bytes": 46698
     },
     "Components/Inventory.Menus.lua": {
       "sha256": "05d84d9bc9176c4b2cda3a6bfb1e3640e3a419ba18fccad930c5f0b7b1a731ba",
@@ -192,24 +192,24 @@
       "bytes": 31187
     },
     "Components/Inventory.Ui.BagButton.lua": {
-      "sha256": "4476b87ed6a4b589841785d6144809be6a113c4dc0ea4ec46fecfa6f221c688a",
-      "bytes": 27378
+      "sha256": "c6fb75bff96a7e2046292e3ba3d225692d3bf56882ab18925ac88f2ebfc67bb5",
+      "bytes": 27456
     },
     "Components/Inventory.Ui.Group.lua": {
       "sha256": "431aa5c053bdda732d747a5a22dcdbcb83a2d3a6e06afb3f13ac7a337c63c0cd",
       "bytes": 18586
     },
     "Components/Inventory.Ui.ItemButton.lua": {
-      "sha256": "7c4b1b90b9319728890c7fb24e8dc9edb6c3374d089a81874b8c723c378031d6",
-      "bytes": 57206
+      "sha256": "45c841c868ed6ad9659a1a39d7a5c46abb67bae7774f25503c3b9bfc80429bb1",
+      "bytes": 59424
     },
     "Components/Inventory.Ui.lua": {
-      "sha256": "16a1127bc5e52924ae070c8b57252ecefaf672dfaf1365f3b2da70256925ca56",
-      "bytes": 68243
+      "sha256": "ee4970ec6e25b187d828f1227667f046a835d060df13fee3b051bce62201d776",
+      "bytes": 68290
     },
     "Components/ItemInfo.lua": {
-      "sha256": "49da8bf2f19b1f23889327152379bde8c8b1255e7bd903d440fd5a59b111344e",
-      "bytes": 41146
+      "sha256": "08d2ccff50097822bdc0c10b5fe8509a99ba2371f96e999eebcc300294e5b549",
+      "bytes": 41496
     },
     "Components/Keyring.lua": {
       "sha256": "54d49f6667f38965b01b63e870feaa68f5b262f45ddb2903f64bab6e3c26bc03",
@@ -272,8 +272,8 @@
       "bytes": 14059
     },
     "Components/TrackedItemBar.lua": {
-      "sha256": "70a170fed8dd73af72365d64f4f0c5ab192b4a5c460e4adb8c926bdd91d0a3da",
-      "bytes": 11658
+      "sha256": "9d06b54532f10c28b00fdd24364065094a071a1547daf9768db799cbd21e0e99",
+      "bytes": 12717
     },
     "Components/Ui.Button.lua": {
       "sha256": "c26810837aa2f43643dfa6234d36bb8be24cbb205118226e67a59952a27d2e6e",
@@ -356,8 +356,8 @@
       "bytes": 4957
     },
     "Config/Settings.lua": {
-      "sha256": "60b44b443996f0681ae6b6e95030d57afb46b599fa3aa07e3da4c3424ce416dd",
-      "bytes": 55136
+      "sha256": "76a1c2c8e85e96c4d9168989771861b2fcc2254017670146b24965b3a6ca3f56",
+      "bytes": 55329
     },
     "Config/Skins.lua": {
       "sha256": "404c24accf7ce4ef3e9ba0dd2374844b0d1650a75929fa8a69ddda815dc508fc",
@@ -716,8 +716,8 @@
       "bytes": 1555
     },
     "Locale/enUS.lua": {
-      "sha256": "deabf7adeca7c7614d562a595b2523d68a68072d49e4fbd53cfd9aa1081670c0",
-      "bytes": 79864
+      "sha256": "99e224e39ac457cb3b4436cf4aa6b87681f13d85438e62a969664e95d11b56ff",
+      "bytes": 81153
     },
     "Locale/Locales.xml": {
       "sha256": "1aa2b6800b931aa7beb5eef720e4963cac880183f8e667a9d0081927c2198d06",
@@ -728,8 +728,48 @@
       "bytes": 3224
     },
     "README.md": {
-      "sha256": "bda1654fe952064be5ed69480c06d227524a016c9eb6ffb2b49aca93f3db8526",
-      "bytes": 10292
+      "sha256": "9de24ba79530c40d4b839ca00dca764ddffa0ab63bd1d175c1b93b3827d2d031",
+      "bytes": 11166
+    },
+    "tests/README.md": {
+      "sha256": "896a0a1fd4d2b8162ad851ac69de0fa547c59ee9ac0c8aa65612497e3ee7f82d",
+      "bytes": 8011
+    },
+    "tests/test_bank_clicks.lua": {
+      "sha256": "d1b605ab40ea317d94c62b82cb696136766cc231049b84bc034afca4ca2c0f19",
+      "bytes": 3065
+    },
+    "tests/test_catalog_notifications.lua": {
+      "sha256": "0c262bc6e7633ca09040480682f5202807ac11ad8359da067393968789b77de4",
+      "bytes": 7261
+    },
+    "tests/test_item_info_retry.lua": {
+      "sha256": "9cdd7b73fe5c896fe611de81ac1a5c5f15387c7ece4a96571523625ecab18b6d",
+      "bytes": 2842
+    },
+    "tests/test_move_queue.lua": {
+      "sha256": "89166553d048c6ea6cc0913e88faa30425e66b993fc2bbae5110a11a5277ec9a",
+      "bytes": 12565
+    },
+    "tests/test_shared_writes.lua": {
+      "sha256": "dfb3a8af664bd05092057ffe3510ac75637303d745180b49c807af56304f0884",
+      "bytes": 3395
+    },
+    "tests/test_stock_reset.lua": {
+      "sha256": "587a29627cf77dbcd59b4eb6d0b7ddc47a32efa313504109653815dc90be18fc",
+      "bytes": 4659
+    },
+    "tests/test_tooltip_fragments.lua": {
+      "sha256": "b27ee474a09d0d34fbcca62a6404019c6e31465536a76c9335cb72a897ec3fe1",
+      "bytes": 2721
+    },
+    "tests/test_tracked_bar.lua": {
+      "sha256": "c880b2e69db2d7de15262dcf5f18bca5264c1242652eb78ff52133d81c6bd158",
+      "bytes": 3813
+    },
+    "tests/test_update_pipeline.lua": {
+      "sha256": "04964eb3012cd7a4f45d34f0a6f406246ec6bfdf73137088fbdc4a29cd47168a",
+      "bytes": 7390
     }
   },
   "symlinks": {},

@@ -9,79 +9,79 @@
     "url": "https://github.com/brues-code/Auctionator",
     "api": "https://api.github.com/repos/brues-code/Auctionator"
   },
-  "commit": "655dbe8a752aca50eeacb184790da6dc7740afd9",
+  "commit": "a8627a9e6d85a126370bb4c534435e2447080d4c",
   "sourceFiles": {
     ".gitattributes.upstream": {
-      "sha256": "d8fb0de4792538f93822b2c0d235604921299d5e54a3d6ec7a6cb34536e8bf1e",
-      "bytes": 68
+      "sha256": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
+      "bytes": 66
     },
     ".github/workflows/release.yml": {
-      "sha256": "3d4412f2a2f2302ea51e1b0a67c1504a01b6bb2dec533ee3f03105085a5a0acb",
-      "bytes": 405
+      "sha256": "df629e084a6fbef7a177e334f4e4aaf2fce69bd959853298a741b056a2b1efdb",
+      "bytes": 382
     },
     "Auctionator.lua": {
-      "sha256": "f77d110236b8d85e7fb7eb550136ee6c2c8bb71d78a301ef720f524cda08f085",
-      "bytes": 120348
+      "sha256": "fc0969fdde28c1b8c43e433e5b32d9969d95aea94ec5bcd1e3021e6ab73de0bb",
+      "bytes": 116402
     },
     "Auctionator.toc": {
-      "sha256": "44abb6070d741ffea16c4d82846b8ede3ed6ba2c6f1f92582342c362f066ea38",
-      "bytes": 1334
+      "sha256": "746361bf7a91d487f15d833e750c091be26972f3e8c1cf72d03090562e7707b7",
+      "bytes": 1295
     },
     "Auctionator.xml": {
-      "sha256": "c3ba808d6f0d3e91608bc70c082819a96ea982da22b9a8a85defa14fc07579a7",
-      "bytes": 59374
+      "sha256": "349e9363a0c2929599ce3537368585f002f7137828fdd979c34ada23d39acd41",
+      "bytes": 57936
     },
     "AuctionatorAPI.lua": {
-      "sha256": "6fa4f765aa8af0dbf3e10320b78a2e1ebe5d933103fd67ea508093044b444b76",
-      "bytes": 1698
+      "sha256": "1cd11467f837d65ee6c5f0021ebaf0ed0adc6b4862e0ab1a2b30acaf885ce558",
+      "bytes": 1618
     },
     "AuctionatorBuy.lua": {
-      "sha256": "d3a283bfdb50122cb32fdb281ae241768f775f374fcf84539c52188b6da617fe",
-      "bytes": 8783
+      "sha256": "5d542fe5be0134278b59498445cd9a65c9f68ad8a9329c6da5e67cb7ce064a1c",
+      "bytes": 8415
     },
     "AuctionatorCompat.lua": {
-      "sha256": "84fc55dc95a7cd3df17ea7dc9a3f6c6f771ba0f6e6f1606bf8f077d478af5560",
-      "bytes": 10863
+      "sha256": "c8648e7f63d8773ae2a72dd3e703407aaea6adc2c2fee9d35b88b1c5f5903221",
+      "bytes": 10610
     },
     "AuctionatorConfig.lua": {
-      "sha256": "0631469724e68bc3688b9e8c15c0eedfea2f3d591bf5a2ac3f33bf33272e4b85",
-      "bytes": 23568
+      "sha256": "f1e12043b975840ed2f50497c1d4e17807976b9657713514c57c2d3762c40c41",
+      "bytes": 22793
     },
     "AuctionatorConfig.xml": {
-      "sha256": "b2de265521e0cf3614d257c34eebb49b097353bd05d514deead5d87d7d7dfa2a",
-      "bytes": 24488
+      "sha256": "9587270e935876235d82646cd7336f2eade62b7b08b2842f355e52f2fc046b89",
+      "bytes": 23842
     },
     "AuctionatorConflicts.lua": {
-      "sha256": "a079c6a1ce625edb1a359cf18a4c9e088e0b2996e2f905b5aead1daecfc1bf92",
-      "bytes": 2159
+      "sha256": "dedb090cf71c51be4b2df14cd3febad05c891d55fb7f6440f733f1b4bc7982d5",
+      "bytes": 2071
     },
     "AuctionatorHints.lua": {
-      "sha256": "04570c878e1ccb3ad6750b57df6d3dec03dab1f6b309271c5d27a1910763827b",
-      "bytes": 27003
+      "sha256": "1f3cd932c277855b7430a5cceab321774a221c475888bd5386c725228d8e8c17",
+      "bytes": 26074
     },
     "AuctionatorLocalize.lua": {
-      "sha256": "aebe580bb4c706089938f8f6b4da2eadb3cad2fa22608f9fba16fee5d4869e04",
-      "bytes": 6947
+      "sha256": "f023f57017e9bd04152f27878f56e7a58c4d4fe9b4378573854342d493c88396",
+      "bytes": 6647
     },
     "AuctionatorPane.lua": {
-      "sha256": "1897bc852feaa86ebaf1cb9d3924efcd71de274a1c7aabf726b8b5a0ceff349e",
-      "bytes": 3322
+      "sha256": "389534671788675eeaa113ff3bb8f2a1d43c32862f56825b1fc40095d6726eb6",
+      "bytes": 3166
     },
     "AuctionatorQuery.lua": {
-      "sha256": "bfb63ee42566c439880c9c6c07a86035e797b9d375a32be6ebfb15a021febd35",
-      "bytes": 3062
+      "sha256": "cfe34f28364673829a8ec68bf6894800b53fbbe16910981fcbd849180af764f3",
+      "bytes": 2941
     },
     "AuctionatorScan.lua": {
-      "sha256": "a4c8dd716b9e72656be944c4beb16fc7830eea732d5a80118237278eeedfb1bb",
-      "bytes": 38827
+      "sha256": "4b56f0c096c5c84f441b49ff246ff40a4c88619dab0f6893d1554e84c5513f3e",
+      "bytes": 37314
     },
     "AuctionatorShop.lua": {
-      "sha256": "98ff81fa532edc34e53f1bffce2addbadfe4ccd97eecdefcde395edd214bdabb",
-      "bytes": 18621
+      "sha256": "133016ddeb2f8c73b534da681331427b2f57a4fafd1ec4a43e844e007cfe88ed",
+      "bytes": 17864
     },
     "AuctionatorVendor.lua": {
-      "sha256": "ff4a4ca5501c4b2bbda627d47c70ff9fced6afcb9c3bb1db6b2accb0447c8b40",
-      "bytes": 101182
+      "sha256": "8b13b55d5d5776209265bf82c24434701011a19ef98376dd6a56a03d17274f9c",
+      "bytes": 101109
     },
     "Images/atr_bot.blp": {
       "sha256": "55b41290458cad5ec2a9b96d532483a9f6b37555506f516247e5c67b2e93a7a3",
@@ -112,62 +112,62 @@
       "bytes": 6660
     },
     "Locales/deDE.lua": {
-      "sha256": "d006ca4de0aee8a2a93054eccafe6e5f5c282de98da843437bf33b144326b52d",
-      "bytes": 14909
+      "sha256": "5d0c580b8446d109cbc4aaa94e2d05efc62dbc353a7ac91c7c6d5e731f4c79ab",
+      "bytes": 14632
     },
     "Locales/enUS.lua": {
-      "sha256": "c0e4b043b31ebade0ede5d5f6ec0a69c2dbd6c08b4b713d10aadc9dcc3330bbd",
-      "bytes": 7875
+      "sha256": "c37583f2f4f0b84db9d493d6b6c14a33b8c6fb21ca0ffb7a532a48551f56773a",
+      "bytes": 7668
     },
     "Locales/esES.lua": {
-      "sha256": "ba6976a3f439085a4f19174053fee6eb812554815f2cb5c9ab9dca8c769af3f3",
-      "bytes": 14595
+      "sha256": "78bbf5469f47116eebac21a24a23832be5554aaa8808586cd90f32e59ea3db92",
+      "bytes": 14364
     },
     "Locales/frFR.lua": {
-      "sha256": "8fba3540828cb917262d7d4c3b9b8d3eb072df59868109fbf5f2150b123a4588",
-      "bytes": 15933
+      "sha256": "f015aa4d2c9b4c4d72b00f2d095a6212641fe6bcc832a76b29ebc73a8233df79",
+      "bytes": 15694
     },
     "Locales/ruRU.lua": {
-      "sha256": "6cff2dcd1e61a52fb6d6ea1ce3968f602ef72c8b09fcf2f373e87198dd54bde2",
-      "bytes": 18845
+      "sha256": "3bbcc73a8319c2dfb308c7491a8f685d6ad0c4091bb0b12c75366f36c984ef5f",
+      "bytes": 18607
     },
     "Locales/svSE.lua": {
-      "sha256": "ba2cf7ff6ad623ac0e1bbc36e6be0e431feedf88e5a3dbad09e982cac2df0cb5",
-      "bytes": 13436
+      "sha256": "f6a9f1004850c733ebacd1b5f77c50b5910348e3cef528f92e9a2a69dd10d82b",
+      "bytes": 13196
     },
     "zcUtils.lua": {
-      "sha256": "261371e5bb024b2ac3120411c21b90499dafd9d1a652471ee6a9a26944612446",
-      "bytes": 18909
+      "sha256": "537d66415dd3cd1cd5f608659ec392627f3cae0293ace18b68e77ec057ee1ea0",
+      "bytes": 18065
     }
   },
   "symlinks": {},
   "releases": {
-    "430884469": {
-      "tag": "v1.0.6",
-      "folder": "v1.0.6--430884469",
+    "444721926": {
+      "tag": "v1.0.7",
+      "folder": "v1.0.7--444721926",
       "assets": {
-        "699639691": {
-          "sha256": "114cbc5739c52d625aff0f6e91236c4658a70044a3e67f5b2eae325edc7a7e7e",
-          "bytes": 238316,
-          "id": "699639691",
-          "name": "Auctionator-v1.0.6-classic.zip",
-          "url": "https://github.com/brues-code/Auctionator/releases/download/v1.0.6/Auctionator-v1.0.6-classic.zip",
-          "path": "releases/v1.0.6--430884469/assets/Auctionator-v1.0.6-classic.zip"
+        "745126159": {
+          "sha256": "a6e64c720023430c3b044aa668a4dfa335d4557747eb22fdea552ecd629589f1",
+          "bytes": 238368,
+          "id": "745126159",
+          "name": "Auctionator-v1.0.7-classic.zip",
+          "url": "https://github.com/brues-code/Auctionator/releases/download/v1.0.7/Auctionator-v1.0.7-classic.zip",
+          "path": "releases/v1.0.7--444721926/assets/Auctionator-v1.0.7-classic.zip"
         },
-        "699639727": {
-          "sha256": "8f495957e8566546eba8abe71db3863014a5236788fd83e65b2afcdcc3183adf",
+        "745126224": {
+          "sha256": "88f2233ec57c7aa9cd93a7037fa56a439afd1355958b2a03e1b2f0a6d2fa6392",
           "bytes": 167,
-          "id": "699639727",
+          "id": "745126224",
           "name": "release.json",
-          "url": "https://github.com/brues-code/Auctionator/releases/download/v1.0.6/release.json",
-          "path": "releases/v1.0.6--430884469/assets/release.json"
+          "url": "https://github.com/brues-code/Auctionator/releases/download/v1.0.7/release.json",
+          "path": "releases/v1.0.7--444721926/assets/release.json"
         }
       },
       "source": {
-        "sha256": "630d37a0451e493a620b8652b31d67fee96c1e7674cd60dba8f3019fe4e6fbf4",
-        "bytes": 227700,
-        "path": "releases/v1.0.6--430884469/upstream-source.tar.gz",
-        "url": "https://api.github.com/repos/brues-code/Auctionator/tarball/v1.0.6"
+        "sha256": "b4126dc89999221756976798a2fecca49db95e226128a7b828062ef8f0677546",
+        "bytes": 227760,
+        "path": "releases/v1.0.7--444721926/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/brues-code/Auctionator/tarball/v1.0.7"
       }
     }
   }

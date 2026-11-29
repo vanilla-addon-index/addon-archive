@@ -9,7 +9,7 @@
     "url": "https://github.com/Torchlite-bit/Aegis_Pathfinder",
     "api": "https://api.github.com/repos/Torchlite-bit/Aegis_Pathfinder"
   },
-  "commit": "49bf09444409f1661ee283c8c8e4239820235550",
+  "commit": "a4b3e8a79a8e76529c97f6bf3a6fbd5e1afb8d16",
   "sourceFiles": {
     ".github/discord_changelog.py": {
       "sha256": "6988838f1f6b5c03d55dca5cb1711973a89f22b420bad2dad4dd90b95be43192",
@@ -40,7 +40,7 @@
       "bytes": 45307
     },
     "Aegis_Pathfinder.toc": {
-      "sha256": "47508bee5e1605c48e688808c06595fda6b22d6ea5ec37a8e14e9b6f3a6204b3",
+      "sha256": "e2ebe08109c4f097296b6443f8d3fe8fccaa20a88ae6fd0a3c39cc37dc71123b",
       "bytes": 3640
     },
     "Automation.lua": {
@@ -52,19 +52,19 @@
       "bytes": 378
     },
     "CHANGELOG.md": {
-      "sha256": "5f9a5990c6f3d6c1e80b59f7dd3ab7d18a3a40c0edaab6626507d72006e92539",
-      "bytes": 98561
+      "sha256": "e153180098000e8e35e690febae32298f700a04bee3877ab3504ff8947d7a574",
+      "bytes": 99673
     },
     "CONTRIBUTING.md": {
       "sha256": "af7e6706b2866847a9794a4cc145aac6f35959df494e70bff33b6be1b8a46a3f",
       "bytes": 24543
     },
     "CONTRIBUTORS.md": {
-      "sha256": "9b5fd1312e3bdb66e96eabc41962a1c5f92291fefa4481b03b5572ad232b6680",
-      "bytes": 10824
+      "sha256": "4b249984ca0f81166aa83f79caf70ff2642ba5b89ba919d057978a6e014fdd66",
+      "bytes": 11110
     },
     "Core.lua": {
-      "sha256": "7f61d51783885da0cd6fbf5e2bab70e8835cc0452cb81f5929e5ed9cd3dc3d7e",
+      "sha256": "d25794538cf9c543c80d97548c7b96742d22a4a70621566e275c11feec6eae9a",
       "bytes": 116652
     },
     "Crafting/Alchemy.lua": {
@@ -124,16 +124,20 @@
       "bytes": 6748
     },
     "Credits.lua": {
-      "sha256": "7c7600aa7e2b127c6f6f134fb2285571944009a17428ac34ed6fb36c231c7ae5",
-      "bytes": 6775
+      "sha256": "adf49db1eb7b9826359353608f1943cec0e393e24f0c6ba06ba66c530f7e66c5",
+      "bytes": 6918
     },
     "docs/design/aegis-pathfinder-concept.html": {
       "sha256": "eac5aaae52ce2cf64c7df477c4ca19c274a8fe5b8378a5be07a43b5208fcf89b",
       "bytes": 57940
     },
     "docs/FEATURES.md": {
-      "sha256": "3f19070766801cf6393aafecbdbfb202809f09b95647f7e0e2631a7914e6600f",
-      "bytes": 62246
+      "sha256": "21fe901659420c936289134cc1fe53fa10886f19e1fe71e49e25f349961218f8",
+      "bytes": 62365
+    },
+    "docs/gear-browser.md": {
+      "sha256": "46cd7054a4cc58bd8719b4689944a017a39d570833384c083927fff2403458a1",
+      "bytes": 3798
     },
     "docs/GUIDE_AUTHORING.md": {
       "sha256": "10f1d7a56015e9d1f47e1903f9cd8360b8e6108ffd96bae763b7792f18133b5e",
@@ -244,12 +248,12 @@
       "bytes": 5121
     },
     "docs/TESTING.md": {
-      "sha256": "7f2eb75e5cf8c2a34787c6ee464697382b570768706f2e55a792cdc601ffb8e3",
-      "bytes": 37557
+      "sha256": "0739875649a7e87282d8ed56d4744d92afab2312e38f2535196ca33524aa8828",
+      "bytes": 37607
     },
     "docs/UI_SPEC.md": {
-      "sha256": "5f4c348bda735eda560529545f7efbf765d1c8d80213add28a1537fd012bb6aa",
-      "bytes": 79100
+      "sha256": "3976e04e3b899be5bbc1c1edb0a3951573777d8869e59e0c0dc07d7e18515e0b",
+      "bytes": 79229
     },
     "DungeonQuests.lua": {
       "sha256": "4e4066540ca42db98e49a9580c2094b4f1fc415fdb7848cd78aa8127fab95ed9",
@@ -268,12 +272,12 @@
       "bytes": 365628
     },
     "GearFinder.lua": {
-      "sha256": "45ce3277596fb2b5a5f585d1925307ef304a7890dc7cd958b05a256716564505",
-      "bytes": 23586
+      "sha256": "ccb19dfdcd30bcc398086e629ebca1863d547a6a7d7c8a756c71b29fa4a10998",
+      "bytes": 29415
     },
     "GearFinderTab.lua": {
-      "sha256": "02058ecf7edef78720a1c516ab0ba42d5d4848664cee0594b200c061e286e72f",
-      "bytes": 27977
+      "sha256": "691fe7b58a53d84e5aab6140aa4f55e24930512935b4200badb18f3b52702fc4",
+      "bytes": 36080
     },
     "GearFrame.lua": {
       "sha256": "dc6c0509540b77833ddf5a540025234e1f001a6fbe11e55d9823fa00ff322456",
@@ -2356,8 +2360,8 @@
       "bytes": 1679
     },
     "ItemScore.lua": {
-      "sha256": "a5b725faf344028e3b59d7114a4ebc76c134059a3e5bfe57de60709a2682a07e",
-      "bytes": 30804
+      "sha256": "e8b3afe8a27bf8274014631c7fd3cd0324f75cd958bab05e9ecfc535f270d3f8",
+      "bytes": 31238
     },
     "ItemScoreData.lua": {
       "sha256": "a785d806a737155fce55001202f549fcbe3d857b63551bc2cbe315e1cd5d06fd",
@@ -2848,16 +2852,16 @@
       "bytes": 34442
     },
     "NextGuideFrame.lua": {
-      "sha256": "a79e51a1d936fee862a057d0ddd7c59cbbafe5a956c9cb343daa855e7cb35eaf",
-      "bytes": 27518
+      "sha256": "8e8591c485bedf42468d428a672a4a8329d0a04aae1f27da79e2f7b37c93368b",
+      "bytes": 28002
     },
     "ObjectivesFrame.lua": {
       "sha256": "8774bb441f77153ffd353f3d711f561cfec2949b0f002d305e84435877416c41",
       "bytes": 69158
     },
     "OptionsFrame.lua": {
-      "sha256": "a4fd684fa11ed64d4ee1c4bfd7912dec57aaf5eeea9eb599c3462d26b3aeba8b",
-      "bytes": 67188
+      "sha256": "9d151d5243fb795a6d62f82789599101d469d3ac28820b0ac1624e380a278f88",
+      "bytes": 67968
     },
     "Parser.lua": {
       "sha256": "d4807e7523f16ba2aed75d123e13fc033a04dc4a54702fe9b61cf1ec2e825111",
@@ -2884,7 +2888,7 @@
       "bytes": 31941
     },
     "README.md": {
-      "sha256": "e1555584ddfd26499d8f2952cea9de3e677d03d76e23b6a1daa265d5fc6ab594",
+      "sha256": "81d92c7b48eb68d1042db6446ea904763ee9beefc3ed439fcdd0485dacb2786a",
       "bytes": 20162
     },
     "Routes/Routes.lua": {
@@ -3292,8 +3296,8 @@
       "bytes": 13905
     },
     "Tools/tests/test_gearfinder.lua": {
-      "sha256": "392b64ccfec4232812cb49b7244a343f317d83aca28b56561a3bfa0205f0887d",
-      "bytes": 37983
+      "sha256": "7074e324acb567132b135c0a3cc8ef227c8607dda0d6fe710647e3ade73f5e9a",
+      "bytes": 51019
     },
     "Tools/tests/test_gearframe.lua": {
       "sha256": "5a532dd7fee0ac452447090ba34875e4cc25aaf10a12d5c90bf1f5f3a21f85cd",
@@ -3312,8 +3316,8 @@
       "bytes": 11415
     },
     "Tools/tests/test_itemscore.lua": {
-      "sha256": "bab2c5f3e9b7ecc316fde9dedfda2004b5ee86386ca185c91cb5fd7e4f0d8120",
-      "bytes": 24716
+      "sha256": "6d195fc2e23b4e71a614ae471dcd446284adb06a565589b8a32a1c5ee19a2ed2",
+      "bytes": 26199
     },
     "Tools/tests/test_load.lua": {
       "sha256": "794cdb0a3562a678ed9dca9ccfe5880bd9fc830a92c296ac9ef78bab10b9a94b",
@@ -3340,8 +3344,8 @@
       "bytes": 21466
     },
     "Tools/tests/test_nextguide.lua": {
-      "sha256": "bcd794e75ae46adfbe8700690f764962f02fd67510c61c270b65b2060f71de0a",
-      "bytes": 32320
+      "sha256": "f1f0211404b0e8ed4d37b82a55e2672b849c854a16fa67fe9ce34d0fd90286f3",
+      "bytes": 32069
     },
     "Tools/tests/test_objectivepanel.lua": {
       "sha256": "1dd3e110addd4468bcfee05f86421e2e4bb6519a2cf2e9f5a43373fd701c35d5",
@@ -3352,8 +3356,8 @@
       "bytes": 26433
     },
     "Tools/tests/test_options.lua": {
-      "sha256": "d0669e2a912148491a7727499a528e4762d6511691fd4ea4ce2f2ba8e8ce8f8f",
-      "bytes": 63334
+      "sha256": "66ffcadce4420e8a094c77a55501c4b88db84b58490befaf81b5597d9c517aed",
+      "bytes": 64367
     },
     "Tools/tests/test_partysync.lua": {
       "sha256": "a797d8c0cf719d01e994b626381af90cd2addcb749075253a99cc37d5a715e1c",
@@ -3422,32 +3426,32 @@
   },
   "symlinks": {},
   "releases": {
-    "435200761": {
-      "tag": "v0.26.0",
-      "folder": "v0.26.0--435200761",
+    "449014900": {
+      "tag": "v0.28.0",
+      "folder": "v0.28.0--449014900",
       "assets": {
-        "713411298": {
-          "sha256": "56b61165944e1a90adf83d2ebc96cada2d087e20f3d35965c1882608a1648f2b",
-          "bytes": 5562947,
-          "id": "713411298",
-          "name": "Aegis_Pathfinder-v0.26.0-classic.zip",
-          "url": "https://github.com/Torchlite-bit/Aegis_Pathfinder/releases/download/v0.26.0/Aegis_Pathfinder-v0.26.0-classic.zip",
-          "path": "releases/v0.26.0--435200761/assets/Aegis_Pathfinder-v0.26.0-classic.zip"
+        "760103755": {
+          "sha256": "6e60768aacd3613dcd2f644550e2b165843e3ccb8f9541a2a639a9dece37b299",
+          "bytes": 5567674,
+          "id": "760103755",
+          "name": "Aegis_Pathfinder-v0.28.0-classic.zip",
+          "url": "https://github.com/Torchlite-bit/Aegis_Pathfinder/releases/download/v0.28.0/Aegis_Pathfinder-v0.28.0-classic.zip",
+          "path": "releases/v0.28.0--449014900/assets/Aegis_Pathfinder-v0.28.0-classic.zip"
         },
-        "713411362": {
-          "sha256": "615ea7fe14e86ff12d397fb872cfddbfd37432041e374a6feffc372e32ff644b",
+        "760103809": {
+          "sha256": "cc58f0f80c97349f9062aa07574e9f3975cdc54d54fbaecc42702bd408661834",
           "bytes": 180,
-          "id": "713411362",
+          "id": "760103809",
           "name": "release.json",
-          "url": "https://github.com/Torchlite-bit/Aegis_Pathfinder/releases/download/v0.26.0/release.json",
-          "path": "releases/v0.26.0--435200761/assets/release.json"
+          "url": "https://github.com/Torchlite-bit/Aegis_Pathfinder/releases/download/v0.28.0/release.json",
+          "path": "releases/v0.28.0--449014900/assets/release.json"
         }
       },
       "source": {
-        "sha256": "8cb706415719a8268815de21dc75955987c1f287c436aa20aea77b3ea90a7d1f",
-        "bytes": 16329234,
-        "path": "releases/v0.26.0--435200761/upstream-source.tar.gz",
-        "url": "https://api.github.com/repos/Torchlite-bit/Aegis_Pathfinder/tarball/v0.26.0"
+        "sha256": "185ddc400e08c1dd368045e4226a4fc063a25073454ce4f57a898dd087532465",
+        "bytes": 16341688,
+        "path": "releases/v0.28.0--449014900/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/Torchlite-bit/Aegis_Pathfinder/tarball/v0.28.0"
       }
     }
   }

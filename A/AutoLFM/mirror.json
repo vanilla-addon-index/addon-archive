@@ -9,7 +9,7 @@
     "url": "https://github.com/FSuhas/AutoLFM",
     "api": "https://api.github.com/repos/FSuhas/AutoLFM"
   },
-  "commit": "168f9e2966a5ddb980be05433e45bf648363b6bb",
+  "commit": "0b2f8c7b5177929bda45cbf94d4e00e87168c1d0",
   "sourceFiles": {
     "_assets/AutoLFM.gif": {
       "sha256": "dc29549c3f984261db227053f7da1ca85ab98cce4919661cd8ac89137ee340d9",
@@ -76,12 +76,12 @@
       "bytes": 9568
     },
     "AutoLFM.toc": {
-      "sha256": "4b23c0fa497ee319d83cae0018352c463135e0ca1ee3a73c2889e5464245626f",
+      "sha256": "7d62f46d81a106b8113ef17323d48f0527db23ef345bdb1af11c1ad4f19046a5",
       "bytes": 2419
     },
     "CHANGELOG.md": {
-      "sha256": "656240a6fedb36d06275f5ba7beddc8a6d1ac820b7b021b2f22b53f9e7dc831f",
-      "bytes": 8097
+      "sha256": "af7ded6c6b2e6f35c2d14bd95612d7fcc359710aa264cb3fc3b097e5e21a702d",
+      "bytes": 9437
     },
     "Components/DarkUI.lua": {
       "sha256": "232c0b145e306cd86fcb841ad8f261763ab2138481511a9023f1eb8660c6fd4f",
@@ -112,20 +112,20 @@
       "bytes": 4019
     },
     "Core/Constants.lua": {
-      "sha256": "36676f92eb0136f968a4b4cd3b788995f8fab041bd603c13e2a139d94b25a596",
-      "bytes": 19342
+      "sha256": "37a8ddfab89f44ef4075a82e389e5879cd42ee69ebc0e5cbf8f88a2a818bf109",
+      "bytes": 19307
     },
     "Core/Events.lua": {
-      "sha256": "582389e48a612bd14848e0c9255bc23642d954086df15424c46ffaef2221d836",
-      "bytes": 8561
+      "sha256": "1ae5fa7437158018e2c2f1adc1e5908503e1e8e87cd0b2b1b83bd4cb66f5eb06",
+      "bytes": 8695
     },
     "Core/Maestro.lua": {
       "sha256": "62524a39ec62f5ed900869fd6818b22cdebb16dacf3e5d9943b704833a60dc97",
       "bytes": 31088
     },
     "Core/Storage.lua": {
-      "sha256": "7f923839e524dd4bd3e504f191b7fb2c33fe5fb48458a36a4440bb9ee9e6723c",
-      "bytes": 15189
+      "sha256": "19b8a2fde239c5a9f9e8f5da7d1c511f6f1d7c7aa03b9957c5bf07f7804cb40b",
+      "bytes": 16054
     },
     "Core/Ticker.lua": {
       "sha256": "7f102fd1b64e2dde5cd5629120b9fe196c10b3c9cccfdc0ce527e4b203737285",
@@ -136,8 +136,8 @@
       "bytes": 24171
     },
     "Logic/Broadcaster.lua": {
-      "sha256": "650dc9d126c19a22f92b827fc11ca2538ebe2183d6ee979061f49ea320692450",
-      "bytes": 17775
+      "sha256": "a1a45dbe1001d248fa04670abbabb31b551936837a5ceadadb32718f97fb8e0b",
+      "bytes": 18780
     },
     "Logic/Content/AutoInvite.lua": {
       "sha256": "c2285cc48cb99f0f9fd71a75b4443e55309835f30dea125ad12dd55d46adb83c",
@@ -152,8 +152,8 @@
       "bytes": 12135
     },
     "Logic/Content/Presets.lua": {
-      "sha256": "4d939e601abf9e70998eca7be1a59b98ad6dce8d5b40ce4b8d57285fc5d342bf",
-      "bytes": 14900
+      "sha256": "d78347d9112dc4f4ed300d5106d389155b4e1c341564213a2b6b32daed3d3bc2",
+      "bytes": 15376
     },
     "Logic/Content/Quests.lua": {
       "sha256": "205489633106d3db129fb16681e5eb04bf3eedd17067d83c8d170db1205613b3",
@@ -196,12 +196,12 @@
       "bytes": 3397
     },
     "UI/Content/Messaging.lua": {
-      "sha256": "70e5e70f7d3d6fc64086d5b3bc14e5fed5803b0b6c9915eab333c0df154d1e50",
-      "bytes": 36514
+      "sha256": "4c42f11e3fbd318ba951fa2279a8070b27d68ce6cd9f1b39ab7eb27f26b132bf",
+      "bytes": 37202
     },
     "UI/Content/Presets.lua": {
-      "sha256": "59fc6498fa22de893fd12dc760fe89170b52aa071054dbdf9666b74d19e775aa",
-      "bytes": 17988
+      "sha256": "f8db52469172b5defd71cd0de1f1186673d56510a2b8b05085a58561b758185e",
+      "bytes": 18190
     },
     "UI/Content/Quests.lua": {
       "sha256": "8425030f2187d2048aa168ed587cd31188ea795d7786bf924d1b2d21560f6215",
@@ -216,8 +216,8 @@
       "bytes": 21739
     },
     "UI/ContentPanel.lua": {
-      "sha256": "0f00b1fd50fc0f80168b37637ae5bc08f626382169472f154c28986efe0b1d45",
-      "bytes": 4219
+      "sha256": "64d681a42b281fe9601a19ff12170625510f8e0669aee8b7b961a0ab87ec00a1",
+      "bytes": 4272
     },
     "UI/MainFrame.lua": {
       "sha256": "a7be338ccd8a87c921f209bc5157a37056fd8bd380b6af7164a24bc54a2f2c6b",
@@ -256,8 +256,8 @@
       "bytes": 33597
     },
     "UI/Templates/Messaging.xml": {
-      "sha256": "45713115330bda00aa4143ffb9bbfa9c9adca40d132fcf499dd692a5556c9bb6",
-      "bytes": 40683
+      "sha256": "7388695284f2c44291319e28ae3c9bf04717c4f5f0941cf60fae59470f75d05a",
+      "bytes": 40764
     },
     "UI/Templates/Presets.xml": {
       "sha256": "9d2ca22124b747d8d9a45d650c4f10ce58c9d287c1a839078664341d3ef8586e",

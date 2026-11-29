@@ -9,13 +9,14 @@ AA.ApplyConfig = function()
   AA.M:SetAlpha(1)
   AA.ApplyOpacity(AA.db.alpha or 1)
   AA.SetSkinAlpha(AA.f, AA.db.cdalpha or 1)
+  if AA.alertF then AA.SetSkinAlpha(AA.alertF, AA.db.cdalpha or 1) end   -- login popup follows it too
   if AA.UpdateSwatch then AA.UpdateSwatch() end
   AA.Layout()
 end
 
 local cfg = CreateFrame("Frame", "AdeAltsConfig", UIParent)
 cfg:SetWidth(280)
-cfg:SetHeight(444)
+cfg:SetHeight(486)
 cfg:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 cfg:SetFrameStrata("DIALOG")
 cfg:SetMovable(true)
@@ -29,16 +30,16 @@ table.insert(UISpecialFrames, "AdeAltsConfig")
 
 local ctitle = cfg:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 ctitle:SetPoint("TOPLEFT", cfg, "TOPLEFT", 16, -14)
-ctitle:SetText("Ade Alts settings")
+AA.SetT(ctitle, "Ade Alts settings")
 local cclose = CreateFrame("Button", nil, cfg, "UIPanelCloseButton")
 cclose:SetPoint("TOPRIGHT", cfg, "TOPRIGHT", -4, -4)
 
 local sliders = {}
 local function SliderLabel(sl, v)
   if sl.kind == "pct" then
-    return sl.label .. ": " .. math.floor(v * 100 + 0.5) .. "%"
+    return AA.TF("%s: %d%%", AA.T(sl.label), math.floor(v * 100 + 0.5))
   end
-  return sl.label .. ": " .. math.floor(v + 0.5) .. " px"
+  return AA.TF("%s: %d px", AA.T(sl.label), math.floor(v + 0.5))
 end
 
 local function MakeSlider(name, y, lo, hi, step, field, label, kind, default)
@@ -81,7 +82,7 @@ MakeSlider("AdeAltsCdAlphaSlider", -256, 0.1, 1.0, 0.05, "cdalpha", "Cooldowns w
 -- background colour (standard colour picker) -------------------------------
 local swlabel = cfg:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 swlabel:SetPoint("TOPLEFT", cfg, "TOPLEFT", 20, -304)
-swlabel:SetText("Background color")
+AA.SetT(swlabel, "Background color")
 local swatch = CreateFrame("Button", nil, cfg)
 swatch:SetWidth(36)
 swatch:SetHeight(18)
@@ -125,7 +126,7 @@ end)
 -- window style: Auto (pfUI when installed) / Blizzard / pfUI
 local stylabel = cfg:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 stylabel:SetPoint("TOPLEFT", cfg, "TOPLEFT", 20, -344)
-stylabel:SetText("Window style")
+AA.SetT(stylabel, "Window style")
 local stybtn = CreateFrame("Button", nil, cfg, "UIPanelButtonTemplate")
 stybtn:SetWidth(100)
 stybtn:SetHeight(22)
@@ -134,11 +135,29 @@ local stynote = cfg:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 stynote:SetPoint("TOPLEFT", cfg, "TOPLEFT", 20, -368)
 stynote:SetWidth(240)
 stynote:SetJustifyH("LEFT")
-stynote:SetText("Auto: pfUI look if pfUI is installed, classic Blizzard look otherwise.")
+AA.SetT(stynote, "Auto: pfUI look if pfUI is installed, classic Blizzard look otherwise.")
+
+-- language: Auto (client locale) / English / Russian
+local lglabel = cfg:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+lglabel:SetPoint("TOPLEFT", cfg, "TOPLEFT", 20, -404)
+AA.SetT(lglabel, "Language")
+local lgbtn = CreateFrame("Button", nil, cfg, "UIPanelButtonTemplate")
+lgbtn:SetWidth(100)
+lgbtn:SetHeight(22)
+lgbtn:SetPoint("TOPRIGHT", cfg, "TOPRIGHT", -20, -400)
+AA.UpdateLangBtn = function()
+  local l = AA.db and AA.db.lang
+  lgbtn:SetText((l == "en" and "English") or (l == "ru" and "Русский") or AA.T("Auto"))
+end
+lgbtn:SetScript("OnClick", function()
+  if not AA.db then return end
+  local l = AA.db.lang
+  if l == nil then AA.SetLang("en") elseif l == "en" then AA.SetLang("ru") else AA.SetLang(nil) end
+end)
 
 AA.UpdateStyleBtn = function()
   local st = AA.db and AA.db.style
-  stybtn:SetText((st == "blizz" and "Blizzard") or (st == "pfui" and "pfUI") or "Auto")
+  stybtn:SetText((st == "blizz" and "Blizzard") or (st == "pfui" and "pfUI") or AA.T("Auto"))
 end
 stybtn:SetScript("OnClick", function()
   if not AA.db then return end
@@ -159,27 +178,29 @@ local function LoadConfigUI()
   end
   cfg.loading = false
 end
+AA.LoadConfigUI = LoadConfigUI
 cfg:SetScript("OnShow", LoadConfigUI)
 
 local creset = CreateFrame("Button", nil, cfg, "UIPanelButtonTemplate")
 creset:SetWidth(90)
 creset:SetHeight(22)
 creset:SetPoint("BOTTOM", cfg, "BOTTOM", 0, 16)
-creset:SetText("Reset")
+AA.SetT(creset, "Reset")
 creset:SetScript("OnClick", function()
   for _, sl in ipairs(sliders) do AA.db[sl.field] = sl.default end
   AA.db.bg = nil
   AA.db.style = nil
+  AA.db.lang = nil
   AA.ApplyStyle()
   AA.ApplyConfig()
-  LoadConfigUI()
+  AA.Relabel()
 end)
 
 local setbtn = CreateFrame("Button", nil, AA.M, "UIPanelButtonTemplate")
 setbtn:SetWidth(80)
 setbtn:SetHeight(20)
 setbtn:SetPoint("RIGHT", AA.cdbtn, "LEFT", -6, 0)
-setbtn:SetText("Settings")
+AA.SetT(setbtn, "Settings")
 setbtn:SetScript("OnClick", function()
   if cfg:IsVisible() then cfg:Hide() else cfg:Show() end
 end)

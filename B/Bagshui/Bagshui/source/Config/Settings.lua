@@ -416,6 +416,12 @@ Bagshui:AddComponent(function()
             type = BS_SETTING_TYPE.BOOLEAN,
             defaultValue = false,
           },
+          {
+            name = "serverNativeBagSwap",
+            scope = BS_SETTING_SCOPE.CHARACTER,
+            type = BS_SETTING_TYPE.BOOLEAN,
+            defaultValue = false,
+          },
 
           {
             submenuName = L.Menu_Settings_SellProtection,

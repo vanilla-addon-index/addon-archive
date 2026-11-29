@@ -128,18 +128,18 @@ function AA.EnhanceTooltip(tt)
             local col = "|cff" .. AA.ClassHex(ch.class)
             local label
             if not p.rec then
-              label = "|cff808080" .. h.prof .. " recipes not scanned|r"
+              label = "|cff808080" .. AA.TF("%s recipes not scanned", AA.PN(h.prof)) .. "|r"
             else
               local has = false
               for _, n in ipairs(p.rec) do
                 if string.lower(n) == key then has = true; break end
               end
               if has then
-                label = "|cff808080already known|r"
+                label = "|cff808080" .. AA.T("already known") .. "|r"
               elseif h.c[3] > (p.r or 0) then
-                label = "|cffff6060needs " .. h.prof .. " " .. h.c[3] .. " (has " .. (p.r or 0) .. ")|r"
+                label = "|cffff6060" .. AA.TF("needs %s %d (has %d)", AA.PN(h.prof), h.c[3], p.r or 0) .. "|r"
               else
-                label = "|cff40ff40can learn now|r"
+                label = "|cff40ff40" .. AA.T("can learn now") .. "|r"
               end
             end
             tt:AddDoubleLine(col .. ch.name .. "|r", label)
@@ -166,15 +166,15 @@ function AA.EnhanceTooltip(tt)
     if table.getn(rows) > 0 then
       table.sort(rows, function(x, y) return (x.b + x.k) > (y.b + y.k) end)
       header()
-      tt:AddDoubleLine("On alts:", "|cffffffff" .. total .. "|r")
+      tt:AddDoubleLine(AA.T("On alts:"), "|cffffffff" .. total .. "|r")
       for i, r in ipairs(rows) do
         if i > 10 then
-          tt:AddLine("  ... and " .. (table.getn(rows) - 10) .. " more", 0.6, 0.6, 0.6)
+          tt:AddLine(AA.TF("  ... and %d more", table.getn(rows) - 10), 0.6, 0.6, 0.6)
           break
         end
         local parts = {}
-        if r.b > 0 then table.insert(parts, "bags " .. r.b) end
-        if r.k > 0 then table.insert(parts, "bank " .. r.k) end
+        if r.b > 0 then table.insert(parts, AA.TF("bags %d", r.b)) end
+        if r.k > 0 then table.insert(parts, AA.TF("bank %d", r.k)) end
         tt:AddDoubleLine("  |cff" .. AA.ClassHex(r.ch.class) .. r.ch.name .. "|r", "|cffc0c0c0" .. table.concat(parts, ", ") .. "|r")
       end
     end
@@ -200,8 +200,44 @@ local GETTERS = {
   SetTradeSkillItem = function(a, b) return GetTradeSkillItemLink and GetTradeSkillItemLink(a) end,
 }
 
+-- never let an error in our code break the tooltip or the other addons that add their lines after us
+local function Safe(tt)
+  local ok, err = pcall(AA.EnhanceTooltip, tt)
+  if not ok and not AA.tipErrShown then
+    AA.tipErrShown = true
+    AA.Print("tooltip error (please report): " .. tostring(err))
+  end
+end
+
+-- other addons (and the client, for items it has not seen yet) finish the tooltip after our hook ran:
+-- look again a moment later; HasHeader stops us from adding the lines twice
+local hooked = {}
+local drv = CreateFrame("Frame")
+drv:SetScript("OnUpdate", function()
+  local el = arg1 or 0
+  for _, tt in ipairs(hooked) do
+    if tt.adeRetry then
+      tt.adeRetry = tt.adeRetry - el
+      if tt.adeRetry <= 0 then
+        if tt.adeTries and tt.adeTries > 0 then
+          tt.adeTries = tt.adeTries - 1
+          tt.adeRetry = 0.4
+        else
+          tt.adeRetry = nil
+        end
+        local l1 = getglobal(tt:GetName() .. "TextLeft1")
+        if tt:IsShown() and l1 and l1:GetText() == tt.adeTitle then
+          tt.adeDone = nil
+          Safe(tt)
+        end
+      end
+    end
+  end
+end)
+
 local function Hook(tt)
   if not tt then return end
+  table.insert(hooked, tt)
   for fname, getter in pairs(GETTERS) do
     local orig = tt[fname]
     if orig then
@@ -210,7 +246,11 @@ local function Hook(tt)
         self.adeDone = nil
         local ok, link = pcall(getter, a, b)
         self.adeLink = ok and link or nil
-        AA.EnhanceTooltip(self)
+        Safe(self)
+        local l1 = getglobal(self:GetName() .. "TextLeft1")
+        self.adeTitle = l1 and l1:GetText()
+        self.adeRetry = 0.1
+        self.adeTries = 2
         return r1, r2, r3
       end
     end
@@ -220,6 +260,7 @@ local function Hook(tt)
   tt:SetScript("OnHide", function()
     this.adeDone = nil
     this.adeLink = nil
+    this.adeRetry = nil
     if oldHide then oldHide() end
   end)
 end

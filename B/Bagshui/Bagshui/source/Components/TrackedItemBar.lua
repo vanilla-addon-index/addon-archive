@@ -22,7 +22,8 @@ Bagshui:AddComponent(function()
   local UPDATE_DELAY = 0.15
   local FALLBACK_TEXTURE = "Interface\\Icons\\INV_Misc_QuestionMark"
 
-  local frame
+  local frame, eventFrame
+  local counts, textures = {}, {}
 
   --- Get the list of tracked items for the current character.
   --- Each entry is `{ id = <itemId>, texture = <icon path> }`.
@@ -219,6 +220,8 @@ Bagshui:AddComponent(function()
 
   --- Count tracked items in the bags with a single pass and refresh the buttons.
   function TrackedItemBar:Update(sizeOverride, showOverride, orientationOverride)
+    self.updatePending = false
+    if eventFrame then eventFrame:SetScript("OnUpdate", nil) end
     if not frame then
       return
     end
@@ -237,8 +240,8 @@ Bagshui:AddComponent(function()
     end
 
     -- Single pass over the bags.
-    local counts = {}
-    local textures = {}
+    for key in pairs(counts) do counts[key] = nil end
+    for key in pairs(textures) do textures[key] = nil end
     for _, entry in ipairs(tracked) do
       counts[entry.id] = 0
     end
@@ -247,6 +250,10 @@ Bagshui:AddComponent(function()
         local itemId = ItemIdFromLink(_G.GetContainerItemLink(bagNum, slotNum))
         if itemId and counts[itemId] then
           local texture, itemCount = _G.GetContainerItemInfo(bagNum, slotNum)
+          -- Negative counts represent charges on one physical item.
+          if itemCount and itemCount < 0 then
+            itemCount = 1
+          end
           counts[itemId] = counts[itemId] + (itemCount or 1)
           textures[itemId] = texture
         end
@@ -254,7 +261,7 @@ Bagshui:AddComponent(function()
     end
 
     local vertical = (orientationOverride or (settings and settings.trackedItemBarOrientation)) == "VERTICAL"
-    local buttonSize = tonumber(sizeOverride) or tonumber(settings.trackedItemBarSize) or 36
+    local buttonSize = tonumber(sizeOverride) or tonumber(settings and settings.trackedItemBarSize) or 36
 
     for index, entry in ipairs(tracked) do
       local button = self.buttons[index]
@@ -274,23 +281,28 @@ Bagshui:AddComponent(function()
       end
 
       button.itemId = entry.id
-      button.itemCount = counts[entry.id]
-      button.icon:SetTexture(entry.texture or FALLBACK_TEXTURE)
-      button.icon:SetVertexColor(1, 1, 1, 1)
-      button.count:SetText(counts[entry.id])
-      if counts[entry.id] == 0 then
-        button.icon:SetVertexColor(0.4, 0.4, 0.4, 1)
-        button.count:SetText("|cffff4040" .. 0 .. "|r")
+      local icon = entry.texture or FALLBACK_TEXTURE
+      if button.displayedTexture ~= icon then
+        button.icon:SetTexture(icon)
+        button.displayedTexture = icon
       end
-
-      button:SetWidth(buttonSize)
-      button:SetHeight(buttonSize)
-      button:ClearAllPoints()
-      local offset = BAR_PADDING + (index - 1) * (buttonSize + BUTTON_SPACING)
-      if vertical then
-        button:SetPoint("TOP", frame, "TOP", 0, -offset)
-      else
-        button:SetPoint("LEFT", frame, "LEFT", offset, 0)
+      if button.itemCount ~= counts[entry.id] then
+        button.itemCount = counts[entry.id]
+        local shade = button.itemCount == 0 and 0.4 or 1
+        button.icon:SetVertexColor(shade, shade, shade, 1)
+        button.count:SetText(button.itemCount == 0 and "|cffff40400|r" or button.itemCount)
+      end
+      if button.layoutSize ~= buttonSize or button.layoutVertical ~= vertical then
+        button:SetWidth(buttonSize)
+        button:SetHeight(buttonSize)
+        button:ClearAllPoints()
+        local offset = BAR_PADDING + (index - 1) * (buttonSize + BUTTON_SPACING)
+        if vertical then
+          button:SetPoint("TOP", frame, "TOP", 0, -offset)
+        else
+          button:SetPoint("LEFT", frame, "LEFT", offset, 0)
+        end
+        button.layoutSize, button.layoutVertical = buttonSize, vertical
       end
       button:Show()
     end
@@ -303,23 +315,29 @@ Bagshui:AddComponent(function()
 
     local length = BAR_PADDING * 2 + numTracked * (buttonSize + BUTTON_SPACING) - BUTTON_SPACING
     local thickness = buttonSize + BAR_PADDING * 2
-    if vertical then
-      frame:SetWidth(thickness)
-      frame:SetHeight(length)
-    else
-      frame:SetWidth(length)
-      frame:SetHeight(thickness)
+    local width, height = vertical and thickness or length, vertical and length or thickness
+    if frame.layoutWidth ~= width or frame.layoutHeight ~= height then
+      frame:SetWidth(width)
+      frame:SetHeight(height)
+      frame.layoutWidth, frame.layoutHeight = width, height
     end
     frame:Show()
   end
 
   --- Update soon, but not more than once per burst of BAG_UPDATE events.
+  local function UpdatePending()
+    if TrackedItemBar.updatePending and _G.GetTime() >= TrackedItemBar.updateAfter then
+      TrackedItemBar:Update()
+    end
+  end
+
   function TrackedItemBar:QueueUpdate()
     if self.updatePending then
       return
     end
     self.updatePending = true
     self.updateAfter = _G.GetTime() + UPDATE_DELAY
+    eventFrame:SetScript("OnUpdate", UpdatePending)
   end
 
   -- Build the frame and start listening.
@@ -356,17 +374,15 @@ Bagshui:AddComponent(function()
   end
 
   -- The frame that listens for events is separate so it keeps running while the bar is hidden.
-  local eventFrame = _G.CreateFrame("Frame", "BagshuiTrackedItemBarEvents", _G.UIParent)
+  eventFrame = _G.CreateFrame("Frame", "BagshuiTrackedItemBarEvents", _G.UIParent)
   eventFrame:RegisterEvent("BAG_UPDATE")
   eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+  if _G.C_Item then eventFrame:RegisterEvent("GET_ITEM_INFO_RECEIVED") end
   eventFrame:SetScript("OnEvent", function()
-    TrackedItemBar:QueueUpdate()
-  end)
-  eventFrame:SetScript("OnUpdate", function()
-    if TrackedItemBar.updatePending and _G.GetTime() >= TrackedItemBar.updateAfter then
-      TrackedItemBar.updatePending = false
-      TrackedItemBar:Update()
+    if _G.event == "GET_ITEM_INFO_RECEIVED" then
+      if not _G.arg2 or _G.arg2 == 0 or not TrackedItemBar:IsTracked(tonumber(_G.arg1)) then return end
     end
+    TrackedItemBar:QueueUpdate()
   end)
 
   TrackedItemBar:QueueUpdate()

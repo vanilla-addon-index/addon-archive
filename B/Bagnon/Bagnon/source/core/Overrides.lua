@@ -1,7 +1,7 @@
 --[[
 	Overrides.lua
 		Function Overrides for Bagnon
-		Author: Tuller, McPewPew, Fostercare5988
+		Author: Fostercare5988
 		Built for ClassicAPI
 
 	OpenBackpack, and CloseBackPack are called automatically
@@ -16,7 +16,7 @@ local function BagIsControlledByBagnon(id)
 end
 
 local function BagIsControlledByBanknon(id)
-	return BagnonSets.showBankAtBank and Bagnon_FrameHasBag("Banknon", id)
+	return Bagnon_FrameHasBag("Banknon", id)
 end
 
 local bToggleBag = ToggleBag

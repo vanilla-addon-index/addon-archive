@@ -249,6 +249,13 @@ Bagshui:AddComponent(function()
   function Catalog:OnEvent(event, arg1)
     -- Bagshui:PrintDebug("Catalog event " .. event)
 
+    -- Locks do not affect item totals. Do not dirty sharing, rebuild the list,
+    -- or postpone an already queued content update for these cosmetic changes.
+    -- Missing reasons retain the original behavior for older/external callers.
+    if event == "BAGSHUI_INVENTORY_CACHE_UPDATE" and arg1 == "LOCK_ONLY" then
+      return
+    end
+
     -- Initial processing at startup. Delayed since it's not needed immediately.
     -- Other update events are allowed to delay initial processing even further.
     if event == "PLAYER_ENTERING_WORLD" or not self.initialized then
@@ -428,13 +435,16 @@ Bagshui:AddComponent(function()
 
     -- Nothing has changed since the last successful write: nothing to do.
     -- (`sharedDirty` is nil until the first write, which counts as dirty.)
-    if self.sharedDirty == false and self.lastSharedBody then
+    if self.sharedDirty == false and self.lastSharedBody and not (force and self.sharedWriteJob) then
       return
     end
 
     local now = _G.time()
     if not force and self.lastSharedWrite and (now - self.lastSharedWrite) < SHARED_WRITE_MIN_INTERVAL then
       self.sharedWritePending = true
+      Bagshui:QueueClassCallback(
+        self, self.WriteSharedCharacter, SHARED_WRITE_MIN_INTERVAL - (now - self.lastSharedWrite), true
+      )
       return
     end
 
@@ -609,6 +619,11 @@ Bagshui:AddComponent(function()
       if job.index > getn(job.steps) then
         self.sharedWriteJob = nil
         this:SetScript("OnUpdate", nil)
+        -- Changes during serialization (or a failed write) need another pass,
+        -- even if no further inventory events arrive.
+        if self.sharedDirty then
+          self:WriteSharedCharacter()
+        end
       end
     end)
   end

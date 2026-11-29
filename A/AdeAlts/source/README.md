@@ -11,7 +11,8 @@ including those on **other accounts**, and shows it in one window.
 - **Professions** – skill levels, known and **missing recipes** with required level and source (trainer, vendor, drop, quest...), sortable, with tooltips. Recipe items also show which of your alts can learn them, and every item tooltip shows how many of it your other alts carry.
 - **Equipped gear** of every alt.
 - **Minimap button** – classic round button; docks into pfUI's addon button panel automatically.
-- **Settings** – window scale, width, height, background opacity, background colour, cooldown-window opacity, window style.
+- **Settings** – window scale, width, height, background opacity, background colour, cooldown-window opacity, window style, language.
+- **Languages** – English and **Russian (Русский)**. Follows the game client language automatically (`ruRU` = Russian); can be switched in Settings or with `/ade lang`. In Russian mode item, recipe and cooldown names are taken from the client by id, so they match the game.
 - **Looks** – classic Blizzard windows by default, pfUI look automatically when pfUI is installed (switchable).
 
 ## Requirements
@@ -60,6 +61,7 @@ Every alias works the same: `/ade`, `/adealts`, `/pcd`, `/profcd`, `/cdt`.
 | `/ade unignore <name>` | Stop ignoring a character removed with `del` |
 | `/ade counts` | Turn the "On alts: N" item amounts in item tooltips on / off |
 | `/ade style [auto\|blizz\|pfui]` | Window style: `auto` = pfUI look when pfUI is installed, otherwise Blizzard; `blizz` forces the classic look; `pfui` forces pfUI (needs pfUI installed). Also in Settings. |
+| `/ade lang [auto\|en\|ru]` | Interface language: `auto` follows the game client (Russian on `ruRU`), or force English / Russian. Also in Settings. |
 | `/ade chat` | Turn guild / party / raid addon-message sync on or off (**off by default**; SuperWoW file sync is unaffected) |
 
 ## How data is shared
@@ -72,6 +74,8 @@ If you turn it on with `/ade chat`, cooldowns (and only cooldowns) are also exch
 
 - Bank contents are updated when you open the bank.
 - Salt Shaker cooldown is capped to 3 days.
+- Russian text needs a font with Cyrillic glyphs; the Russian client has one. On a non-Russian client you may see squares instead of letters - leave the language on English (or Auto) there.
+- Recipes, professions and cooldowns are stored and matched by their English names; in Russian mode the displayed names come from the client by id (falling back to English if the client does not know the id yet).
 - Written for Lua 5.0 (1.12 client); the code is split into several files that share one global table `AdeAlts`.
 
 ## Recipe database

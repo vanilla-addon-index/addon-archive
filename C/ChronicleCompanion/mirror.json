@@ -9,7 +9,7 @@
     "url": "https://github.com/Emyrk/ChronicleCompanion",
     "api": "https://api.github.com/repos/Emyrk/ChronicleCompanion"
   },
-  "commit": "f42632fa20bd9568c525693609a1abc810ac0841",
+  "commit": "137b9e21eb8c523fa236b13a6da29ef462c5518e",
   "sourceFiles": {
     ".github/workflows/validate.yml": {
       "sha256": "266d1c27ddd5da4bd85610bc15fa645b51553f52ddcbc44735c1fd4c2d39dd22",
@@ -64,8 +64,8 @@
       "bytes": 571
     },
     "core.lua": {
-      "sha256": "cf796ac16c449ff1def333c70a8f59342f29af818863e84bfe5fd2c14e1ae826",
-      "bytes": 2758
+      "sha256": "37578f2d9b7b4be1c780cc4a51958b826fe07425bc7789bbf05ef5a96dec9c54",
+      "bytes": 2761
     },
     "debug.lua": {
       "sha256": "663836ce11eef58619b702952f3f5172628095555de0118fbcf66ed576ed22ff",

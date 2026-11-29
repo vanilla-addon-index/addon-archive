@@ -13,14 +13,21 @@
 
 ## About this fork
 
-A fork of **Bagshui 1.5.16** for WoW 1.18.1 Clients, built on [ClassicAPI](https://github.com/brues-code/ClassicAPI) by Brues-Code.
+A fork of **Bagshui 1.5.16** for WoW 1.18.1 Clients, built on [ClassicAPI](https://github.com/brues-code/ClassicAPI) by Brues-Code. See the [Changelog](Changelog.md) for everything that changed.
 
 - **Hide a bag's items:** right-click (or Ctrl+Click) a bag button to hide everything in it (profession bags, quivers, soul bags...). Saved per character; **Show Hidden** brings them back.
 - **Tracked Item Bar:** track items (item menu: Alt+right-click > Track Item) to keep a small, movable bar with how many of each you have in your bags. Click a button to use the item, Alt+click to stop tracking, Shift+drag to move the bar.
 - **Multi-account Catalog:** items and gold from your other WoW accounts on the same computer show up in the Catalog and item tooltips. See [Sharing between accounts](#sharing-between-accounts).
 - **Requires ClassicAPI.** Without it Bagshui disables itself and leaves your settings alone. See [Requirements](#requirements).
 - **Drop-in replacement for upstream:** same `Bagshui` folder and `BagshuiData` SavedVariables. Do not run both.
-- See the [Changelog](Changelog.md) for everything that changed.
+
+## Experimental server-native bag swapping (1.6.14)
+
+**Disabled by default until its compatibility with Bagshui is fully tested.** The existing bag-swapping method remains the default.
+
+OctoWoW added support for swapping populated bags, you can opt in under **Settings > General > Use Server-Native Bag Swapping (Test)**. The server swaps the bags without Bagshui moving every item. If the replacement is inside the bag being replaced, Bagshui first moves only the replacement to a free general-purpose slot elsewhere.
+
+The replacement must have sufficient capacity and accept the contents. This test mode refuses swaps between identical bag item links because completion cannot be reliably verified. Failed or unconfirmed swaps stop without automatically switching to the old method; inspect your bags before retrying. Turn the setting off to return to the existing method.
 
 ## Features
 

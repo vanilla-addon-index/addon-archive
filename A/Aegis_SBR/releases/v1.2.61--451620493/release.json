@@ -1,0 +1,9 @@
+{
+  "id": "451620493",
+  "tag": "v1.2.61",
+  "name": "v1.2.61",
+  "body": "## v1.2.61 — warlock: shared curses\r\n\r\n### 🔧 Warlock\r\n\r\n- **Curse cast over another warlock's:** since 1.2.56 a curse counted as up only when it was\r\n  ours. With another warlock's Curse of Recklessness on the target the rotation kept casting its\r\n  own. Curses without damage - Weakness, Recklessness, the Elements, Shadow, Tongues - do the same\r\n  whoever cast them and do not stack, so any copy on the target now counts as up. Curse of Agony\r\n  and Curse of Doom (also Agony as the secondary curse) still count only our own. The trace shows\r\n  `up (shared, another warlock's)`.\r\n\r\n",
+  "published": "2026-11-19T16:35:02Z",
+  "prerelease": false,
+  "url": "https://github.com/Torchlite-bit/Aegis_SBR/releases/tag/v1.2.61"
+}

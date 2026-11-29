@@ -793,7 +793,11 @@ Bagshui:AddComponent(function()
         self:ItemButton_OnLeave()
       end,
       onUpdate = function()
-        self:ItemButton_OnUpdate(_G.arg1)
+        -- The item updater detaches itself when not hovered. Keep the toolbar's
+        -- composite updater alive so its cooldown and future hovers still work.
+        if _G.this.bagshuiData.mouseIsOver then
+          self:ItemButton_OnUpdate(_G.arg1)
+        end
       end,
     })
     -- Make the Hearthstone toolbar button compatible with our `ContainerFrameItemButton_` hackery.
@@ -1130,13 +1134,10 @@ Bagshui:AddComponent(function()
     self.highlightItemsInContainerId = nil
     self.highlightItemsContainerSlot = nil
 
-    -- Because Update() is called from the UI frame's OnShow function, self:Visible() becomes true
-    -- before CategorizeAndSort() executes. Normally, CategorizeAndSort() bails if self:Visible() is true,
-    -- so forceResort is set to true to ensure inventory is properly sorted whenever the window is opened.
-    -- Of course, we don't want this to happen when automatic resorting is off.
-    if not self.settings.disableAutomaticResort then
-      self.forceResort = true
-    end
+    -- Commit the sorted layout on open instead of doing a dry run. Unlike an
+    -- explicit Resort, opening alone must not invalidate every item's category.
+    -- Keep any existing forceResort request from settings, bag changes, etc.
+    self.applyResortOnOpen = not self.settings.disableAutomaticResort
     self.resortNeeded = true
     self.inventoryUpdateAllowed = true
     self.cacheUpdateNeeded = true

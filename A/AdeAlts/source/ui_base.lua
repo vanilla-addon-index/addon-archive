@@ -40,20 +40,26 @@ function AA.Money(c)
 end
 
 function AA.Ago(ts)
-  if not ts or ts == 0 then return "never" end
+  if not ts or ts == 0 then return AA.T("never") end
   local d = time() - ts
-  if d < 90 then return "just now" end
-  return AA.FormatTime(d) .. " ago"
+  if d < 90 then return AA.T("just now") end
+  return AA.TF("%s ago", AA.FormatTime(d))
 end
 
 function AA.ClassName(token)
   if not token or token == "" then return "" end
-  return string.upper(string.sub(token, 1, 1)) .. string.lower(string.sub(token, 2))
+  return AA.T(string.upper(string.sub(token, 1, 1)) .. string.lower(string.sub(token, 2)))
 end
 
 function AA.ItemName(id)
   local it = AA.db and AA.db.items and AA.db.items[id]
-  return (it and it.n) or ("item:" .. id)
+  return AA.LocItem(id, (it and it.n) or ("item:" .. id))
+end
+
+-- the stored (English) name, used to match searches typed in English
+function AA.ItemNameEn(id)
+  local it = AA.db and AA.db.items and AA.db.items[id]
+  return (it and it.n) or ""
 end
 
 function AA.ItemTex(id)
@@ -121,13 +127,13 @@ AA.cdbtn = CreateFrame("Button", nil, AA.M, "UIPanelButtonTemplate")
 AA.cdbtn:SetWidth(90)
 AA.cdbtn:SetHeight(20)
 AA.cdbtn:SetPoint("TOPRIGHT", AA.M, "TOPRIGHT", -40, -10)
-AA.cdbtn:SetText("Cooldowns")
+AA.SetT(AA.cdbtn, "Cooldowns")
 AA.cdbtn:SetScript("OnClick", function() AA.ToggleWindow() end)
 
 -- search --------------------------------------------------------------
 local slabel = AA.M:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 slabel:SetPoint("TOPLEFT", AA.M, "TOPLEFT", 16, -40)
-slabel:SetText("Search items:")
+AA.SetT(slabel, "Search items:")
 
 AA.sbox = CreateFrame("EditBox", "AdeAltsSearch", AA.M)
 AA.sbox:SetWidth(280)
@@ -147,7 +153,7 @@ AA.sbox:SetBackdropColor(0.1, 0.1, 0.1, 1)
 
 local shint = AA.M:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 shint:SetPoint("LEFT", AA.sbox, "RIGHT", 10, 0)
-shint:SetText("name of an item in bags or bank of any alt")
+AA.SetT(shint, "name of an item in bags or bank of any alt")
 
 -- alt list ------------------------------------------------------------
 AA.L = CreateFrame("Frame", nil, AA.M)
@@ -167,13 +173,13 @@ AA.L:SetScript("OnMouseWheel", function() AA.ScrollWheel(lsf, AA.ROWH) end)
 local sortBtns = {}
 local sortLabel = AA.L:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 sortLabel:SetPoint("TOPLEFT", AA.L, "TOPLEFT", 10, -12)
-sortLabel:SetText("Sort by:")
+AA.SetT(sortLabel, "Sort by:")
 local function MakeSort(mode, label, x)
   local b = CreateFrame("Button", "AdeAltsSort" .. mode, AA.L, "UIPanelButtonTemplate")
   b:SetWidth(52)
   b:SetHeight(18)
   b:SetPoint("TOPLEFT", AA.L, "TOPLEFT", x, -8)
-  b:SetText(label)
+  AA.SetT(b, label)
   b.mode = mode
   b:SetScript("OnClick", function()
     AA.db.sort = this.mode
@@ -235,7 +241,7 @@ AA.UpdateAltList = function()
       r.name:SetText("|cff" .. AA.ClassHex(c.class) .. c.name .. "|r")
       local lv = "?"
       if c.level and c.level > 0 then lv = c.level end
-      r.info:SetText("Lv " .. lv .. " " .. AA.ClassName(c.class))
+      r.info:SetText(AA.TF("Lv %s %s", lv, AA.ClassName(c.class)))
       if k == AA.selKey then r.sel:Show() else r.sel:Hide() end
       r:Show()
     else

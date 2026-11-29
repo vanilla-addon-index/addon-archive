@@ -4,17 +4,46 @@
 Bagshui:AddComponent(function()
   local Inventory = Bagshui.prototypes.Inventory
 
-  --- Clear all stock change indicators.
-  function Inventory:ResetStockState()
-    for _, container in pairs(self.inventory) do
+  local function ClearStockIndicators(inventory)
+    for _, container in pairs(inventory) do
       for _, item in pairs(container) do
         item.bagshuiDate = 0
         item.bagshuiStockState = BS_ITEM_STOCK_STATE.NO_CHANGE
       end
     end
-    -- Update the window, cascade to docked inventory, and force cache update.
-    -- (Inventory:UpdateCache() is where hasChanges is updated).
-    self:ForceUpdateWindow(true, true)
+  end
+
+  local function ClearInventoryStockIndicators(inventory)
+    ClearStockIndicators(inventory.inventory)
+    inventory.hasChanges = false
+    inventory.highlightChanges = false
+    BsUtil.TableClear(inventory.shadowStockState)
+    BsUtil.TableClear(inventory.shadowBagshuiDate)
+    inventory.cacheUpdateNeeded = true
+    inventory.windowUpdateNeeded = true
+  end
+
+  --- Clear stock change indicators for the selected character.
+  function Inventory:ResetStockState()
+    ClearInventoryStockIndicators(self)
+
+    local dockedInventory = self.dockedInventory or self.dockedToInventory
+    local updateDockedInventory = false
+    if dockedInventory then
+      if dockedInventory.activeCharacterId == self.activeCharacterId then
+        ClearInventoryStockIndicators(dockedInventory)
+        updateDockedInventory = true
+      else
+        -- A closed Keyring can be pointed at the logged-in character while
+        -- Bags still displays an alt. Reset the alt's stored items in place.
+        local character = Bagshui.characters[self.activeCharacterId] or Bagshui.sharedCharacters[self.activeCharacterId]
+        local stored = character and character[dockedInventory.inventoryTypeSavedVars]
+        if stored and stored.inventory then
+          ClearStockIndicators(stored.inventory)
+        end
+      end
+    end
+    self:ForceUpdateWindow(updateDockedInventory, true)
   end
 
   --- Return `true` if an item is protected from sale by the current settings.
@@ -78,9 +107,10 @@ Bagshui:AddComponent(function()
   --- That process is handled by ProcessMoveQueue().
   ---@param skipSpecialtyMoves boolean? Only consolidate stacks (used after the specialty bag moves are done).
   function Inventory:Restack(skipSpecialtyMoves)
+    if Bagshui.activeMoveBatch or Bagshui.activeBagSwap then return end
     -- Ensure inventory cache is up to date.
     self.cacheUpdateNeeded = true
-    self:UpdateCache()
+    if self:UpdateCache() == false or self.cacheUpdateIncomplete then return end
 
     -- First move items into matching specialty bags (herbs into an herb bag, shards into a soul bag...),
     -- then come back here to consolidate stacks.
@@ -88,8 +118,8 @@ Bagshui:AddComponent(function()
       self:ClearMoveQueue()
       if self:FindSpecialtyBagMoves(true) > 0 then
         if not self.restack_afterSpecialtyMoves then
-          self.restack_afterSpecialtyMoves = function()
-            Bagshui:QueueClassCallback(self, self.Restack, 0.2, nil, true)
+          self.restack_afterSpecialtyMoves = function(success)
+            if success then Bagshui:QueueClassCallback(self, self.Restack, 0.2, nil, true) end
           end
         end
         self:MoveItems(self.restack_afterSpecialtyMoves)
@@ -207,8 +237,8 @@ Bagshui:AddComponent(function()
 
     -- Reusable function for restacking docked Inventory class.
     if self.dockedInventory and not self.restack_callback then
-      self.restack_callback = function()
-        self.dockedInventory:Restack()
+      self.restack_callback = function(success)
+        if success then self.dockedInventory:Restack() end
       end
     end
 
@@ -242,6 +272,7 @@ Bagshui:AddComponent(function()
   ---@param onProgress function? Will receive one number parameter indicating the current item in the list of moves that just completed.
   ---@param resortAfterEachMove boolean? Organize the inventory after every action.
   function Inventory:MoveItems(onComplete, onProgress, resortAfterEachMove)
+    if Bagshui.activeMoveBatch then return end
     -- Tracks the overall success of all operations in this session and is passed to `moveQueue_onComplete`.
     self.moveQueue_success = true
     -- Invoked when the move queue is empty and passed the success/failure status.
@@ -276,161 +307,257 @@ Bagshui:AddComponent(function()
     return true
   end
 
-  --- Copy the queued moves into the batch lists and start the first round.
-  function Inventory:StartMoveQueueBatched()
-    self.moveBatch_sources = self.moveBatch_sources or {}
-    self.moveBatch_targets = self.moveBatch_targets or {}
-    self.moveBatch_counts = self.moveBatch_counts or {}
-    self.moveBatch_usedSlots = self.moveBatch_usedSlots or {}
-    BsUtil.TableClear(self.moveBatch_sources)
-    BsUtil.TableClear(self.moveBatch_targets)
-    BsUtil.TableClear(self.moveBatch_counts)
+  local FamiliesOverlap
+  local MOVE_BATCH_TIMEOUT = 3
 
-    -- Amounts are only valid when they line up with the queue (FillBag() doesn't set any).
-    local haveCounts = table.getn(self.queuedMoveCounts) == table.getn(self.queuedMoveSources)
-    for i = 1, table.getn(self.queuedMoveSources) do
-      table.insert(self.moveBatch_sources, self.queuedMoveSources[i])
-      table.insert(self.moveBatch_targets, self.queuedMoveTargets[i])
-      table.insert(self.moveBatch_counts, haveCounts and self.queuedMoveCounts[i] or 0)
+  local function MoveItemKey(link)
+    if not link then return nil end
+    local _, _, key = string.find(link, "(item:[^|]+)")
+    return key
+  end
+
+  local function MoveBagAccessible(bag)
+    if type(bag) ~= "number" then return false end
+    if bag == -1 or bag > 4 then
+      local bank = Bagshui.components.Bank
+      return bank and bank.atBank
     end
-    self:ClearMoveQueue()
+    return true
+  end
 
-    self.moveBatch_retries = 0
+  local function MoveBagIdentity(bag)
+    if bag > 0 then
+      return _G.GetInventoryItemLink("player", _G.ContainerIDToInventoryID(bag))
+    end
+  end
+
+  local function ReadMoveSlot(bag, slot)
+    local link = MoveItemKey(_G.GetContainerItemLink(bag, slot))
+    local _, count, locked = _G.GetContainerItemInfo(bag, slot)
+    -- Negative counts are charges on one item, not a stack size.
+    count = link and math.max(1, count or 1) or 0
+    return link, count, locked and locked ~= 0
+  end
+
+  function Inventory:FinishMoveQueueBatched(success)
+    if not self.moveBatch_active then return end
+    self.moveBatch_active = false
+    self.moveBatch_waiting = false
+    if Bagshui.activeMoveBatch == self then Bagshui.activeMoveBatch = nil end
+    self.moveQueue_success = success
+    local callback = self.moveQueue_onComplete
+    self.moveQueue_onComplete = nil
+    self.moveQueue_onProgress = nil
+    BsUtil.TableClear(self.moveBatch_operations)
+    BsUtil.TableClear(self.moveBatch_slots)
+    self.cacheUpdateNeeded = true
+    self.forceCacheUpdate = true
+    self:QueueUpdate(0)
+    if not success then Bagshui:ShowAndLogErrorMessage(L.Error_MoveQueueStopped) end
+    if type(callback) == "function" then callback(success) end
+  end
+
+  --- Freeze coordinates and simulate the plan using live counts. Restack's
+  --- planner modifies cached counts, so those are not reliable preconditions.
+  function Inventory:StartMoveQueueBatched()
+    self.moveBatch_operations = self.moveBatch_operations or {}
+    self.moveBatch_slots = self.moveBatch_slots or {}
+    self.moveBatch_usedSlots = self.moveBatch_usedSlots or {}
+    BsUtil.TableClear(self.moveBatch_operations)
+    BsUtil.TableClear(self.moveBatch_slots)
+    self.moveBatch_active = true
+    Bagshui.activeMoveBatch = self
     self.moveBatch_waiting = false
     self.moveBatch_done = 0
+    self.moveBatch_abort = false
+    local slots = self.moveBatch_slots
+    local haveCounts = table.getn(self.queuedMoveCounts) == table.getn(self.queuedMoveSources)
+    local valid = true
+
+    local function snapshot(item)
+      if type(item) ~= "table" or type(item.bagNum) ~= "number" or type(item.slotNum) ~= "number" then
+        return nil
+      end
+      local bag, slot = item.bagNum, item.slotNum
+      if not MoveBagAccessible(bag) or slot < 1 or slot > (_G.GetContainerNumSlots(bag) or 0) then
+        return nil
+      end
+      local key = bag .. ":" .. slot
+      if not slots[key] then
+        local link, count = ReadMoveSlot(bag, slot)
+        slots[key] = { key = key, bag = bag, slot = slot, link = link, count = count,
+          bagIdentity = MoveBagIdentity(bag) }
+      end
+      return slots[key]
+    end
+
+    for i = 1, table.getn(self.queuedMoveSources) do
+      local sourceRef, targetRef = self.queuedMoveSources[i], self.queuedMoveTargets[i]
+      local source, target = snapshot(sourceRef), snapshot(targetRef)
+      if not source or not target or source == target or not source.link
+        or source.link ~= sourceRef.itemString or (target.link and target.link ~= source.link) then
+        valid = false
+        break
+      end
+      local count = haveCounts and self.queuedMoveCounts[i] or 0
+      if count <= 0 then count = source.count end
+      local _, _, _, _, _, _, maxStack = _G.GetItemInfo(source.link)
+      maxStack = tonumber(maxStack) or tonumber(sourceRef.maxStackCount)
+      if count < 1 or count > 255 or count > source.count
+        or (sourceRef.expectedMoveCount and source.count ~= sourceRef.expectedMoveCount)
+        or (target.count > 0 and (not maxStack or target.count + count > maxStack)) then
+        valid = false
+        break
+      end
+      -- Check known specialty restrictions; the server remains authoritative.
+      if _G.C_Item and type(_G.C_Item.GetItemFamily) == "function" then
+        local family = self:GetBagFamily(target.bag)
+        if family > 0 then
+          local itemFamily = _G.C_Item.GetItemFamily(source.link)
+          if not itemFamily or not FamiliesOverlap(itemFamily, family) or BsItemInfo:IsContainer(sourceRef) then
+            valid = false
+            break
+          end
+        end
+      end
+      local op = {
+        source = source, target = target, link = source.link, count = count,
+        sourceBefore = source.count, targetBefore = target.count,
+        targetLinkBefore = target.link, sourceAfter = source.count - count,
+        targetAfter = target.count + count, targetRef = targetRef,
+        stockState = sourceRef.bagshuiStockState, stockDate = sourceRef.bagshuiDate or 0,
+      }
+      table.insert(self.moveBatch_operations, op)
+      source.count = op.sourceAfter
+      if source.count == 0 then source.link = nil end
+      target.link, target.count = op.link, op.targetAfter
+    end
+    self:ClearMoveQueue()
+    if not valid then
+      self:FinishMoveQueueBatched(false)
+      return
+    end
     self:ProcessMoveQueueBatched()
   end
 
-  --- # 🛑 Do not call directly; use `Inventory:MoveItems()` 🛑.
-  --- Instant item mover using ClassicAPI's C_Container.MoveItem() (same approach as pfUI's bag sort).
-  --- Each round sends every move whose slots aren't already part of this round and aren't locked,
-  --- then waits for BAG_UPDATE_DELAYED (server confirmation) before the next round. A stack that
-  --- is split onto several targets, or a locked slot, simply waits for a later round.
+  --- Events are hints to inspect live state, not acknowledgements. Never resend
+  --- a sent operation: wait for both expected slot results, or stop on timeout.
   function Inventory:ProcessMoveQueueBatched()
+    if not self.moveBatch_active then return end
     self.moveBatch_waiting = false
-
-    local sources = self.moveBatch_sources
-    local targets = self.moveBatch_targets
-    local counts = self.moveBatch_counts
-
-    -- Are we done?
-    if table.getn(sources) <= 0 then
-      self:QueueUpdate(0.1)
-      if type(self.moveQueue_onComplete) == "function" then
-        self.moveQueue_onComplete(self.moveQueue_success)
+    local now = _G.GetTime()
+    local operations = self.moveBatch_operations
+    for _, slot in pairs(self.moveBatch_slots) do
+      if not MoveBagAccessible(slot.bag) or MoveBagIdentity(slot.bag) ~= slot.bagIdentity
+        or slot.slot > (_G.GetContainerNumSlots(slot.bag) or 0) then
+        self:FinishMoveQueueBatched(false)
+        return
       end
+    end
+
+    local pending = false
+    for _, op in ipairs(operations) do
+      if op.sent and not op.done then
+        local sourceLink, sourceCount, sourceLocked = ReadMoveSlot(op.source.bag, op.source.slot)
+        local targetLink, targetCount, targetLocked = ReadMoveSlot(op.target.bag, op.target.slot)
+        local expectedSource = op.sourceAfter > 0 and op.link or nil
+        if sourceLink == expectedSource and sourceCount == op.sourceAfter
+          and targetLink == op.link and targetCount == op.targetAfter
+          and not sourceLocked and not targetLocked then
+          op.done = true
+          self.moveBatch_done = self.moveBatch_done + 1
+          -- Update visual stock metadata only after the move is observed.
+          local target = op.targetRef
+          if op.stockState and op.stockState ~= BS_ITEM_STOCK_STATE.NO_CHANGE
+            and (op.stockState ~= BS_ITEM_STOCK_STATE.DOWN or not target.bagshuiStockState
+              or target.bagshuiStockState == BS_ITEM_STOCK_STATE.NO_CHANGE) then
+            target.bagshuiStockState = op.stockState
+          end
+          target.bagshuiDate = math.max(op.stockDate, target.bagshuiDate or 0)
+          if type(self.moveQueue_onProgress) == "function" then
+            self.moveQueue_onProgress(self.moveBatch_done)
+          end
+        elseif now >= op.deadline then
+          -- An in-flight operation may still settle later. Do not attempt an
+          -- automatic rollback from uncertain slot contents.
+          self:FinishMoveQueueBatched(false)
+          return
+        else
+          pending = true
+        end
+      end
+    end
+    if pending then
+      self.moveBatch_waiting = true
+      Bagshui:QueueClassCallback(self, self.ProcessMoveQueueBatched, 0.1)
+      return
+    end
+    if self.moveBatch_abort then
+      self:FinishMoveQueueBatched(false)
+      return
+    end
+    if self.moveBatch_done == table.getn(operations) then
+      self:FinishMoveQueueBatched(true)
       return
     end
 
-    -- Set resorting for this inventory and any supplemental storage.
     if self.moveQueue_resort then
       self.forceResort = true
       if type(self.bagSwappingSupplementalStorage) == "table" then
-        for _, inventoryClassName in ipairs(self.bagSwappingSupplementalStorage) do
-          if Bagshui.components[inventoryClassName] and Bagshui.components[inventoryClassName].online then
-            Bagshui.components[inventoryClassName].forceResort = true
-          end
+        for _, name in ipairs(self.bagSwappingSupplementalStorage) do
+          local inventory = Bagshui.components[name]
+          if inventory and inventory.online then inventory.forceResort = true end
         end
       end
     end
 
-    local usedSlots = self.moveBatch_usedSlots
-    BsUtil.TableClear(usedSlots)
-    local fired = 0
-    local i = 1
-
-    while i <= table.getn(sources) do
-      local source = sources[i]
-      local target = targets[i]
-      local sourceKey = source.bagNum .. ":" .. source.slotNum
-      local targetKey = target.bagNum .. ":" .. target.slotNum
-      local handled = false
-
-      if not usedSlots[sourceKey] and not usedSlots[targetKey] then
-        local _, sourceCount, sourceLocked = _G.GetContainerItemInfo(source.bagNum, source.slotNum)
-        local _, _, targetLocked = _G.GetContainerItemInfo(target.bagNum, target.slotNum)
-
-        if not sourceLocked and not targetLocked then
-          -- Is there anything in the source slot? Check the link, not the count: items with
-          -- charges (Wizard Oil, wands...) report their count as minus the number of charges.
-          local sourceHasItem = _G.GetContainerItemLink(source.bagNum, source.slotNum) ~= nil
-          if not sourceCount or sourceCount < 1 then
-            sourceCount = 1
+    local used = self.moveBatch_usedSlots
+    BsUtil.TableClear(used)
+    local sent = false
+    for _, op in ipairs(operations) do
+      if not op.done then
+        local source, target = op.source, op.target
+        local blocked = used[source.key] or used[target.key]
+        -- Reserve even blocked/locked operations so dependent moves cannot
+        -- overtake them. Independent pairs still run in the same batch.
+        used[source.key], used[target.key] = true, true
+        if not blocked then
+          local sourceLink, sourceCount, sourceLocked = ReadMoveSlot(source.bag, source.slot)
+          local targetLink, targetCount, targetLocked = ReadMoveSlot(target.bag, target.slot)
+          if sourceLink ~= op.link or sourceCount ~= op.sourceBefore
+            or targetLink ~= op.targetLinkBefore or targetCount ~= op.targetBefore then
+            self.moveBatch_abort = true
+            break
           end
-          if sourceHasItem then
-            -- Amount to move: the queued amount, but never more than is actually there.
-            local count = counts[i]
-            if not count or count <= 0 or count > sourceCount then
-              count = sourceCount
+          if sourceLocked or targetLocked then
+            op.lockDeadline = op.lockDeadline or (now + MOVE_BATCH_TIMEOUT)
+            if now >= op.lockDeadline then
+              self.moveBatch_abort = true
+              break
             end
-
-            -- Try to make stock states and dates make sense (same rules as ProcessMoveQueue()).
-            local oldSourceStockState = source.bagshuiStockState
-            local oldTargetStockState = target.bagshuiStockState
-            if
-              oldSourceStockState
-              and oldSourceStockState ~= BS_ITEM_STOCK_STATE.NO_CHANGE
-              and (
-                oldSourceStockState ~= BS_ITEM_STOCK_STATE.DOWN
-                or not oldTargetStockState
-                or oldTargetStockState == BS_ITEM_STOCK_STATE.NO_CHANGE
-              )
-            then
-              target.bagshuiStockState = oldSourceStockState
+          else
+            local ok, accepted = pcall(_G.C_Container.MoveItem, source.bag, source.slot, target.bag, target.slot, op.count)
+            if not ok or not accepted then
+              self.moveBatch_abort = true
+              break
             end
-            target.bagshuiDate = math.max(source.bagshuiDate or 0, target.bagshuiDate or 0)
-
-            _G.C_Container.MoveItem(source.bagNum, source.slotNum, target.bagNum, target.slotNum, count)
-            fired = fired + 1
+            op.sent = true
+            op.deadline = now + MOVE_BATCH_TIMEOUT
+            sent = true
           end
-          -- Done with this move (an empty source means there's nothing left to move).
-          usedSlots[sourceKey] = true
-          usedSlots[targetKey] = true
-          handled = true
         end
-      end
-
-      if handled then
-        table.remove(sources, i)
-        table.remove(targets, i)
-        table.remove(counts, i)
-        self.moveBatch_done = self.moveBatch_done + 1
-        if type(self.moveQueue_onProgress) == "function" then
-          self.moveQueue_onProgress(self.moveBatch_done)
-        end
-      else
-        i = i + 1
       end
     end
-
-    if fired > 0 then
-      self.moveBatch_retries = 0
-      -- Wait for the server to confirm (BAG_UPDATE_DELAYED, see Inventory:OnEvent()),
-      -- with a fallback in case that event never arrives.
-      self.moveBatch_waiting = true
-      Bagshui:QueueClassCallback(self, self.ProcessMoveQueueBatched, 1.0)
+    -- If an earlier operation was sent before a later send failed, observe it
+    -- before invoking callbacks. No new moves are sent after abort is requested.
+    if self.moveBatch_abort and not sent then
+      self:FinishMoveQueueBatched(false)
       return
     end
-
-    if table.getn(sources) <= 0 then
-      -- Everything left was already empty; finish up.
-      Bagshui:QueueClassCallback(self, self.ProcessMoveQueueBatched, 0.05)
-      return
-    end
-
-    -- Nothing could be moved this round (slots still locked). Retry a few times, then give up.
-    self.moveBatch_retries = self.moveBatch_retries + 1
-    if self.moveBatch_retries > 5 then
-      for j = 1, table.getn(sources) do
-        Bagshui:ShowAndLogErrorMessage(string.format(L.Error_RestackFailed, sources[j].name or "?"))
-      end
-      self.moveQueue_success = false
-      BsUtil.TableClear(sources)
-      BsUtil.TableClear(targets)
-      BsUtil.TableClear(counts)
-    end
-    Bagshui:QueueClassCallback(self, self.ProcessMoveQueueBatched, 0.5)
+    self.moveBatch_waiting = true
+    Bagshui:QueueClassCallback(self, self.ProcessMoveQueueBatched, 0.1)
   end
+
 
   --- # 🛑 Do not call directly; use `Inventory:MoveItems()` 🛑.
   --- Recursive item mover with delayed retry on fail.
@@ -638,30 +765,179 @@ Bagshui:AddComponent(function()
   -- to know where it gets moved to so we can actually equip it.
   local swapBag_sourceItemTracker = {}
 
+  local function NativeBagIsLocked(bag)
+    local locked = _G.IsInventoryItemLocked(_G.ContainerIDToInventoryID(bag))
+    return locked and locked ~= 0
+  end
+
+  function Inventory:FinishNativeBagSwap(job, success, message)
+    if self.nativeBagSwap ~= job then return end
+    self.nativeBagSwap = nil
+    self:StopBagSwap(job.bag, not success and (message or L.Error_NativeBagSwapStopped) or nil)
+    -- Native swaps change both containers at once; invalidate all current
+    -- inventories rather than relying on a particular server event ordering.
+    for _, name in ipairs({ "Bags", "Bank" }) do
+      local inventory = Bagshui.components[name]
+      if inventory then
+        inventory.cacheScanAll = true
+        inventory.forceCacheUpdate = true
+        inventory.forceFullCacheUpdate = true
+        inventory.forceResort = true
+        inventory:QueueUpdate(0)
+      end
+    end
+  end
+
+  function Inventory:ProcessNativeBagSwap()
+    local job = self.nativeBagSwap
+    if not job or Bagshui.activeBagSwap ~= self then return end
+    local source = job.source
+    if not MoveBagAccessible(job.bag) or not MoveBagAccessible(source.bagNum)
+      or MoveBagIdentity(source.bagNum) ~= job.sourceBag then
+      self:FinishNativeBagSwap(job, false)
+      return
+    end
+    local now = _G.GetTime()
+    local equipped = MoveItemKey(MoveBagIdentity(job.bag))
+    local key, count, locked = ReadMoveSlot(source.bagNum, source.slotNum)
+    if job.stage == "confirm" then
+      if equipped == job.newBag and key == job.oldBag and count == 1 and not locked
+        and not NativeBagIsLocked(job.bag) then
+        self:FinishNativeBagSwap(job, true)
+        return
+      end
+    elseif job.stage == "prepare" then
+      if equipped ~= job.oldBag or key ~= job.newBag or count ~= 1 then
+        self:FinishNativeBagSwap(job, false)
+        return
+      end
+      local busy = locked or NativeBagIsLocked(job.bag)
+      for slot = 1, (_G.GetContainerNumSlots(job.bag) or 0) do
+        local _, _, itemLocked = ReadMoveSlot(job.bag, slot)
+        busy = busy or itemLocked
+      end
+      if not busy then
+        if source.bagNum == job.bag then
+          -- Only relocate the replacement, never evacuate the bag's contents.
+          local target
+          local lastBag = (_G.NUM_BAG_SLOTS or 4) + (_G.NUM_BANKBAGSLOTS or 6)
+          for index = 0, lastBag + 1 do
+            local bag = index <= lastBag and index or -1
+            if bag ~= job.bag and MoveBagAccessible(bag) and self:GetBagFamily(bag) == 0 then
+              for slot = 1, (_G.GetContainerNumSlots(bag) or 0) do
+                local link, _, slotLocked = ReadMoveSlot(bag, slot)
+                if not link and not slotLocked then target = {bagNum=bag,slotNum=slot}; break end
+              end
+            end
+            if target then break end
+          end
+          if not target or not _G.C_Container or type(_G.C_Container.MoveItem) ~= "function" then
+            self:FinishNativeBagSwap(job, false, L.Error_NativeBagSwapSpace)
+            return
+          end
+          job.stage = "relocate"
+          local targetBagIdentity = MoveBagIdentity(target.bagNum)
+          self:ClearMoveQueue()
+          self:QueueMove(source, target, 1)
+          self:MoveItems(function(success)
+            if self.nativeBagSwap ~= job then return end
+            if not success then self:FinishNativeBagSwap(job, false); return end
+            source.bagNum, source.slotNum = target.bagNum, target.slotNum
+            job.sourceBag = targetBagIdentity
+            job.stage, job.deadline = "prepare", _G.GetTime() + 3
+            self:ProcessNativeBagSwap()
+          end)
+          return
+        end
+        job.stage, job.deadline = "equip", now + 305 -- Allow a binding confirmation dialog.
+        self:EquipBag(source, job.bag, function(success)
+          if self.nativeBagSwap ~= job then return end
+          if success ~= true then self:FinishNativeBagSwap(job, false); return end
+          job.stage, job.deadline = "confirm", _G.GetTime() + 3
+          Bagshui:QueueClassCallback(self, self.ProcessNativeBagSwap, 0.1)
+        end)
+        if self.nativeBagSwap ~= job then return end
+      end
+    end
+    if now >= job.deadline then self:FinishNativeBagSwap(job, false); return end
+    Bagshui:QueueClassCallback(self, self.ProcessNativeBagSwap, 0.1)
+  end
+
+  function Inventory:StartNativeBagSwap(item, bagNum)
+    local oldBag = MoveItemKey(MoveBagIdentity(bagNum))
+    if not oldBag or not item.itemString then return end
+    if oldBag == item.itemString then
+      Bagshui:ShowErrorMessage(L.Error_NativeBagSwapIdentical)
+      return -- Slot links cannot distinguish success from rejection for identical bags.
+    end
+    -- Frozen coordinates survive mutable inventory-cache refreshes.
+    local source = {bagNum=item.bagNum,slotNum=item.slotNum,itemString=item.itemString,
+      type=item.type,name=item.name,maxStackCount=1,expectedMoveCount=1}
+    local job = {source=source,bag=bagNum,oldBag=oldBag,newBag=item.itemString,
+      sourceBag=MoveBagIdentity(item.bagNum),stage="prepare",deadline=_G.GetTime()+3}
+    self.nativeBagSwap = job
+    Bagshui.activeBagSwap = self
+    _G.ClearCursor() -- Return the dragged replacement before using frozen coordinates.
+    self:ProcessNativeBagSwap()
+  end
+
+  --- Stop a swap without moving unverified temporary-slot contents elsewhere.
+  function Inventory:StopBagSwap(bagNum, message)
+    Bagshui.activeBagSwap = nil
+    self.swapBag_itemString = nil
+    self.swapBag_oldItemString = nil
+    self.swapBag_emptyWaits = 0
+    self.swapBag_equipWaits = 0
+    BsUtil.TableClear(self.tempMoveTargets)
+    self:UpdateSwapBagProgress(bagNum, true)
+    self.forceCacheUpdate = true
+    self.cacheUpdateNeeded = true
+    self:QueueUpdate(0)
+    if message then Bagshui:ShowErrorMessage(message) end
+  end
+
   --- Vanilla doesn't allow non-empty bags to be swapped, and manually emptying and
   --- refilling is a pain. Let's make that better.
   --- ### Note about profession bags and swapping.
-  --- There doesn't seem to be a way to ask whether an item can go in a container
-  --- other than calling `PutItemInBag()` and seeing whether it errors. For this
-  --- reason, profession bags are being excluded as valid temporary storage during
-  --- bag swapping. (Profession bags themselves can still be swapped.)
+  --- With ClassicAPI item-family support, compatible specialty slots can be
+  --- used as temporary storage. Otherwise, only general storage is used.
   ---@param sourceItem table New bag (entry from inventory cache).
   ---@param bagNum number Bag slot to swap.
   ---@param phase number? Used internally by the swapping process to trigger each phase (empty / swap / fill).
   function Inventory:SwapBag(sourceItem, bagNum, phase, force)
-    if type(sourceItem) ~= "table" or sourceItem.emptySlot == 1 or not BsItemInfo:IsContainer(sourceItem) then
+    if (phase or 1) == 1 then
+      if Bagshui.activeMoveBatch or Bagshui.activeBagSwap or self.cacheUpdateIncomplete then return end
+    elseif Bagshui.activeBagSwap ~= self then
+      return -- Stale phase callback after cancellation/completion.
+    end
+    if not MoveBagAccessible(bagNum)
+      or (type(sourceItem) == "table" and not MoveBagAccessible(sourceItem.bagNum)) then
+      if phase then self:StopBagSwap(bagNum, L.Error_BagSwap_Stopped) end
+      return
+    end
+    if phase ~= 3 and (type(sourceItem) ~= "table" or sourceItem.emptySlot == 1 or not BsItemInfo:IsContainer(sourceItem)) then
       -- If this is the initial call and the item isn't a bag, error out.
-      -- After that, jump straight to refilling the original bag.
+      -- After startup, stop rather than refill from unverified temporary slots.
       if (phase or 1) == 1 then
         Bagshui:ShowErrorMessage(_G.BAG_NOT_EQUIPPABLE, nil, nil, nil, nil, nil, nil, false, true)
         return
       else
-        phase = 3
+        self:StopBagSwap(bagNum, L.Error_BagSwap_Stopped)
+        return
       end
     end
 
     if (phase or 1) == 1 then
+      if self.settings and self.settings.serverNativeBagSwap then
+        self:StartNativeBagSwap(sourceItem, bagNum)
+        return
+      end
       -- PHASE 1: Empty the old bag.
+
+      Bagshui.activeBagSwap = self
+      self.swapBag_itemString = sourceItem.itemString
+      self.swapBag_oldItemString = MoveItemKey(MoveBagIdentity(bagNum))
+      self.swapBag_equipWaits = 0
 
       -- Total steps is:
       --   Number of items in the bag being emptied
@@ -684,9 +960,7 @@ Bagshui:AddComponent(function()
         function(success)
           if success == false or type(success) == "string" then
             Bagshui:ShowErrorMessage(type(success) == "string" and success or L.Error_BagSwap_EmptyOldFailed)
-            self:UpdateSwapBagProgress(bagNum)
-            -- Try to put things back.
-            self:SwapBag(sourceItem, bagNum, 3)
+            self:StopBagSwap(bagNum, L.Error_BagSwap_Stopped)
             return
           end
 
@@ -700,15 +974,28 @@ Bagshui:AddComponent(function()
       )
     elseif phase == 2 then
       -- PHASE 2: Equip the new bag.
+      if MoveItemKey(MoveBagIdentity(bagNum)) ~= self.swapBag_oldItemString then
+        self:StopBagSwap(bagNum, L.Error_BagSwap_Stopped)
+        return
+      end
 
       -- The old bag has to be empty on the server before the new one can go in. Instant moves
       -- (especially out of the bank) can take a moment to be confirmed, so wait up to ~3 seconds.
-      if not self:ContainerIsEmpty(bagNum) and (self.swapBag_emptyWaits or 0) < 12 then
-        self.swapBag_emptyWaits = (self.swapBag_emptyWaits or 0) + 1
-        Bagshui:QueueClassCallback(self, self.SwapBag, 0.25, nil, sourceItem, bagNum, 2)
+      if not self:ContainerIsEmpty(bagNum) then
+        if (self.swapBag_emptyWaits or 0) < 12 then
+          self.swapBag_emptyWaits = (self.swapBag_emptyWaits or 0) + 1
+          Bagshui:QueueClassCallback(self, self.SwapBag, 0.25, nil, sourceItem, bagNum, 2)
+        else
+          self:StopBagSwap(bagNum, L.Error_BagSwap_Stopped)
+        end
         return
       end
       self.swapBag_emptyWaits = 0
+
+      if MoveItemKey(_G.GetContainerItemLink(sourceItem.bagNum, sourceItem.slotNum)) ~= self.swapBag_itemString then
+        self:StopBagSwap(bagNum, L.Error_BagSwap_Stopped)
+        return
+      end
 
       self:EquipBag(
         sourceItem,
@@ -717,14 +1004,36 @@ Bagshui:AddComponent(function()
         function(success)
           if success == false or type(success) == "string" then
             Bagshui:ShowErrorMessage(type(success) == "string" and success or L.Error_BagSwap_EquipNewFailed)
+            self:StopBagSwap(bagNum, L.Error_BagSwap_Stopped)
+            return
           end
           self:UpdateSwapBagProgress(bagNum)
-          -- Always put things back even if the equip attempt failed.
+          -- Refill only after a successful equip attempt.
           self:SwapBag(sourceItem, bagNum, 3)
         end
       )
     elseif phase == 3 then
       -- PHASE 3: Fill the new bag.
+
+      if MoveItemKey(MoveBagIdentity(bagNum)) ~= self.swapBag_itemString then
+        if (self.swapBag_equipWaits or 0) < 30 then
+          self.swapBag_equipWaits = (self.swapBag_equipWaits or 0) + 1
+          Bagshui:QueueClassCallback(self, self.SwapBag, 0.1, nil, sourceItem, bagNum, 3)
+        else
+          self:StopBagSwap(bagNum, L.Error_BagSwap_Stopped)
+        end
+        return
+      end
+
+      -- If the new bag was among the evacuated items, equipping it placed the
+      -- old bag in its temporary slot. That is the one expected identity change.
+      for _, item in ipairs(self.tempMoveTargets) do
+        if item.bagNum == sourceItem.bagNum and item.slotNum == sourceItem.slotNum
+          and item.itemString == self.swapBag_itemString then
+          item.itemString = self.swapBag_oldItemString
+          item.expectedMoveCount = 1
+        end
+      end
 
       Bagshui:QueueClassCallback(
         self,
@@ -734,9 +1043,8 @@ Bagshui:AddComponent(function()
         bagNum,
         self.tempMoveTargets,
         -- Completion callback.
-        function()
-          BsUtil.TableClear(self.tempMoveTargets)
-          self:UpdateSwapBagProgress(bagNum, true)
+        function(success)
+          self:StopBagSwap(bagNum, not success and L.Error_BagSwap_Stopped or nil)
           self.forceResort = true
           -- Need to use QueueUpdate() here to ensure forceResort is consumed properly
           -- with the other window changes that are going to be happening at the same time.
@@ -798,7 +1106,7 @@ Bagshui:AddComponent(function()
   ---@param a number
   ---@param b number
   ---@return boolean
-  local function FamiliesOverlap(a, b)
+  FamiliesOverlap = function(a, b)
     local bitValue = 1
     while bitValue <= a and bitValue <= b do
       if math.mod(math.floor(a / bitValue), 2) == 1 and math.mod(math.floor(b / bitValue), 2) == 1 then
@@ -975,7 +1283,9 @@ Bagshui:AddComponent(function()
   ---@param onComplete function? Completion callback (will be called from `Inventory:MoveItems()`).
   ---@param onProgress function? Per-move callback (will be called from `Inventory:MoveItems()`).
   function Inventory:EmptyBag(bagNum, itemsToTrack, onComplete, onProgress)
+    if Bagshui.activeMoveBatch then return end
     if not self.containers[bagNum] then
+      if type(onComplete) == "function" then onComplete(false) end
       return
     end
 
@@ -1042,8 +1352,19 @@ Bagshui:AddComponent(function()
 
     -- Are we good to go?
     if readyToEmpty then
-      -- Make items available for refilling.
-      BsUtil.TableCopyFlat(self.queuedMoveTargets, self.tempMoveTargets)
+      -- Freeze refill expectations before cached slot records can be rewritten
+      -- by bag events. Do not later move an unrelated item from a reused slot.
+      BsUtil.TableClear(self.tempMoveTargets)
+      for i, target in ipairs(self.queuedMoveTargets) do
+        local source = self.queuedMoveSources[i]
+        local _, count = ReadMoveSlot(source.bagNum, source.slotNum)
+        table.insert(self.tempMoveTargets, {
+          bagNum = target.bagNum, slotNum = target.slotNum,
+          itemString = source.itemString, expectedMoveCount = count,
+          name = source.name, type = source.type, maxStackCount = source.maxStackCount,
+          bagshuiDate = source.bagshuiDate, bagshuiStockState = source.bagshuiStockState,
+        })
+      end
 
       -- Move! Those! Items!
       self:MoveItems(onComplete, onProgress, true)
@@ -1071,8 +1392,28 @@ Bagshui:AddComponent(function()
   ---@param onComplete function? Completion callback (will be called from `Inventory:MoveItems()`).
   ---@param onProgress function? Per-move callback (will be called from `Inventory:MoveItems()`).
   function Inventory:FillBag(bagNum, items, onComplete, onProgress)
-    if not self.inventory[bagNum] then
+    if Bagshui.activeMoveBatch then return end
+    if not MoveBagAccessible(bagNum) then
+      if type(onComplete) == "function" then onComplete(false) end
       return
+    end
+    if Bagshui.activeBagSwap == self and MoveItemKey(MoveBagIdentity(bagNum)) ~= self.swapBag_itemString then
+      if type(onComplete) == "function" then onComplete(false) end
+      return
+    end
+    if not self.inventory[bagNum] then
+      if type(onComplete) == "function" then onComplete(false) end
+      return
+    end
+
+    -- Validate even entries a smaller or specialty bag will leave behind.
+    for _, source in ipairs(items) do
+      local link, count = ReadMoveSlot(source.bagNum, source.slotNum)
+      if not MoveBagAccessible(source.bagNum) or link ~= source.itemString
+        or (source.expectedMoveCount and count ~= source.expectedMoveCount) then
+        if type(onComplete) == "function" then onComplete(false) end
+        return
+      end
     end
 
     BsUtil.TableCopyFlat(items, self.queuedMoveSources)

@@ -3,7 +3,7 @@ local AA = AdeAlts
 
 local SPELLSRC = { A = "Learned automatically", Q = "Quest", T = "Trainer", W = "World object" }
 local RECSRC = {
-  C = "Chest", E = "Crafted by an engineer", D = "Drop", F = "Fishing",
+  C = "Treasure chest", E = "Crafted by an engineer", D = "Drop", F = "Fishing",
   G = "Gift", P = "Pickpocketing", Q = "Quest", V = "Vendor",
 }
 
@@ -37,7 +37,7 @@ function AA.CraftSource(cr)
   local function add(txt)
     if txt and not seen[txt] then
       seen[txt] = true
-      table.insert(out, txt)
+      table.insert(out, AA.T(txt))
     end
   end
   for ch in string.gfind(cr[4] or "", ".") do add(SPELLSRC[ch]) end
@@ -46,13 +46,13 @@ function AA.CraftSource(cr)
       for ch in string.gfind(rc[3] or "", ".") do add(RECSRC[ch]) end
     end
   end
-  if table.getn(out) == 0 then return "Unknown" end
+  if table.getn(out) == 0 then return AA.T("Unknown") end
   return table.concat(out, ", ")
 end
 
 -- known / missing list of one profession of one character
 -- mode: "known" | "missing"   sort: "level" | "name"
-function AA.RecipeList(c, prof, mode, sort)
+function AA.RecipeList(c, prof, mode, sort, raw)
   local idx = AA.RIndex()
   local pr = c and c.prof and c.prof[prof]
   local rec = (pr and pr.rec) or {}
@@ -76,13 +76,15 @@ function AA.RecipeList(c, prof, mode, sort)
     end
   end
   local function lv(e) if e.skill == 0 then return 9999 end return e.skill end
+  -- sort by the name that is shown (Russian names in Russian mode)
+  for _, e in ipairs(out) do e.dn = raw and e.name or AA.RecName(e) end
   if sort == "name" then
-    table.sort(out, function(a, b) return a.name < b.name end)
+    table.sort(out, function(a, b) return a.dn < b.dn end)
   else
     table.sort(out, function(a, b)
       local la, lb = lv(a), lv(b)
       if la ~= lb then return la < lb end
-      return a.name < b.name
+      return a.dn < b.dn
     end)
   end
   return out
@@ -94,7 +96,7 @@ function AA.RecipeCounts(c, prof)
   local pr = c and c.prof and c.prof[prof]
   if not pr or not pr.rec then return nil end
   if not AA.RDATA[prof] then return table.getn(pr.rec), nil end
-  local miss = table.getn(AA.RecipeList(c, prof, "missing", "name"))
+  local miss = table.getn(AA.RecipeList(c, prof, "missing", "name", true))
   return table.getn(pr.rec), miss
 end
 
@@ -125,29 +127,29 @@ function AA.RecipeTip(row)
   end
   if not shown then
     GameTooltip:ClearLines()
-    GameTooltip:AddLine(e.name, 1, 1, 1)
+    GameTooltip:AddLine(AA.RecName(e), 1, 1, 1)
   end
   GameTooltip:AddLine(" ")
   local pr = c and c.prof and c.prof[e.prof]
   local rank = pr and pr.r or 0
   if e.skill > 0 then
     if e.skill > rank then
-      GameTooltip:AddLine("Requires " .. e.prof .. " (" .. e.skill .. ")  - skill " .. rank, 1, 0.3, 0.3)
+      GameTooltip:AddLine(AA.TF("Requires %s (%d)  - skill %d", AA.PN(e.prof), e.skill, rank), 1, 0.3, 0.3)
     else
-      GameTooltip:AddLine("Requires " .. e.prof .. " (" .. e.skill .. ")", 0.4, 1, 0.4)
+      GameTooltip:AddLine(AA.TF("Requires %s (%d)", AA.PN(e.prof), e.skill), 0.4, 1, 0.4)
     end
   end
   if cr and cr[6] and cr[6] > 0 then
-    GameTooltip:AddLine("Requires character level " .. cr[6], 1, 1, 1)
+    GameTooltip:AddLine(AA.TF("Requires character level %d", cr[6]), 1, 1, 1)
   end
   if cr then
-    GameTooltip:AddLine("Source: " .. AA.CraftSource(cr), 1, 0.82, 0)
+    GameTooltip:AddLine(AA.TF("Source: %s", AA.CraftSource(cr)), 1, 0.82, 0)
     if cr[7] then
       for _, rc in ipairs(cr[7]) do
         local nm, link
         local ok, a, b = pcall(GetItemInfo, rc[1])
         if ok then nm, link = a, b end
-        GameTooltip:AddLine("  " .. (link or nm or ("recipe item #" .. rc[1])), 1, 1, 1)
+        GameTooltip:AddLine("  " .. (link or nm or AA.TF("recipe item #%d", rc[1])), 1, 1, 1)
       end
     end
   end
@@ -164,11 +166,11 @@ function AA.RecipeTip(row)
       lines = lines + 1
       local col = "|cff" .. AA.ClassHex(ch.class)
       if has then
-        GameTooltip:AddLine(col .. ch.name .. "|r  |cff40ff40knows it|r")
+        GameTooltip:AddLine(AA.TF("%s  |cff40ff40knows it|r", col .. ch.name .. "|r"))
       elseif e.skill > (p2.r or 0) then
-        GameTooltip:AddLine(col .. ch.name .. "|r  |cffff6060needs " .. e.skill .. "  (has " .. (p2.r or 0) .. ")|r")
+        GameTooltip:AddLine(AA.TF("%s  |cffff6060needs %d  (has %d)|r", col .. ch.name .. "|r", e.skill, p2.r or 0))
       else
-        GameTooltip:AddLine(col .. ch.name .. "|r  |cffffd100can learn now|r")
+        GameTooltip:AddLine(AA.TF("%s  |cffffd100can learn now|r", col .. ch.name .. "|r"))
       end
     end
   end

@@ -96,7 +96,7 @@ function AA.ScanTradeSkills()
   end
 
   local pn, pr, pm = GetTradeSkillLine()
-  StoreRecipes(pn, recs, pr, pm)
+  StoreRecipes(AA.CanonProf(pn), recs, pr, pm)
 
   -- restore collapsed state
   for i = GetNumTradeSkills(), 1, -1 do
@@ -121,6 +121,7 @@ function AA.ScanCrafts()
   local pn, pr, pm
   if GetCraftDisplaySkillLine then pn, pr, pm = GetCraftDisplaySkillLine() end
   if not pn or pn == "" then return end   -- e.g. hunter pet training
+  pn = AA.CanonProf(pn)
   scanningCraft = true
   if ExpandCraftSkillLine then
     for i = n, 1, -1 do
@@ -376,7 +377,7 @@ local function ScanSkills()
   local section
   for i = 1, n do
     local name, header, _, rank, _, _, maxRank = GetSkillLineInfo(i)
-    if header then section = name end
+    if header then section = name else name = AA.CanonProf(name) end
     if not header and name and PROFN[name] and not AA.BadProf(name, maxRank)
        and not (name == "Survival" and section == "Class Skills") then
       seen[name] = true
@@ -490,20 +491,20 @@ function AA.Entries(onlyCd)
     if table.getn(keys) > 0 or not onlyCd then
       table.insert(out, { l = "|cff" .. AA.ClassHex(c.class) .. c.name .. "|r |cff808080" .. c.realm .. "|r", r = "" })
       if table.getn(keys) == 0 then
-        table.insert(out, { l = "   |cff808080(no cooldowns recorded)|r", r = "" })
+        table.insert(out, { l = "   |cff808080" .. AA.T("(no cooldowns recorded)") .. "|r", r = "" })
       end
       for _, key in ipairs(keys) do
         local exp = c.cds[key]
         local rem = exp - nowt
         local r
         if exp <= 0 or rem <= 0 then
-          r = "|cff40ff40Ready|r"
+          r = "|cff40ff40" .. AA.T("Ready") .. "|r"
         elseif rem >= AA.DAY then
           r = "|cffff6060" .. AA.FormatTime(rem) .. "|r"
         else
           r = "|cffffd100" .. AA.FormatTime(rem) .. "|r"
         end
-        table.insert(out, { l = "   " .. key, r = r })
+        table.insert(out, { l = "   " .. AA.CDName(key), r = r })
       end
     end
   end

@@ -1,7 +1,7 @@
 -- Bagshui Inventory Class Prototype
 -- Exposes: Bagshui.prototypes.Inventory
 -- Raises:
--- - BAGSHUI_INVENTORY_CACHE_UPDATE
+-- - BAGSHUI_INVENTORY_CACHE_UPDATE (arg1 = "LOCK_ONLY" for cosmetic-only changes)
 -- - BAGSHUI_INVENTORY_EDIT_MODE_UPDATE
 -- All inventory types (Bags, Bank, etc.) are instances of this class.
 
@@ -249,6 +249,7 @@ Bagshui:AddComponent(function()
         -- Lets bag changes redraw as soon as the batch is done instead of after the 0.07s debounce.
         BAG_UPDATE_DELAYED = (_G.C_Container ~= nil),
         BAG_UPDATE_COOLDOWN = true,
+        GET_ITEM_INFO_RECEIVED = (_G.C_Item ~= nil),
         ITEM_LOCKED = true, -- Doesn't seem to actually ever fire but let's register for it anyway.
         ITEM_LOCK_CHANGED = true, -- Required for multiple reasons, including preventing items from staying gray if you attempt to place them in an incompatible container (ex. non-ammo in ammo bags).
         MERCHANT_CLOSED = true, -- Clear pending sale item when leaving the merchant.
@@ -396,6 +397,7 @@ Bagshui:AddComponent(function()
       updating = false,
       forceCacheUpdate = false,
       forceResort = false,
+      applyResortOnOpen = false, -- Commit sorted positions without invalidating every category.
 
       -- Dirty flags for pipeline short-circuiting -- allow Update() to skip stages when nothing changed.
       cacheChanged = false,
@@ -657,6 +659,13 @@ Bagshui:AddComponent(function()
   ---@param arg1 any? Argument 1 from the event.
   ---@param arg2 any? Argument 2 from the event.
   function Inventory:OnEvent(event, arg1, arg2)
+    if event == "GET_ITEM_INFO_RECEIVED" then
+      local itemId = tonumber(arg1)
+      if itemId and self.pendingItemInfo and self.pendingItemInfo[itemId] and arg2 and arg2 ~= 0 then
+        self:RetryPendingItemInfo()
+      end
+      return
+    end
     -- self:PrintDebug("OnEvent(): " ..  event .. " // " .. tostring(arg1) .. " // " .. tostring(arg2))
 
     -- BAG_UPDATE_DELAYED: the batch of bag changes is complete, so redraw on the next frame.
@@ -665,7 +674,7 @@ Bagshui:AddComponent(function()
     -- Handled before `self.lastEvent` is set so the ITEM_LOCK_CHANGED check in UpdateCache()
     -- still sees the event that actually caused the update.
     if event == "BAG_UPDATE_DELAYED" then
-      -- A batch of instant moves (see ProcessMoveQueueBatched()) has been confirmed by the server.
+      -- Bag activity is a hint to verify pending moves, not a transaction acknowledgement.
       if self.moveBatch_waiting then
         self.moveBatch_waiting = false
         Bagshui:QueueClassCallback(self, self.ProcessMoveQueueBatched, 0.05)
@@ -717,6 +726,15 @@ Bagshui:AddComponent(function()
     -- BAG_UPDATE: Don't do anything if arg1 is for a bag not handled by this class.
     if event == "BAG_UPDATE" and not self.myContainerIds[arg1] then
       return
+    end
+
+    -- Preserve every bag in a coalesced batch, not just lastEvent's payload.
+    -- Non-bag invalidations conservatively keep the next scan inventory-wide.
+    if event == "BAG_UPDATE" then
+      self.dirtyCacheBags = self.dirtyCacheBags or {}
+      self.dirtyCacheBags[arg1] = true
+    elseif event ~= "BAG_UPDATE_COOLDOWN" then
+      self.cacheScanAll = true
     end
 
     -- BAG_UPDATE with BAG_UPDATE_DELAYED available (ClassicAPI): note the change and let
@@ -937,8 +955,6 @@ Bagshui:AddComponent(function()
   --- Also updates the class `activeCharacterId` property.
   ---@param characterId any
   function Inventory:SetCharacter(characterId)
-    -- A different character's inventory: re-check every item's category.
-    self.fullCategorizeNeeded = true
     local characterData = Bagshui.characters[characterId]
     if not characterData and Bagshui.sharedCharacters[characterId] then
       -- Character from another account: bring in its full inventory from the shared file first.
@@ -962,6 +978,10 @@ Bagshui:AddComponent(function()
     if characterId == self.activeCharacterId then
       return
     end
+
+    -- Only an actual character switch invalidates categories. OnHide also calls
+    -- SetCharacter for the current character, which must preserve the warm cache.
+    self.fullCategorizeNeeded = true
 
     -- Used for online checks.
     self.activeCharacterId = characterId

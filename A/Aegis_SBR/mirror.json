@@ -9,7 +9,7 @@
     "url": "https://github.com/Torchlite-bit/Aegis_SBR",
     "api": "https://api.github.com/repos/Torchlite-bit/Aegis_SBR"
   },
-  "commit": "ff6a4c478c274b3e63f863d6cb41646dae963773",
+  "commit": "c90d2a83c074929554dd41b98781f8f9d5ec824a",
   "sourceFiles": {
     ".github/discord_changelog.py": {
       "sha256": "6988838f1f6b5c03d55dca5cb1711973a89f22b420bad2dad4dd90b95be43192",
@@ -60,16 +60,16 @@
       "bytes": 88776
     },
     "Aegis_SBR.lua": {
-      "sha256": "312ae94497f0ce0a30be9c1a1fabb6ec8c6c2d68012b97ccee47d362f703635c",
-      "bytes": 197430
+      "sha256": "0ad95e1c1fb61c60158f3581df155824d1a8c355e823d0be31dfcbdda378d159",
+      "bytes": 198628
     },
     "Aegis_SBR.toc": {
-      "sha256": "1b9566bce7db1b6acb383821c5724953f9201194ed6d700a230dc756d906af0e",
+      "sha256": "653247b2b2992f52e4d045f0ab76da979bdd2d4c1802aaab8417eb1c846611f0",
       "bytes": 986
     },
     "CHANGELOG.md": {
-      "sha256": "ae623a1ff5172f72169bff6270646ec024906df0892d652e54d527a40a55c141",
-      "bytes": 355999
+      "sha256": "7adfa135877c67c0f20332b0fedf61b817ab8d47d916cb25b075538e83b9e1ed",
+      "bytes": 359306
     },
     "classes/Class_Druid_UI.lua": {
       "sha256": "81185950ecee95844191728faa00a5540a2332809da22fe7bd5ee921631e47b6",
@@ -84,8 +84,8 @@
       "bytes": 29716
     },
     "classes/Class_Hunter.lua": {
-      "sha256": "384d9f3f82900c88d865312344699f52e1384493665c95a7dac19b2559e103e2",
-      "bytes": 98622
+      "sha256": "599f4e1a5c86f098f705a9d7c09e82e6950f81216bd37a968ae8ad6a3f3f44b2",
+      "bytes": 99370
     },
     "classes/Class_Mage_UI.lua": {
       "sha256": "6760ce4a94ded96ef0822ad27dd8d43eb8b7316e49da139cf5bcdfaafc79888c",
@@ -120,20 +120,20 @@
       "bytes": 85075
     },
     "classes/Class_Shaman_UI.lua": {
-      "sha256": "d3594c78987228d2ce2f76bf57e065d84dc8adbf4475b2d9420a0f6ebb3c5b26",
-      "bytes": 27861
+      "sha256": "3cf47c91a0f78e98677fd739b9d20352a53adea4defc26c9c8500dda849c769b",
+      "bytes": 28470
     },
     "classes/Class_Shaman.lua": {
-      "sha256": "44e9a8662aab1f153da7ef82ad45e9bde16e0c0635fd5af5fcb4790949951f92",
-      "bytes": 82037
+      "sha256": "cc4cc41a12894fc4dae44cd4d9055d784cab1490cf3da74c618800b164dff1a0",
+      "bytes": 84450
     },
     "classes/Class_Warlock_UI.lua": {
       "sha256": "0327db6e9c7fb4d19b47a7a290ff72c6e561ead7c863d27bb636ad1c6ba2a1d4",
       "bytes": 24472
     },
     "classes/Class_Warlock.lua": {
-      "sha256": "71c7bf7d10f7daeaab893026c4ed7e38c215af952f492b93ce036014c17091d8",
-      "bytes": 149043
+      "sha256": "d3c060daf384e5fdad180b231b79c55406ca4f8e45b7485883536e64b27af781",
+      "bytes": 152198
     },
     "classes/Class_Warrior_UI.lua": {
       "sha256": "9981296645aeea0853b59ea22ed9a49a00d098cbf04ab9811261544c542a6f4a",
@@ -256,8 +256,8 @@
       "bytes": 1090
     },
     "README.md": {
-      "sha256": "5bacdefa86bb48e368a3580aafaf4e3ae78f77a7c851336d47cd38f485084b72",
-      "bytes": 105965
+      "sha256": "260f120f2589916f0c7838a289fb4a925c3a9915b439394eb9a0f2d7f4a41963",
+      "bytes": 107036
     },
     "scripts/read_probe.py": {
       "sha256": "cc7d24e394da502a3f7f1ba2f8c941f2337db7072e4396fb7d9fd31f854bfb64",
@@ -270,32 +270,32 @@
   },
   "symlinks": {},
   "releases": {
-    "432949980": {
-      "tag": "v1.2.57",
-      "folder": "v1.2.57--432949980",
+    "451620493": {
+      "tag": "v1.2.61",
+      "folder": "v1.2.61--451620493",
       "assets": {
-        "706291832": {
-          "sha256": "5e525bbcf2ba40df5ceefff109f07f7199dc1f4182520cd58f94a52684b82b4a",
-          "bytes": 1124124,
-          "id": "706291832",
-          "name": "Aegis_SBR-v1.2.57-classic.zip",
-          "url": "https://github.com/Torchlite-bit/Aegis_SBR/releases/download/v1.2.57/Aegis_SBR-v1.2.57-classic.zip",
-          "path": "releases/v1.2.57--432949980/assets/Aegis_SBR-v1.2.57-classic.zip"
+        "768428884": {
+          "sha256": "d540e3e50ae8abac4bfc117645bd06fd34145fd175b39e687cd8d10d93bac43e",
+          "bytes": 1128082,
+          "id": "768428884",
+          "name": "Aegis_SBR-v1.2.61-classic.zip",
+          "url": "https://github.com/Torchlite-bit/Aegis_SBR/releases/download/v1.2.61/Aegis_SBR-v1.2.61-classic.zip",
+          "path": "releases/v1.2.61--451620493/assets/Aegis_SBR-v1.2.61-classic.zip"
         },
-        "706291919": {
-          "sha256": "a60cd32a81e0815e118f2229f3e0bfac1fcb10deb5c4bfe520c12b3edf770e20",
+        "768428932": {
+          "sha256": "5af242ff36e800d3b2dbba0c597f8dc8d0a6bfe49a18f84589099ff549be51e5",
           "bytes": 185,
-          "id": "706291919",
+          "id": "768428932",
           "name": "release.json",
-          "url": "https://github.com/Torchlite-bit/Aegis_SBR/releases/download/v1.2.57/release.json",
-          "path": "releases/v1.2.57--432949980/assets/release.json"
+          "url": "https://github.com/Torchlite-bit/Aegis_SBR/releases/download/v1.2.61/release.json",
+          "path": "releases/v1.2.61--451620493/assets/release.json"
         }
       },
       "source": {
-        "sha256": "3f5ef85f9a645a134c0b09926fc6486f602e6317f0efc85d20466d4025ee4c62",
-        "bytes": 1327347,
-        "path": "releases/v1.2.57--432949980/upstream-source.tar.gz",
-        "url": "https://api.github.com/repos/Torchlite-bit/Aegis_SBR/tarball/v1.2.57"
+        "sha256": "6df39c9bbafd12cc8e166024c4954e9414d9674fc32cdde4a787de85452d862b",
+        "bytes": 1331313,
+        "path": "releases/v1.2.61--451620493/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/Torchlite-bit/Aegis_SBR/tarball/v1.2.61"
       }
     }
   }

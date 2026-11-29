@@ -20,7 +20,7 @@ table.insert(UISpecialFrames, "AdeAltsFrame")
 
 local cdTitle = AA.f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 cdTitle:SetPoint("TOPLEFT", AA.f, "TOPLEFT", 12, -10)
-cdTitle:SetText("Profession Cooldowns")
+AA.SetT(cdTitle, "Profession Cooldowns")
 
 local close = CreateFrame("Button", nil, AA.f, "UIPanelCloseButton")
 close:SetPoint("TOPRIGHT", AA.f, "TOPRIGHT", -2, -2)
@@ -45,7 +45,7 @@ AA.RefreshCD = function()
     lines = lines + 1
   end
   if lines == 0 then
-    txtL = "|cff808080No data yet. Open a profession window on each character.|r"
+    txtL = "|cff808080" .. AA.T("No data yet. Open a profession window on each character.") .. "|r"
     lines = 1
   end
   cdLeft:SetText(txtL)

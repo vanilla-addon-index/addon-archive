@@ -1,0 +1,9 @@
+{
+  "id": "444721926",
+  "tag": "v1.0.7",
+  "name": "v1.0.7",
+  "body": "# Auctionator\r\n\r\n## [v1.0.7](https://github.com/brues-code/Auctionator/tree/v1.0.7) (2026-11-13)\r\n[Full Changelog](https://github.com/brues-code/Auctionator/compare/v1.0.6...v1.0.7) [Previous Releases](https://github.com/brues-code/Auctionator/releases)\r\n\r\n- Skip starting price show/hide until the AH UI has loaded  \r\n- Slash command with no argument takes you to interface options  \r\n",
+  "published": "2026-11-13T20:47:10Z",
+  "prerelease": false,
+  "url": "https://github.com/brues-code/Auctionator/releases/tag/v1.0.7"
+}

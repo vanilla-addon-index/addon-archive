@@ -320,6 +320,9 @@ not validate
     return itemString, tonumber(itemId), itemStringGeneric, itemStringWithoutRandomSuffix
   end
 
+  -- Separate buffers for nested calls; completed buffers are reused.
+  local tooltipFragmentPool = {}
+
   --- Store item's tooltip on the item.tooltip property as a single string.
   --- Also parse charges from the tooltip if possible.
   ---@param item table Item information table in the format of BS_ITEM_SKELETON.
@@ -338,6 +341,7 @@ not validate
     -- Pull the tooltip text into our hidden tooltip.
     BsHiddenTooltip:SetOwner(_G.WorldFrame, "ANCHOR_NONE") -- Need to clear lines first.
     self:LoadTooltip(BsHiddenTooltip, item, inventory, forceItemString)
+    local fragments = table.remove(tooltipFragmentPool) or {}
 
     -- Loop through all lines of tooltip and concatenate.
     -- This is also where we can figure out if an item has charges.
@@ -355,7 +359,8 @@ not validate
           if ttText ~= nil then
             -- Append to tooltip.
             ttText = string.gsub(ttText, "^%s+$", "")
-            item.tooltip = item.tooltip .. BS_INVENTORY_TOOLTIP_JOIN_CHARACTERS[lr] .. ttText
+            table.insert(fragments, BS_INVENTORY_TOOLTIP_JOIN_CHARACTERS[lr])
+            table.insert(fragments, ttText)
 
             -- Check whether openable or lock-pickable.
             if ttText == L.TooltipIdentifier_Openable then
@@ -377,7 +382,10 @@ not validate
       end -- Left/Right
     end -- Lines
 
-    item.tooltip = BsUtil.Trim(item.tooltip)
+    item.tooltip = BsUtil.Trim(table.concat(fragments))
+    for i = table.getn(fragments), 1, -1 do fragments[i] = nil end
+    table.setn(fragments, 0)
+    table.insert(tooltipFragmentPool, fragments)
 
     -- Might as well update usable status while we have the tooltip loaded.
     self:CacheUsableStatusFromHiddenTooltip(item, false)

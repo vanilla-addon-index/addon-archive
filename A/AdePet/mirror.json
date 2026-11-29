@@ -9,7 +9,7 @@
     "url": "https://octowow.st/git/Ade/AdePet",
     "api": "https://octowow.st/git/api/v1/repos/Ade/AdePet"
   },
-  "commit": "ca10ce3558f0a9347904f70a4e81f8264f981baf",
+  "commit": "ce7f3e432559cd3680c043e6d781aa4406719b2f",
   "sourceFiles": {
     "AdePet.lua": {
       "sha256": "3f266abca9c8fd779df6eadbf86a073753051ccc395ce1ef4858043cf8a1aa9d",
@@ -24,8 +24,8 @@
       "bytes": 2035
     },
     "README.md": {
-      "sha256": "018de5542714e54d54dc9e762455386b63602c6573380018f254b414a4f2356c",
-      "bytes": 2058
+      "sha256": "58aeb7ab23623b2b8221a80e95b5df50fc28ef02dea429a7476a8bff4df8a1b2",
+      "bytes": 1883
     }
   },
   "symlinks": {},

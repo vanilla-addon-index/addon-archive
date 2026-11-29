@@ -88,6 +88,7 @@ function AA.ApplyStyle()
   for _, rec in ipairs(allskins) do AA.ApplySkin(rec) end
   AA.ApplyOpacity((AA.db and AA.db.alpha) or 1)
   if AA.f then AA.SetSkinAlpha(AA.f, (AA.db and AA.db.cdalpha) or 1) end
+  if AA.alertF then AA.SetSkinAlpha(AA.alertF, (AA.db and AA.db.cdalpha) or 1) end
 end
 
 function AA.ItemTip(b)

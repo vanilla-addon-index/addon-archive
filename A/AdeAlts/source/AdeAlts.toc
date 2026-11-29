@@ -2,10 +2,11 @@
 ## Title: Ade Alts
 ## Notes: Alt manager: cooldowns, inventory, bank, gear, professions and missing recipes of all your characters. /ade
 ## Author: Ade
-## Version: 1.3.0
+## Version: 1.4.5
 ## SavedVariables: AdeAltsDB, ProfCDTrackerDB
 ## OptionalDeps: pfUI, SuperWoW, nampower
 core.lua
+locale.lua
 data_alchemy.lua
 data_blacksmithing.lua
 data_cooking.lua

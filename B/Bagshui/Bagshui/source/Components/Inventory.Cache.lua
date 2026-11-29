@@ -3,6 +3,35 @@
 Bagshui:AddComponent(function()
   local Inventory = Bagshui.prototypes.Inventory
 
+  function Inventory:RetryPendingItemInfo()
+    if not self.cacheUpdateIncomplete then return end
+    self.cacheScanAll = true
+    self.cacheUpdateNeeded = true
+    self.forceFullCacheUpdate = true
+    self.forceCacheUpdate = true -- Retry even if the bag window has been closed.
+    self:QueueUpdate(0)
+  end
+
+  function Inventory:WaitForItemInfo(link)
+    self.pendingItemInfo = self.pendingItemInfo or {}
+    local _, _, id = string.find(link or "", "item:(%d+)")
+    id = tonumber(id)
+    if id and not self.pendingItemInfo[id] then
+      self.pendingItemInfo[id] = true
+      self.itemInfoRetryCount = 0
+    end
+    self.cacheUpdateIncomplete = true
+    self.cacheScanAll = true
+    self.cacheContentOnly = false
+    self.forceFullCacheUpdate = true
+    self.cacheUpdateNeeded = true
+    local attempts = self.itemInfoRetryCount or 0
+    if attempts < 5 then
+      self.itemInfoRetryCount = attempts + 1
+      Bagshui:QueueClassCallback(self, self.RetryPendingItemInfo, 0.25 * (2 ^ attempts), true)
+    end
+  end
+
   --- Primary cache management function that copies inventory contents into `self.inventory[bag][slot]`.
   ---
   --- Also responsible for deciding:
@@ -45,7 +74,7 @@ Bagshui:AddComponent(function()
     -- The `*Changes` variables are used to figure out what needs to occur be once this function has finished.
 
     -- New items added, items removed, counts changed, etc. Most commonly true of the three `*Changes` variables.
-    local majorChanges = false
+    local majorChanges = self.cacheUpdateIncomplete or false
     -- Usually just means that an item has locked or unlocked.
     local cosmeticChanges = false
     -- Not currently used; used to be called `resort_suggested` in EngInventory. Leaving in case it comes in handy in the future.
@@ -83,6 +112,8 @@ Bagshui:AddComponent(function()
     BsUtil.TableClear(self.lockOnlyChangedItems)
     BsUtil.TableClear(self.partialStacks)
     BsUtil.TableClear(self.emptyGenericContainerSlots)
+    -- A failed item-info read can leave a partial aggregate from the prior pass.
+    BsUtil.TableClear(self.postUpdateItemCounts)
 
     -- Identify any container changes triggered by moving bags between slots.
     if Bagshui.pickedUpBagSlotNum and Bagshui.putDownBagSlotNum then
@@ -95,11 +126,19 @@ Bagshui:AddComponent(function()
       end
     end
     local hasPendingContainerChanges = BsUtil.TrueTableSize(self.pendingContainerChanges) > 0
+    local scanAll = self.cacheScanAll or self.forceCacheUpdate or self.initialInventoryUpdateNeeded
+      or hasPendingContainerChanges or Bagshui.pickedUpBagSlotNum or Bagshui.putDownBagSlotNum
+      or not self.dirtyCacheBags or BsUtil.TrueTableSize(self.dirtyCacheBags) == 0
+    -- Content-only rendering is safe only while all slot identities and bag
+    -- geometry remain unchanged. Explicit refreshes retain the full path.
+    self.cacheContentOnly = not self.forceCacheUpdate and not self.initialInventoryUpdateNeeded
+      and not hasPendingContainerChanges and not self.cacheScanAll and not self.fullCategorizeNeeded
 
     -- Loop through bags.
     -- Using _bagIndex instead of _ as the throwaway variable for this loop because
     -- _ is used heavily within, and overwriting the loop variable can cause issues.
     for _bagIndex, bagNum in ipairs(self.containerIds) do
+      local scanBag = scanAll or (self.dirtyCacheBags and self.dirtyCacheBags[bagNum])
       -- Initialize bag cache if needed.
       if self.inventory[bagNum] == nil then
         self.inventory[bagNum] = {}
@@ -152,6 +191,8 @@ bagInfo.numSlots > 0 and (not bagInfo.name or not bagInfo.type)
         or self.initialInventoryUpdateNeeded
       then
         -- When the bag changes after startup, wipe its cache.
+        scanBag = true
+        self.cacheContentOnly = false
         if (bagInfo.numSlots or 0) > 0 and not self.initialInventoryUpdateNeeded then
           BsUtil.TableClear(self.inventory[bagNum])
         end
@@ -205,6 +246,7 @@ bagInfo.numSlots > 0 and (not bagInfo.name or not bagInfo.type)
           preLocked = item.locked
           preTooltip = item.tooltip
 
+          if scanBag or item._getItemInfoFailed or item.bagNum == nil then
           -- Get current item information.
           nowItemLink = _G.GetContainerItemLink(bagNum, slotNum)
           -- Ignoring quality (return value 4) from GetContainerItemInfo because
@@ -218,9 +260,8 @@ bagInfo.numSlots > 0 and (not bagInfo.name or not bagInfo.type)
           -- cache update re-read item info and re-scanned the tooltip of every slot.
           nowLocked = (nowLocked and nowLocked ~= 0) and 1 or BS_ITEM_SKELETON.locked
 
-          -- Update filled slot count for this container.
-          if nowItemLink ~= nil then
-            self.containers[bagNum].slotsFilled = self.containers[bagNum].slotsFilled + 1
+          if preItemLink ~= nowItemLink or item.bagNum == nil or item._getItemInfoFailed then
+            self.cacheContentOnly = false
           end
 
           -- If count was nil, set it to 0 so that the cache isn't constantly getting
@@ -246,7 +287,8 @@ bagInfo.numSlots > 0 and (not bagInfo.name or not bagInfo.type)
           -- and don't override charges already obtained above.
           -- (Note that C_Container.GetContainerItemInfo() reports a count of 1 for charged
           -- items, which is why the count above still comes from GetContainerItemInfo().)
-          if nowCharges == 0 and nowItemLink ~= nil then
+          if nowCharges == 0 and nowItemLink ~= nil and _G.C_Container
+            and type(_G.C_Container.GetContainerItemCharges) == "function" then
             local apiCharges = _G.C_Container.GetContainerItemCharges(bagNum, slotNum)
             apiCharges = apiCharges and tonumber(apiCharges)
             if apiCharges and apiCharges > 0 then
@@ -313,7 +355,8 @@ bagInfo.numSlots > 0 and (not bagInfo.name or not bagInfo.type)
               -- Add a flag to this item's cache entry so we know that it absolutely has to be refreshed
               -- next time around.
               item._getItemInfoFailed = true
-              return
+              self:WaitForItemInfo(nowItemLink)
+              return false
             end
 
             -- Need to store different data for filled vs. empty slots.
@@ -391,6 +434,11 @@ bagInfo.numSlots > 0 and (not bagInfo.name or not bagInfo.type)
             -- (Normally the call to GetTooltip() happens automatically within ItemInfo:Get().)
             BsItemInfo:GetTooltip(item, self)
           end -- Item changes check.
+          end -- Native reads for dirty bags (aggregate bookkeeping still covers all bags).
+
+          if item.itemLink ~= nil then
+            self.containers[bagNum].slotsFilled = self.containers[bagNum].slotsFilled + 1
+          end
 
           -- Add to empty slot tracking table. This list is rebuilt on every cache update, so it has
           -- to cover unchanged empty slots too (not just slots that changed in this update).
@@ -497,6 +545,7 @@ bagInfo.numSlots > 0 and (not bagInfo.name or not bagInfo.type)
         -- self:PrintDebug("no slots in bag "..bagNum.." wiping cache")
         if table.getn(self.inventory[bagNum]) ~= 0 then
           majorChanges = true
+          self.cacheContentOnly = false
         end
         BsUtil.TableClear(self.inventory[bagNum])
       end
@@ -578,6 +627,11 @@ item._proposedStockState ~= BS_ITEM_STOCK_STATE.DOWN
     self.cacheUpdateNeeded = false
     self.forceCacheUpdate = false
     self.forceFullCacheUpdate = false
+    self.cacheUpdateIncomplete = false
+    self.itemInfoRetryCount = 0
+    if self.pendingItemInfo then BsUtil.TableClear(self.pendingItemInfo) end
+    self.cacheScanAll = false
+    if self.dirtyCacheBags then BsUtil.TableClear(self.dirtyCacheBags) end
 
     -- Reset triggers for container-change based stock state restoration.
     -- (See Bagshui:PickupInventoryItem() for reasoning.)
@@ -587,9 +641,10 @@ item._proposedStockState ~= BS_ITEM_STOCK_STATE.DOWN
       BsUtil.TableClear(self.pendingContainerChanges)
     end
 
-    -- Raise change event.
+    -- Preserve the notification for visual consumers, but tell Catalog when
+    -- nothing except locks changed so it can retain its totals/shared snapshot.
     if majorChanges or minorChanges or cosmeticChanges then
-      Bagshui:RaiseEvent("BAGSHUI_INVENTORY_CACHE_UPDATE")
+      Bagshui:RaiseEvent("BAGSHUI_INVENTORY_CACHE_UPDATE", nil, self.cacheOnlyLockChanges and "LOCK_ONLY" or nil)
     end
   end
 

@@ -10,7 +10,7 @@ AA.SkinFrame(AA.PS, 0.5)
 AA.PS:Hide()
 AA.PS.title = AA.PS:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 AA.PS.title:SetPoint("TOPLEFT", AA.PS, "TOPLEFT", 10, -7)
-AA.PS.title:SetText("Professions")
+AA.SetT(AA.PS.title, "Professions")
 AA.PS.empty = AA.PS:CreateFontString(nil, "OVERLAY", "GameFontDisable")
 AA.PS.empty:SetPoint("CENTER", AA.PS, "CENTER", 0, 0)
 AA.PS.empty:SetWidth(200)
@@ -50,7 +50,7 @@ AA.PR:Hide()
 AA.PR.title = AA.PR:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 AA.PR.title:SetPoint("TOPLEFT", AA.PR, "TOPLEFT", 10, -7)
 AA.PR.note = AA.PR:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-AA.PR.note:SetPoint("TOPRIGHT", AA.PR, "TOPRIGHT", -10, -9)
+AA.PR.note:SetPoint("TOPLEFT", AA.PR, "TOPLEFT", 10, -24)
 AA.PR.empty = AA.PR:CreateFontString(nil, "OVERLAY", "GameFontDisable")
 AA.PR.empty:SetPoint("CENTER", AA.PR, "CENTER", 0, 0)
 AA.PR.empty:SetWidth(240)
@@ -61,8 +61,8 @@ local function MakeRecBtn(label, field, value, x, w)
   local b = CreateFrame("Button", nil, AA.PR, "UIPanelButtonTemplate")
   b:SetWidth(w)
   b:SetHeight(18)
-  b:SetPoint("TOPLEFT", AA.PR, "TOPLEFT", x, -26)
-  b:SetText(label)
+  b:SetPoint("TOPLEFT", AA.PR, "TOPLEFT", x, -40)
+  AA.SetT(b, label)
   b.field, b.value = field, value
   b:SetScript("OnClick", function()
     AA.db[this.field] = this.value
@@ -79,11 +79,11 @@ AA.PR.btns = {
 }
 AA.PR.sortLabel = AA.PR:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 AA.PR.sortLabel:SetPoint("RIGHT", AA.PR.btns[3], "LEFT", -4, 0)
-AA.PR.sortLabel:SetText("Sort:")
+AA.SetT(AA.PR.sortLabel, "Sort:")
 
 AA.recList, AA.recRows = {}, {}
 AA.PR.sf = CreateFrame("ScrollFrame", "AdeAltsRecipeScroll", AA.PR, "FauxScrollFrameTemplate")
-AA.PR.sf:SetPoint("TOPLEFT", AA.PR, "TOPLEFT", 0, -48)
+AA.PR.sf:SetPoint("TOPLEFT", AA.PR, "TOPLEFT", 0, -62)
 AA.PR.sf:SetPoint("BOTTOMRIGHT", AA.PR, "BOTTOMRIGHT", -26, 4)
 AA.PR.sf:SetScript("OnVerticalScroll", function() FauxScrollFrame_OnVerticalScroll(AA.RROWH, AA.UpdateRecipes) end)
 AA.PR:EnableMouseWheel(true)
@@ -127,7 +127,15 @@ AA.UpdateRecipes = function()
       else
         r.lvl:SetText("|cff808080?|r")
       end
-      r.text:SetText(e.name)
+      r.text:SetText(e.dn or e.name)
+      -- the source column only exists in the "missing" list; otherwise the name gets the whole row
+      local rw = r.rw or 250
+      if missing and e.cr then
+        r.text:SetWidth(rw - 40 - math.floor(rw * 0.38))
+      else
+        r.text:SetWidth(rw - 40)
+      end
+      r.text:SetHeight(12)
       if missing and e.cr then
         r.src:SetText(AA.CraftSource(e.cr))
       else

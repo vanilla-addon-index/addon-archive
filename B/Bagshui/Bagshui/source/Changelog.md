@@ -1,5 +1,82 @@
 # Bagshui Changelog
 
+## 1.6.15 - 2026-11-28
+
+### Fixed
+
+- Alt-clicking Highlight Changes clears stock indicators in both Bags and the docked Keyring for the selected character, including when the Keyring is closed.
+- When Bags and Keyring are pointed at different characters, clearing one character's indicators preserves the other character's stock history.
+
+## 1.6.14 - 2026-11-12
+
+### Added (test build)
+
+- **Server-native bag swapping is disabled by default until its compatibility with Bagshui is fully tested.** Users can opt in to testing; the existing method remains the default.
+- Optional character setting under General / Behaviors: Use Server-Native Bag Swapping (Test), disabled by default. Intended only for servers supporting populated-bag swaps; no automatic capability detection is assumed.
+- Outside replacement: one equip attempt, without evacuating or refilling contents. Inside replacement: move only the replacement to a live-verified empty general-purpose slot outside the old bag, confirm that move, then equip.
+- Verify both the newly equipped bag and the old bag at the replacement's source slot. Stop on rejection, timeout, changed source/container or lost bank access; never automatically switch to the old method after failure. Identical bag links are refused in test mode because these checks cannot distinguish success from rejection.
+- Keep existing swaps when the setting is off. Native mode's bag tooltip explains its one-slot exception instead of requiring space for every item.
+
+### Validation
+
+- All eight Lua 5.0 regression suites and changed-file syntax checks passed. Simulated movement tests cover direct and inside-bag swaps, no free space, rejected/unconfirmed equips, repeated clicks, bank closure and stale callbacks.
+- OEVG confirmed full-bag swaps to equal/larger replacements and the inside-bag relocation workaround in game. Downsizing succeeds when occupied slots fit the replacement; no fixed two-free-slot rule applies. Binding-dialog cancellation and interruption cases remain simulated or unconfirmed in game.
+
+## 1.6.13 - 2026-11-11
+
+### Performance
+
+- Tracked bar reuses count/texture tables, avoids unchanged icon/count/geometry setters, and detaches its update handler when idle. It continues reading the logged-in character's bags independently of the selected offline inventory.
+- Tooltip text uses reusable fragment buffers and a single concatenation, preserving separators, whitespace, colors and parsed properties. Nested calls use separate buffers.
+- Coalesced BAG_UPDATE events retain all changed bag IDs. Cache passes read native slot data only from those bags, while rebuilding inventory-wide totals, empty-slot lists, stock state and partial-stack tracking from the complete cache. Container metadata is still checked for every bag.
+- Stable-slot count, charge and lock changes can refresh button contents without rebuilding anchors or window dimensions. Categorization and proposed sorting still run as needed, and Resort indications remain current.
+- Initial/forced scans, ambiguous lock events, external invalidations, bag swaps and failed item-info reads retain a full-scan fallback. Item replacement, empty-slot changes, explicit redraws, Edit Mode and applied resorts retain full layout rendering.
+
+### Fixed
+
+- Missing item information now records pending IDs, listens for successful item-data notifications, and schedules up to five delayed fallback retries per pending ID. Incomplete cache passes defer layout refresh and Restack; successful recovery publishes a full cache change. Additional charge APIs are feature-detected, retaining tooltip/negative-count fallbacks.
+- Clear partially accumulated item totals before retrying a cache pass after failed item-info reads.
+- Reset transient lock-only redraw state before each update so a previous pass cannot suppress later work.
+
+### Validation
+
+- The initial 1.6.13 scan/render build was confirmed working in game by OEVG. The subsequent tracked-bar, missing-data and tooltip cleanup keeps version 1.6.13 as requested; its in-game verification and performance measurement remain pending.
+- Lua 5.0 regression coverage includes native slot-read counts, event coalescing, untouched-bag aggregates, retry totals, content refreshes, Resort state, full redraw fallbacks, tracked-bar idle/presentation behavior, bounded data retries, and byte-for-byte tooltip output including nested calls.
+- The preceding 1.6.12 bank-click guard was confirmed working by OEVG before this change.
+
+## 1.6.12 - 2026-11-10
+
+### Performance
+
+- Opening bags or bank with automatic resort enabled now applies the sorted layout without forcing every item's category to be re-evaluated. The existing one-minute refresh remains, and changed items, explicit Resort, settings/layout changes, and character switches still invalidate the relevant caches.
+- Closing a window no longer invalidates categories when its selected character has not changed.
+- Lock-only inventory notifications no longer rebuild Catalog totals or mark cross-account sharing dirty. Content changes and notifications without a change reason retain their previous behavior.
+
+### Fixed
+
+- Added a preventative guard for rapid right-click bank transfers (2026-11-11): shared across bags and bank, checks live locks and source identity, waits for the previous source to change, and spaces requests by at least 0.2 seconds. Extra clicks are discarded, never replayed. Unchanged/rejected requests expire after three seconds; live locks still block further transfers. This mitigates overlapping requests; the reported lock persisting across reload has not been reproduced or conclusively diagnosed.
+- ClassicAPI move batches now validate live slot identities and counts, serialize dependent moves, and confirm both source and destination before reporting progress. Locked slots have bounded waits; rejected or timed-out moves stop without blindly resending.
+- Bag swaps verify evacuation and equipped-bag state before continuing. Temporary refill records preserve expected contents; interrupted swaps stop with a warning instead of automatically moving uncertain items.
+- Pending categorization and resort requests are no longer skipped by the no-change shortcut, including when automatic resort is disabled.
+
+### Validation
+
+- Targeted Lua 5.0 tests cover warm/cold opens, changed items, cache expiry, explicit Resort, layout invalidation, automatic resort disabled, deferred updates, character switching, and cache-to-Catalog notifications.
+- Original 1.6.12 changes and subsequent inventory/bank bag swaps confirmed working in game by OEVG. Very rapid right-click bank transfers were reported to leave an item locked until relogging, with no Restack or swap running. The subsequent bank-click guard passes simulated Lua 5.0 tests through the actual click handler; in-game verification of that guard is pending.
+
+## 1.6.11 - 2026-11-09
+
+### Fixed
+
+- Tracked Item Bar counts charged items as individual items instead of adding their negative charge counts.
+- Hearthstone toolbar updates remain active after idle frames, preserving cooldown and hover refreshes.
+- Cross-account sharing schedules a delayed write when rate limited, so the final change is published without needing another inventory event. Changes during a staged write and failed writes are retried; logout completes an in-progress snapshot even when its dirty flag has already been cleared.
+
+### Validation
+
+- Lua 5.0 Catalog regression checks cover delayed writes, changes during serialization, failed-write retries, forced logout, unchanged data, and missing file APIs.
+- Tested in game by OEVG; confirmed working on 2026-11-10.
+
 ## 1.6.10 - 2026-11-02
 
 ### Added

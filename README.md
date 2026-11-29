@@ -85,7 +85,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [BananaBar](B/BananaBar/) | Action Bars | 1 | mirrored |
 | [BananaRepublicProfs](B/BananaRepublicProfs/) | Chat & Social | 1 | mirrored |
 | [Bartender2](B/Bartender2/) | Action Bars | 1 | mirrored |
-| [BattleMusic](B/BattleMusic/) | Combat | 3 | mirrored, unsupported |
+| [BattleMusic](B/BattleMusic/) | Combat | 3 | mirrored, error |
 | [BattleScribe](B/BattleScribe/) | Raid & Party | 1 | mirrored |
 | [BearCastBar](B/BearCastBar/) | Combat | 1 | mirrored |
 | [Beardley's Diablo Orbs](B/Beardley's%20Diablo%20Orbs/) | UI & Appearance | 1 | mirrored |

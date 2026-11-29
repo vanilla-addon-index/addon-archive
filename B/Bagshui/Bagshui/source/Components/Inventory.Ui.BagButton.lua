@@ -633,6 +633,7 @@ Bagshui:AddComponent(function()
   end
 
   function Inventory:GetBagSlotSwappableText(bagNum, noColors)
+    if self.settings.serverNativeBagSwap then return L.NativeBagSwap_Hint end
     local text
     local neededSlots, inventoriesChecked = self:GetAdditionalSlotsNeededToSwapBag(bagNum)
     if neededSlots > 0 then

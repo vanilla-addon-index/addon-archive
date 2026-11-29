@@ -18,9 +18,9 @@ local function ShowSearch(q)
       if list then
         for _, e in ipairs(list) do
           local nm = AA.ItemName(e[1])
-          if string.find(string.lower(nm), q, 1, true) then
-            local where = "Bags"
-            if w == 2 then where = "Bank" end
+          if string.find(AA.Lower(nm), q, 1, true) or string.find(AA.Lower(AA.ItemNameEn(e[1])), q, 1, true) then
+            local where = AA.T("Bags")
+            if w == 2 then where = AA.T("Bank") end
             table.insert(AA.resList, { id = e[1], n = e[2], name = nm, char = c, where = where })
             total = total + e[2]
             chars[k] = true
@@ -32,8 +32,13 @@ local function ShowSearch(q)
       for pname, pr in pairs(c.prof) do
         if pr.rec then
           for _, rn in ipairs(pr.rec) do
-            if string.find(string.lower(rn), q, 1, true) then
-              table.insert(AA.resList, { recipe = true, n = 0, name = rn, char = c, where = pname })
+            local ln = rn
+            if AA.curLang == "ru" then
+              local bn = AA.RIndex().byName[pname]
+              ln = AA.LocCraft(bn and bn[string.lower(rn)], rn)
+            end
+            if string.find(string.lower(rn), q, 1, true) or string.find(AA.Lower(ln), q, 1, true) then
+              table.insert(AA.resList, { recipe = true, n = 0, name = ln, char = c, where = AA.PN(pname) })
               chars[k] = true
             end
           end
@@ -49,9 +54,9 @@ local function ShowSearch(q)
   local nc = 0
   for k in pairs(chars) do nc = nc + 1 end
   if table.getn(AA.resList) == 0 then
-    AA.stitle:SetText("No items matching \"" .. q .. "\" in cached bags / banks.")
+    AA.stitle:SetText(AA.TF("No items matching \"%s\" in cached bags / banks.", q))
   else
-    AA.stitle:SetText(table.getn(AA.resList) .. " stack group(s), " .. total .. " item(s) on " .. nc .. " alt(s)   |cff808080(item   count   alt   location)|r")
+    AA.stitle:SetText(AA.TF("%d stack group(s), %d item(s) on %d alt(s)   |cff808080(item   count   alt   location)|r", table.getn(AA.resList), total, nc))
   end
   if AA.sctx ~= q then
     AA.sctx = q
@@ -62,10 +67,10 @@ local function ShowSearch(q)
 end
 
 local function ProfSummary(c)
-  if not c.prof then return "|cff808080professions: not scanned yet|r" end
+  if not c.prof then return "|cff808080" .. AA.T("professions: not scanned yet") .. "|r" end
   local list = {}
   for name, pr in pairs(c.prof) do table.insert(list, { name = name, r = pr.r or 0, m = pr.m or 0 }) end
-  if table.getn(list) == 0 then return "|cff808080no professions|r" end
+  if table.getn(list) == 0 then return "|cff808080" .. AA.T("no professions") .. "|r" end
   table.sort(list, function(a, b)
     if a.r ~= b.r then return a.r > b.r end
     return a.name < b.name
@@ -74,7 +79,7 @@ local function ProfSummary(c)
   for _, e in ipairs(list) do
     local col = "ffd100"
     if e.m > 0 and e.r >= e.m then col = "40ff40" end
-    table.insert(parts, "|cffb0b0b0" .. e.name .. "|r |cff" .. col .. e.r .. "|r")
+    table.insert(parts, "|cffb0b0b0" .. AA.PN(e.name) .. "|r |cff" .. col .. e.r .. "|r")
   end
   return table.concat(parts, "    ")
 end
@@ -86,10 +91,10 @@ local function ShowBags(c)
   AA.SetBoxList(AA.BI, c.inv)
   AA.ShowBagStrip(AA.BI, c.invBags, false)
   if c.invTs and c.invTs > 0 then
-    AA.BI.note:SetText("updated " .. AA.Ago(c.invTs))
+    AA.BI.note:SetText(AA.TF("updated %s", AA.Ago(c.invTs)))
   else
     AA.BI.note:SetText("")
-    AA.BI.empty:SetText("Not cached yet.\nLog in on this character once.")
+    AA.BI.empty:SetText(AA.T("Not cached yet.\nLog in on this character once."))
     AA.BI.empty:Show()
   end
 
@@ -97,12 +102,12 @@ local function ShowBags(c)
   if c.bankTs and c.bankTs > 0 then
     AA.SetBoxList(AA.BB, c.bank)
     AA.ShowBagStrip(AA.BB, c.bankBags, true)
-    AA.BB.note:SetText("updated " .. AA.Ago(c.bankTs))
+    AA.BB.note:SetText(AA.TF("updated %s", AA.Ago(c.bankTs)))
   else
     AA.SetBoxList(AA.BB, {})
     AA.ShowBagStrip(AA.BB, nil, true)
     AA.BB.note:SetText("")
-    AA.BB.empty:SetText("Bank not cached yet.\nOpen the bank on this character once.")
+    AA.BB.empty:SetText(AA.T("Bank not cached yet.\nOpen the bank on this character once."))
     AA.BB.empty:Show()
   end
 end
@@ -110,11 +115,11 @@ end
 local function ShowEquip(c)
   AA.EQ:Show()
   if c.eqTs and c.eqTs > 0 then
-    AA.EQ.note:SetText("updated " .. AA.Ago(c.eqTs))
+    AA.EQ.note:SetText(AA.TF("updated %s", AA.Ago(c.eqTs)))
     AA.EQ.empty:Hide()
   else
     AA.EQ.note:SetText("")
-    AA.EQ.empty:SetText("Equipment not cached yet.\nLog in on this character once.")
+    AA.EQ.empty:SetText(AA.T("Equipment not cached yet.\nLog in on this character once."))
     AA.EQ.empty:Show()
   end
   for i, b in ipairs(AA.EQ.cells) do
@@ -128,13 +133,13 @@ local function ShowEquip(c)
       b.name:SetText(AA.ItemName(id))
       local qr, qg, qb = AA.ItemColor(id)
       b.name:SetTextColor(qr, qg, qb)
-      b.slot:SetText(b.slotName)
+      b.slot:SetText(AA.T(b.slotName))
       b.frame:SetBackdropBorderColor(qr, qg, qb, 1)
     else
       b.itemStr = nil
       b.itemId = nil
       b.icon:SetTexture("Interface\\Buttons\\UI-EmptySlot")
-      b.name:SetText(b.slotName)
+      b.name:SetText(AA.T(b.slotName))
       b.name:SetTextColor(0.45, 0.45, 0.45)
       b.slot:SetText("")
       b.frame:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
@@ -154,7 +159,7 @@ local function ShowProfs(c)
   for _, n in ipairs(names) do if n == AA.profSel then found = true end end
   if not found then AA.profSel = names[1] end
   if table.getn(names) == 0 then
-    AA.PS.empty:SetText("No professions cached yet.\nLog in on this character once.")
+    AA.PS.empty:SetText(AA.T("No professions cached yet.\nLog in on this character once."))
     AA.PS.empty:Show()
   else
     AA.PS.empty:Hide()
@@ -165,7 +170,7 @@ local function ShowProfs(c)
     if name then
       local pr = c.prof[name]
       r.prof = name
-      r.name:SetText(name)
+      r.name:SetText(AA.PN(name))
       local rank, mx = pr.r or 0, pr.m or 0
       if mx > 0 and rank >= mx then
         r.rank:SetText("|cff40ff40" .. rank .. " / " .. mx .. "|r")
@@ -177,12 +182,12 @@ local function ShowProfs(c)
       elseif pr.rec and table.getn(pr.rec) > 0 then
         local kn, ms = AA.RecipeCounts(c, name)
         if ms then
-          r.sub:SetText(kn .. " known, |cffff8040" .. ms .. " missing|r")
+          r.sub:SetText(AA.TF("%d known, |cffff8040%d missing|r", kn, ms))
         else
-          r.sub:SetText(kn .. " recipes known")
+          r.sub:SetText(AA.TF("%d recipes known", kn))
         end
       else
-        r.sub:SetText("recipes not scanned yet")
+        r.sub:SetText(AA.T("recipes not scanned yet"))
       end
       if name == AA.profSel then r.sel:Show() else r.sel:Hide() end
       r:Show()
@@ -200,24 +205,24 @@ local function ShowProfs(c)
     if bt.value == cur then bt:Disable() else bt:Enable() end
   end
   if AA.profSel then
-    AA.PR.title:SetText((mode == "missing" and "Missing recipes: " or "Known recipes: ") .. AA.profSel)
+    AA.PR.title:SetText(AA.TF(mode == "missing" and "Missing recipes: %s" or "Known recipes: %s", AA.PN(AA.profSel)))
   else
-    AA.PR.title:SetText("Recipes")
+    AA.PR.title:SetText(AA.T("Recipes"))
   end
   if AA.profSel and AA.NORECIPES[AA.profSel] then
     AA.PR.note:SetText("")
-    AA.PR.empty:SetText("|cff808080" .. AA.profSel .. " has no recipes to track.|r")
+    AA.PR.empty:SetText("|cff808080" .. AA.TF("%s has no recipes to track.", AA.PN(AA.profSel)) .. "|r")
     AA.PR.empty:Show()
   elseif pr and pr.rts and pr.rts > 0 then
     AA.recList = AA.RecipeList(c, AA.profSel, mode, sort)
     if mode == "missing" and not AA.RDATA[AA.profSel] then
       AA.PR.note:SetText("")
-      AA.PR.empty:SetText("|cff808080No recipe database for " .. AA.profSel .. ".|r")
+      AA.PR.empty:SetText("|cff808080" .. AA.TF("No recipe database for %s.", AA.PN(AA.profSel)) .. "|r")
       AA.PR.empty:Show()
     else
-      AA.PR.note:SetText(table.getn(AA.recList) .. (mode == "missing" and " missing" or " known") .. ", updated " .. AA.Ago(pr.rts))
+      AA.PR.note:SetText(AA.TF(mode == "missing" and "%d missing, updated %s" or "%d known, updated %s", table.getn(AA.recList), AA.Ago(pr.rts)))
       if table.getn(AA.recList) == 0 then
-        AA.PR.empty:SetText(mode == "missing" and "|cff40ff40Nothing missing!|r" or "")
+        AA.PR.empty:SetText(mode == "missing" and "|cff40ff40" .. AA.T("Nothing missing!") .. "|r" or "")
         AA.PR.empty:Show()
       else
         AA.PR.empty:Hide()
@@ -226,7 +231,7 @@ local function ShowProfs(c)
   else
     AA.PR.note:SetText("")
     if AA.profSel then
-      AA.PR.empty:SetText("Recipes not scanned yet.\nOpen the " .. AA.profSel .. " window on " .. c.name .. " once\n(clear its filters first).")
+      AA.PR.empty:SetText(AA.TF("Recipes not scanned yet.\nOpen the %s window on %s once\n(clear its filters first).", AA.PN(AA.profSel), c.name))
     else
       AA.PR.empty:SetText("")
     end
@@ -258,10 +263,10 @@ local function ShowChar()
   AA.hName:SetText("|cff" .. AA.ClassHex(c.class) .. c.name .. "|r")
   local lv = "?"
   if c.level and c.level > 0 then lv = c.level end
-  AA.hInfo:SetText("Level " .. lv .. " " .. AA.ClassName(c.class) .. "   |cff808080" .. c.realm .. "|r")
+  AA.hInfo:SetText(AA.TF("Level %s %s", lv, AA.ClassName(c.class)) .. "   |cff808080" .. c.realm .. "|r")
   AA.hProf:SetText(ProfSummary(c))
   AA.hGold:SetText(AA.Money(c.gold))
-  AA.hAge:SetText("character data: " .. AA.Ago(c.dataTs))
+  AA.hAge:SetText(AA.TF("character data: %s", AA.Ago(c.dataTs)))
   if AA.view == "equip" then
     ShowEquip(c)
   elseif AA.view == "profs" then
@@ -287,14 +292,14 @@ AA.RefreshManager = function()
     tot = tot + (c.gold or 0)
     n = n + 1
   end
-  footer:SetText("Total gold of " .. n .. " alts:  " .. AA.Money(tot))
+  footer:SetText(AA.TF("Total gold of %d alts:  %s", n, AA.Money(tot)))
   if ImportFile and ExportFile then
-    fstat:SetText("SuperWoW file sync: |cff40ff40on|r")
+    fstat:SetText(AA.T("SuperWoW file sync: |cff40ff40on|r"))
   else
-    fstat:SetText("SuperWoW file sync: |cffff6060off|r (data of other accounts will not update)")
+    fstat:SetText(AA.T("SuperWoW file sync: |cffff6060off|r (data of other accounts will not update)"))
   end
   AA.UpdateAltList()
-  local q = string.lower(AA.sbox:GetText() or "")
+  local q = AA.Lower(AA.sbox:GetText() or "")
   q = string.gsub(q, "^%s+", "")
   q = string.gsub(q, "%s+$", "")
   if string.len(q) >= 2 then ShowSearch(q) else ShowChar() end

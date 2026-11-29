@@ -47,12 +47,15 @@ Bagshui:AddComponent(function()
     if update_cascadeInventory then
       update_cascadeInventory.forceCacheUpdate = update_cascadeInventory.forceCacheUpdate or self.forceCacheUpdate
       update_cascadeInventory.forceResort = update_cascadeInventory.forceResort or self.forceResort
+      update_cascadeInventory.applyResortOnOpen = update_cascadeInventory.applyResortOnOpen or self.applyResortOnOpen
       update_cascadeInventory.windowUpdateNeeded = update_cascadeInventory.windowUpdateNeeded or self.windowUpdateNeeded
     end
 
     -- Reset per-update transient flags before running the pipeline.
     self.cacheChanged = false
     self.cacheNeedsCategorize = false
+    self.cacheOnlyLockChanges = false
+    self.cacheContentOnly = false
     self.lookupTablesWereRebuilt = false
     -- We're updating!
     self.windowUpdateBlocked = true
@@ -64,7 +67,13 @@ Bagshui:AddComponent(function()
     local windowUpdateWasNeeded = self.windowUpdateNeeded
 
     -- Always update the cache if we get this far.
-    self:UpdateCache()
+    local cacheComplete = self:UpdateCache()
+    if cacheComplete == false or (self.online and self.cacheUpdateIncomplete) then
+      -- Keep the last rendered layout until all item data can be processed.
+      self.windowUpdateBlocked = false
+      if update_cascadeInventory then update_cascadeInventory:Update() end
+      return
+    end
 
     -- self.forceCacheUpdate was true, but the window might not be visible.
     if not self:Visible() then
@@ -79,7 +88,9 @@ Bagshui:AddComponent(function()
       self.cacheOnlyLockChanges
       and not windowUpdateWasNeeded
       and not self.forceResort
+      and not self.applyResortOnOpen
       and not self.resortNeeded
+      and not self.fullCategorizeNeeded
       and not self.lookupTablesStale
       and not self.editMode
     then
@@ -94,7 +105,11 @@ Bagshui:AddComponent(function()
 
     -- Nothing changed and nothing is waiting for a redraw -- skip the entire pipeline.
     -- This is the primary optimization for spurious BAG_UPDATE events.
-    if not self.cacheChanged and not self.windowUpdateNeeded and not self.forceResort and not self.lookupTablesStale then
+    if
+      not self.cacheChanged and not self.windowUpdateNeeded and not self.forceResort
+      and not self.applyResortOnOpen and not self.resortNeeded
+      and not self.fullCategorizeNeeded and not self.lookupTablesStale
+    then
       self.windowUpdateBlocked = false
       if update_cascadeInventory then
         update_cascadeInventory:Update()
@@ -109,17 +124,25 @@ Bagshui:AddComponent(function()
     if self.forceResort then
       self.fullCategorizeNeeded = true
     end
-    local needsCategorizeAndSort = self.forceResort or self.resortNeeded
+    local needsCategorizeAndSort = self.forceResort or self.applyResortOnOpen or self.resortNeeded
     self:ManageDryRun(true) -- First call decides whether we're in dry run mode (`self.dryRun`).
     self:UpdateLayoutLookupTables()
     -- New category/group lookup tables mean every item's group may be different.
     if self.lookupTablesWereRebuilt then
       self.fullCategorizeNeeded = true
     end
-    if self.cacheNeedsCategorize or self.lookupTablesWereRebuilt or needsCategorizeAndSort then
+    if self.cacheNeedsCategorize or self.fullCategorizeNeeded or self.lookupTablesWereRebuilt or needsCategorizeAndSort then
       self:CategorizeAndSort()
     end
     self:ManageDryRun(false) -- Second call re-points lookup tables if needed and sets `self.enableResortIcon`.
+    -- In a dry run the displayed slot order stays fixed. For count/charge/lock
+    -- changes, refresh item content without rebuilding anchors or window size.
+    -- Identity/empty-slot changes and explicit UI requests keep the full redraw.
+    if self.dryRun and self.cacheChanged and self.cacheContentOnly
+      and not windowUpdateWasNeeded and not self.lookupTablesWereRebuilt and not self.editMode then
+      self:RefreshItemButtonContents()
+      self.windowUpdateNeeded = false
+    end
     -- If the dry run shows the layout is identical to last render, the window
     -- update request came only from CategorizeAndSort, and no cache items actually
     -- changed, skip the full redraw. The cache-changed guard is essential: both
@@ -172,6 +195,15 @@ Bagshui:AddComponent(function()
       local buttonInfo = button.bagshuiData
       if buttonInfo and buttonInfo.item and changed[buttonInfo.item] and button:IsVisible() then
         self.ui:AssignItemToItemButton(button, buttonInfo.item, buttonInfo.groupId)
+      end
+    end
+  end
+
+  function Inventory:RefreshItemButtonContents()
+    for _, button in ipairs(self.ui.buttons.itemSlots) do
+      local info = button.bagshuiData
+      if info and info.item and button:IsVisible() then
+        self.ui:AssignItemToItemButton(button, info.item, info.groupId)
       end
     end
   end
@@ -255,7 +287,7 @@ Bagshui:AddComponent(function()
       self.dryRun = false
       -- Ensure items don't shift around when the window is open under normal usage.
       -- self.forceResort can be used to override (usually when the user clicks the Resort button).
-      if (not self.resortNeeded or self:Visible()) and not self.forceResort then
+      if (not self.resortNeeded or self:Visible()) and not self.forceResort and not self.applyResortOnOpen then
         self.dryRun = true
         -- 	self:PrintDebug("++++DRY RUN ON++++")
         -- else
@@ -264,6 +296,7 @@ Bagshui:AddComponent(function()
 
       -- Reset force resort flag.
       self.forceResort = false
+      self.applyResortOnOpen = false
 
       -- Point layout state tracking keys to the correct tables.
       for key, _ in pairs(self.currentLayoutState) do
@@ -908,8 +941,10 @@ Bagshui:AddComponent(function()
     -- Can only highlight changes if there's something to highlight.
     self.highlightChangesEnabled = (
       self.hasChanges
-      or (self.dockedInventory and self.dockedInventory.hasChanges)
-      or (self.dockedToInventory and self.dockedToInventory.hasChanges)
+      or (self.dockedInventory and self.dockedInventory.activeCharacterId == self.activeCharacterId
+        and self.dockedInventory.hasChanges)
+      or (self.dockedToInventory and self.dockedToInventory.activeCharacterId == self.activeCharacterId
+        and self.dockedToInventory.hasChanges)
     ) or false
 
     -- Safeguard: Turn off Highlight Changes if there's nothing to highlight.

@@ -60,15 +60,16 @@ function AA.Layout()
   AA.PR:SetHeight(bh)
   AA.PR:ClearAllPoints()
   AA.PR:SetPoint("TOPLEFT", AA.P, "TOPLEFT", 12 + psw, -84)
-  AA.RROWS = math.max(1, math.floor((bh - 56) / AA.RROWH))
+  AA.RROWS = math.max(1, math.floor((bh - 70) / AA.RROWH))
   while table.getn(AA.recRows) < AA.RROWS do AA.MakeRecRow() end
   for i, r in ipairs(AA.recRows) do
     r:Hide()
     r:SetWidth(prw - 36)
+    r.rw = prw - 36
     r.src:SetWidth(math.floor((prw - 36) * 0.38))
     r.text:SetWidth(prw - 36 - 40 - math.floor((prw - 36) * 0.38))
     r:ClearAllPoints()
-    r:SetPoint("TOPLEFT", AA.PR, "TOPLEFT", 10, -50 - (i - 1) * AA.RROWH)
+    r:SetPoint("TOPLEFT", AA.PR, "TOPLEFT", 10, -64 - (i - 1) * AA.RROWH)
   end
 
   -- search results

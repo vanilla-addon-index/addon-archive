@@ -7,7 +7,7 @@ local AA = AdeAlts
 -- Command: /pcd   Minimap button: auto-docked by pfUI's addon button panel.
 
 AA.ADDON  = "AdeAlts"
-AA.VERSION = "1.3.0"
+AA.VERSION = "1.4.5"
 AA.PREFIX = "PCDT"
 AA.DAY = 86400
 AA.RDATA = {}      -- recipe database, filled by the data_*.lua files
@@ -83,10 +83,10 @@ function AA.FormatTime(s)
   local d = math.floor(s / AA.DAY)
   local h = math.floor(math.mod(s, AA.DAY) / HOUR)
   local m = math.floor(math.mod(s, HOUR) / 60)
-  if d > 0 then return d .. "d " .. h .. "h" end
-  if h > 0 then return h .. "h " .. m .. "m" end
-  if m > 0 then return m .. "m" end
-  return s .. "s"
+  if d > 0 then return AA.TF("%dd %dh", d, h) end
+  if h > 0 then return AA.TF("%dh %dm", h, m) end
+  if m > 0 then return AA.TF("%dm", m) end
+  return AA.TF("%ds", s)
 end
 
 function AA.ClassHex(class)

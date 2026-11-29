@@ -59,7 +59,7 @@ AA.btn:SetScript("OnClick", function()
     AA.Send("R")
     AA.Broadcast()
     AA.FileSync()
-    AA.Print("synced.")
+    AA.Print(AA.T("synced."))
   else
     AA.ToggleManager()
   end
@@ -67,17 +67,17 @@ end)
 
 AA.btn:SetScript("OnEnter", function()
   GameTooltip:SetOwner(this, "ANCHOR_LEFT")
-  GameTooltip:AddLine("Ade Alts - cooldowns")
+  GameTooltip:AddLine(AA.T("Ade Alts - cooldowns"))
   if AA.db then
     local list = AA.Entries(true)
     if table.getn(list) == 0 then
-      GameTooltip:AddLine("|cff808080No cooldowns recorded yet|r")
+      GameTooltip:AddLine("|cff808080" .. AA.T("No cooldowns recorded yet") .. "|r")
     end
     for _, e in ipairs(list) do
       GameTooltip:AddDoubleLine(e.l, e.r, 1, 1, 1, 1, 1, 1)
     end
   end
-  GameTooltip:AddLine("|cff808080Left: window   Right: sync   Drag: move|r")
+  GameTooltip:AddLine("|cff808080" .. AA.T("Left: window   Right: sync   Drag: move") .. "|r")
   GameTooltip:Show()
 end)
 AA.btn:SetScript("OnLeave", function() GameTooltip:Hide() end)

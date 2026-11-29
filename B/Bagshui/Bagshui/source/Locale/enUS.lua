@@ -1018,6 +1018,8 @@ Bagshui:LoadComponent(function()
     ["Error_ItemCategoryUnknown"] = "!Unknown! (This shouldn't happen).", -- Placed in the tooltip if the item doesn't have a category.
     ["Error_ItemNotFound"] = "Item %s not found.",
     ["Error_RestackFailed"] = "Failed to restack %s",
+    ["Error_MoveQueueStopped"] = "Item moves stopped because a move failed, timed out, or the inventory changed. Check your bags before trying again.",
+    ["Error_BagSwap_Stopped"] = "Bag swap stopped. Items already moved may remain in temporary bag or bank slots; no automatic refill was attempted after the failure.",
     ["Error_SaveFailed"] = "%s could not be saved: %s",
     ["Error_Suffix_Retrying"] = "%s; retrying…", -- Appended to the end of an error message when an action has failed but is being attempted again.
 
@@ -1144,6 +1146,12 @@ Bagshui:LoadComponent(function()
     ["defaultProfileStructure_TooltipText"] = "Profile to use for new characters.",
 
     ["disableAutomaticResort"] = "Manual Organization",
+    ["serverNativeBagSwap"] = "Use Server-Native Bag Swapping (Test)",
+    ["serverNativeBagSwap_TooltipText"] = "Enable only on servers supporting swaps of populated bags. A replacement inside the old bag needs one free general-purpose slot elsewhere. No automatic fallback after failure.",
+    ["NativeBagSwap_Hint"] = "Server-native swap enabled. A replacement inside this bag needs one free general-purpose slot elsewhere.",
+    ["Error_NativeBagSwapStopped"] = "Native bag swap stopped or could not be confirmed. Check your bags before retrying; the replacement may remain in a temporary slot. No automatic fallback was attempted.",
+    ["Error_NativeBagSwapSpace"] = "Move the replacement bag outside the bag being replaced, or free one general-purpose slot elsewhere, then try again.",
+    ["Error_NativeBagSwapIdentical"] = "This test mode cannot verify a swap between identical bags. Disable server-native swapping to use the existing method for this swap.",
     ["disableAutomaticResort_TooltipText"] = "Don't categorize and sort items when the inventory window is closed and reopened."
       .. BS_NEWLINE
       .. LIGHTYELLOW_FONT_COLOR_CODE

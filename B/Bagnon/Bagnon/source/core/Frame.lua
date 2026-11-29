@@ -1,7 +1,7 @@
 --[[
 	Frame.lua
 		Functionality for Bagnon Inventory/Bank frames
-		Author: Tuller, McPewPew, Fostercare5988
+		Author: Fostercare5988
 		Built for the Enhanced WoW 1.12.1 Client (ClassicAPI)
 
 	BagSlots:
@@ -21,11 +21,19 @@ end
 
 --Local constants
 local FRAMESTRATA = {"LOW", "MEDIUM", "HIGH"}
-local DEFAULT_COLS = 10
-local DEFAULT_SPACING = 2
-local DEFAULT_ALPHA = 0.85
+local DEFAULT_COLS = 12
+local DEFAULT_SPACING = 3
+local DEFAULT_ALPHA = 1
 local DEFAULT_BG = {r = 0, g = 0, b = 0, a = 1}
-local FRAME_DEFAULTS = {stayOnScreen = 1, cols = DEFAULT_COLS, space = DEFAULT_SPACING, alpha = DEFAULT_ALPHA, strata = 3, bagsShown = 1}
+local FRAME_DEFAULTS = {stayOnScreen = 0, cols = DEFAULT_COLS, space = DEFAULT_SPACING, alpha = DEFAULT_ALPHA, strata = 3, bagsShown = 1}
+-- What a first install starts with, per window. The place is in UIParent units
+-- at interface scale 0.8 and is used only where it fits the screen.
+local FIRST_INSTALL = {
+	Bagnon = {bagsShown = 0, bgAlpha = 0.81, left = 1078, top = 495},
+	Banknon = {left = 192, top = 898},
+}
+local FIRST_INSTALL_SCALE = 0.8
+local FIRST_INSTALL_WIDTH = 500	-- 12 columns of 37 with spacing 3, and the border
 local PLAYER_BAGS = {0, 1, 2, 3, 4}
 local BANK_BAGS = {-1, 5, 6, 7, 8, 9, 10}
 local BAG_BAR_GAP = 8	-- between the bag icons and the bottom row, as wide as between the grid and the icons
@@ -39,19 +47,30 @@ local function SavedNumber(value, default, minimum, maximum)
 end
 
 --[[
-	Load settings for the frame
+	Saved settings of the frame
 --]]
 
-function BagnonFrame_Load(frame, bags, title)
+-- The settings of a window that has none yet.
+local function FirstInstall(frame)
+	local first = FIRST_INSTALL[frame:GetName()] or {}
+	local settings = {bagsShown = first.bagsShown, bg = {r = 0, g = 0, b = 0, a = first.bgAlpha or 1}}
+	local parent = frame:GetParent() or UIParent
+	local parentScale = parent:GetScale() or 1
+	if first.left and parentScale > 0 then
+		local ratio = FIRST_INSTALL_SCALE / parentScale
+		if first.left * ratio + FIRST_INSTALL_WIDTH <= (parent:GetWidth() or 0) and first.top * ratio <= (parent:GetHeight() or 0) then
+			settings.left, settings.top = first.left, first.top
+			settings.scale, settings.parentScale = 1, FIRST_INSTALL_SCALE
+		end
+	end
+	return settings
+end
+
+-- The frame's saved settings, with whatever they lack filled in.
+function BagnonFrame_Settings(frame, bags)
 	local frameName = frame:GetName()
-	frame.items = frame.items or {}
-
-	--make frame close on escape
-	tinsert(UISpecialFrames, frameName)
-
-	--fill in whatever the saved settings of the frame lack
 	if type(BagnonSets[frameName]) ~= "table" then
-		BagnonSets[frameName] = {}
+		BagnonSets[frameName] = FirstInstall(frame)
 	end
 	local settings = BagnonSets[frameName]
 	for key, default in pairs(FRAME_DEFAULTS) do
@@ -76,6 +95,21 @@ function BagnonFrame_Load(frame, bags, title)
 	if type(settings.bags) ~= "table" then
 		settings.bags = bags
 	end
+	return settings
+end
+
+--[[
+	Load settings for the frame
+--]]
+
+function BagnonFrame_Load(frame, bags, title)
+	local frameName = frame:GetName()
+	frame.items = frame.items or {}
+
+	--make frame close on escape
+	tinsert(UISpecialFrames, frameName)
+
+	local settings = BagnonFrame_Settings(frame, bags)
 
 	--set the frame's transparency
 	frame:SetAlpha(settings.alpha)
@@ -93,10 +127,10 @@ function BagnonFrame_Load(frame, bags, title)
 	if bagFrame then
 		if settings.bagsShown == 1 then
 			bagFrame:Show()
-			showBagsBtn:SetText(BAGNON_HIDEBAGS)
+			showBagsBtn:SetText("Hide Bags")
 		else
 			bagFrame:Hide()
-			showBagsBtn:SetText(BAGNON_SHOWBAGS)
+			showBagsBtn:SetText("Show Bags")
 		end
 	end
 
@@ -576,7 +610,7 @@ function BagnonFrame_OnEnter(f)
 	GameTooltip:SetPoint("TOPLEFT", f, "BOTTOMLEFT", -2, 0)
 	GameTooltip:SetOwner(f, "ANCHOR_PRESERVE")
 	GameTooltip:SetText(f:GetText(), 1, 1, 1)
-	GameTooltip:AddLine(BAGNON_TITLE_TOOLTIP)
+	GameTooltip:AddLine("<Right-Click> to open up the settings menu.")
 	GameTooltip:Show()
 end
 
@@ -689,8 +723,8 @@ function BagnonFrameSort_OnClick(frame, btn)
 		local newOrder = not current
 		C_Container.SetSortBagsRightToLeft(newOrder)
 		PlaySound("igMainMenuOption")
-		local orderStr = newOrder and BAGNON_SORT_RIGHT_TO_LEFT or BAGNON_SORT_LEFT_TO_RIGHT
-		BagnonMsg(format(BAGNON_SORT_DIRECTION_CHANGED, orderStr))
+		local orderStr = newOrder and "Bottom-Right to Top-Left" or "Top-Left to Bottom-Right"
+		BagnonMsg(format("Bagnon: Sort direction set to: %s.", orderStr))
 		local sortBtn = _G[frame:GetName() .. "SortButton"]
 		if GameTooltip:IsOwned(sortBtn) then
 			BagnonFrameSort_OnEnter(sortBtn)
@@ -700,13 +734,13 @@ function BagnonFrameSort_OnClick(frame, btn)
 
 	-- Left-Click: execute sort
 	if Bagnon_IsCachedFrame(frame) then
-		BagnonMsg(BAGNON_CANNOT_SORT_OFFLINE)
+		BagnonMsg("Cannot sort bags of an offline character.")
 		return
 	end
 
 	if frame:GetName() == "Banknon" then
 		if not Bagnon_AtBank() then
-			BagnonMsg(BAGNON_CANNOT_SORT_BANK_AWAY)
+			BagnonMsg("You must be at a bank to sort bank bags.")
 			return
 		end
 		Bagnon_RequestSort(true)
@@ -720,17 +754,17 @@ function BagnonFrameSort_OnEnter(f)
 	local isBank = (frame and frame:GetName() == "Banknon")
 
 	GameTooltip:SetOwner(f, "ANCHOR_TOPRIGHT")
-	GameTooltip:SetText(isBank and BAGNON_SORT_BANK or BAGNON_SORT_BAGS, 1, 1, 1)
+	GameTooltip:SetText(isBank and "Sort Bank" or "Sort Bags", 1, 1, 1)
 
 	if Bagnon_IsCachedFrame(frame) then
-		GameTooltip:AddLine(BAGNON_CANNOT_SORT_OFFLINE, 1, 0.2, 0.2)
+		GameTooltip:AddLine("Cannot sort bags of an offline character.", 1, 0.2, 0.2)
 	elseif isBank and not Bagnon_AtBank() then
-		GameTooltip:AddLine(BAGNON_CANNOT_SORT_BANK_AWAY, 1, 0.2, 0.2)
+		GameTooltip:AddLine("You must be at a bank to sort bank bags.", 1, 0.2, 0.2)
 	else
-		GameTooltip:AddLine(BAGNON_SORT_TOOLTIP_LEFT, 0.8, 0.8, 0.8)
+		GameTooltip:AddLine("<Left-Click> to clean up and sort items.", 0.8, 0.8, 0.8)
 		local r2l = C_Container.GetSortBagsRightToLeft()
-		local orderStr = r2l and BAGNON_SORT_RIGHT_TO_LEFT or BAGNON_SORT_LEFT_TO_RIGHT
-		GameTooltip:AddLine(format(BAGNON_SORT_TOOLTIP_RIGHT, orderStr), 0.6, 0.8, 1)
+		local orderStr = r2l and "Bottom-Right to Top-Left" or "Top-Left to Bottom-Right"
+		GameTooltip:AddLine(format("<Right-Click> to toggle sort direction (Currently: %s).", orderStr), 0.6, 0.8, 1)
 	end
 	GameTooltip:Show()
 end
@@ -742,19 +776,6 @@ end
 --[[
 	Free Slot Counter
 --]]
-
--- ClassicAPI counts free slots for the backpack and bags 1..4 only; it answers 0 for
--- the bank and its bags, so those are counted slot by slot.
-local function FreeSlotsOf(bagID, numSlots)
-	if bagID >= 0 and bagID <= 4 then
-		return C_Container.GetContainerNumFreeSlots(bagID) or 0
-	end
-	local free = 0
-	for slot = 1, numSlots do
-		if not GetContainerItemInfo(bagID, slot) then free = free + 1 end
-	end
-	return free
-end
 
 function BagnonFrame_UpdateFreeSlots(frame)
 	if not frame then return end
@@ -812,19 +833,20 @@ function BagnonFrame_UpdateFreeSlots(frame)
 	else
 		-- Every bag of the frame's own range, the way the tooltip counts them.
 		-- CalculateTotalNumberOfFreeBagSlots leaves specialty bags out of the free count
-		-- while the total here includes them.
+		-- while the total here includes them. ClassicAPI counts the bank too while it
+		-- is open (1.19.3), the only time the bank frame is live.
 		local liveBags = frameName == "Banknon" and BANK_BAGS or PLAYER_BAGS
 		for _, bagID in ipairs(liveBags) do
 			local numSlots = GetContainerNumSlots(bagID)
 			if numSlots and numSlots > 0 then
 				totalSlots = totalSlots + numSlots
-				freeSlots = freeSlots + FreeSlotsOf(bagID, numSlots)
+				freeSlots = freeSlots + C_Container.GetContainerNumFreeSlots(bagID)
 			end
 		end
 	end
 
 	if freeSlotsBtn.freeSlots ~= freeSlots or freeSlotsBtn.totalSlots ~= totalSlots then
-		freeSlotsBtn:SetText(format(BAGNON_FREE_SLOTS_FORMAT or "%d / %d Free", freeSlots, totalSlots))
+		freeSlotsBtn:SetText(format("%d / %d Free", freeSlots, totalSlots))
 		freeSlotsBtn.freeSlots = freeSlots
 		freeSlotsBtn.totalSlots = totalSlots
 	end
@@ -835,7 +857,7 @@ function BagnonFrameFreeSlots_OnEnter(f)
 	local frameName = frame:GetName()
 
 	GameTooltip:SetOwner(f, "ANCHOR_TOPLEFT")
-	GameTooltip:SetText(format(BAGNON_FREE_SLOTS_TITLE or "Free Space: %d / %d", f.freeSlots or 0, f.totalSlots or 0), 1, 1, 1)
+	GameTooltip:SetText(format("Free Space: %d / %d", f.freeSlots or 0, f.totalSlots or 0), 1, 1, 1)
 
 	local bags = frame.defaultBags or (BagnonSets[frameName] and BagnonSets[frameName].bags)
 	if bags then
@@ -858,7 +880,7 @@ function BagnonFrameFreeSlots_OnEnter(f)
 				else
 					numTotal = GetContainerNumSlots(bagID)
 					if numTotal and numTotal > 0 then
-						numFree = FreeSlotsOf(bagID, numTotal)
+						numFree = C_Container.GetContainerNumFreeSlots(bagID)
 						if bagID == 0 then
 							bagName = BACKPACK_TOOLTIP or "Backpack"
 						elseif bagID == -1 then

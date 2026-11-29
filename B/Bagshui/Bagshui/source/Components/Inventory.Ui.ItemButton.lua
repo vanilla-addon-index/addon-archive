@@ -852,6 +852,56 @@ Bagshui:AddComponent(function()
     end
   end
 
+  local function BankClickSlotState(bag, slot)
+    local link = _G.GetContainerItemLink(bag, slot)
+    local key
+    if link then
+      local first, last
+      first, last, key = string.find(link, "(item:[^|]+)")
+    end
+    local _, count, locked = _G.GetContainerItemInfo(bag, slot)
+    return key, count, locked and locked ~= 0
+  end
+
+  local function InventoryHasLiveLocks(inventory)
+    if not inventory then return false end
+    for _, bag in ipairs(inventory.containerIds) do
+      for slot = 1, (_G.GetContainerNumSlots(bag) or 0) do
+        local _, _, locked = _G.GetContainerItemInfo(bag, slot)
+        if locked and locked ~= 0 then return true end
+      end
+    end
+    return false
+  end
+
+  --- Gate native right-click bank transfers across both windows. Never queue a
+  --- click: the item displayed at its coordinates may change before it runs.
+  function Inventory:AllowBankTransferClick(item)
+    local bank = Bagshui.components.Bank
+    if not bank or not bank.atBank then return true end
+    if Bagshui.activeMoveBatch or Bagshui.activeBagSwap or _G.CursorHasItem() then return false end
+    local now = _G.GetTime()
+    local pending = Bagshui.bankTransferClick
+    if pending then
+      if now - pending.time < 0.2 then return false end
+      local key, count = BankClickSlotState(pending.bag, pending.slot)
+      -- Give a delayed source update time to arrive. A rejected/full-bank
+      -- request must not leave this Lua guard permanently busy.
+      if key == pending.key and count == pending.count and now - pending.time < 3 then return false end
+    end
+    if InventoryHasLiveLocks(Bagshui.components.Bags) or InventoryHasLiveLocks(bank) then return false end
+    local key, count, locked = BankClickSlotState(item.bagNum, item.slotNum)
+    if not key or key ~= item.itemString or locked then
+      self.forceCacheUpdate = true
+      self:QueueUpdate(0)
+      return false
+    end
+    pending = pending or {}
+    pending.bag, pending.slot, pending.key, pending.count, pending.time = item.bagNum, item.slotNum, key, count, now
+    Bagshui.bankTransferClick = pending
+    return true
+  end
+
   --- Left and right click and all the modifier key combinations.
   ---@param mouseButton string
   ---@param isDrag number|nil|boolean
@@ -1098,6 +1148,7 @@ _G.IsAddOnLoaded("Postal")
         -- clause for the other actions above in case there's a situation where an
         -- action might want to fall through to default behavior when it fails.
         if not clickHandled then
+          if mouseButton == "RightButton" and not self:AllowBankTransferClick(item) then return end
           -- We need to ensure use our metatable'd proxy frame (set up in
           -- InventoryUi:CreateInventoryItemSlotButton()) is used so the
           -- GetID() and GetParent():GetID() functions will be overridden.
