@@ -1,0 +1,97 @@
+{
+  "upstream": "https://octowow.st/git/Microchip/Juggler",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Microchip",
+    "repo": "Juggler",
+    "name": "Juggler",
+    "url": "https://octowow.st/git/Microchip/Juggler",
+    "api": "https://octowow.st/git/api/v1/repos/Microchip/Juggler"
+  },
+  "commit": "ea1217e10d7b4fdf854f97913e243353a0a00ed1",
+  "sourceFiles": {
+    "Juggler.lua": {
+      "sha256": "3bf06c5f344046437a6e08e285eac55200ec7530e4f40325a63746f35ccb1657",
+      "bytes": 75875
+    },
+    "Juggler.toc": {
+      "sha256": "aa66f31cb2d892d3f7f21b236f2454a4475da3f9d7f87dc4575cd304ed547231",
+      "bytes": 215
+    },
+    "Maelstrom.lua": {
+      "sha256": "7044f4f914b92afc9784c687ec9ba9569d0bb9a3760a0f2e056304b4a349cf5b",
+      "bytes": 3587
+    },
+    "README.md": {
+      "sha256": "1b748c177ae1dc83b87e14971fc4b5b37781b57ac0aa0f28118f90b9c9024239",
+      "bytes": 3181
+    },
+    "README.txt": {
+      "sha256": "8380432ccfc9830b69161cbd0df5ba3629c0f0513e918736770d58d336f5c95f",
+      "bytes": 2714
+    },
+    "Textures/MaelstromBolts4.tga": {
+      "sha256": "f7f726d93f0b586cc299ad7a811280c3423ae66ec5e23caa13d7cc7b038db00a",
+      "bytes": 4194348
+    },
+    "Textures/MaelstromBolts4White1.tga": {
+      "sha256": "29e4ddfb2765f073e4eb2bebd37345394db32cb5c0319bc1e722aebc8919396d",
+      "bytes": 4194348
+    },
+    "Textures/MaelstromBolts4White2.tga": {
+      "sha256": "d81a6632188d94ccc51f9b58368ec2afd4f22e4d782ceb1a431929d3399a1150",
+      "bytes": 4194348
+    },
+    "Textures/MaelstromBolts4White3.tga": {
+      "sha256": "c9f671d8c8eb04c36473a0d1601d241e83a64d6e0d3737d8869e57e88ca8b695",
+      "bytes": 4194348
+    },
+    "Textures/MaelstromBolts4White4.tga": {
+      "sha256": "f5b45e81935b034fde90a08e89ac42fe5b54200a1d4b6193af7e900c60be3edb",
+      "bytes": 4194348
+    },
+    "Textures/MaelstromBolts4White5.tga": {
+      "sha256": "dc8e0db166bb41ee3a1cd9398d10fa0c6bde8f9d4ad6c31274262a2493148c7a",
+      "bytes": 4194348
+    },
+    "Textures/MaelstromBolts5.tga": {
+      "sha256": "2405ad42beb3bc216db42c7bcea7836a71c794af883c4296d34c69dd63b674c9",
+      "bytes": 4194348
+    },
+    "Textures/MaelstromBolts5White1.tga": {
+      "sha256": "5e49d008087d470355196ba310f079fa780af66f053a0db1902ff3c8a69a2a67",
+      "bytes": 4194348
+    },
+    "Textures/MaelstromBolts5White2.tga": {
+      "sha256": "b4301953dfdf51755cf10d716d16f957fd54c6adb40cbcc40eee63ecf2b6bbe5",
+      "bytes": 4194348
+    },
+    "Textures/MaelstromBolts5White3.tga": {
+      "sha256": "3af504c78ab9451d78eead2edd35eab3d5fa036598e02fa40c8245ad75af68fa",
+      "bytes": 4194348
+    },
+    "Textures/MaelstromBolts5White4.tga": {
+      "sha256": "cad2cfca87a589d803434a1c62ab750a38a80203567eba057036e7405d756325",
+      "bytes": 4194348
+    },
+    "Textures/MaelstromBolts5White5.tga": {
+      "sha256": "67982afb37346d6e10b77957823780027c4bf1a0ab73fd0d197176b8fecb10c7",
+      "bytes": 4194348
+    },
+    "Textures/Orb01.tga": {
+      "sha256": "abb913f93a27bfbdcd50e1602c6f8ef5363fc84d2de5a908da651aae5e6bab74",
+      "bytes": 65580
+    },
+    "Textures/Orb02.tga": {
+      "sha256": "72e227684630e9ec7bafa13e11ffa8bbc4ad5ebba16c838c6107482774c6d210",
+      "bytes": 65580
+    },
+    "Textures/Orb03.tga": {
+      "sha256": "dbd403c01a928934869564cbfa2043df979ad1f45d84f21f3511f237d4713cee",
+      "bytes": 65580
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

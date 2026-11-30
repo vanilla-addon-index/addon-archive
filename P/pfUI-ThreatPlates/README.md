@@ -1,6 +1,6 @@
 # pfUI-ThreatPlates
 
-[Original listing](https://vanilla-addon-index.github.io/addon/pfui-threatplates) · Unit Frames · Listed
+[Original listing](https://vanilla-addon-index.github.io/addon/pfui-threatplates) · Unit Frames · No longer listed; archive retained
 
 | Component | Upstream | Status |
 |---|---|---|

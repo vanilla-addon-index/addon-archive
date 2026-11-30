@@ -1,0 +1,8 @@
+## Interface: 11200
+## Title: |cff33ffccpf|cffffffffUI |cffcccccc- Clique
+## Author: Duciel
+## Notes: Bind left, right and middle click and the mouse wheel on any pfUI unit frame to a spell from your spellbook.
+## Version: 1.0
+## Dependencies: pfUI
+
+pfUI-Clique.lua

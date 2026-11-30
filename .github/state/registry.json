@@ -7114,7 +7114,7 @@
           },
           "status": "mirrored",
           "error": null,
-          "active": true,
+          "active": false,
           "license": "MIT"
         }
       ],
@@ -29437,7 +29437,7 @@
           },
           "status": "mirrored",
           "error": null,
-          "active": true,
+          "active": false,
           "license": "MIT"
         }
       ],
@@ -30247,11 +30247,11 @@
           },
           "status": "mirrored",
           "error": null,
-          "active": true,
+          "active": false,
           "license": "Unspecified"
         }
       ],
-      "active": true,
+      "active": false,
       "kind": "Unit Frames",
       "site": "https://vanilla-addon-index.github.io/addon/pfui-threatplates"
     },
@@ -30973,6 +30973,60 @@
       "active": true,
       "kind": "Buffs & Debuffs",
       "site": "https://vanilla-addon-index.github.io/addon/adelazybuffs"
+    },
+    {
+      "id": 1128,
+      "name": "Juggler",
+      "folder": "J/Juggler",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Microchip/Juggler",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Microchip",
+            "repo": "Juggler",
+            "name": "Juggler",
+            "url": "https://octowow.st/git/Microchip/Juggler",
+            "api": "https://octowow.st/git/api/v1/repos/Microchip/Juggler"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Class",
+      "site": "https://vanilla-addon-index.github.io/addon/juggler"
+    },
+    {
+      "id": 1129,
+      "name": "pfUI-Clique",
+      "folder": "P/pfUI-Clique",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/pfUI-Clique",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "pfUI-Clique",
+            "name": "pfUI-Clique",
+            "url": "https://octowow.st/git/Hapto/pfUI-Clique",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-Clique"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Unit Frames",
+      "site": "https://vanilla-addon-index.github.io/addon/pfui-clique"
     }
   ],
   "archiveTitle": "Addon archive",

@@ -75,3 +75,4 @@
 | [pfQuest_xpGuide](pfQuest_xpGuide/) | Quests & Leveling | 2 | mirrored |
 | [pfUI_CombatLedgerExt](pfUI_CombatLedgerExt/) | UI & Appearance | 1 | mirrored |
 | [pfUI-Octo](pfUI-Octo/) | UI & Appearance | 1 | mirrored |
+| [pfUI-Clique](pfUI-Clique/) | Unit Frames | 1 | mirrored |

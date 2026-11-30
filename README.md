@@ -1069,5 +1069,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [SkullEPGP_Officer](S/SkullEPGP_Officer/) | Loot Distribution | 1 | mirrored |
 | [SkullEPGP_Player](S/SkullEPGP_Player/) | Loot Distribution | 1 | mirrored |
 | [AdeLazyBuffs](A/AdeLazyBuffs/) | Buffs & Debuffs | 1 | mirrored |
+| [Juggler](J/Juggler/) | Class | 1 | mirrored |
+| [pfUI-Clique](P/pfUI-Clique/) | Unit Frames | 1 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.

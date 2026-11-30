@@ -1,0 +1,8 @@
+## Interface: 11200
+## Title: Juggler
+## Notes: Shaman shield charges, gentle buff reminders and Maelstrom visuals.
+## Version: 1.0.0-octowow.2
+## SavedVariables: JugglerDB, ShieldWatchDB
+
+Maelstrom.lua
+Juggler.lua

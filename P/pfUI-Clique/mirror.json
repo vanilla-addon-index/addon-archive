@@ -1,0 +1,29 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/pfUI-Clique",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "pfUI-Clique",
+    "name": "pfUI-Clique",
+    "url": "https://octowow.st/git/Hapto/pfUI-Clique",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-Clique"
+  },
+  "commit": "761bd15cf7c9c7dc02555cd0d368ee703bb8f760",
+  "sourceFiles": {
+    "pfUI-Clique.lua": {
+      "sha256": "6d5970279b9f872ea0ff620fb3d0712c2bf67ceb825a1d1ac48b0785c43e51b9",
+      "bytes": 14369
+    },
+    "pfUI-Clique.toc": {
+      "sha256": "d67903d0870412c50d05ecafc2860ba14e9c75a2a1b1b0b5764c6ec3a98fe195",
+      "bytes": 266
+    },
+    "README.md": {
+      "sha256": "9641d74d3468724a6f5b0ec8a6d87817a117b455f423517f0e1bffdde2532b95",
+      "bytes": 1747
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}
