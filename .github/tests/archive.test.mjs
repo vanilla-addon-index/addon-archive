@@ -36,6 +36,39 @@ test('folder collisions and component URL shapes are explicit and traversal-safe
  const list=[...rows,{...rows[0],id:2,name:'perfboost'}];const r=reconcile({entries:[]},list,config);assert.notEqual(r.entries[0].folder.toLowerCase(),r.entries[1].folder.toLowerCase());
 });
 
+test('unsupported sources remain listed without failing discovery or updates', async t => {
+ const { spawnSync } = await import('node:child_process');
+ const { fileURLToPath } = await import('node:url');
+ const script = fileURLToPath(new URL('../scripts/archive.mjs', import.meta.url));
+ const catalogue = 'https://example.com/catalogue.json';
+ const unsupported = [
+  'https://www.nexusmods.com/worldofwarcraft/mods/869',
+  'https://vanillawowaddons.com/download/vitalwatch/'
+ ];
+ const entry = { ...rows[0], versions: unsupported.map(url => ({ url })) };
+ const mock = `globalThis.fetch = async url => {
+  if (url.href !== ${JSON.stringify(catalogue)}) throw new Error('Unexpected request: ' + url.href);
+  return Response.json(${JSON.stringify([entry])});
+ };`;
+ for (const mode of ['discover', 'update']) {
+  const root = await fixture(t);
+  const registry = reconcile({ entries: [] }, [{ ...entry, versions: entry.versions.slice(0, 1) }], config);
+  registry.entries[0].components[0].status = 'error';
+  const stateDir = path.join(root, '.github', 'state');
+  await fs.mkdir(stateDir, { recursive: true });
+  const registryPath = path.join(stateDir, 'registry.json');
+  await fs.writeFile(registryPath, JSON.stringify(registry));
+  await fs.writeFile(path.join(root, 'config.json'), JSON.stringify({ ...config, catalogue }));
+  const run = spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(mock), script, mode],
+   { cwd: root, encoding: 'utf8' });
+  assert.equal(run.status, 0, mode + '\n' + run.stdout + run.stderr);
+  assert.match(run.stdout, /Processed 0\/0 eligible components/);
+  const saved = JSON.parse(await fs.readFile(registryPath, 'utf8'));
+  assert.deepEqual(saved.entries[0].components.map(c => [c.originalUrl, c.active, c.status, c.error]),
+   unsupported.map(url => [url, true, 'unsupported', 'Unsupported source host; needs a provider']));
+ }
+});
+
 test('a reviewed mirror is skipped only while its exact source is listed on that addon', () => {
  const source = 'https://github.com/akzkak/CombatLedger';
  const mirror = 'https://octowow.st/git/lightblade/CombatLedger';

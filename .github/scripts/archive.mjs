@@ -47,7 +47,7 @@ export function reconcile(registry,rows,config){
     if(single)names.add('');
     c={originalUrl:url,folder,source:source??null,status:error?'unsupported':'new',error:error??null};e.components.push(c);
    }else if(!c.source){
-    try{c.source=upstream.parseSource(url,config.overrides?.[url]??{});c.status='new';c.error=null;}catch(err){c.error=err.message;}
+    try{c.source=upstream.parseSource(url,config.overrides?.[url]??{});c.status='new';c.error=null;}catch(err){c.status='unsupported';c.error=err.message;}
    }
    c.active=true;
   }
@@ -223,6 +223,7 @@ async function main(){
  let failures=0;
  const candidates=[];
  for(const e of registry.entries)for(const c of e.components){
+  if(!c.source)continue;
   if(c.active&&(mode==='update'||['new','error'].includes(c.status))){candidates.push({e,c});continue;}
   if(c.status==='mirrored'&&c.source?.kind==='repository'){
    const dir=componentDir(root,e,c),mirror=await readJson(path.join(dir,'mirror.json'),null);
