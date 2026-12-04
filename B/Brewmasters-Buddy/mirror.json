@@ -1,0 +1,49 @@
+{
+  "upstream": "https://octowow.st/git/Fayz/Brewmasters-Buddy",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Fayz",
+    "repo": "Brewmasters-Buddy",
+    "name": "Brewmasters-Buddy",
+    "url": "https://octowow.st/git/Fayz/Brewmasters-Buddy",
+    "api": "https://octowow.st/git/api/v1/repos/Fayz/Brewmasters-Buddy"
+  },
+  "commit": "c39c0493285b6bc05708793c1cc3c80f3349cfbc",
+  "sourceFiles": {
+    ".github/workflows/mirror-sync.yml": {
+      "sha256": "47e4b7ed68b51536660c858940e5ff431df0e1bf3b0edb71602c26f89013b16f",
+      "bytes": 361
+    },
+    "Bindings.xml": {
+      "sha256": "ea9f991d0d9adb6ec718d53a420d075dded3a3facdb84fc7a96b51877be6b150",
+      "bytes": 123
+    },
+    "Brewmasters-Buddy.lua": {
+      "sha256": "9a79b888138a6c66cd98b2ebf9aeb172ca1042facbd16bdb2e9babc3466afb93",
+      "bytes": 33027
+    },
+    "Brewmasters-Buddy.toc": {
+      "sha256": "a56297a2e72d506ab768cf4f11d02e3c1cfe14989e280b1819fb50ad885c703b",
+      "bytes": 280
+    },
+    "README.md": {
+      "sha256": "130ef37738898d717cd752d2d8687ef18ad4e418b8ff8f6d9dd3d80bf8bc7140",
+      "bytes": 5194
+    },
+    "Sounds/Drunk.mp3": {
+      "sha256": "7ae50f351c59a809ce27eae6f08667f70d45f9b13b061d8de86ed9be6191eb31",
+      "bytes": 14544
+    },
+    "Sounds/No XP.mp3": {
+      "sha256": "c47dc7c1a56e9a871ca60413ada6cedf68005a4b1acf04eadcccf97cfebc2e73",
+      "bytes": 25344
+    },
+    "Sounds/Sober.mp3": {
+      "sha256": "89907dc2641f01383cf40a7a53d27195b3cedfd994b68040a07029f21cce4ee3",
+      "bytes": 30528
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

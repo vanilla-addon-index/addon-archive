@@ -31027,6 +31027,33 @@
       "active": true,
       "kind": "Unit Frames",
       "site": "https://vanilla-addon-index.github.io/addon/pfui-clique"
+    },
+    {
+      "id": 1130,
+      "name": "Brewmasters-Buddy",
+      "folder": "B/Brewmasters-Buddy",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Fayz/Brewmasters-Buddy",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Fayz",
+            "repo": "Brewmasters-Buddy",
+            "name": "Brewmasters-Buddy",
+            "url": "https://octowow.st/git/Fayz/Brewmasters-Buddy",
+            "api": "https://octowow.st/git/api/v1/repos/Fayz/Brewmasters-Buddy"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Professions",
+      "site": "https://vanilla-addon-index.github.io/addon/brewmasters-buddy"
     }
   ],
   "archiveTitle": "Addon archive",

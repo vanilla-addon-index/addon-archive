@@ -1071,5 +1071,6 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [AdeLazyBuffs](A/AdeLazyBuffs/) | Buffs & Debuffs | 1 | mirrored |
 | [Juggler](J/Juggler/) | Class | 1 | mirrored |
 | [pfUI-Clique](P/pfUI-Clique/) | Unit Frames | 1 | mirrored |
+| [Brewmasters-Buddy](B/Brewmasters-Buddy/) | Professions | 1 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.
