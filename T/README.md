@@ -87,3 +87,4 @@
 | [TourGuideTurtle](TourGuideTurtle/) | Quests & Leveling | 3 | mirrored |
 | [TurtleColorPicker](TurtleColorPicker/) | Libraries | 1 | mirrored |
 | [TankSuite](TankSuite/) | Class | 1 | mirrored |
+| [TurtleGuides](TurtleGuides/) | Professions | 1 | mirrored |

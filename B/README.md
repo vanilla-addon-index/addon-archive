@@ -7,7 +7,7 @@
 | [BananaBar](BananaBar/) | Action Bars | 1 | mirrored |
 | [BananaRepublicProfs](BananaRepublicProfs/) | Chat & Social | 1 | mirrored |
 | [Bartender2](Bartender2/) | Action Bars | 1 | mirrored |
-| [BattleMusic](BattleMusic/) | Combat | 3 | mirrored, error |
+| [BattleMusic](BattleMusic/) | Combat | 3 | mirrored, unsupported |
 | [BattleScribe](BattleScribe/) | Raid & Party | 1 | mirrored |
 | [BearCastBar](BearCastBar/) | Combat | 1 | mirrored |
 | [Beardley's Diablo Orbs](Beardley's%20Diablo%20Orbs/) | UI & Appearance | 1 | mirrored |

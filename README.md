@@ -85,7 +85,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [BananaBar](B/BananaBar/) | Action Bars | 1 | mirrored |
 | [BananaRepublicProfs](B/BananaRepublicProfs/) | Chat & Social | 1 | mirrored |
 | [Bartender2](B/Bartender2/) | Action Bars | 1 | mirrored |
-| [BattleMusic](B/BattleMusic/) | Combat | 3 | mirrored, error |
+| [BattleMusic](B/BattleMusic/) | Combat | 3 | mirrored, unsupported |
 | [BattleScribe](B/BattleScribe/) | Raid & Party | 1 | mirrored |
 | [BearCastBar](B/BearCastBar/) | Combat | 1 | mirrored |
 | [Beardley's Diablo Orbs](B/Beardley's%20Diablo%20Orbs/) | UI & Appearance | 1 | mirrored |
@@ -275,7 +275,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [RallyHelper](R/RallyHelper/) | Buffs & Debuffs | 1 | mirrored |
 | [RecipeRadar](R/RecipeRadar/) | Professions | 1 | mirrored |
 | [RelationshipsAchievements](R/RelationshipsAchievements/) | Quests & Leveling | 1 | mirrored |
-| [RelationshipsAttune](R/RelationshipsAttune/) | Quests & Leveling | 1 | mirrored |
+| [RelationshipsAttune](R/RelationshipsAttune/) | Quests & Leveling | 2 | mirrored |
 | [RelationshipsAuctionPrice](R/RelationshipsAuctionPrice/) | Auction & Economy | 1 | mirrored |
 | [RelationshipsPVP](R/RelationshipsPVP/) | PvP | 1 | mirrored |
 | [RelationshipsQuestAndItemBrowser](R/RelationshipsQuestAndItemBrowser/) | Quests & Leveling | 1 | mirrored |
@@ -427,7 +427,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Lager](L/Lager/) | Miscellaneous | 1 | mirrored |
 | [LanguageFilter](L/LanguageFilter/) | Chat & Social | 1 | mirrored |
 | [LazyScript](L/LazyScript/) | Macros | 1 | mirrored |
-| [LevelRange-Octo](L/LevelRange-Octo/) | Map & Minimap | 1 | mirrored |
+| [LevelRange-Octo](L/LevelRange-Octo/) | Map & Minimap | 2 | mirrored |
 | [LFGHelper](L/LFGHelper/) | Chat & Social | 1 | mirrored |
 | [LHCP](L/LHCP/) | Chat & Social | 1 | mirrored |
 | [LifeSafer_LowHealthWarning](L/LifeSafer_LowHealthWarning/) | Combat | 3 | mirrored |
@@ -952,7 +952,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [_Nameplates](#/_Nameplates/) | Unit Frames | 1 | mirrored |
 | [AddOnOrganizer](A/AddOnOrganizer/) | Miscellaneous | 1 | mirrored |
 | [Atlas](A/Atlas/) | Raid & Party | 3 | mirrored |
-| [AtlasLoot](A/AtlasLoot/) | Raid & Party | 2 | mirrored |
+| [AtlasLoot](A/AtlasLoot/) | Raid & Party | 3 | mirrored |
 | [AtlasQuest](A/AtlasQuest/) | Raid & Party | 1 | mirrored |
 | [BigWigs](B/BigWigs/) | Boss Mods | 4 | mirrored |
 | [CallOfElements](C/CallOfElements/) | Class | 4 | mirrored |
@@ -1072,5 +1072,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Juggler](J/Juggler/) | Class | 1 | mirrored |
 | [pfUI-Clique](P/pfUI-Clique/) | Unit Frames | 1 | mirrored |
 | [Brewmasters-Buddy](B/Brewmasters-Buddy/) | Professions | 1 | mirrored |
+| [TurtleGuides](T/TurtleGuides/) | Professions | 1 | mirrored |
+| [Octo-Details](O/Octo-Details/) | Combat | 1 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.

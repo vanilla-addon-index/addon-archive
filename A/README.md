@@ -74,7 +74,7 @@
 | [AutoShot](AutoShot/) | Miscellaneous | 1 | mirrored |
 | [AddOnOrganizer](AddOnOrganizer/) | Miscellaneous | 1 | mirrored |
 | [Atlas](Atlas/) | Raid & Party | 3 | mirrored |
-| [AtlasLoot](AtlasLoot/) | Raid & Party | 2 | mirrored |
+| [AtlasLoot](AtlasLoot/) | Raid & Party | 3 | mirrored |
 | [AtlasQuest](AtlasQuest/) | Raid & Party | 1 | mirrored |
 | [AnySCT](AnySCT/) | Combat | 1 | mirrored |
 | [AutoSpam](AutoSpam/) | Chat & Social | 1 | mirrored |

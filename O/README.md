@@ -21,3 +21,4 @@
 | [OctoAI](OctoAI/) | Miscellaneous | 1 | mirrored |
 | [OctoAuctionatorPlus](OctoAuctionatorPlus/) | Auction & Economy | 1 | mirrored |
 | [OctoPad](OctoPad/) | UI & Appearance | 1 | mirrored |
+| [Octo-Details](Octo-Details/) | Combat | 1 | mirrored |

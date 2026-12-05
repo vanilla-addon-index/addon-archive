@@ -2350,7 +2350,7 @@
           "originalUrl": "https://www.nexusmods.com/worldofwarcraft/mods/869",
           "folder": "unrecognized",
           "source": null,
-          "status": "error",
+          "status": "unsupported",
           "error": "Unsupported source host; needs a provider",
           "active": true
         }
@@ -7956,6 +7956,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/EduanGaming/RelationshipsAttune",
+          "folder": "RelationshipsAttune",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "EduanGaming",
+            "repo": "RelationshipsAttune",
+            "name": "RelationshipsAttune",
+            "url": "https://octowow.st/git/EduanGaming/RelationshipsAttune",
+            "api": "https://octowow.st/git/api/v1/repos/EduanGaming/RelationshipsAttune"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -12248,6 +12265,23 @@
             "name": "LevelRange-Octo",
             "url": "https://octowow.st/git/Dusk/LevelRange-Octo",
             "api": "https://octowow.st/git/api/v1/repos/Dusk/LevelRange-Octo"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/EduanGaming/LevelRange-Octo",
+          "folder": "LevelRange-Octo",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "EduanGaming",
+            "repo": "LevelRange-Octo",
+            "name": "LevelRange-Octo",
+            "url": "https://octowow.st/git/EduanGaming/LevelRange-Octo",
+            "api": "https://octowow.st/git/api/v1/repos/EduanGaming/LevelRange-Octo"
           },
           "status": "mirrored",
           "error": null,
@@ -27175,6 +27209,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/veber01/Octo-AtlasLootOW",
+          "folder": "Octo-AtlasLootOW",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "veber01",
+            "repo": "Octo-AtlasLootOW",
+            "name": "Octo-AtlasLootOW",
+            "url": "https://octowow.st/git/veber01/Octo-AtlasLootOW",
+            "api": "https://octowow.st/git/api/v1/repos/veber01/Octo-AtlasLootOW"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -31054,6 +31105,60 @@
       "active": true,
       "kind": "Professions",
       "site": "https://vanilla-addon-index.github.io/addon/brewmasters-buddy"
+    },
+    {
+      "id": 1131,
+      "name": "TurtleGuides",
+      "folder": "T/TurtleGuides",
+      "components": [
+        {
+          "originalUrl": "https://github.com/NickW16/TurtleGuides",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "NickW16",
+            "repo": "TurtleGuides",
+            "name": "TurtleGuides",
+            "url": "https://github.com/NickW16/TurtleGuides",
+            "api": "https://api.github.com/repos/NickW16/TurtleGuides"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "GPL-3.0"
+        }
+      ],
+      "active": true,
+      "kind": "Professions",
+      "site": "https://vanilla-addon-index.github.io/addon/turtleguides"
+    },
+    {
+      "id": 1132,
+      "name": "Octo-Details",
+      "folder": "O/Octo-Details",
+      "components": [
+        {
+          "originalUrl": "https://github.com/veber01/Octo-Details",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "veber01",
+            "repo": "Octo-Details",
+            "name": "Octo-Details",
+            "url": "https://github.com/veber01/Octo-Details",
+            "api": "https://api.github.com/repos/veber01/Octo-Details"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Combat",
+      "site": "https://vanilla-addon-index.github.io/addon/octo-details"
     }
   ],
   "archiveTitle": "Addon archive",

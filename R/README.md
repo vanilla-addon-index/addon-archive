@@ -10,7 +10,7 @@
 | [RallyHelper](RallyHelper/) | Buffs & Debuffs | 1 | mirrored |
 | [RecipeRadar](RecipeRadar/) | Professions | 1 | mirrored |
 | [RelationshipsAchievements](RelationshipsAchievements/) | Quests & Leveling | 1 | mirrored |
-| [RelationshipsAttune](RelationshipsAttune/) | Quests & Leveling | 1 | mirrored |
+| [RelationshipsAttune](RelationshipsAttune/) | Quests & Leveling | 2 | mirrored |
 | [RelationshipsAuctionPrice](RelationshipsAuctionPrice/) | Auction & Economy | 1 | mirrored |
 | [RelationshipsPVP](RelationshipsPVP/) | PvP | 1 | mirrored |
 | [RelationshipsQuestAndItemBrowser](RelationshipsQuestAndItemBrowser/) | Quests & Leveling | 1 | mirrored |

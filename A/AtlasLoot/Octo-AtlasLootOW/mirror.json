@@ -1,0 +1,217 @@
+{
+  "upstream": "https://octowow.st/git/veber01/Octo-AtlasLootOW",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "veber01",
+    "repo": "Octo-AtlasLootOW",
+    "name": "Octo-AtlasLootOW",
+    "url": "https://octowow.st/git/veber01/Octo-AtlasLootOW",
+    "api": "https://octowow.st/git/api/v1/repos/veber01/Octo-AtlasLootOW"
+  },
+  "commit": "03adfabc273e9ba7d753c2c1bc64b12a1098edd4",
+  "sourceFiles": {
+    ".gitattributes.upstream": {
+      "sha256": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
+      "bytes": 66
+    },
+    "AtlasLoot.toc": {
+      "sha256": "3e497b1e6ba044b60cc439d5beb703c2054fe20157a0383350f10fc63a82eba6",
+      "bytes": 1265
+    },
+    "Bindings.xml": {
+      "sha256": "afbb86c8e95a26f265ca14d0d83af1ab8cb5771fe2637f639f4d129272b1e008",
+      "bytes": 367
+    },
+    "Core/AtlasLoot.lua": {
+      "sha256": "c38988735c3f70d94bc47d599330b8082d54ffedba4c3ab221d0c6a500805cb9",
+      "bytes": 61089
+    },
+    "Core/AtlasLoot.xml": {
+      "sha256": "9bdafbadcde12a27f9d8ab978835f9ddc47f6cbce0383fb799392ac5d39e3d68",
+      "bytes": 47680
+    },
+    "Core/Bookmarks.lua": {
+      "sha256": "a5797549b0a2077903dd683aef0ed585f48e8fea164f4cfebb8a44f6bc0b02e0",
+      "bytes": 11813
+    },
+    "Core/HelperFunctions.lua": {
+      "sha256": "8f42c17b390a8c38f0fcf33c26908a9af1f928db9c17fedb74c6c90d0da7222f",
+      "bytes": 3878
+    },
+    "Core/Integration.lua": {
+      "sha256": "405a8e9aa47ad5a5366f1bae2a04e129171c0206d2126468b5bc69173573cd12",
+      "bytes": 10170
+    },
+    "Core/MinimapButton.lua": {
+      "sha256": "08e7e9ed0e74a23316401244af3f3519256cb4ded6a76dbdc8f0981258bfc1cc",
+      "bytes": 1605
+    },
+    "Core/Options.lua": {
+      "sha256": "41fefc5d37de56eb27a56e852390684c6cc0f7c1decd859031dc57cb222bd9f4",
+      "bytes": 7907
+    },
+    "Core/Search.lua": {
+      "sha256": "0a3be6676d55b27e44c06d33e4217fd57bddf1b4f61a82db30bbee047618484c",
+      "bytes": 5773
+    },
+    "Core/Templates.xml": {
+      "sha256": "28877c34c6d7e56783c83a383170230960e8aceddc97a13165d802fd7ed1f43f",
+      "bytes": 12651
+    },
+    "Core/TextParsing.lua": {
+      "sha256": "cfc77a355da7a498d301cbb2dc5049d3c6de9cf221e749cbeef48e89439e9e88",
+      "bytes": 25674
+    },
+    "Core/Tooltip.lua": {
+      "sha256": "c1f5379a82b4fae68837d27045cccc8e2b1e1958e313a58e9d3c441faa1016d7",
+      "bytes": 9498
+    },
+    "Core/WishList.lua": {
+      "sha256": "9a6099e9477651a67bf4b9714c0bd141a4bb369f16faf630c6d09f166c07dda3",
+      "bytes": 8298
+    },
+    "Database/ButtonRegistry.lua": {
+      "sha256": "8272bb6cc6811e8bd3a2da8157be1758b2c5dd9dd034472604beb90b67ea8d2a",
+      "bytes": 129310
+    },
+    "Database/Crafting.lua": {
+      "sha256": "87deff9acac1b1a9831825ec205cdbb2d03a607483fe3e2ec4fdd1de97506c31",
+      "bytes": 423163
+    },
+    "Database/Factions.lua": {
+      "sha256": "bb79ba686b6da99134955ad8f790ffd6fd3735ab37e346ccedf112a7edde5770",
+      "bytes": 54317
+    },
+    "Database/Instances.lua": {
+      "sha256": "5912ec3c1d44e9da9570e6363a3766a17a61931c466eee1e333505ae96452ab9",
+      "bytes": 898431
+    },
+    "Database/Menus.lua": {
+      "sha256": "e29ca45d4ef9b5cb62f3dd931a8aa7eb9e2adb08aa9554913c69fa3dbef738eb",
+      "bytes": 98096
+    },
+    "Database/PvP.lua": {
+      "sha256": "74ff7f88b707e68222e6da9dd36b618131efe33c003194af6648158fd45716e7",
+      "bytes": 86382
+    },
+    "Database/Sets.lua": {
+      "sha256": "6713cd45ca41b1f7e35fac7754bfa9dd508f5281bd420e971f2e885aa5b7edff",
+      "bytes": 121763
+    },
+    "Database/Spells.lua": {
+      "sha256": "9db8b47796bb0bdbcccfa8faaf20cbd555748e77727b26236433649e34cfeb8d",
+      "bytes": 537031
+    },
+    "Database/TableRegister.lua": {
+      "sha256": "4cc666a3a1a1092b14336af286ad51efaa1fc94c54fc07ba9d03b89c1a1297b1",
+      "bytes": 199057
+    },
+    "Database/TooltipStrings.lua": {
+      "sha256": "90f0ec66a9bf0a994b7038a75ece55a2a744b3670dd3a7fbbcd4ea14f0e932d7",
+      "bytes": 609784
+    },
+    "Database/WorldBosses.lua": {
+      "sha256": "30a71f10ed7ba873a0f3d65855a51cd94bb883aaf76d28f56e8fbd39ac27a062",
+      "bytes": 153712
+    },
+    "Database/WorldEvents.lua": {
+      "sha256": "62eb5a6a1fbf8376cb670f9e1e1cd68b9abbee2dc9cf0bda2196e63f22c5bb12",
+      "bytes": 28515
+    },
+    "Images/AtlasLootMinimap.blp": {
+      "sha256": "4727a65be04e8fcf4e86b3b7373f2e0dfea1b6f9e53c2e1b259be0be4b67b8b9",
+      "bytes": 2564
+    },
+    "Images/border.blp": {
+      "sha256": "fa643f42405d7d41c49c83c07c69ad6c96d4999fbe57681d4cca08a8defcbdc5",
+      "bytes": 2196
+    },
+    "Images/druid.tga": {
+      "sha256": "caec527518c0ce1a591206d0565eea211be1a4a0a1c04576bed58fb6ae9df035",
+      "bytes": 11890
+    },
+    "Images/gold.blp": {
+      "sha256": "5c0395b5dfbda3dfcf0a0260029a643c228a90651d298e163092cde165e66d94",
+      "bytes": 516
+    },
+    "Images/hunter.tga": {
+      "sha256": "9d25bc7b55bd4233fa9e9d184cf5f558ea5598fd150def7f60c363bc46694a94",
+      "bytes": 8397
+    },
+    "Images/looticon.blp": {
+      "sha256": "28bcb56a2e843c028cad0a866db0547b562c1a9747ac41d9fb771094a41079b2",
+      "bytes": 1540
+    },
+    "Images/mage.tga": {
+      "sha256": "a7c687cc555d4aa98b81306946a20bf1e0a6937257a3b4985b7d388755d89b00",
+      "bytes": 11858
+    },
+    "Images/paladin.tga": {
+      "sha256": "3013ed32257045eb9b775b91bf4a5069e9e9d25a22f35c1744d384afd3cdd2f7",
+      "bytes": 11413
+    },
+    "Images/priest.tga": {
+      "sha256": "e9037dc6968bc6c3d5be552f13b0c9b86aa0740c9958c4d973bcf7fb83605b4e",
+      "bytes": 9063
+    },
+    "Images/rogue.tga": {
+      "sha256": "38050495063d1b25361a6e7604b25c1fb2fb1a6a209215300df97df59b7780d9",
+      "bytes": 10377
+    },
+    "Images/shaman.tga": {
+      "sha256": "d859725cf64dd7b881be661fc9c21efadf80768efa11ce97c7cb224b3a13f683",
+      "bytes": 11401
+    },
+    "Images/UI-ChatFrame-DockHighlightH.blp": {
+      "sha256": "0f4f78e0bd5da537b4da751637aac0ab04c4745ca5757fe4ca12d3ac0d0c90bc",
+      "bytes": 2908
+    },
+    "Images/warlock.tga": {
+      "sha256": "ec089b6782fa9e22907e90bc440979140f6f50f2701c9b9626dfdfc4a62d9c26",
+      "bytes": 11107
+    },
+    "Images/warrior.tga": {
+      "sha256": "7abfac021b43fa849a075482ebb9b2192f1302743f403d5aaece83cfabb021bc",
+      "bytes": 11747
+    },
+    "Libs/AceAddon-2.0.lua": {
+      "sha256": "cb613c833036624bc2ac1848e4ff8e73e7edd93c57671a5447c28bcb158028ea",
+      "bytes": 26351
+    },
+    "Libs/AceDB-2.0.lua": {
+      "sha256": "0f7509a928ccde8cbd1f7b53ee5a92aa8695a663bd340a4d72cc341fdd27f824",
+      "bytes": 40053
+    },
+    "Libs/AceEvent-2.0.lua": {
+      "sha256": "51de018d702140132c82ec5e4cc2ff6848a51a9df18348279c7ce3fff11730d8",
+      "bytes": 28849
+    },
+    "Libs/AceLibrary.lua": {
+      "sha256": "013ab59d61f9567dc86041889ecd20aa8f5c12364e60949b6bcf9a0153e232f5",
+      "bytes": 22736
+    },
+    "Libs/AceLocale-2.2.lua": {
+      "sha256": "31bc9cfda434c890574d1bbfc48c9e1d068f45ff73e1023ca452dedab0bdef41",
+      "bytes": 15957
+    },
+    "Libs/AceOO-2.0.lua": {
+      "sha256": "1385526e460948771ca6db1ceec81e8b0daf33bfc391f55e6f1bbc449a341a82",
+      "bytes": 30305
+    },
+    "Libs/Hewdrop-2.0.lua": {
+      "sha256": "0259de56046501edee7e9a807986c9be9a6353855834b374c6f436486183d18e",
+      "bytes": 85737
+    },
+    "Locale/locale.en.lua": {
+      "sha256": "9a7e1b5b11053b712714cf667fc0843372539c0a0db252425c1411c17bf84027",
+      "bytes": 124024
+    },
+    "README.md": {
+      "sha256": "e1a802b4aa436b3c94599f188757a90179b7613be2847240a1ff219b4119c9af",
+      "bytes": 813
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}
