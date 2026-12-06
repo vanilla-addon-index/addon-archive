@@ -38,6 +38,43 @@ local colorize = PTUtil.Colorize
 -- Starts the cleanup check that expires stale casts, HoTs, resurrections and cast icons. It stops itself
 -- once nothing is left to expire, so it doesn't run every frame while nobody casts. Assigned further down.
 local WakeCleanup
+local LEARNING_GRACE = 15
+local PLAYER_CACHE_AGE = 180 * 24 * 60 * 60
+local PLAYER_CACHE_LIMIT = 2000
+local playerCachePruned = false
+
+-- Once per session; preserve generic estimates and migrate undated legacy entries.
+function PrunePlayerHealCache()
+    if playerCachePruned then return end
+    playerCachePruned = true
+    local now = time()
+    for _, realm in pairs(PTPlayerHealCache) do
+        if type(realm) == "table" then
+            local names = {}
+            for name, cache in pairs(realm) do
+                if type(cache) ~= "table" then
+                    realm[name] = nil
+                else
+                    local seen = tonumber(cache.lastSeen)
+                    if not seen or seen > now then seen = now end
+                    cache.lastSeen = seen
+                    if seen < now - PLAYER_CACHE_AGE then
+                        realm[name] = nil
+                    else
+                        table.insert(names, name)
+                    end
+                end
+            end
+            if table.getn(names) > PLAYER_CACHE_LIMIT then
+                table.sort(names, function(a, b)
+                    if realm[a].lastSeen == realm[b].lastSeen then return a < b end
+                    return realm[a].lastSeen > realm[b].lastSeen
+                end)
+                for i = PLAYER_CACHE_LIMIT + 1, table.getn(names) do realm[names[i]] = nil end
+            end
+        end
+    end
+end
 
 -- Debug messages are only built when debug output is enabled, since building them creates garbage
 local function debugEnabled()
@@ -97,6 +134,7 @@ function OnLoad()
         PTPlayerHealCache[GetRealmName()] = {}
     end
     PlayerHealCache = PTPlayerHealCache[GetRealmName()]
+    PrunePlayerHealCache()
 end
 
 -- Get the expected heal of a player's spell
@@ -174,6 +212,7 @@ function AddIncomingMultiCast(targets, caster, spellID, healAmount, castTime)
     for _, target in ipairs(targets) do
         AddIncomingCast(target, caster, spellID, healAmount, castTime, true)
     end
+    WakeCleanup() -- Even an empty target list owns a cast record.
 end
 
 local castIcons = {}
@@ -197,7 +236,7 @@ function AddIncomingCast(target, caster, spellID, healAmount, castTime, multi)
     end
     local targetTable = IncomingHeals[target]
     if not targetTable then
-        targetTable = {}
+        targetTable = compost:GetTable()
         IncomingHeals[target] = targetTable
     end
     if targetTable[caster] then
@@ -214,25 +253,41 @@ function AddIncomingCast(target, caster, spellID, healAmount, castTime, multi)
     UpdateTarget(target)
 end
 
-function RemoveIncomingCast(caster, successful)
+function RemoveIncomingCast(caster, successful, changedTargets)
     local cast = Casts[caster]
     if cast then
-        for _, target in ipairs(cast["targets"]) do
-            local incomingHeals = IncomingHeals[target]
-            compost:Reclaim(incomingHeals[caster])
-            incomingHeals[caster] = nil
-            UpdateTarget(target)
-        end
-        compost:Reclaim(cast["targets"])
-        compost:Reclaim(cast)
+        local targets = cast["targets"]
+        -- Detach both indexes before notifying listeners, which may start another cast.
         Casts[caster] = nil
+        for _, target in ipairs(targets) do
+            local incomingHeals = IncomingHeals[target]
+            if incomingHeals then
+                compost:Reclaim(incomingHeals[caster])
+                incomingHeals[caster] = nil
+                if not next(incomingHeals) then
+                    IncomingHeals[target] = nil
+                    compost:Reclaim(incomingHeals)
+                end
+            end
+        end
+        compost:Reclaim(cast)
+        for _, target in ipairs(targets) do
+            if changedTargets then
+                changedTargets[target] = true
+            else
+                UpdateTarget(target)
+            end
+        end
+        compost:Reclaim(targets)
     end
 end
 
 function GetCurrentCast(caster)
     local cast = Casts[caster]
     if cast then
-        return table.getn(cast["targets"]) > 0 and IncomingHeals[cast["targets"][1]][caster] or nil
+        local target = cast["targets"][1]
+        local incoming = target and IncomingHeals[target]
+        return incoming and incoming[caster] or nil
     end
 end
 
@@ -245,7 +300,7 @@ function AddHot(target, caster, spellID, spellName, healAmount)
     )
     local targetTable = IncomingHots[target]
     if not targetTable then
-        targetTable = {}
+        targetTable = compost:GetTable()
         IncomingHots[target] = targetTable
     end
     if targetTable[spellName] then
@@ -277,6 +332,11 @@ function UpdateCache(heal, name, spellID, spellName)
     local lastCastedSpell = LastCastedSpells[name]
 
     if not lastCastedSpell then
+        return
+    end
+    if lastCastedSpell.expires and lastCastedSpell.expires < GetTime() then
+        LastCastedSpells[name] = nil
+        compost:Reclaim(lastCastedSpell)
         return
     end
     if spellID and lastCastedSpell["spellID"] ~= spellID and SpellInfo(lastCastedSpell["spellID"]) ~= spellName then
@@ -347,42 +407,21 @@ function UpdateCacheHot(spellName, heal, targetGuid, targetName, casterGuid, cas
     end
     heal = tonumber(heal) or 0
     local hot = hots[spellName]
+    -- Equal ticks still validate and refresh learning, including generic estimates
+    -- that happen to match this healer. Modified targets must not train the cache.
+    local cache = PTUnit.Get(targetGuid)
+    if cache and cache ~= PTUnit and not cache.HasHealingModifier and casterName then
+        local playerCache = PlayerHealCache[casterName]
+        if not playerCache then
+            playerCache = {}
+            PlayerHealCache[casterName] = playerCache
+        end
+        playerCache[hot["id"].."-HoT"] = heal
+        playerCache.lastSeen = time()
+    end
     if hot["heal"] ~= heal then
-        local prevHeal = hot["heal"]
         hot["heal"] = heal
         UpdateTarget(targetGuid)
-        if not PlayerHealCache[casterName] then
-            PlayerHealCache[casterName] = {}
-        end
-        local spellID = hot["id"]
-
-        local cache = PTUnit.Get(targetGuid)
-        if not cache or cache == PTUnit then
-            if debugEnabled() then
-                print(colorize("Could not find "..targetName.."'s unit while updating cache!", 1, 0, 0))
-            end
-            return
-        end
-        if cache.HasHealingModifier then
-            if debugEnabled() then
-                print(colorize("Not updating cache for "..casterName.."'s "..spellID..
-                    " because of healing modifier", 0.5, 0.5, 0.5))
-            end
-            return
-        end
-        -- Update the player-specific cache
-        local playerCache = PlayerHealCache[casterName]
-        spellID = spellID.."-HoT"
-        if not playerCache[spellID] then
-            playerCache[spellID] = heal
-            if debugEnabled() then
-                print(colorize("Created cache for "..casterName.."'s "..spellID.." ("..spellName..")", 1, 0.5, 1))
-            end
-        end
-        PlayerHealCache[casterName][spellID] = heal
-        if debugEnabled() then
-            print(colorize(casterName.."'s "..spellID.." ("..spellName..")"..": "..prevHeal.." -> "..heal, 0, 0.8, 0.2))
-        end
     end
 end
 
@@ -400,7 +439,12 @@ function RemoveHoT(spellName, targetGuid)
         return
     end
     compost:Reclaim(hot)
-    IncomingHots[targetGuid][spellName] = nil
+    local hots = IncomingHots[targetGuid]
+    hots[spellName] = nil
+    if not next(hots) then
+        IncomingHots[targetGuid] = nil
+        compost:Reclaim(hots)
+    end
     UpdateTarget(targetGuid)
 end
 
@@ -536,6 +580,8 @@ eventFrame:SetScript("OnEvent", function()
         last["unit"] = caster
         last["target"] = target
         last["spellID"] = spellID
+        last.expires = GetTime() + LEARNING_GRACE
+        WakeCleanup()
         return
     end
 
@@ -671,6 +717,9 @@ local nextGarbageCheck = GetTime() + GARBAGE_CHECK_INTERVAL
 
 -- True while any cast, HoT, resurrection or cast icon could still need expiring
 local function HasPendingEntries()
+    if next(Casts) or next(LastCastedSpells) then
+        return true
+    end
     for _, casts in pairs(IncomingHeals) do
         if next(casts) then
             return true
@@ -684,10 +733,25 @@ local function HasPendingEntries()
     return next(ResurrectionTargets) ~= nil or next(castIcons) ~= nil
 end
 
+local cleanupChangedTargets = {}
 local function Cleanup_OnUpdate()
     if GetTime() > nextGarbageCheck then
         local time = GetTime()
         nextGarbageCheck = time + GARBAGE_CHECK_INTERVAL
+        for name, last in pairs(LastCastedSpells) do
+            if not last.expires or last.expires < time then
+                LastCastedSpells[name] = nil
+                compost:Reclaim(last)
+            end
+        end
+
+        -- Remove the ownership record and all receivers of a timed-out cast together.
+        -- Notifications wait until traversal finishes; listeners can mutate these maps.
+        for caster, cast in pairs(Casts) do
+            if cast["startTime"] + 15 < time then
+                RemoveIncomingCast(caster, false, cleanupChangedTargets)
+            end
+        end
 
         for receiver, casts in pairs(IncomingHeals) do
             for caster, cast in pairs(casts) do
@@ -697,8 +761,12 @@ local function Cleanup_OnUpdate()
                     end
                     compost:Reclaim(cast)
                     casts[caster] = nil
-                    UpdateTarget(receiver)
+                    cleanupChangedTargets[receiver] = true
                 end
+            end
+            if not next(casts) then
+                IncomingHeals[receiver] = nil
+                compost:Reclaim(casts)
             end
         end
 
@@ -711,8 +779,12 @@ local function Cleanup_OnUpdate()
                     end
                     compost:Reclaim(hot)
                     hots[name] = nil
-                    UpdateTarget(receiver)
+                    cleanupChangedTargets[receiver] = true
                 end
+            end
+            if not next(hots) then
+                IncomingHots[receiver] = nil
+                compost:Reclaim(hots)
             end
         end
 
@@ -736,7 +808,7 @@ local function Cleanup_OnUpdate()
                     compost:Reclaim(resses)
                     ResurrectionTargets[target] = nil
                 end
-                UpdateTarget(target)
+                cleanupChangedTargets[target] = true
             end
         end
 
@@ -749,6 +821,11 @@ local function Cleanup_OnUpdate()
                 compost:Reclaim(castIcons[caster])
                 castIcons[caster] = nil
             end
+        end
+
+        for target in pairs(cleanupChangedTargets) do
+            cleanupChangedTargets[target] = nil
+            UpdateTarget(target)
         end
 
         if not HasPendingEntries() then

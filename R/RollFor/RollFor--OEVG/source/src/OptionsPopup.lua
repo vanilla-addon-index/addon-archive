@@ -145,6 +145,8 @@ function M.new( popup_builder, awarded_loot, version_broadcast, event_bus, confi
       this.changelog.content.parent = this.changelog
 
       local changelog = {
+        { ver = "4.8.4", text = "Show roll popups for master-looter Raid Warnings." },
+        { ver = "4.8.4", text = "Keep settings labels clear of their controls." },
         { ver = "4.8.3", text = "Fix ClassicAPI minimap clicks and ignore releases after dragging." },
         { ver = "4.8.3", text = "Fix main-spec tie-break errors and stray roll popup rows." },
         { ver = "4.8.3", text = "Reuse roster data and skip redundant soft-reserve name matching." },
@@ -293,8 +295,8 @@ function M.new( popup_builder, awarded_loot, version_broadcast, event_bus, confi
             this:GetParent():GetParent().disable_quick_award_confirm_bop.input.disable()
           end
         end )
-      this.disable_quick_award_confirm_bop = e.create_config( "Allow BoP items to be quick awarded without confirmation (|cffff0000CAUTION!|r)",
-        "disable_quick_award_confirm_bop", "checkbox", "Allow Bind on Pickup items to be quick awarded without confirmation popup. Not recommended!!" )
+      this.disable_quick_award_confirm_bop = e.create_config( "Quick-award BoP without confirmation (|cffff0000CAUTION!|r)",
+        "disable_quick_award_confirm_bop", "checkbox", "Allow quick-award to give Bind on Pickup items without the confirmation popup." )
 
       if not this.disable_quick_award_confirm.input:GetChecked() then
         this.disable_quick_award_confirm_bop.input.disable()
@@ -365,11 +367,13 @@ function M.new( popup_builder, awarded_loot, version_broadcast, event_bus, confi
 
     e.create_gui_entry( "Client", frames, function()
       e.create_config( "Client settings", nil, "header" )
-      e.create_config( "Show roll popup", "client_show_roll_popup", "dropdown", "Select when to show the roll popup.", nil, {
+      e.create_config( "Show roll popup", "client_show_roll_popup", "dropdown", "Select when to show the popup for rolls started with RollFor.", nil, {
         { text = "Off",      value = "Off" },
         { text = "Always",   value = "Always" },
         { text = "Eligible", value = "Eligible" }
       } )
+      e.create_config( "Show popup for Raid Warnings", "client_raid_warning_popup", "checkbox",
+        "Show the roll popup when another master looter links one uncommon or better item in Raid Warning." )
       e.create_config( "Auto roll on SR items", "client_auto_roll_sr", "checkbox", "Automatically roll on SR items." )
       e.create_config( "Hide popup when rolling is complete", "client_auto_hide_popup", "checkbox", "Automatically hide roll popup when rolling is completed." )
       --      e.create_config( "Track awarded items", "client_track_awards", "checkbox", "Will track all awarded items so you can view them in winners popup." )

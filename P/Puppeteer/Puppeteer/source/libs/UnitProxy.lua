@@ -148,6 +148,7 @@ function SetCustomUnitGuid(unit, guid, skipUpdate)
             GUIDCustomUnitMap[guid] = unitArray
         end
         table.insert(unitArray, unit)
+        if Puppeteer.RefreshCustomUnitUpdater then Puppeteer.RefreshCustomUnitUpdater() end
         PTGuidRoster.SetUnitGuid(unit, guid)
         PTUnit.UpdateGuidCaches()
         if not skipUpdate then
@@ -166,6 +167,7 @@ function SetCustomUnitGuid(unit, guid, skipUpdate)
                 PTUtil.RemoveElement(unitArray, unit)
             end
             PTGuidRoster.SetUnitGuid(unit, nil)
+            if Puppeteer.RefreshCustomUnitUpdater then Puppeteer.RefreshCustomUnitUpdater() end
             PTUnit.UpdateGuidCaches()
             if not skipUpdate then
                 UpdateUnitFrames(unit)

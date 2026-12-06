@@ -74,6 +74,39 @@ assert(fights.list[1].name=='Hakkar' and fights.list[2].kill)
 -- Saved history must be a snapshot, independent of later segment edits.
 ShaguDPS.data.damage[1].Tester._sum=9999
 assert(fights.list[2].damage.Tester._sum==1000)
+-- Unseen pets can open a pull, even if their first hit precedes combat flags.
+local damage = ShaguDPS.data.damage
+for _, merge in ipairs({1, 0}) do
+  ShaguDPS.config.merge_pets = merge
+  local pet = (merge == 1 and 'Infernal' or 'Felguard') .. ' (Tester)'
+  local row = merge == 1 and 'Tester' or pet
+  local before = damage[0][row] and damage[0][row]._sum or 0
+  local previous = damage[1]
+  now = now + 1
+  ShaguDPS.config.track_all_units = 1
+  parser:AddData('Outsider','Attack','Hakkar',50,1,'damage')
+  assert(damage[1]==previous and not parser.fight.active, 'outsiders cannot start a pending segment')
+  ShaguDPS.config.track_all_units = 0
+  parser:AddData(pet,'Immolation','Hakkar',40,4,'damage')
+  assert(damage[1]~=previous and damage[1][row]._sum==40, 'first pet hit starts the segment')
+  in_combat=true
+  parser.combat:UpdateState()
+  scan()
+  parser:AddData(pet,'Auto Hit','Hakkar',392,1,'damage')
+  assert(damage[1][row]._sum==432 and damage[0][row]._sum==before+432, 'both views keep both hits')
+  local finalDuration
+  ShaguDPS.config.time_mode = 1
+  parser.callbacks.refresh[1] = function()
+    finalDuration = parser:GetFightTime(1)
+  end
+  now,in_combat=now+8,false
+  parser.combat:UpdateState()
+  assert(finalDuration==8, 'combat end refreshes the bar with the final fight duration')
+  parser.callbacks.refresh[1] = nil
+  assert(fights.list[1].damage[row]._sum==432, 'saved fight keeps the opening hit')
+end
+ShaguDPS.config.merge_pets = 1
+-- The next fixture starts its own clock and scan state.
 -- Modern ClassicAPI: destination GUID, not localized text or source, decides kills.
 CombatLogGetCurrentEventInfo = function() end
 local guid = '0xBOSS1'
@@ -105,3 +138,29 @@ fights.scripts.OnEvent()
 parser.OnFightEnd(10)
 assert(fights.list[1].kill, 'chat fallback when boss GUID cannot be resolved')
 print('Fight history regression checks passed (Lua 5.0)')
+
+-- Existing mixed saved history migrates without changing IDs or snapshots.
+local saved = {}
+for id = 40, 1, -1 do
+ table.insert(saved, {id=id,kill=math.mod(id,2)==0,name='Boss '..id,classes={},damage={},heal={}})
+end
+ShaguDPS_Fights=saved
+event='VARIABLES_LOADED'
+fights.scripts.OnEvent()
+local kills,wipes=0,0
+for _, fight in ipairs(fights.list) do
+ if fight.kill then kills=kills+1 else wipes=wipes+1 end
+end
+assert(kills==15 and wipes==5 and table.getn(fights.list)==20,'independent history limits')
+assert(fights.list==saved and fights.next_id==41,'preserve saved table and monotonic IDs')
+assert(fights:Get(40) and fights:Get(12) and not fights:Get(10),'newest fifteen kills retained')
+assert(fights:Get(39) and fights:Get(31) and not fights:Get(29),'newest five wipes retained')
+table.insert(fights.list,1,{id=41,kill=false})
+fights:Trim()
+assert(fights:Get(12) and not fights:Get(31),'new wipe cannot evict a kill')
+table.insert(fights.list,1,{id=42,kill=true})
+fights:Trim()
+assert(fights:Get(41) and not fights:Get(12),'new kill cannot evict a wipe')
+fights:Reset()
+assert(table.getn(saved)==0,'reset clears kills and wipes')
+print('15 kill / 5 wipe retention, migration and reset checks passed (Lua 5.0)')

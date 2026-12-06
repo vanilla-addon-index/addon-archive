@@ -73,7 +73,48 @@ skin.Rule = function(parent)
   right:SetPoint("BOTTOMRIGHT", rule, "BOTTOMRIGHT", 0, 0)
   right:SetGradientAlpha("HORIZONTAL", c[1], c[2], c[3], c[4], c[1], c[2], c[3], 0)
 
+  rule.left, rule.right = left, right
   return rule
+end
+
+-- Use native stone for the default and Golden UI Classic headers.
+-- Called at construction/config refresh only, never from an animation driver.
+skin.MeterPalette = function(frame)
+  if not frame.titleRule then return end
+  local tweaks = ShaguTweaks
+  local dark = tweaks and tweaks.DarkMode
+  local golden = tweaks and tweaks.GoldMode and not dark
+  local border = golden and tweaks.UIBorder
+  local c = skin.colors.rule
+  local r, g, b = c[1], c[2], c[3]
+  if border then r, g, b = tonumber(border.r) or r, tonumber(border.g) or g, tonumber(border.b) or b end
+  frame.titleRule.left:SetGradientAlpha("HORIZONTAL", r, g, b, 0, r, g, b, c[4])
+  frame.titleRule.right:SetGradientAlpha("HORIZONTAL", r, g, b, c[4], r, g, b, 0)
+
+  if not dark and (not golden or tweaks.UITint) and ShaguDPS.config.backdrop == 1 then
+    local texture = frame.titleStone
+    if not texture then
+      texture = frame:CreateTexture(nil, "ARTWORK")
+      texture:SetTexture("Interface\\PaperDollInfoFrame\\UI-Character-General-TopLeft")
+      texture:SetTexCoord(80/256, 255/256, 18/256, 32/256)
+      texture:SetAllPoints(frame.title)
+      frame.titleStone = texture
+    end
+    if golden then
+      local mod = tweaks.mods and tweaks.T and tweaks.mods[tweaks.T["Golden UI"]]
+      local bar = mod and mod.config and mod.config["goldmode.bar"]
+      local tint = tweaks.UITint
+      texture:SetVertexColor((tint and tonumber(tint.r) or 1) * (bar and tonumber(bar.r) or .8),
+        (tint and tonumber(tint.g) or .78) * (bar and tonumber(bar.g) or .63),
+        (tint and tonumber(tint.b) or .4) * (bar and tonumber(bar.b) or .62), 1)
+    else
+      -- The default Blizzard panels keep the native stone colors.
+      texture:SetVertexColor(1, 1, 1, 1)
+    end
+    texture:Show()
+  elseif frame.titleStone then
+    frame.titleStone:Hide()
+  end
 end
 
 -- same line, but only fading out to the right ("Label ———")

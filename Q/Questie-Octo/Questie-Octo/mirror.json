@@ -9,7 +9,7 @@
     "url": "https://github.com/FrancisEgan/Questie-Octo",
     "api": "https://api.github.com/repos/FrancisEgan/Questie-Octo"
   },
-  "commit": "574b5f83dda2747da389821161313747289e0c9c",
+  "commit": "6be563fd30c5190add0842462d6fb5e36d433c3b",
   "sourceFiles": {
     ".gitattributes.upstream": {
       "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
@@ -20,12 +20,12 @@
       "bytes": 14
     },
     "API/ClassicAPI.lua": {
-      "sha256": "46253b8c25a63585db98067083184704b5ac386296410611eff18340e2a96181",
-      "bytes": 11825
+      "sha256": "33407db98e5dac21f32d851be41075348a348d544828f51b9fcf29040177a3f8",
+      "bytes": 13167
     },
     "CHANGELOG.md": {
-      "sha256": "2536bedab922bb06d48befa3a360a18d92506a47100aadd485237dba3cb440ef",
-      "bytes": 41499
+      "sha256": "55176ab6c5367f9e4cfa06c2e3e42471764adc69cdd20c653da058cd0201e2cf",
+      "bytes": 41995
     },
     "Commands.lua": {
       "sha256": "55e9c3ba22822d93f3b49e935792d56426e99873a5986e86a9e886d46e7737aa",
@@ -160,16 +160,16 @@
       "bytes": 3186
     },
     "Database/Database.lua": {
-      "sha256": "7b85d5fd5d506b0135feca2c1df5eb7ea63f0d079c0210ef256c1930272d39f0",
-      "bytes": 12805
+      "sha256": "d5d5b8d5363346c672f9b9addcd4089a7a398ba194021e734d5272c28ff7c78b",
+      "bytes": 13157
     },
     "Database/LegacyPFDB.lua": {
       "sha256": "6151d8cc38e5b58960140ef7fc0f52c0389e42b8357ddc2af34e1dcc69cd65ba",
       "bytes": 6665
     },
     "Database/QuestModel.lua": {
-      "sha256": "2bbab2e5a334263ac87499e755562fc5659f86f786094bc546f14cf81af532ad",
-      "bytes": 14070
+      "sha256": "467ad436998445b32f4a864b29344c5c907fcfec246bf52542165f77250ec376",
+      "bytes": 14607
     },
     "database-source.json": {
       "sha256": "7e720637562d1fd8c9983618024bfee08d2358ad78679d65a2adf2a4379d2297",
@@ -652,8 +652,8 @@
       "bytes": 20701
     },
     "Map/Tooltips.lua": {
-      "sha256": "9d0a164fe6dbafd3052913e20fb96a110effb3c02d180ed163c9f98433a86471",
-      "bytes": 62583
+      "sha256": "7927477a06ada07f62786a8235c6c04ec40f741dfef6e82a08193fcb08a2359a",
+      "bytes": 63403
     },
     "Map/Visuals.lua": {
       "sha256": "df36d2fdfd7b3a005e11ac49d5ee87887b65e0843148794b87283c744fe4c0c8",
@@ -664,8 +664,8 @@
       "bytes": 15777
     },
     "package.json": {
-      "sha256": "b046db16733addff8edcf2f44e1a9a6dd6fc0015b3b2d324d6e0ffecdb80ed8d",
-      "bytes": 434
+      "sha256": "faff083dbf70fc143fc63681d2da4d3eb21f10b1be5c49647bfbc8ed529466b6",
+      "bytes": 498
     },
     "PROJECT_IDENTITY.md": {
       "sha256": "718cfa01b0e0d3049f190326a54baeb801930534de502ebab0d6f26d0cf4c288",
@@ -704,8 +704,8 @@
       "bytes": 4420
     },
     "Quest/QuestLog.lua": {
-      "sha256": "0e7d507ee34355c77823c8455cc0ca6e99df626c3ad162bdc455a0053417db3b",
-      "bytes": 47244
+      "sha256": "55d48ec4761d0a70a0f523cf48e1f30a05059ced8031fd9afd77412267ecf932",
+      "bytes": 47204
     },
     "Questie-Octo.toc": {
       "sha256": "36530c844cacd9366ea621b30d0aedeceaa987e572ee8cbea6f683e0d469dc6c",
@@ -758,6 +758,10 @@
     "Tools/validate_quest_links.js": {
       "sha256": "5997d0ee53e22ff9f90b94b223d58261fdf04e3f9c0a19890ea55ba0ae662c09",
       "bytes": 3048
+    },
+    "Tools/validate_quest_titles.js": {
+      "sha256": "b4c294414e10ad25740bdd2a7fc630b855881dd3907609520eb3f8faed8dc5fd",
+      "bytes": 12539
     },
     "Tools/validate_runtime_db.lua": {
       "sha256": "d197163fe1a63e796f53119a3a4917926e28b30ae052e85ce3cf247a2b628167",
@@ -916,12 +920,12 @@
       "bytes": 39785
     },
     "UI/QuestLinkTooltip.lua": {
-      "sha256": "c743fa77a92614e10b403e82f7c38940a2bd12a753e843c8145647e609a52915",
-      "bytes": 22664
+      "sha256": "c7ddea1c8c4992efeea309b5c22455492959be41832c0e1810059d6f9b16d501",
+      "bytes": 22760
     },
     "UI/QuestLogEnhancements.lua": {
-      "sha256": "99ed0df587c16acebccd5a4d428c19e2aa9c0471fc16ae2b467cdbf81804132b",
-      "bytes": 12485
+      "sha256": "31f0ded811e14180719eed314fd71d686eb015de551677cef8c0ba32296cba2b",
+      "bytes": 12445
     },
     "UI/QuestResearch.lua": {
       "sha256": "5016c0426288b58e79628e5a688508e6f08ae4e17d141c82f2e0c560344af199",

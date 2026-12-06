@@ -45,6 +45,8 @@ function PTCastIcon:OnAcquire()
 end
 
 function PTCastIcon:OnDispose()
+    if activeIcons[self.unit] == self then activeIcons[self.unit] = nil end
+    self:GetHandle().ptCastIcon = nil
     self.super.OnDispose(self)
     self.icon:SetVertexColor(1, 1, 1)
     self.progressOverlay:Show()
@@ -65,6 +67,7 @@ function PTCastIcon:GetPosition(index)
 end
 
 function PTCastIcon:GetProgress()
+    if self.time <= 0 then return 1 end
     return math.min((GetTime() - self.startTime) / self.time, 1)
 end
 
@@ -82,13 +85,17 @@ importantCasts = PTUtil.ToSet(importantCasts)
 PTLocale.Keys(importantCasts)
 
 local T = PTLocale.Translate
+local function CastIcon_OnUpdate()
+    local icon = this.ptCastIcon
+    if not icon then return end
+    Puppeteer.StartTiming("CastIcon")
+    icon:Update()
+    Puppeteer.EndTiming("CastIcon")
+end
 function PTCastIcon:Start(spellName, spellTexture, time, unit, healAmount, unitFrame)
     local class = PTUtil.GetClass(unit)
-    self:SetScript("OnUpdate", function()
-        Puppeteer.StartTiming("CastIcon")
-        self:Update()
-        Puppeteer.EndTiming("CastIcon")
-    end, false)
+    self:GetHandle().ptCastIcon = self
+    self:SetScript("OnUpdate", CastIcon_OnUpdate, true)
     self.icon:SetTexture(spellTexture)
     --Puppeteer.print(spellTexture)
     self.border:SetBackdropBorderColor(PTUtil.GetClassColor(class))
@@ -116,9 +123,9 @@ function PTCastIcon:Start(spellName, spellTexture, time, unit, healAmount, unitF
             totalUnits = totalUnits + 1
         end
     end
-    local avgHealth = totalHealth / totalUnits
-    local healPower = healAmount / avgHealth
-    Puppeteer.print("Heal Power: "..healPower)
+    local avgHealth = totalUnits > 0 and totalHealth / totalUnits or 0
+    local healPower = avgHealth > 0 and healAmount / avgHealth or 0
+    if PTOptions.Debug then Puppeteer.print("Heal Power: "..healPower) end
     local startSize = 9
     local maxSize = 15
     local healPowerSizeMult = 9.2
@@ -127,7 +134,7 @@ function PTCastIcon:Start(spellName, spellTexture, time, unit, healAmount, unitF
         size = 14
         self.overhealIndicator:Hide()
     end
-    Puppeteer.print("Size: "..size)
+    if PTOptions.Debug then Puppeteer.print("Size: "..size) end
     self:SetSize(size, size)
     local order = self.castOrder
     if isCasterSelf then
@@ -163,7 +170,7 @@ function PTCastIcon:End(successful)
     self.state = "FADING"
     self.startTime = GetTime()
     self.time = successful and 0.2 or 0.4
-    self.endTime = self.startTime + self.endTime
+    self.endTime = self.startTime + self.time
     self.icon:SetVertexColor(unpack(endColors[successful]))
     self.progressOverlay:Hide()
     if successful then
@@ -172,7 +179,7 @@ function PTCastIcon:End(successful)
     self.overhealIndicator:Hide()
     self.successful = successful
     self.castOrder:Hide()
-    activeIcons[self.unit] = nil
+    if activeIcons[self.unit] == self then activeIcons[self.unit] = nil end
 end
 
 local iconSorter = function(a, b)
@@ -202,7 +209,7 @@ function PTCastIcon:Update()
         for i, icon in ipairs(rankedCasts) do
             local healAmount = icon.healAmount
             if i == castRank then
-                local effectiveHealProportion = missingHealth / healAmount
+                local effectiveHealProportion = healAmount > 0 and missingHealth / healAmount or 0
                 local r, g, b = PTUtil.InterpolateColorsNoTable(effectiveHealColors, effectiveHealProportion)
                 self.overhealIndicator:SetTexture(r, g, b)
                 break
@@ -234,7 +241,7 @@ f:RegisterEvent("SPELL_DELAYED_OTHER")
 f:SetScript("OnEvent", function()
     local caster, pushback = arg1, (arg2 / 1000)
     if activeIcons[caster] then
-        Puppeteer.print("Pushback: "..pushback)
+        if PTOptions.Debug then Puppeteer.print("Pushback: "..pushback) end
         local icon = activeIcons[caster]
         icon.startTime = icon.startTime + pushback
         icon.endTime = icon.endTime + pushback

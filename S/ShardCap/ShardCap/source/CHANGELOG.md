@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.2 - 2026-11-18
+
+- Fix the Soul Bag options page calling ClassicAPI's OnRefresh callback without its panel argument during live refresh. Keep ShardCap's status helper separate from ClassicAPI's callbacks.
+
 ## 2.1.1 - 2026-11-06
 
 - Reuse ClassicAPI's item-info buffer during bag scans, with compatibility for older builds.

@@ -137,6 +137,17 @@ for(const kind of ['units','objects','events']) for(const [id,r] of Object.entri
 }
 checks++;
 const single=geometry([[40,40,17]]);check(single.runs.length===0&&single.points.length===1,'one target becomes icon');
+const collarSpawns=Object.keys(items[4871].drops.units).flatMap(id=>units[id].coordinates.filter(p=>p[2]===14).map(p=>[...p.slice(0,4),'unit']));
+const collarArea=geometry(collarSpawns);
+check(collarArea.points.length===0&&collarArea.runs.length>0,'Skull Rock mob camps use areas rather than loot bags, including the compact western camp');
+const covered=(runs,x,y)=>runs.some((value,index)=>index%3===0&&value===Math.floor(y*GRID/100)&&runs[index+1]<=x*GRID/100&&runs[index+2]>x*GRID/100);
+for(const p of collarSpawns) check(covered(collarArea.runs,p[0],p[1]),'Searing Collar hunting area covers source spawn '+p.slice(0,2));
+check(!covered(collarArea.runs,47,19),'separate collar camps do not shade the empty ground between them');
+const namedDrop=geometry(units[1658].coordinates.map(p=>[...p.slice(0,4),'unit']));
+check(namedDrop.points.length===1&&namedDrop.runs.length===0,'single Captain Dargol drop source keeps its precise bag');
+const compactObjects=geometry([[40,40,17,0,'object'],[40.1,40,17,0,'object'],[40,40.1,17,0,'object'],[40.1,40.1,17,0,'object']]);
+check(compactObjects.points.length===1&&compactObjects.runs.length===0,'compact world-object interactions retain their precise marker');
+check(geometry(collarSpawns,true).runs.length===0,'explicit point destinations stay points even for dense mobs');
 const points=[[10,10],[10,11],[11,10],[11,12],[12,11],[12,12],[80,80],[80,81],[81,80],[81,82],[82,81],[82,82]];
 const grouped=geometry(points);check(grouped.runs.length>0,'dense clusters become areas');
 let middle=false;for(let i=0;i<grouped.runs.length;i+=3) if(grouped.runs[i]>GRID*.3&&grouped.runs[i]<GRID*.7) middle=true;

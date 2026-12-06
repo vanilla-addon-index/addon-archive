@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.8.4 · 2026-12-03
+
+- Added **Show popup for Raid Warnings** to Client settings, off by default. It opens the popup when another master looter links a single uncommon-or-better item. The popup tracks standard MS, OS, and transmog rolls from raid members and stops accepting rolls after 15 seconds without a valid roll. When enabled, native RollFor broadcasts take precedence.
+- Keep options labels clear of their controls and shorten the Bind on Pickup quick-award warning.
+
 ## 4.8.3 · 2026-11-21
 
 ### Fixed

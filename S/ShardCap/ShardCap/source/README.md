@@ -5,7 +5,7 @@
 
 Keeps your Soul Shards at a chosen cap, merges partial stacks, and sorts shards and warlock reagents into soul bags. Lightweight and silent by default.
 
-For **WoW 1.12.1 and OctoWoW / TurtleWoW 1.18.1**. Current version: **2.1.1**. Client mods are optional; slash commands work without them.
+For **WoW 1.12.1 and OctoWoW / TurtleWoW 1.18.1**. Current version: **2.1.2**. Client mods are optional; slash commands work without them.
 
 ## What it does
 

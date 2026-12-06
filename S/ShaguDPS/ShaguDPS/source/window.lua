@@ -14,9 +14,72 @@ local spairs = ShaguDPS.spairs
 local round = ShaguDPS.round
 local skin = ShaguDPS.skin
 
+-- Native interpolation only; no Lua animation driver. Recycled rows and
+-- changed segments/targets snap immediately instead of borrowing old fills.
+window.SetBarValues = function(bar, name, segment, view, target, maximum, value, lowerMaximum, lowerValue, force)
+  local modes = Enum and Enum.StatusBarInterpolation
+  local native = modes and type(modes.ExponentialEaseOut) == "number"
+    and bar.GetInterpolatedValue and bar.SetToTargetValue
+    and bar.lowerBar.GetInterpolatedValue and bar.lowerBar.SetToTargetValue
+  local enabled = (view == 5 and config.smooth_threat == 1)
+    or ((view == 1 or view == 3) and config.smooth_bars == 1)
+  local same = bar.wasShown and bar.smoothName == name and bar.smoothSegment == segment
+    and bar.smoothView == view and bar.smoothTarget == target
+  local interpolation = native and enabled and same and not force and modes.ExponentialEaseOut or 0
+
+  if native then
+    bar:SetMinMaxValues(0, maximum, interpolation)
+    bar:SetValue(value, interpolation)
+    if lowerMaximum and lowerValue then
+      bar.lowerBar:SetMinMaxValues(0, lowerMaximum, interpolation)
+      bar.lowerBar:SetValue(lowerValue, interpolation)
+    end
+  else
+    bar:SetMinMaxValues(0, maximum)
+    bar:SetValue(value)
+    if lowerMaximum and lowerValue then
+      bar.lowerBar:SetMinMaxValues(0, lowerMaximum)
+      bar.lowerBar:SetValue(lowerValue)
+    end
+  end
+  bar.smoothName, bar.smoothSegment = name, segment
+  bar.smoothView, bar.smoothTarget = view, target
+end
+
 -- time used for "per second" values: each unit's own active time, or with the
 -- "Fight Duration" time mode the time the whole segment lasted (set by Refresh)
 local fight_time = nil
+local preview, previewClasses
+
+local function PreviewSegment(view, received)
+  if not preview then
+    preview = { [1] = {}, [3] = {}, [5] = {}, [6] = {}, received = {} }
+    previewClasses = {}
+    local names = { "Aldric", "Brighthammer", "Cinderweaver", "Dawnkeeper", "Evergreen",
+      "Frostwhisper", "Grimfang", "Hazelwind", "Ironwood", "Juniper", "Kestrel", "Lightwarden" }
+    local tokens = { "WARRIOR", "PALADIN", "WARLOCK", "PRIEST", "DRUID",
+      "MAGE", "ROGUE", "HUNTER", "SHAMAN", "DRUID", "HUNTER", "PRIEST" }
+    for i, name in ipairs(names) do
+      local damage = 38400 - i * 2750
+      local healing = 29000 - i * 2100
+      local effective = math.floor(healing * .72)
+      local count = 14 - i
+      previewClasses[name] = tokens[i]
+      preview[1][name] = { _sum = damage, _ctime = 48 + i, ["Sample attack"] = damage }
+      preview[3][name] = { _sum = healing, _esum = effective, _ctime = 48 + i,
+        ["Sample heal"] = healing, _effective = { ["Sample heal"] = effective } }
+      preview[5][name] = { _sum = 16500 - i * 1000, _ctime = 60, _tps = 480 - i * 30,
+        _perc = i == 1 and 100 or 110 - i * 8, _tank = i == 1, _melee = i < 5 }
+      preview[6][name] = { _sum = count, _ctime = 60,
+        _auras = { ["Sample curse"] = count }, _abilities = { ["Remove Curse"] = count } }
+      preview.received[name] = { _sum = i, _ctime = 60,
+        _auras = { ["Sample curse"] = i }, _abilities = { ["Remove Curse"] = i } }
+    end
+    preview[5]["Pull Aggro"] = { _sum = 20150, _ctime = 60, _perc = 100, _pull = true }
+  end
+  if view == 6 and received then return preview.received end
+  return preview[view]
+end
 local function ctime(unitdata)
   return fight_time or unitdata["_ctime"]
 end
@@ -29,6 +92,8 @@ local TITLE_SHIFT = -8.5
 local function SetFightTime(segment, wconfig)
   if config.time_mode ~= 1 then
     fight_time = nil
+  elseif ShaguDPS.testMode then
+    fight_time = 60
   elseif segment == 2 then
     -- a fight of the history: the time it lasted
     local fight = ShaguDPS.fights and wconfig and ShaguDPS.fights:Get(wconfig.fight)
@@ -40,6 +105,7 @@ end
 
 -- caption of a window's segment: Current, Overall or the fight's name
 local function SegmentName(wconfig)
+  if ShaguDPS.testMode then return "Test" end
   if wconfig.segment == 2 then
     local fight = ShaguDPS.fights and ShaguDPS.fights:Get(wconfig.fight)
     if fight then return fight.name end
@@ -231,7 +297,8 @@ local menubuttons = {
   -- segments
   ["Current"]  = { 0, 1, -25.5, "Current Segment", "|cffffffffShow current fight",      "segment" },
   ["Fights"]   = { 1, 2, -25.5, "Boss Fights",     "|cffffffffPick a past boss fight",   "segment" },
-  ["Overall"]  = { 2, 0, -25.5, "Overall Segment", "|cffffffffShow all fights",         "segment" },
+  ["Wipes"]    = { 2, 2, -25.5, "Boss Wipes",      "|cffffffffPick a past boss wipe",    "segment" },
+  ["Overall"]  = { 3, 0, -25.5, "Overall Segment", "|cffffffffShow all fights",         "segment" },
 
   -- modes
   ["Damage"]   = { 0, 1, 25.5,  "Damage View",     "|cffffffffDamage done and damage per second", "view" },
@@ -765,8 +832,9 @@ local function GetData(unitdata, values)
   values.uneffective_short = short(values.uneffective_value)
 
   -- check pet and detect owner/unit names
-  local pet  = not classes[data["classes"][values.name]] and data["classes"][values.name] ~= "__other__"
-  local unit = pet and data["classes"][values.name] or values.name
+  local unitClasses = ShaguDPS.testMode and previewClasses or data.classes
+  local pet = not classes[unitClasses[values.name]] and unitClasses[values.name] ~= "__other__"
+  local unit = pet and unitClasses[values.name] or values.name
 
   -- merge pet/owner strings if option is set
   if config.merge_pets == 0 then
@@ -777,7 +845,7 @@ local function GetData(unitdata, values)
     values.name = unit
   end
 
-  values.class = not unitdata._pull and data.classes[unit] or nil
+  values.class = not unitdata._pull and unitClasses[unit] or nil
 
   -- write color into view
   -- default to faded name colors
@@ -793,14 +861,14 @@ local function GetData(unitdata, values)
   end
 
   -- replace color by class colors if possible
-  if classes[data["classes"][unit]] then
+  if classes[unitClasses[unit]] then
     -- set color to player class colors
-    values.color.r = RAID_CLASS_COLORS[data["classes"][unit]].r
-    values.color.g = RAID_CLASS_COLORS[data["classes"][unit]].g
-    values.color.b = RAID_CLASS_COLORS[data["classes"][unit]].b
+    values.color.r = RAID_CLASS_COLORS[unitClasses[unit]].r
+    values.color.g = RAID_CLASS_COLORS[unitClasses[unit]].g
+    values.color.b = RAID_CLASS_COLORS[unitClasses[unit]].b
 
     if config.texture == 8 then
-      local color = modern_colors[data.classes[unit]]
+      local color = modern_colors[unitClasses[unit]]
       values.color.r, values.color.g, values.color.b = color[1], color[2], color[3]
     elseif config.pastel == 1 then
       values.color.r = (values.color.r + .5) * .5
@@ -815,6 +883,7 @@ end
 local function Refresh(self, force, report)
   -- skip refreshs on legacy calls
   if not self or type(self) == "boolean" then return end
+  if report and ShaguDPS.testMode then return end
 
   -- assign shortcuts
   local values, buttons = self.values, self.buttons
@@ -827,6 +896,7 @@ local function Refresh(self, force, report)
 
   -- config changes
   if force then
+    skin.MeterPalette(self)
     if config.visible == 1 then
       self:Show()
     else
@@ -888,7 +958,8 @@ local function Refresh(self, force, report)
     elseif config[wid].segment == 1 then
       self.btnCurrent.caption:SetTextColor(1,.9,0,1)
     elseif config[wid].segment == 2 then
-      self.btnFights.caption:SetTextColor(1,.9,0,1)
+      local saved = ShaguDPS.fights:Get(config[wid].fight)
+      self[saved.kill and "btnFights" or "btnWipes"].caption:SetTextColor(1,.9,0,1)
     end
     self.btnSegment.caption:SetText(SegmentName(config[wid]))
 
@@ -916,7 +987,9 @@ local function Refresh(self, force, report)
   local fight = config[wid].segment == 2 and ShaguDPS.fights and ShaguDPS.fights:ForWindow(config[wid])
   if config[wid].segment == 2 and not fight then config[wid].segment = 1 end
 
-  if config[wid].view == 1 then
+  if ShaguDPS.testMode then
+    self.segment = PreviewSegment(config[wid].view, config[wid].dispels_received == 1)
+  elseif config[wid].view == 1 then
     self.segment = fight and fight.damage or data.damage[(config[wid].segment or 0)]
   elseif config[wid].view == 3 then
     self.segment = fight and fight.heal or data.heal[(config[wid].segment or 0)]
@@ -929,7 +1002,7 @@ local function Refresh(self, force, report)
   -- threat has no segments: the segment button names the target instead
   if config[wid].view == 5 then
     local target = ShaguDPS.threat and ShaguDPS.threat.target
-    self.btnSegment.caption:SetText(target or "No Target")
+    self.btnSegment.caption:SetText(ShaguDPS.testMode and "Test Target" or target or "No Target")
     -- Size to the target text and center the two buttons as one title group.
     -- Leave room for the icons at both ends of the title bar.
     local width = math.min(math.max(50, self.btnSegment.caption:GetStringWidth() + 12), math.max(50, self:GetWidth() - 170))
@@ -1003,6 +1076,7 @@ local function Refresh(self, force, report)
   end
   -- clear previous results
   for id, bar in pairs(self.bars) do
+    bar.wasShown = bar:IsShown()
     bar.lowerBar:Hide()
     bar:Hide()
   end
@@ -1019,6 +1093,10 @@ local function Refresh(self, force, report)
   if report then first, last = 1, math.min(count, math.max(last, 10)) end
 
   local columnWidths = {1, 1, 1}
+  local smoothTarget
+  if config[wid].view == 5 then
+    smoothTarget = UnitGUID and UnitGUID("target") or UnitName("target")
+  end
 
   -- only the units that get a bar (or a chat line) need their values read
   for i = first, last do
@@ -1040,13 +1118,13 @@ local function Refresh(self, force, report)
       self.bars[bar].title = self.values.name
       self.bars[bar].unit = name
 
-      self.bars[bar]:SetMinMaxValues(0, self.values[template.bar_max])
-      self.bars[bar]:SetValue(self.values[template.bar_val])
+      window.SetBarValues(self.bars[bar], name, self.segment, config[wid].view, smoothTarget,
+        self.values[template.bar_max], self.values[template.bar_val],
+        template.bar_lower_max and self.values[template.bar_lower_max],
+        template.bar_lower_val and self.values[template.bar_lower_val], force)
 
       -- enable lower bar if template requires it
       if template.bar_lower_max and template.bar_lower_val then
-        self.bars[bar].lowerBar:SetMinMaxValues(0, self.values[template.bar_lower_max])
-        self.bars[bar].lowerBar:SetValue(self.values[template.bar_lower_val])
         self.bars[bar].lowerBar:Show()
       else
         self.bars[bar].lowerBar:Hide()
@@ -1191,7 +1269,7 @@ local function CreateWindow(wid)
   frame.btnSegment.caption:SetFont(STANDARD_TEXT_FONT, 9)
   frame.btnSegment.caption:SetText("Overall")
   frame.btnSegment.caption:SetAllPoints()
-  frame.btnSegment.tooltip = { "Select Segment", "|cffffffffOverall, Current" }
+  frame.btnSegment.tooltip = { "Select Segment", "|cffffffffCurrent, Fights, Wipes, Overall" }
   frame.btnSegment:SetScript("OnEnter", btnEnter)
   frame.btnSegment:SetScript("OnLeave", btnLeave)
   frame.btnSegment:SetScript("OnClick", function()
@@ -1206,10 +1284,12 @@ local function CreateWindow(wid)
     if frame.btnCurrent:IsShown() or config[frame:GetID()].view == 5 then
       frame.btnOverall:Hide()
       frame.btnFights:Hide()
+      frame.btnWipes:Hide()
       frame.btnCurrent:Hide()
     else
       frame.btnOverall:Show()
       frame.btnFights:Show()
+      frame.btnWipes:Show()
       frame.btnCurrent:Show()
     end
   end)
@@ -1240,6 +1320,7 @@ local function CreateWindow(wid)
       frame.btnReceived:Hide()
       frame.btnOverall:Hide()
       frame.btnFights:Hide()
+      frame.btnWipes:Hide()
       frame.btnCurrent:Hide()
     else
       frame.btnDamage:Show()
@@ -1255,6 +1336,7 @@ local function CreateWindow(wid)
       end
       frame.btnOverall:Hide()
       frame.btnFights:Hide()
+      frame.btnWipes:Hide()
       frame.btnCurrent:Hide()
     end
   end)
@@ -1287,7 +1369,7 @@ local function CreateWindow(wid)
     button:SetScript("OnEnter", btnEnter)
     button:SetScript("OnLeave", btnLeave)
     button:SetScript("OnClick", function()
-      if name == "Fights" then return frame:ToggleFightList() end
+      if name == "Fights" or name == "Wipes" then return frame:ToggleFightList(name == "Wipes") end
 
       config[frame:GetID()][template[6]] = template[2]
       if template[6] == "dispels_received" then config[frame:GetID()].view = 6 end
@@ -1323,6 +1405,7 @@ local function CreateWindow(wid)
   frame.btnAnnounce:SetScript("OnEnter", btnEnter)
   frame.btnAnnounce:SetScript("OnLeave", btnLeave)
   frame.btnAnnounce:SetScript("OnClick", function()
+    if ShaguDPS.testMode then return end
     if IsShiftKeyDown() then
       -- reload / anounce
       frame:Refresh(nil, true)
@@ -1392,6 +1475,7 @@ local function CreateWindow(wid)
   frame.btnReset:SetScript("OnEnter", btnEnter)
   frame.btnReset:SetScript("OnLeave", btnLeave)
   frame.btnReset:SetScript("OnClick", function()
+    if ShaguDPS.testMode then return end
     if IsShiftKeyDown() then
       ResetData()
     else
@@ -1494,13 +1578,24 @@ local function CreateWindow(wid)
   frame.fightList:SetWidth(150)
   frame.fightList:Hide()
   frame.fightList.entries = {}
+  frame.fightList.fights = {}
   frame.btnFights:SetScript("OnHide", function() frame.fightList:Hide() end)
+  frame.btnWipes:SetScript("OnHide", function() frame.fightList:Hide() end)
 
-  frame.ToggleFightList = function(self)
+  frame.ToggleFightList = function(self, wipes)
     local list = self.fightList
-    if list:IsShown() then return list:Hide() end
+    if list:IsShown() and list.wipes == wipes then return list:Hide() end
+    list.wipes = wipes
+    list:ClearAllPoints()
+    list:SetPoint("TOPLEFT", wipes and self.btnWipes or self.btnFights, "TOPRIGHT", 4, 2)
 
-    local fights = ShaguDPS.fights and ShaguDPS.fights.list or {}
+    local fights = list.fights
+    while table.getn(fights) > 0 do table.remove(fights) end
+    if ShaguDPS.fights then
+      for _, fight in ipairs(ShaguDPS.fights.list) do
+        if (not fight.kill) == wipes then table.insert(fights, fight) end
+      end
+    end
     local count = math.max(1, table.getn(fights))
 
     for i = 1, math.max(count, table.getn(list.entries)) do
@@ -1544,7 +1639,7 @@ local function CreateWindow(wid)
         elseif not fight then
           entry.id = nil
           entry.tooltip = nil
-          entry.caption:SetText("|cff888888No boss fights yet")
+          entry.caption:SetText(wipes and "|cff888888No boss wipes yet" or "|cff888888No boss kills yet")
           entry.time:SetText("")
           entry:Show()
         else
@@ -1609,6 +1704,7 @@ local function CreateWindow(wid)
     frame.btnReceived,
     frame.btnOverall,
     frame.btnFights,
+    frame.btnWipes,
     frame.btnCurrent
   }
 
@@ -1633,6 +1729,7 @@ window.ApplyClassic = function(frame)
   frame.titleRule:SetPoint("TOPLEFT", frame, "TOPLEFT", 6, -21)
   frame.titleRule:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -6, -21)
   frame.titleRule:SetFrameLevel(frame:GetFrameLevel() + 3)
+  skin.MeterPalette(frame)
 
   skin.IconButton(frame.btnAnnounce)
   skin.IconButton(frame.btnSettings)

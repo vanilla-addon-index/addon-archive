@@ -2,10 +2,9 @@
 ## Title: Outfitter
 ## Notes: Outfitter
 ## Author: |cff5BCEFAL|cffF5A9B8e|cffFFFFFFx|cffF5A9B8i|cff5BCEFAe|r
-## Version: 1.6.0
+## Version: 1.6.1
 ## OptionalDeps: TankPoints, Ace2
 ## X-ClientMods: SuperWoW, ClassicAPI (optional)
-## RequiredDeps:
 ## SavedVariablesPerCharacter: gOutfitter_Settings
 
 Libs\AceLibrary\AceLibrary.lua

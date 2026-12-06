@@ -53,14 +53,19 @@ function pfUI:MacroAddonsLoaded()
   return IsAddOnLoaded("Supermacro") or IsAddOnLoaded("SuperCleveRoidMacros") or IsAddOnLoaded("UltimaMacros")
 end
 
--- detect current addon path
-local tocs = { "", "-master", "-tbc", "-wotlk" }
-for _, name in pairs(tocs) do
-  local current = string.format("pfUI%s", name)
-  local _, title = GetAddOnInfo(current)
-  if title then
-    pfUI.name = current
-    pfUI.path = "Interface\\AddOns\\" .. current
+-- GetAddOnInfo returns the folder spelling used for metadata and media paths.
+local installedFolders = {}
+for index = 1, GetNumAddOns() do
+  local name, _, _, enabled = GetAddOnInfo(index)
+  if name and enabled then installedFolders[string.lower(name)] = name end
+end
+
+local addonKey
+for _, key in ipairs({ "pfui", "pfui-master", "pfui-main", "pfui-tbc", "pfui-wotlk" }) do
+  if installedFolders[key] then
+    addonKey = key
+    pfUI.name = installedFolders[key]
+    pfUI.path = "Interface\\AddOns\\" .. pfUI.name
     break
   end
 end
@@ -364,7 +369,7 @@ function pfUI:LoadSkin(s)
   pfUI.skin[s]()
 end
 
-pfUI:SetScript("OnEvent", function()
+pfUI:SetScript("OnEvent", function(frame, eventName, addonName)
   -- enforce color updates on each event
   pfUI:UpdateColors()
 
@@ -375,7 +380,8 @@ pfUI:SetScript("OnEvent", function()
     pfUI:UpdateFonts()
   end
 
-  if arg1 == pfUI.name then
+  local loaded = addonName or arg1
+  if pfUI.bootup and type(loaded) == "string" and string.lower(loaded) == addonKey then
     -- read pfUI version from .toc file
     local major, minor, fix = pfUI.api.strsplit(".", tostring(GetAddOnMetadata(pfUI.name, "Version")))
     pfUI.version.major = tonumber(major) or 1
@@ -393,14 +399,14 @@ pfUI:SetScript("OnEvent", function()
     pfUI:UpdateFonts()
 
     -- load modules
-    for _, m in pairs(this.modules) do
+    for _, m in pairs(pfUI.modules) do
       if not ( pfUI_config["disabled"] and pfUI_config["disabled"][m]  == "1" ) then
         pfUI:LoadModule(m)
       end
     end
 
     -- load skins
-    for _, s in pairs(this.skins) do
+    for _, s in pairs(pfUI.skins) do
       if not ( pfUI_config["disabled"] and pfUI_config["disabled"]["skin_" .. s]  == "1" ) then
         pfUI:LoadSkin(s)
       end

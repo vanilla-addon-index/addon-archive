@@ -148,7 +148,11 @@ local categories, bank
 local function load(classic, withOptions)
 	categories = {}
 	if withOptions then
-		InterfaceOptions_AddCategory = function(p) p:Hide(); table.insert(categories, p) end
+		InterfaceOptions_AddCategory = function(p)
+			-- ClassicAPI owns OnRefresh and passes the panel to its refresh callback.
+			if not p.OnRefresh then p.OnRefresh = function(panel) panel.refresh(panel) end end
+			p:Hide(); table.insert(categories, p)
+		end
 		InterfaceOptionsFrame_OpenToCategory = function(p) p:Show(); p.refresh(p); categories.opened = p end
 	else
 		InterfaceOptions_AddCategory, InterfaceOptionsFrame_OpenToCategory = nil, nil
@@ -409,6 +413,10 @@ local slider = findKind(main, "Slider")
 check(slider.value == 12, "slider shows the cap")
 slider:SetValue(30)
 check(ShardCapDB.cap == 30, "slider sets the cap")
+texts = {}
+for _, f in ipairs(allWidgets) do if f.kind == "FontString" then table.insert(texts, f.text) end end
+check(string.find(table.concat(texts, "\n"), "5/30", 1, true) ~= nil,
+	"main status updates immediately when the cap changes")
 local box
 for _, f in ipairs(frames) do if f.kind == "EditBox" then box = f end end
 check(box.text == "30", "box follows the slider")
@@ -438,6 +446,11 @@ check(ShardCapDB.reagents == true, "Defaults on Soul Bag page")
 
 -- Soul bag page
 bp:Show(); bp.refresh(bp)
+local refreshOK, refreshError = pcall(function()
+	bp.OnRefresh(bp) -- ClassicAPI can still invoke its own callback normally.
+	for i = 1, 6 do this = bp; arg1 = 0.6; bp.scripts.OnUpdate() end
+end)
+check(refreshOK and not bp.updating, "Soul Bag survives repeated live refresh cycles: " .. tostring(refreshError))
 local auto = findControl(bp, "Detect soul bags automatically")
 local bag4 = findControl(bp, "Bag 4")
 local bag2 = findControl(bp, "Bag 2")

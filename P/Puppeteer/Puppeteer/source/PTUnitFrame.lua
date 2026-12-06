@@ -146,14 +146,15 @@ function PTUnitFrame:GetContainer()
     return self.container
 end
 
-function PTUnitFrame:Show()
+function PTUnitFrame:Show(skipRefresh)
     self.container:Show()
     self.rootContainer:Show()
-    self:UpdateAll()
+    if not skipRefresh then self:UpdateAll() end
 end
 
 function PTUnitFrame:Hide()
     if not self:IsFake() then
+        Puppeteer.CancelUnitRender(self)
         self.container:Hide()
         self.rootContainer:Hide()
     end
@@ -188,6 +189,9 @@ function PTUnitFrame:RegisterClicks()
 end
 
 function PTUnitFrame:UpdateAll()
+    Puppeteer.CancelUnitRender(self)
+    self.updatingAll = true
+    self:UpdateIncomingHealing()
     self:UpdateAuras()
     self:UpdateHealth()
     self:UpdatePower()
@@ -197,6 +201,7 @@ function PTUnitFrame:UpdateAll()
     self:UpdateOutline()
     self:UpdateRaidMark()
     self:UpdatePVP()
+    self.updatingAll = nil
 end
 
 function PTUnitFrame:GetShowDistanceThreshold()
@@ -397,12 +402,21 @@ end
 
 -- If direct healing is nil, it will be assumed that all the incoming healing is direct healing
 function PTUnitFrame:SetIncomingHealing(incomingHealing, incomingDirectHealing)
+    incomingHealing = incomingHealing or 0
+    incomingDirectHealing = incomingDirectHealing or incomingHealing
+    if self.incomingHealing == incomingHealing and self.incomingDirectHealing == incomingDirectHealing then
+        return
+    end
     self.incomingHealing = incomingHealing
-    self.incomingDirectHealing = incomingDirectHealing or incomingHealing
-    self:UpdateHealth()
+    self.incomingDirectHealing = incomingDirectHealing
+    if not self.updatingAll then Puppeteer.QueueUnitRender(self, "health") end
 end
 
 function PTUnitFrame:UpdateIncomingHealing()
+    if not PTOptions.UseHealPredictions then
+        self:SetIncomingHealing(0)
+        return
+    end
     if PTHealPredict then
         local _, guid = UnitExists(self:GetUnit())
         self:SetIncomingHealing(PTHealPredict.GetIncomingHealing(guid))
@@ -493,9 +507,20 @@ local MISSING_HEALTH_FORMATS = {Plain = "-%.14g", Colored = "%s-%.14g|r",
     Inline = "%s (-%.14g)", InlineColored = "%s%s (-%.14g)|r"}
 local MISSING_PERCENT_FORMATS = {Plain = "-%.14g%%", Colored = "%s-%.14g%%|r",
     Inline = "%s (-%.14g%%)", InlineColored = "%s%s (-%.14g%%)|r"}
+
+function PTUnitFrame:UpdateResurrectionIcon(incoming)
+    local icon = self.resurrectionIcon
+    if incoming then
+        if not icon:IsShown() then icon:Show() end
+    elseif icon:IsShown() then
+        icon:Hide()
+    end
+end
+
 function PTUnitFrame:UpdateHealth()
     local fake = self:IsFake()
     if not UnitExists(self.unit) and not fake then
+        self:UpdateResurrectionIcon(false)
         if self.isCustomUnit or self.unit == "target" then
             self.healthText:SetText(colorize(self.unit ~= "target" and "Too Far" or "", 0.7, 0.7, 0.7))
             self.missingHealthText:SetText("")
@@ -523,6 +548,7 @@ function PTUnitFrame:UpdateHealth()
     self:UpdateOpacity() -- May be changed further down
 
     if not UnitIsConnected(unit) and (not fake or not fakeOnline) then
+        self:UpdateResurrectionIcon(false)
         self.nameText:SetText(self:ColorizeText(unitName, profile.NameText.Color))
         self.healthText:SetText(colorize("Offline", 0.7, 0.7, 0.7))
         self.missingHealthText:SetText("")
@@ -567,27 +593,15 @@ function PTUnitFrame:UpdateHealth()
     local healthText = self.healthText
     local missingHealthText = self.missingHealthText
 
-    -- Set Health Status
+    -- Set Health Status and reuse the resurrection check for the icon.
+    local showResurrection
     if currentHealth <= 0 then -- Unit Dead
         local cache = self:GetCache()
-        local text
-        if cache:IsBeingResurrected() then
-            if cache:GetResurrectionCasts() > 1 then
-                text = colorize("DEAD", 0.8, 1, 0.8)
-            else
-                text = colorize("DEAD", 0.3, 1, 0.3)
-            end
-        else
-            text = colorize("DEAD", 1, 0.3, 0.3)
-        end
-
         -- Check for Feign Death so the healer doesn't get alarmed
-        local feign = self:GetCache():HasBuffIDOrName(5384, "Feign Death")
-        if feign then
-            text = "Feign"
-        end
+        local feign = cache:HasBuffIDOrName(5384, "Feign Death")
+        showResurrection = not fake and not feign and not enemy and cache:IsBeingResurrected()
 
-        healthText:SetText(text)
+        healthText:SetText(feign and "Feign" or (showResurrection and "" or colorize("DEAD", 1, 0.3, 0.3)))
         missingHealthText:SetText("")
         self:SetHealthBarValue(0)
         self.powerBar:SetValue(0)
@@ -598,7 +612,8 @@ function PTUnitFrame:UpdateHealth()
             self.lastHealthPercent = 0
         end
     elseif UnitIsGhost(unit) then
-        healthText:SetText(colorize("Ghost", 1, 0.3, 0.3))
+        showResurrection = not fake and not enemy and self:GetCache():IsBeingResurrected()
+        healthText:SetText(showResurrection and "" or colorize("Ghost", 1, 0.3, 0.3))
         missingHealthText:SetText("")
         self:SetHealthBarValue(0)
         self.powerBar:SetValue(0)
@@ -688,6 +703,7 @@ function PTUnitFrame:UpdateHealth()
         end
     end
 
+    self:UpdateResurrectionIcon(showResurrection)
     self:UpdateOpacity()
     self:AdjustHealthPosition()
 end
@@ -719,11 +735,7 @@ function PTUnitFrame:SetHealthBarValue(value)
                 incomingHealText:SetText(format("+%.14g", ceil(self:GetCurrentHealth() + incomingHealing - self:GetMaxHealth())))
                 local rgb = incomingDirectHealing > 0 and profile.IncomingHealText.Color or
                     profile.IncomingHealText.IndirectColor
-                if incomingDirectHealing > 0 then
-                    incomingHealText:SetTextColor(rgb[1], rgb[2], rgb[3])
-                else
-                    incomingHealText:SetTextColor(rgb[1], rgb[2], rgb[3])
-                end
+                incomingHealText:SetTextColor(rgb[1], rgb[2], rgb[3])
             else
                 incomingHealText:SetText("")
             end
@@ -731,11 +743,7 @@ function PTUnitFrame:SetHealthBarValue(value)
             incomingHealText:SetText(format("+%.14g", ceil(incomingHealing)))
             local rgb = incomingDirectHealing > 0 and profile.IncomingHealText.Color or
                     profile.IncomingHealText.IndirectColor
-            if incomingDirectHealing > 0 then
-                incomingHealText:SetTextColor(rgb[1], rgb[2], rgb[3])
-            else
-                incomingHealText:SetTextColor(rgb[1], rgb[2], rgb[3])
-            end
+            incomingHealText:SetTextColor(rgb[1], rgb[2], rgb[3])
         else
             incomingHealText:SetText("")
         end
@@ -898,7 +906,7 @@ local function CreateNativeCooldown(parent)
     end
     local ok, cooldown = pcall(CreateFrame, "Cooldown", nil, parent, "CooldownFrameTemplate")
     if not ok or not cooldown or not cooldown.SetCooldown or not cooldown.SetDrawBling
-            or not cooldown.SetHideCountdownNumbers then
+            or not cooldown.SetHideCountdownNumbers or not cooldown.SetReverse then
         nativeCooldownsUsable = false
         if ok and cooldown then
             cooldown:Hide()
@@ -907,6 +915,7 @@ local function CreateNativeCooldown(parent)
     end
     nativeCooldownsUsable = true
     cooldown.native = true
+    cooldown:SetReverse(true) -- Aura icons darken as time runs out.
     cooldown:SetDrawBling(false) -- No flash each time an aura runs out
     cooldown:SetHideCountdownNumbers(true) -- Puppeteer draws its own text
     return cooldown
@@ -948,7 +957,9 @@ end
 local function AuraTimerDriver_OnUpdate()
     local now = GetTime()
     for component in pairs(activeAuraTimers) do
-        if component.frame:IsVisible() then
+        -- Hidden groups do not rebuild icons on aura events. Expire their timers
+        -- too, so an old hidden entry cannot keep this driver alive forever.
+        if component.duration.timerEnd <= now or component.frame:IsVisible() then
             UpdateNativeTimerText(component, now)
         end
     end
@@ -971,6 +982,8 @@ local function ClearAuraTimer(component)
     component.durationText:SetSeconds(nil)
     CooldownFrame_SetTimer(component.duration, 0, 0, 0)
     component.hasTimer = nil
+    component.timerStart = nil
+    component.timerDuration = nil
 end
 
 -- "Nm" duration strings, cached so they aren't rebuilt every time a timer ticks
@@ -1321,6 +1334,26 @@ function PTUnitFrame:UpdateAuras()
     Puppeteer.EndTiming("UFUpdateAuras")
 end
 
+-- The client can already add a localized timer to its aura tooltip. Ignore
+-- the digits when comparing so rounding differences still count as one timer.
+local function AuraTooltipHasTime(tooltip)
+    local tooltipName = tooltip:GetName()
+    local secondLabel = string.gsub(string.format(SPELL_TIME_REMAINING_SEC, 1), "%d+", "")
+    local secondsLabel = string.gsub(string.format(SPELL_TIME_REMAINING_SEC_P1, 2), "%d+", "")
+    local minutesLabel = string.gsub(string.format(SPELL_TIME_REMAINING_MIN_P1, 2), "%d+", "")
+    for i = 2, tooltip:NumLines() do
+        local fontString = _G[tooltipName.."TextLeft"..i]
+        local text = fontString and fontString:GetText()
+        if text then
+            local label = string.gsub(text, "%d+", "")
+            if label == secondLabel or label == secondsLabel or label == minutesLabel then
+                return true
+            end
+        end
+    end
+    return false
+end
+
 function PTUnitFrame:ApplyAuraTooltip(auraFrame)
     local index = auraFrame.auraIndex
     local type = auraFrame.auraType
@@ -1355,13 +1388,14 @@ function PTUnitFrame:ApplyAuraTooltip(auraFrame)
                 time = math.ceil(seconds / 60)
                 format = SPELL_TIME_REMAINING_MIN_P1
             end
-            if auraTime.ownerName and seconds > -10 then
-                tooltip:AddDoubleLine(string.format(format, time), "Caster: "..auraTime.ownerName)
-                --if not auraTime.nampower then
-                --    tooltip:AddLine("Not From Nampower")
-                --end
+            local timeText = string.format(format, time)
+            local caster = auraTime.ownerName and seconds > -10 and "Caster: "..auraTime.ownerName
+            if AuraTooltipHasTime(tooltip) then
+                if caster then tooltip:AddLine(caster) end
+            elseif caster then
+                tooltip:AddDoubleLine(timeText, caster)
             else
-                tooltip:AddLine(string.format(format, time))
+                tooltip:AddLine(timeText)
             end
         end
         tooltip:Show()
@@ -1396,8 +1430,6 @@ local selfBorderedBuffs = util.ToSet({
     "Blessing of Sacrifice", "Hand of Sacrifice"
 })
 function PTUnitFrame:CreateAura(component, aura, xOffset, yOffset, type, size)
-    local stacks = aura.stacks
-    local name = aura.name
     local frame = component.frame
     frame:SetWidth(size)
     frame:SetHeight(size)
@@ -1408,7 +1440,7 @@ function PTUnitFrame:CreateAura(component, aura, xOffset, yOffset, type, size)
     frame.auraData = aura
     frame.auraIndex = aura.index
     frame.auraType = type
-    -- Kept so RefreshAuras can update the icon in place
+    -- Layout is established only for new/rebuilt icons.
     component.xOffset = xOffset
     component.yOffset = yOffset
     component.auraKind = type
@@ -1432,13 +1464,29 @@ function PTUnitFrame:CreateAura(component, aura, xOffset, yOffset, type, size)
         end
     end
 
+    component.stackText:SetPoint("CENTER", frame, "CENTER", 0, 0)
+    self:RefreshAuraContent(component, aura, true)
+end
+
+-- No icon sizing, anchoring or texture work on refresh-only aura changes.
+function PTUnitFrame:RefreshAuraContent(component, aura, force)
+    local stacks = aura.stacks
+    local size = component.size
+    local type = component.auraKind
+    local durationUI = component.duration
     local stackText = component.stackText
-    if stacks > 1 then
-        stackText:SetPoint("CENTER", frame, "CENTER", 0, 0)
-        stackText:SetFont("Fonts\\FRIZQT__.TTF", math.ceil(size * (stacks < 10 and 0.75 or 0.6)))
-        stackText:SetText(stacks)
-    else
-        stackText:SetText("")
+    if force or component.stacks ~= stacks then
+        if stacks > 1 then
+            local fontSize = math.ceil(size * (stacks < 10 and 0.75 or 0.6))
+            if force or component.stackFontSize ~= fontSize then
+                stackText:SetFont("Fonts\\FRIZQT__.TTF", fontSize)
+                component.stackFontSize = fontSize
+            end
+            stackText:SetText(stacks)
+        else
+            stackText:SetText("")
+        end
+        component.stacks = stacks
     end
 
     -- ClassicAPI times have no owner when the cast wasn't seen
@@ -1470,8 +1518,14 @@ function PTUnitFrame:CreateAura(component, aura, xOffset, yOffset, type, size)
         local startTime = auraTime.startTime
         local duration = auraTime.duration
 
-        CooldownFrame_SetTimer(durationUI, startTime, duration, 1)
+        local timerChanged = force or not component.hasTimer or component.timerStart ~= startTime
+            or component.timerDuration ~= duration
+        if timerChanged then
+            CooldownFrame_SetTimer(durationUI, startTime, duration, 1)
+        end
         component.hasTimer = true
+        component.timerStart = startTime
+        component.timerDuration = duration
 
         if duration < 60 then
             durationUI.displayAt = PTOptions.ShowAuraTimesAt.Short
@@ -1482,12 +1536,14 @@ function PTUnitFrame:CreateAura(component, aura, xOffset, yOffset, type, size)
         end
 
         -- To prevent having a frame where the duration is not updated
-        component.durationText:SetSeconds(nil)
-        if durationUI.native then
-            durationUI.timerEnd = startTime + duration
-            StartNativeTimer(component)
-        else
-            util.CallWithThis(durationUI, durationUI:GetScript("OnUpdateModel"))
+        if timerChanged then
+            component.durationText:SetSeconds(nil)
+            if durationUI.native then
+                durationUI.timerEnd = startTime + duration
+                StartNativeTimer(component)
+            else
+                util.CallWithThis(durationUI, durationUI:GetScript("OnUpdateModel"))
+            end
         end
     elseif component.hasTimer then -- A refreshed aura that lost its time
         ClearAuraTimer(component)
@@ -1496,11 +1552,21 @@ end
 
 -- Updates the shown aura icons in place, for auras that were only refreshed (new duration or stack count).
 -- The aura list itself must be unchanged; otherwise use UpdateAuras.
-function PTUnitFrame:RefreshAuras()
+function PTUnitFrame:RefreshAuras(changed, sortChanged)
+    local cache = self:GetCache()
+    if not changed then
+        changed, sortChanged = cache.UpdatedAuras, cache.AuraSortChanged
+    end
+    if sortChanged and self:IsEnemy() then
+        -- Enemy debuff order depends on ownership and expiration, unlike friendly
+        -- priority ordering. Rebuild only when one of those keys changed.
+        self:UpdateAuras()
+        return
+    end
     for _, component in ipairs(self.auraIcons) do
         local aura = component.frame.auraData
-        if aura and component.size then
-            self:CreateAura(component, aura, component.xOffset, component.yOffset, component.auraKind, component.size)
+        if aura and component.size and changed[aura] then
+            self:RefreshAuraContent(component, aura)
         end
     end
 end
@@ -1571,6 +1637,11 @@ function PTUnitFrame:Initialize()
     self.overlayContainer = overlayContainer
     overlayContainer:SetFrameLevel(container:GetFrameLevel() + 5)
     overlayContainer:SetAllPoints(rootContainer)
+
+    local resurrectionIcon = overlayContainer:CreateTexture(nil, "OVERLAY")
+    resurrectionIcon:SetTexture(util.GetAssetsPath().."textures\\resurrection.tga")
+    resurrectionIcon:Hide()
+    self.resurrectionIcon = resurrectionIcon
 
     -- Distance Text
 
@@ -1747,6 +1818,7 @@ function PTUnitFrame:Initialize()
         ShowUnitTooltip(self)
         PT.Mouseover = self:GetUnit()
         PT.MouseoverFrame = self
+        PT.RefreshArrowUpdater()
         PT.ApplyOverrideBindings()
     end)
     button:SetScript("OnLeave", function()
@@ -1759,6 +1831,7 @@ function PTUnitFrame:Initialize()
         end
         PT.Mouseover = nil
         PT.MouseoverFrame = nil
+        PT.RefreshArrowUpdater()
         if PT.CurrentlyHeldButton and not util.GetAllButtonsSet()[PT.CurrentlyHeldButton] then
             self.pressed = false
             self:AdjustHealthPosition()
@@ -1841,6 +1914,12 @@ function PTUnitFrame:SizeElements()
     self:UpdateComponent(name, profile.NameText)
 
     self:AdjustHealthPosition()
+
+    local resurrectionIcon = self.resurrectionIcon
+    local resurrectionSize = math.min(20, healthBarHeight, width)
+    resurrectionIcon:SetWidth(resurrectionSize)
+    resurrectionIcon:SetHeight(resurrectionSize)
+    resurrectionIcon:SetPoint("CENTER", healthBar, "CENTER", 0, 0)
 
     local powerText = self.powerText
     self:UpdateComponent(powerText, profile.PowerText)
@@ -2082,40 +2161,53 @@ arrow:SetSize(28, 21)
 arrow:Hide()
 local function PTArrowUpdater_OnUpdate()
     local unit = Puppeteer.Mouseover
-    if not UnitExists(unit) then
+    local unitFrame = Puppeteer.MouseoverFrame
+    if not unit or not unitFrame or not UnitExists(unit) then
         arrow:Hide()
         return
     end
     local enemy = UnitCanAttack(unit, "player")
-    local unitFrame = Puppeteer.MouseoverFrame
-    local outOfRange = PTUnit.Get(unit):GetDistance() >
-        (enemy and -1 or (UnitIsDead(unit) and deadArrowDistance or (unitFrame:GetOutOfRangeThreshold() - 1)))
-    if outOfRange and util.GetUnitPosition(unitFrame:GetResolvedUnit()) then
-        local overlay = unitFrame.overlayContainer
-        if arrow:GetParent() ~= overlay then
-            arrow:SetParent(overlay)
-            arrow:SetPoint("CENTER", unitFrame.button, "CENTER")
-            arrow:SetFrameLevel(overlay:GetFrameLevel() + 50)
-        end
-
-        if enemy then
-            local facingAngle = util.GetFacingAngle(unit)
-            if not (PTUnit.Get(unit):GetDistance() > unitFrame:GetOutOfRangeThreshold() - 1) and
-                    (facingAngle < (math.pi * 0.5) or facingAngle > (math.pi * 1.5)) then
-                arrow:Hide()
-                return
-            end
-        end
-        arrow:Show()
-        local cameraAngle = util.GetCameraFacingAngle(unit)
-        arrow:SetDirection(cameraAngle)
-    else
+    local distance = PTUnit.Get(unit):GetDistance()
+    local threshold = unitFrame:GetOutOfRangeThreshold() - 1
+    if distance <= (enemy and -1 or (UnitIsDead(unit) and deadArrowDistance or threshold)) then
         arrow:Hide()
+        return
     end
+
+    local resolvedUnit = unitFrame:GetResolvedUnit()
+    local cameraAngle = resolvedUnit and util.GetCameraFacingAngle(resolvedUnit)
+    if not cameraAngle then
+        arrow:Hide()
+        return
+    end
+    if enemy and distance <= threshold then
+        local facingAngle = util.GetFacingAngle(resolvedUnit)
+        if not facingAngle or facingAngle < math.pi * 0.5 or facingAngle > math.pi * 1.5 then
+            arrow:Hide()
+            return
+        end
+    end
+
+    local overlay = unitFrame.overlayContainer
+    if arrow:GetParent() ~= overlay then
+        arrow:SetParent(overlay)
+        arrow:SetPoint("CENTER", unitFrame.button, "CENTER")
+        arrow:SetFrameLevel(overlay:GetFrameLevel() + 50)
+    end
+    arrow:SetDirection(cameraAngle)
+    arrow:Show()
 end
 local updater = CreateFrame("Frame", "PTArrowUpdater")
+local arrowEnabled = false
+
+function Puppeteer.RefreshArrowUpdater()
+    local active = arrowEnabled and Puppeteer.Mouseover and Puppeteer.MouseoverFrame
+    updater:SetScript("OnUpdate", active and PTArrowUpdater_OnUpdate or nil)
+    if not active then arrow:Hide() end
+end
 
 function Puppeteer.SetOutOfRangeArrowEnabled(enabled)
-    updater:SetScript("OnUpdate", (enabled and util.EnabledModFeatures["Friendly Position"]) and PTArrowUpdater_OnUpdate or nil)
+    arrowEnabled = enabled and util.EnabledModFeatures["Friendly Position"]
+    Puppeteer.RefreshArrowUpdater()
     arrow:Hide()
 end

@@ -9,8 +9,12 @@
     "url": "https://octowow.st/git/OEVG/Outfitter",
     "api": "https://octowow.st/git/api/v1/repos/OEVG/Outfitter"
   },
-  "commit": "b740289e9dd9f6ce258722734ac9ff2d7286d07b",
+  "commit": "ec2f8977674aaaad9e9cffadaa8ad9930b1153e8",
   "sourceFiles": {
+    ".gitattributes.upstream": {
+      "sha256": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+      "bytes": 19
+    },
     "Bindings.xml": {
       "sha256": "64a0bb5f16303f254267f2f13341ee5db41569b64baf24f7b0b56fc732398eeb",
       "bytes": 850
@@ -18,6 +22,10 @@
     "BossTrash.lua": {
       "sha256": "02ea59fa7c180fb1ea293210e582379c0c16c13f1404e6aab89fa8ddcef39f95",
       "bytes": 783
+    },
+    "CHANGELOG.md": {
+      "sha256": "f060ec1c534dd6870c2b4d9fd8c7bf42aa2b3139d0709fc019440de84f700fa0",
+      "bytes": 2699
     },
     "Documentation/FutureFeatures.txt": {
       "sha256": "732ae29479d0ae66693bd7025d60c8827eccc06add65dcd3293b52eacc14ad01",
@@ -68,20 +76,20 @@
       "bytes": 30431
     },
     "Outfitter.lua": {
-      "sha256": "04273640581add4fd0e4f64a83d0c0187799aa8b8b37b85bf665475dd7ec87f3",
-      "bytes": 214454
+      "sha256": "29a498092545ccfb8fcf6bd32c22a45f521762248b05f632de8eeccc3a4cf279",
+      "bytes": 213003
     },
     "Outfitter.toc": {
-      "sha256": "8251e2efd14f5356b055bff6c6ac681d16405449f55ca48666fd5fd6724059d0",
-      "bytes": 603
+      "sha256": "0c166cabe0c3467374fa008f8dd3006376c9c0afdd725a0f6f52fb402a8e7d47",
+      "bytes": 586
     },
     "Outfitter.xml": {
-      "sha256": "3d3cf07ba9ae114a4157683bb9efd80d47596f4ec332e69459e71e0d5ce4f62d",
-      "bytes": 59825
+      "sha256": "fefac2152282e3e23e26d33f866620bcf52d7ffad1ac9622cc39dd66861cf629",
+      "bytes": 59640
     },
     "OutfitterClientMods.lua": {
-      "sha256": "1cf0fabb6c4f1ba35f3311aa1355c9c5fe43e8c68fd990b7f52ef6acb1a664b8",
-      "bytes": 4800
+      "sha256": "459c0c2d56976901fdcc6f7d43a55d516ec00f753c0ddc7d3221ef12bc2bb589",
+      "bytes": 5381
     },
     "OutfitterStrings_cn.lua": {
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -104,12 +112,16 @@
       "bytes": 0
     },
     "OutfitterStrings.lua": {
-      "sha256": "b441b97d90de8baca2c05a2312b924d4c4aeb1aef602ceb3e84dc3fc4fb05289",
-      "bytes": 21054
+      "sha256": "2a19713363e6735f8e6dd06c31737088d7e7ef13fd04fff4079f99d13b717436",
+      "bytes": 21088
     },
     "README.md": {
-      "sha256": "0211c53753cf512838ad5f4a9294afbf653c0091e6eae32ffd3d2044a740c022",
-      "bytes": 2779
+      "sha256": "d772dbd3542e7932dd1553f78c7aa07235fbb31b5d326346e51776b06a1bd6dd",
+      "bytes": 3117
+    },
+    "tests/test_regressions.lua": {
+      "sha256": "be55452351e35657cb9c297e66f2c65a714961201a578887508e05c0818a4045",
+      "bytes": 7390
     },
     "Textures/ButtonBarBackground.blp": {
       "sha256": "87c88b7702d82c1554287e92bbd6e933e2f4d2a7c4304e2089a93d72d972e2ac",

@@ -9,19 +9,19 @@
     "url": "https://octowow.st/git/OEVG/ShaguDPS",
     "api": "https://octowow.st/git/api/v1/repos/OEVG/ShaguDPS"
   },
-  "commit": "ccf70c7135e153af6811826e6350993f0e278652",
+  "commit": "f6f016c481d3e5de80b7b176de407d6d77eb49e3",
   "sourceFiles": {
     ".gitattributes.upstream": {
       "sha256": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
       "bytes": 19
     },
     "CHANGELOG.md": {
-      "sha256": "645765a0c53f0635efa68b7b8b01adaf631e2deed33cb8330b5496e0c1a989a4",
-      "bytes": 4534
+      "sha256": "4f708c21417c88679d79062e1045fa667525fa693af50280b43275bece75597b",
+      "bytes": 7886
     },
     "core.lua": {
-      "sha256": "1484bef9916d5dea49b523849a2bb23049d59726752626338642fb1226da3cca",
-      "bytes": 3596
+      "sha256": "c3e2d8e8cdbceb0d0e86ae628e0097cd681c45219139082e6d5c9a1b4a821a4d",
+      "bytes": 3708
     },
     "docs/combat-log.md": {
       "sha256": "aebd2c2b0f4e133095fc212fe50772d0dc49e4587aa4caf6fa1228a1c53b54e8",
@@ -35,9 +35,29 @@
       "sha256": "5c96d64f0b480d91fe87d5ce9e80db9b8aeefea499a2debe8792beb35c51d725",
       "bytes": 2963
     },
+    "docs/screenshots/classic-darkened.png": {
+      "sha256": "05344c2d4c1f93a119e79028f832652f27f1769984881a10f0f1fbc890bcde17",
+      "bytes": 409715
+    },
+    "docs/screenshots/classic-default.png": {
+      "sha256": "1ff667ee7c2787c790fb705c1faa437f98657410a4fbef7a779458712b2cdb25",
+      "bytes": 449052
+    },
+    "docs/screenshots/classic-golden.png": {
+      "sha256": "8437cfcddc401f6b35ec1f9e6712eef1079c0a2026eb8a711ab79e4e44f1cc30",
+      "bytes": 434197
+    },
+    "docs/screenshots/flat.png": {
+      "sha256": "1d962596a7163b03a82315cc8ce483ef03b634b2792e6c861791b3acb90bc9bf",
+      "bytes": 389915
+    },
+    "docs/validation-4.6.2.md": {
+      "sha256": "8e797f4c7629cd4bb9d91d961bb8f3599b22ea8ed91b6bbd04df4f2365788766",
+      "bytes": 5244
+    },
     "fights.lua": {
-      "sha256": "a752cd428d7e864a3618778458a9c46e9613ffff7996ac0bd5bdda068725ef83",
-      "bytes": 5632
+      "sha256": "8a1d0765ba476e2868454fa6a3e79f0dd7d202287dddd0f339e331e53c9583d3",
+      "bytes": 6050
     },
     "img/announce.tga": {
       "sha256": "04e7b547af29dc4bd701a2b35165ec433de74b529b8fb561cba9b0c3d0c9471a",
@@ -92,32 +112,32 @@
       "bytes": 1042
     },
     "parser-native.lua": {
-      "sha256": "bb0a64e36091f4f8fee69eac912b29ff91760e21fa7b9357289d8e2a9509f52b",
-      "bytes": 11781
+      "sha256": "9c8c00214725eca9810bb95cf5e5f25735b45552cf08b87296046f811f9059aa",
+      "bytes": 12096
     },
     "parser-vanilla.lua": {
       "sha256": "d263008504ac373832a7c73f31c5e7b000e35560b68c27909bc60619233ef5ce",
       "bytes": 16922
     },
     "parser.lua": {
-      "sha256": "d7e38841fcc976f6be2fdad6215e5880d148d280e35d87521ca4b7f542a778b5",
-      "bytes": 14114
+      "sha256": "1e3528b86ef0c770aea9529eef50b88f754718745881c7a889d8974f56f0b4e5",
+      "bytes": 14801
     },
     "README.md": {
-      "sha256": "e7f967dc8ae7c3a090a6b9e198798d9dd0f70bf4a767ddd4a948cd1d42c88432",
-      "bytes": 10921
+      "sha256": "a37963eaa61b9ed8cef8cc8ab9567797494f389707e4b00423d377ca37bf7af7",
+      "bytes": 14537
     },
     "settings.lua": {
-      "sha256": "fb795a5ac238e5cc64b071a4c16399e94083eceb7bbd6a97f32d93988b724607",
-      "bytes": 18394
+      "sha256": "357c96ec03cbe7f91fa086e4324ab8c90c06126b92d44e8062053cb73c17cc21",
+      "bytes": 19228
     },
     "ShaguDPS.toc": {
-      "sha256": "f27028f70ceb69c56abb564a8ddd1292f2ae26e7298d53d139a4a0ace3760d8d",
+      "sha256": "4c67c7372b9ce90fb1a20c923dceb75fe17b18ccdce5ae0cec62ece64e0b5438",
       "bytes": 537
     },
     "skin.lua": {
-      "sha256": "80e81c7e60d7e838fb4ec00d346e7760bdc5c68b1f11efceb2e368e6d36672aa",
-      "bytes": 6006
+      "sha256": "abfbd87f3b119f4513eee610932b8cfa905f26b3b44e279f5bdcefcec0fdbe90",
+      "bytes": 7873
     },
     "tests/class-icons.lua": {
       "sha256": "865de97a2626bd8d87b8ea65d0d91428ca2303fbcc6d6e1e93d6375656fccdf5",
@@ -136,28 +156,44 @@
       "bytes": 2552
     },
     "tests/fights.lua": {
-      "sha256": "fa8ae5c2510fff2782b8545a37ce2da963dcd85d0fc0ca84b3691763c4394f6f",
-      "bytes": 4242
+      "sha256": "c0d643b8c829e3513235e1a96d68884b4d11eea448c6692b01ae335db6448f09",
+      "bytes": 6977
+    },
+    "tests/history-menu.lua": {
+      "sha256": "ec680377afa1865afba4e6847851d7bc3288f924e3d486bc14d367fb5b3e4800",
+      "bytes": 2062
+    },
+    "tests/meter-palette.lua": {
+      "sha256": "14897289a717bbc0fad53b3d96dbd0e1329e937aceeedbbfec91dc511b2a104a",
+      "bytes": 1885
     },
     "tests/performance.lua": {
       "sha256": "357161aad0a3f15ecc4f3a3c92012849e3fa94c888bbe1d9893eedcb9ed58e1f",
       "bytes": 1802
+    },
+    "tests/smoothing.lua": {
+      "sha256": "4c32dde19bfb0143d6f161827fd35e9d49e55bcac0098255f1082602c3631749",
+      "bytes": 2181
     },
     "tests/threat-benchmark.lua": {
       "sha256": "021a95dbd3da7f1422d270c2b4c9ee0f87dd03f7fdf24ed26ccfb49bd41105bd",
       "bytes": 2051
     },
     "tests/threat.lua": {
-      "sha256": "a11654997b46cbb6af2f74767114eb04b4d9751ac7cc2f8cab7d7b958d723db8",
-      "bytes": 9605
+      "sha256": "e277293d0ca85a48eb71a8bf6d4082b8859dea4f28dc18f03ee8fe635a605e0c",
+      "bytes": 11807
+    },
+    "tests/warlock-accuracy.lua": {
+      "sha256": "9661fd3ab26f92a570422c567b920e44a6fcc990b3f1c98aac1790b5aaee370a",
+      "bytes": 3929
     },
     "threat.lua": {
-      "sha256": "9bc5a8fa7b1cf3157b914a3079c480f68f8cf2d93e8bf7ec6eb672d10562d932",
-      "bytes": 12268
+      "sha256": "584d725e331fdaf246b2da8d3205bdf0c8d049ad5abc3f288e454b71dbc06c61",
+      "bytes": 14129
     },
     "window.lua": {
-      "sha256": "f4505ac2060589f463039ff40ca8352800a4d40493dc2aef1768c49ff585c8c0",
-      "bytes": 62698
+      "sha256": "2da8a02e445be0af9aa719806bdd112ba2c07ed594280869e5fe9d67e2d180d1",
+      "bytes": 67395
     }
   },
   "symlinks": {},

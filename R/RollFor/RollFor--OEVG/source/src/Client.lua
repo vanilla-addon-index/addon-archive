@@ -5,6 +5,8 @@ if m.Client then return end
 
 ---@class Client
 ---@field on_message fun( data: string, sender: string )
+---@field on_raid_warning fun( message: string, sender: string )
+---@field on_raid_warning_roll fun( player_name: string, roll: number, min: number, max: number )
 
 local M = m.Module.new( "Client" )
 
@@ -14,16 +16,22 @@ local RS = m.Types.RollingStrategy
 local S = m.Types.RollingStatus
 
 local getn = m.getn
+local RAID_WARNING_ROLL_TIME = 15
+local RAID_WARNING_ROLL_TYPES = { [100] = RT.MainSpec, [99] = RT.OffSpec, [98] = RT.Transmog }
 
 ---@param ace_timer AceTimer
 ---@param player_info PlayerInfo
 ---@param rolling_popup RollingPopup
 ---@param config Config
-function M.new( ace_timer, player_info, rolling_popup, config )
+---@param group_roster GroupRoster
+function M.new( ace_timer, player_info, rolling_popup, config, group_roster )
   local roll_tracker ---@type RollTracker
   local roll_threshold = {}
   local show_rolling = false
   local player_can_roll = false
+  local warning_timer, warning_deadline, warning_sender
+  local warning_rollers = {}
+  local broadcast_sender, broadcast_item_id, broadcast_until
   local chunked_messages = {}
   local var_names = {
     i = "item",
@@ -118,7 +126,15 @@ function M.new( ace_timer, player_info, rolling_popup, config )
     return string.format( "%s|H%s|h[%s]|h|r", m.api.ITEM_QUALITY_COLORS[ quality or 0 ].hex, details, name )
   end
 
+  local function stop_warning_roll()
+    if warning_timer then
+      ace_timer:CancelTimer( warning_timer )
+      warning_timer = nil
+    end
+  end
+
   local function close_rolling()
+    stop_warning_roll()
     rolling_popup.hide()
     show_rolling = false
   end
@@ -250,8 +266,111 @@ function M.new( ace_timer, player_info, rolling_popup, config )
     rolling_popup:border_color( color )
   end
 
-  local function on_command( command, data )
+  local function warning_tick()
+    if not config.client_raid_warning_popup() or not m.api.IsInRaid() or
+        warning_sender ~= player_info.get_master_looter_name() then
+      close_rolling()
+      return
+    end
+
+    local seconds_left = math.ceil( warning_deadline - m.api.GetTime() )
+    if seconds_left > 0 then
+      roll_tracker.tick( seconds_left )
+    else
+      stop_warning_roll()
+      player_can_roll = false
+      if config.client_auto_hide_popup() then
+        close_rolling()
+        return
+      end
+      roll_tracker.finish( {} )
+    end
+    roll_content()
+  end
+
+  local function on_raid_warning( message, sender )
+    if not config.client_raid_warning_popup() or not message or not sender or
+        not m.api.IsInRaid() or sender == player_info.get_name() or
+        sender ~= player_info.get_master_looter_name() then return end
+
+    local links = IU.parse_all_links( message )
+    if getn( links ) ~= 1 then return end
+
+    local text = string.lower( message )
+    if string.find( text, "^no one has need" ) or string.find( text, "^winner%s*:" ) or
+        string.find( text, "^awarded%s" ) or string.find( text, "has been sent to", 1, true ) or
+        string.find( text, " received ", 1, true ) or string.find( text, " awarded ", 1, true ) or
+        string.find( text, " wins ", 1, true ) or string.find( text, " soft-ressed ", 1, true ) then return end
+
+    local link = links[ 1 ]
+    local id = IU.get_item_id( link )
+    if not id or id == 0 then return end
+    local now = m.api.GetTime()
+    if sender == broadcast_sender and id == broadcast_item_id and now < broadcast_until then return end
+
+    local quality, texture = m.get_item_quality_and_texture( m.api, id )
+    if not quality then
+      -- Item info may be uncached on Vanilla, but the link still has its quality color.
+      local hex = string.lower( string.sub( link, 1, 10 ) )
+      for value, color in pairs( m.api.ITEM_QUALITY_COLORS ) do
+        if color.hex and string.lower( color.hex ) == hex then
+          quality = value
+          break
+        end
+      end
+    end
+    if not quality or quality < 2 then return end
+
+    m.clear_table( warning_rollers )
+    warning_sender = sender
+    warning_deadline = now + RAID_WARNING_ROLL_TIME
+    roll_threshold.MainSpec = 100
+    roll_threshold.OffSpec = 99
+    roll_threshold.Transmog = 98
+    player_can_roll = true
+    show_rolling = true
+
+    local item = IU.make_item( id, IU.get_item_name( link ), link, quality,
+      texture or "Interface\\Icons\\INV_Misc_QuestionMark" )
+    roll_tracker = m.RollTracker.new( item )
+    roll_tracker.start( RS.NormalRoll, 1, RAID_WARNING_ROLL_TIME )
+    if not warning_timer then
+      warning_timer = ace_timer.ScheduleRepeatingTimer( M, warning_tick, 1 )
+    end
+    roll_content()
+  end
+
+  local function on_raid_warning_roll( player_name, roll, min, max )
+    if not warning_timer or min ~= 1 or not config.client_raid_warning_popup() then return end
+    local now = m.api.GetTime()
+    if now >= warning_deadline then return end
+
+    local roll_type = RAID_WARNING_ROLL_TYPES[ max ]
+    if not roll_type or roll < min or roll > max then return end
+
+    local player = group_roster.find_player( player_name )
+    if not player or warning_rollers[ player.name ] then return end
+    if not m.api.IsInRaid() or warning_sender ~= player_info.get_master_looter_name() then
+      close_rolling()
+      return
+    end
+
+    warning_rollers[ player.name ] = true
+    warning_deadline = now + RAID_WARNING_ROLL_TIME
+    roll_tracker.tick( RAID_WARNING_ROLL_TIME )
+    roll_tracker.add( player.name, player.class, nil, roll_type, roll, 0 )
+    if player.name == player_info.get_name() then player_can_roll = false end
+    roll_content()
+  end
+
+  local function on_command( command, data, sender )
     if command == "START_ROLL" then
+      stop_warning_roll()
+      warning_sender = nil
+      broadcast_sender = sender
+      broadcast_item_id = data.item.id
+      broadcast_until = m.api.GetTime() + math.max( data.seconds or 0, 5 )
+
       if getn( data.softressing_players ) == 0 then
         data.strategy_type = RS.NormalRoll
         player_can_roll = true
@@ -302,6 +421,9 @@ function M.new( ace_timer, player_info, rolling_popup, config )
     end
 
     if show_rolling then
+      if broadcast_until and sender == broadcast_sender then
+        broadcast_until = math.max( broadcast_until, m.api.GetTime() + 5 )
+      end
       if command == "ROLL" then
         if not data.player_name then
           M.debug.add ( "No player_name on roll" )
@@ -328,8 +450,9 @@ function M.new( ace_timer, player_info, rolling_popup, config )
 
         if data.seconds_left == 1 then
           roll_tracker.waiting_for_rolls()
+          local tracker = roll_tracker
           ace_timer.ScheduleTimer( M, function()
-            on_command( "TICK", { seconds_left = 0 } )
+            if roll_tracker == tracker then on_command( "TICK", { seconds_left = 0 }, sender ) end
           end, 2 )
         end
 
@@ -408,15 +531,18 @@ function M.new( ace_timer, player_info, rolling_popup, config )
       end
     end
 
+    if warning_sender and command ~= "START_ROLL" and command ~= "ENABLE_ROLL_POPUP" then return end
     local data = data_str ~= "" and parse_table( data_str ) or {}
 
     M.debug.add( string.format( "Received command %s", command ) )
-    on_command( command, data )
+    on_command( command, data, sender )
   end
 
   ---@type Client
   return {
-    on_message = on_message
+    on_message = on_message,
+    on_raid_warning = on_raid_warning,
+    on_raid_warning_roll = on_raid_warning_roll
   }
 end
 

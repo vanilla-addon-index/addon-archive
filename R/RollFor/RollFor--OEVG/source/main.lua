@@ -457,7 +457,8 @@ local function create_components()
     M.ace_timer,
     M.player_info,
     M.rolling_popup,
-    M.config
+    M.config,
+    M.group_roster
   )
 
   M.sandbox = m.Sandbox.new()
@@ -677,7 +678,9 @@ end
 
 function M.on_chat_msg_system( message )
   for player_name, roll, min, max in string.gmatch( message, "([^%s]+) rolls (%d+) %((%d+)%-(%d+)%)" ) do
-    on_roll( player_name, tonumber( roll ), tonumber( min ), tonumber( max ) )
+    roll, min, max = tonumber( roll ), tonumber( min ), tonumber( max )
+    M.client.on_raid_warning_roll( player_name, roll, min, max )
+    on_roll( player_name, roll, min, max )
     return
   end
 

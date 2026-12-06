@@ -3,13 +3,78 @@
 All notable changes to ShaguDPS for WoW 1.18.1 clients. Release notes with install steps and
 validation details for 4.5 and 4.6 are in [docs/](docs/).
 
-## Unreleased
+Dates reflect the first appearance of each version in this repository's Git history.
+Older entries remain undated where that history does not establish a date.
+
+## 4.6.4 — 2026-11-18
+
+### Fixed
+
+- A first hit from a newly seen player or pet now starts the new segment
+  before recording damage. The opening hit is retained in Current and Overall.
+- Fight Duration meters refresh when combat ends so the bar and tooltip use
+  the same final DPS.
+
+## 4.6.3 — 2026-11-12
+
+### Added
+
+- `/sdps test` previews Damage, Heal, Threat and both Dispels views with
+  sample rows. Toggle again to return to live data. Test mode pauses threat
+  polling, alerts, chat reports and the meter reset button.
+- Default Classic meter headers use native silver stone artwork when
+  ShaguTweaks uses its default palette or is absent.
+- README screenshots show Classic with Golden UI, the default palette and
+  Darkened UI, plus the Flat theme.
+
+## 4.6.2 — 2026-11-06
+
+### Fixed
+
+- Threat polling allows one pending request, guards against late replies after
+  target swaps/timeouts, backs off on repeated timeouts, and rejects malformed
+  snapshots before updating the bars. Threat diagnostics count these outcomes.
+
+- ClassicAPI pet ownership cache now checks each event's current flags. Demons
+  that turn hostile stop contributing to the former owner immediately, and
+  regained control is recognized without waiting for cache expiry. Track All
+  records hostile creatures separately. Includes captured Infernal control-loss
+  flag regression cases; Nampower/chat behavior is unchanged.
+
+### Added
+
+- Optional Near-Pull Warning at 80–100% of the server pull threshold. Uses
+  replies associated with a local poll and skips the current aggro holder.
+
+- Classic meter headers follow ShaguTweaks Golden UI: gold fading underline and
+  an opaque native stone title strip using its configured tint/title palette.
+  Darkened UI takes precedence; disabling backdrops hides the strip.
+- Options window follows ShaguTweaks Darkened/Golden UI through its optional
+  recolor function, applied after controls are built whenever the window opens.
+- Separate **Fights** (latest 15 boss kills) and **Wipes** (latest 5 boss wipes)
+  submenus, with independent retention limits and automatic separation of existing
+  history. Reset Data clears both lists; saved selections retain their IDs.
+- Separate opt-in **Smooth Damage / Heal Bars** and **Smooth Threat Bars** settings.
+  Uses ClassicAPI native interpolation when available, with immediate bars otherwise.
+  Labels and meter data stay immediate; dispel bars remain immediate.
+- Lua 5.0 regression coverage for smoothing fallback, independent toggles, recycled
+  rows, segment/target changes, and warlock DoT, demon and guardian attribution.
+- ClassicAPI 1.20.4 validation checklist in `docs/validation-4.6.2.md`.
+
+### Changed
+
+- Merged pet damage/healing now preserves each ability in the owner's breakdown
+  (for example `Pet: Gratal - Firebolt`). Labels are cached per pet and ability,
+  avoiding repeated string construction on combat events. Previously recorded
+  combined pet entries remain combined; reset data for a clean comparison.
+- Reassigned rows and changed views, segments or threat targets snap to their new
+  values instead of animating from unrelated data. Both healing layers ease together.
 
 ### Documentation
 
 - README shows ClassicAPI, Nampower and SuperWoW badges (all optional) under the title.
 
-## 4.6.1
+## 4.6.1 — 2026-10-31
 
 ### Changed
 
@@ -23,7 +88,7 @@ validation details for 4.5 and 4.6 are in [docs/](docs/).
   per-version "what's new" text moved here.
 - Added this changelog. The Nampower link now points to the brues-code build.
 
-## 4.6.0
+## 4.6.0 — 2026-10-30
 
 ### Added
 

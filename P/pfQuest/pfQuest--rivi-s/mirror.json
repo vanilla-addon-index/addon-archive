@@ -9,7 +9,7 @@
     "url": "https://github.com/rivi-s/pfQuest",
     "api": "https://api.github.com/repos/rivi-s/pfQuest"
   },
-  "commit": "8c35a07dd66418b233eeaa3e81540c3cb39b9ee7",
+  "commit": "954105666e875cc23871a4a469045fd2a8a9c510",
   "sourceFiles": {
     ".github/FUNDING.yml": {
       "sha256": "a11eece9ed2552e47d9d1f94d41f851678835c5ac491a141ed4e3aca58d72bf5",
@@ -44,8 +44,8 @@
       "bytes": 4909
     },
     "changelog.lua": {
-      "sha256": "aff98ff5213a56077a8eaae12e4917df3d5c1860a29e8586a23c4b61aaf02e8a",
-      "bytes": 5737
+      "sha256": "b42c69dc3eed3c6b6c60a5285237b3344a32ea40b0e73305036361cbc76e6965",
+      "bytes": 5775
     },
     "CHANGELOG.md": {
       "sha256": "174099749030b5de03dcf6e83e40d0845fcce5f69929206b72f6bd2d9fefed5b",
@@ -72,12 +72,12 @@
       "bytes": 2754
     },
     "config.lua": {
-      "sha256": "7c1c1316244a7ace50264b66b086a248c1acc39635da913405772fdfca18640f",
-      "bytes": 45349
+      "sha256": "8378ecdf6f23fd2c77ebb1f43053101f3dfbc8706753e5019c892e4dc0614c3e",
+      "bytes": 45541
     },
     "database.lua": {
-      "sha256": "07f50deb9743549d2711ec301ecd73179611834d34af37538374b776a9aad8a2",
-      "bytes": 87172
+      "sha256": "8e1afc006fc1d6a68ea98485ae98de7119d48b3ae72b0d191bbfb1087572da08",
+      "bytes": 87354
     },
     "db/areatrigger-tbc.lua": {
       "sha256": "7632c2a908a0d9888cf1ec27485b859ee83809954d9f76dbfa40f3a9aa278065",
@@ -1184,16 +1184,16 @@
       "bytes": 1081
     },
     "locales.lua": {
-      "sha256": "9497edc60884743b859b4de9c03dacd04ca753c72e535dfaefc829b96a35c585",
-      "bytes": 90472
+      "sha256": "ada2601133c46592511a50c950ebd6b51f0d91c91f0c8f2a451dc6294526222e",
+      "bytes": 124444
     },
     "Makefile": {
       "sha256": "ed6d104225a3519cbddf1e155d3dbeb7594ad889c96a8b53ad2f42eb25085e7e",
       "bytes": 5829
     },
     "map.lua": {
-      "sha256": "452dee0de0876c4b6b610f4450adeff3d4bb2693e626b8ec654879e8f4c74f0f",
-      "bytes": 95228
+      "sha256": "9c85138a91e45893e6e143c9efeaef60334840912744137fde0d2524f23a117c",
+      "bytes": 95280
     },
     "menu.lua": {
       "sha256": "8188d2e215c0ee99db7410c9fe820b2e5fe986f58eae532c0c71277f796af0aa",
@@ -1216,8 +1216,8 @@
       "bytes": 497
     },
     "quest.lua": {
-      "sha256": "90b8f43d43357961d16df38c2c1fc4f535b601278fdf385169717bf7a296f3c6",
-      "bytes": 55529
+      "sha256": "55a884aa09025cc70717468c2f8ed4cef453bcc27e835f7076ca4157ca3e17a1",
+      "bytes": 55698
     },
     "README.md": {
       "sha256": "987dc61eb78a2582c229cf1c53ca96faea474ccd2311fccabbbfe16e81483b15",
@@ -1228,8 +1228,8 @@
       "bytes": 23998
     },
     "slashcmd.lua": {
-      "sha256": "e96368f5541da2712e87e0e674050c6e00c3d5df152bd1b406ff607a26a404fb",
-      "bytes": 11506
+      "sha256": "25682ee98323fa62fb208e3ad6ee91f95d8351abdcec7d77c775986b4bfbdb0f",
+      "bytes": 11544
     },
     "SUPPORT.md": {
       "sha256": "7a4e35959911bf907348a4da3204dc018070e218ac26550177302bd45fb4acdb",
@@ -1604,8 +1604,8 @@
       "bytes": 10641
     },
     "tracker.lua": {
-      "sha256": "0b9c1803926c06e5dee8a1da4a2987e677ad4b41e43755e7a2574b182d47259c",
-      "bytes": 35623
+      "sha256": "05157a16f0246e09bc4e2fa64fb1001306ab216ea06187699931443777db2482",
+      "bytes": 36100
     },
     "updatenotify.lua": {
       "sha256": "b10c10eb4844fdde823704c11bc08a48d80d7e3e0b7aafae32b3f568a3e7ce33",

@@ -324,6 +324,9 @@ local function Build()
   settings:CreateConfig("Bar Height", "height", "number")
   settings:CreateConfig("Bar Spacing", "spacing", "number")
   settings:CreateConfig("Show Class Icons", "class_icons", "boolean")
+  settings:CreateConfig("Smooth Damage / Heal Bars", "smooth_bars", "boolean")
+  settings:CreateConfig("Smooth Threat Bars", "smooth_threat", "boolean")
+  settings:CreateConfig("Near-Pull Warning", "threat_warning", { [0] = "Off", "80%", "85%", "90%", "95%", "100%" })
   settings:CreateConfig("Pastel Colors", "pastel", "boolean")
   settings:CreateConfig("Show Backdrops", "backdrop", "boolean")
   settings:CreateConfig("Lock Windows", "lock", "boolean")
@@ -371,6 +374,11 @@ settings:SetScript("OnShow", function()
   if not this.built then
     this.built = true
     Build()
+  end
+  -- ShaguTweaks owns its palette and texture exclusions. Recolor only when
+  -- opening, after lazy-built controls exist; no polling or hard dependency.
+  if ShaguTweaks and type(ShaguTweaks.DarkenFrame) == "function" then
+    ShaguTweaks.DarkenFrame(this)
   end
 end)
 
@@ -447,6 +455,7 @@ SlashCmdList["SHAGUMETER"] = function(msg, editbox)
     out("  /sdps theme " .. config.theme .. " |cffcccccc- Theme (0 flat, 1 classic, needs a reload)")
     out("  /sdps lock " .. config.lock .. " |cffcccccc- Lock window")
     out("  /sdps toggle |cffcccccc- Toggle window")
+    out("  /sdps test |cffcccccc- Toggle sample meter rows")
     return
   end
 
@@ -474,6 +483,13 @@ SlashCmdList["SHAGUMETER"] = function(msg, editbox)
     MeasurePerformance()
   elseif cmd == "threatdebug" then
     ShaguDPS.threat:Measure()
+  elseif cmd == "test" then
+    ShaguDPS.testMode = not ShaguDPS.testMode
+    for i = 1, 10 do
+      if window[i] then window[i].scroll = 0 end
+    end
+    window.Refresh(true)
+    p(ShaguDPS.testMode and "Test mode on" or "Test mode off")
   elseif cmd == "toggle" then
     config.visible = config.visible == 1 and 0 or 1
     window.Refresh(true)

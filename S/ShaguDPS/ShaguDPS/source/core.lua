@@ -91,6 +91,9 @@ local config = {
   texture = 2,
   pastel = 0,
   class_icons = 1,
+  smooth_bars = 0,
+  smooth_threat = 0,
+  threat_warning = 0, -- off, then 80% through 100% in five-point steps
   lock = 0,
   theme = 1,      -- 1: classic Blizzard look, 0: original flat look
 }

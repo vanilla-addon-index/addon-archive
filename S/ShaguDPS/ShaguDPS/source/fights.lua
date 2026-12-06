@@ -8,7 +8,7 @@
 local parser = ShaguDPS.parser
 local data = ShaguDPS.data
 
-local MAX_FIGHTS = 10
+local MAX_FIGHTS, MAX_WIPES = 15, 5
 
 local fights = CreateFrame("Frame")
 ShaguDPS.fights = fights
@@ -16,6 +16,20 @@ ShaguDPS.fights = fights
 -- newest first: { id, name, kill, duration, ended, damage, heal, classes }
 fights.list = {}
 fights.next_id = 1
+
+-- Keep the existing saved list/IDs, with independent retention per result.
+fights.Trim = function(self)
+  local kills, wipes, i = 0, 0, 1
+  while i <= table.getn(self.list) do
+    local fight = self.list[i]
+    if fight.kill then kills = kills + 1 else wipes = wipes + 1 end
+    if (fight.kill and kills > MAX_FIGHTS) or (not fight.kill and wipes > MAX_WIPES) then
+      table.remove(self.list, i)
+    else
+      i = i + 1
+    end
+  end
+end
 
 local boss, boss_dead, boss_guid
 local dispels_recorded
@@ -78,7 +92,7 @@ fights.Get = function(self, id)
 end
 
 fights.Reset = function(self)
-  for k in pairs(self.list) do self.list[k] = nil end
+  while table.getn(self.list) > 0 do table.remove(self.list) end
 end
 
 -- the fight shown by a window: segment 2 with config.fight = id
@@ -119,9 +133,7 @@ parser.OnFightEnd = function(duration)
 
   fights.next_id = fights.next_id + 1
   table.insert(fights.list, 1, fight)
-  while table.getn(fights.list) > MAX_FIGHTS do
-    table.remove(fights.list)
-  end
+  fights:Trim()
 
   boss, boss_dead, boss_guid = nil, nil, nil
 end
@@ -152,6 +164,7 @@ fights:SetScript("OnEvent", function()
     for _, fight in pairs(fights.list) do
       if fight.id >= fights.next_id then fights.next_id = fight.id + 1 end
     end
+    fights:Trim()
   elseif event == "COMBAT_LOG_EVENT_UNFILTERED" then
     -- Death events often have no source; match the destination GUID directly.
     if boss_guid and arg2 == "UNIT_DIED" and arg8 == boss_guid then boss_dead = true end

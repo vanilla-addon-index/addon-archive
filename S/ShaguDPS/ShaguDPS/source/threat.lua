@@ -10,8 +10,8 @@
 -- range. Melee players pull aggro at 110% of the tank's threat, ranged ones
 -- at 130%. Only works in a party or raid, on elite and boss targets.
 --
--- This is the same server API the TWThreat addon uses. When another addon is
--- already asking, ShaguDPS only listens to the answers and doesn't ask twice.
+-- This is the same server API TWThreat uses. Unmatched replies can supply
+-- display data and temporarily suppress polling outside the reply guard.
 
 local parser = ShaguDPS.parser
 local config = ShaguDPS.config
@@ -24,6 +24,11 @@ local INTERVAL = 0.5
 local STALE_TIMEOUT = 3
 local TPS_WINDOW = 5
 local FOREIGN_TIMEOUT = 1 -- allow slower polling addons to keep supplying data
+local REPLY_TIMEOUT = 1.25
+local REPLY_GUARD = 0.75
+local pending_key, pending_at
+local guard_until, retry_at, failures = 0, 0, 0
+local warned
 
 -- Opt-in, short measurement; no per-packet chat output or retained log.
 local measurement
@@ -34,15 +39,15 @@ end
 local function DiagnosticTick(now)
   if not measurement or now - measurement.start < 10 then return end
   local elapsed = now - measurement.start
-  DiagnosticMessage(string.format("%.1fs: %d requests (%.2f/s), %d replies (%.2f/s), %d changed replies, %d target switches. Configured interval: %.2fs.",
+  DiagnosticMessage(string.format("%.1fs: %d requests (%.2f/s), %d replies (%.2f/s), %d changed replies, %d target switches. %d timeouts, %d ignored, %d malformed, %d empty, %d unmatched accepted. Healthy interval: %.2fs.",
     elapsed, measurement.sent, measurement.sent / elapsed, measurement.received,
-    measurement.received / elapsed, measurement.changed, measurement.switches, INTERVAL))
+    measurement.received / elapsed, measurement.changed, measurement.switches,
+    measurement.timeouts, measurement.ignored, measurement.malformed, measurement.empty,
+    measurement.unmatched, INTERVAL))
   measurement = nil
 end
 
 local PULL = "Pull Aggro"
-local generation = 0
-local requests = {}
 local function TargetKey()
   local guid = UnitGUID and UnitGUID("target")
   if not guid and GetUnitGUID then guid = GetUnitGUID("target") end
@@ -50,10 +55,6 @@ local function TargetKey()
   if type(guid) == "string" and guid ~= "" then return guid end
   return UnitName("target")
 end
-local function ExpireRequests(now)
-  while requests[1] and now - requests[1].time > 1.5 do table.remove(requests, 1) end
-end
-
 -- view 5 shows data.threat: one entry per player, rebuilt on every answer
 data.threat = {}
 
@@ -61,13 +62,27 @@ local threat = CreateFrame("Frame")
 ShaguDPS.threat = threat
 
 threat.Measure = function()
-  measurement = { start = GetTime(), sent = 0, received = 0, changed = 0, switches = 0 }
+  measurement = { start = GetTime(), sent = 0, received = 0, changed = 0, switches = 0,
+    timeouts = 0, ignored = 0, malformed = 0, empty = 0, unmatched = 0 }
   DiagnosticMessage("Measuring for 10 seconds. Keep one engaged elite/boss targeted, stay grouped, and keep the threat window visible. Disable other threat addons for an isolated test.")
 end
 
 threat.target = nil      -- name of the unit the list belongs to
 threat.pending = nil     -- we asked and wait for our answer
 threat.last_foreign = nil  -- last answer to a question another addon asked
+
+local function RetireRequest(now)
+  if pending_at then guard_until = now + REPLY_GUARD end
+  pending_at, pending_key, threat.pending = nil, nil, nil
+end
+
+local function ExpireRequest(now)
+  if not pending_at or now - pending_at < REPLY_TIMEOUT then return end
+  RetireRequest(now)
+  failures = math.min(3, failures + 1)
+  retry_at = now + 2 ^ (failures - 1)
+  if measurement then measurement.timeouts = measurement.timeouts + 1 end
+end
 
 -- Recent timestamped samples per player, bounded to the rolling TPS window.
 local history = {}
@@ -79,6 +94,7 @@ end
 local function Clear()
   Wipe(data.threat)
   Wipe(history)
+  warned = nil
 end
 
 local function TPS(name, value, now)
@@ -116,40 +132,42 @@ local function Entry(name)
 end
 
 -- "name:tank:threat:percent:melee;..."
-local function ParseAnswer(text)
-  local _, start = string.find(text, ANSWER_TAG, 1, true)
-  if not start then return end
+local row_pattern = "([^:;]+):([01]):([^:;]+):([^:;]+):([01])"
+local function ValidPayload(list)
+  local offset, length = 1, string.len(list)
+  while offset <= length do
+    local first, last, _, _, value, perc = string.find(list, row_pattern, offset)
+    value, perc = tonumber(value), tonumber(perc)
+    if first ~= offset or not value or not perc or value < 0 or perc < 0
+      or value - value ~= 0 or perc - perc ~= 0 then return end
+    if last < length and string.sub(list, last + 1, last + 1) ~= ";" then return end
+    offset = last + 2
+  end
+  return true
+end
 
-  local list = string.sub(text, start + 1)
-
-  -- tank mode answers append "#TMTv1=..." for other targets: ignore it
-  local cut = string.find(list, "#", 1, true)
-  if cut then list = string.sub(list, 1, cut - 1) end
-
-  local now = GetTime()
+local function ParseAnswer(list, now)
   local seen = {}
   local tank_threat, my_melee = 0, nil
   local me = UnitName("player")
 
   -- Accept decimal numeric fields, just like the reference addon. Match fields
   -- first, then validate them as TWThreat does instead of requiring integers.
-  for name, tank, value, perc, melee in string.gfind(list, "([^:;]+):([^:;]+):([^:;]+):([^:;]+):([^:;]+)") do
+  for name, tank, value, perc, melee in string.gfind(list, row_pattern) do
     value, perc = tonumber(value), tonumber(perc)
-    if value and perc and (tank == "0" or tank == "1") and (melee == "0" or melee == "1") then
-      local entry = Entry(name)
-      entry._sum = value
-      entry._perc = perc
-      entry._tank = tank == "1" or nil
-      entry._melee = melee == "1" or nil
-      entry._tps = TPS(name, value, now)
-      seen[name] = true
+    local entry = Entry(name)
+    entry._sum = value
+    entry._perc = perc
+    entry._tank = tank == "1" or nil
+    entry._melee = melee == "1" or nil
+    entry._tps = TPS(name, value, now)
+    seen[name] = true
 
-      if entry._tank then tank_threat = value end
-      if name == me then my_melee = entry._melee end
+    if entry._tank then tank_threat = value end
+    if name == me then my_melee = entry._melee end
 
-      -- class colors for group members
-      if not data.classes[name] then parser:ScanName(name) end
-    end
+    -- class colors for group members
+    if not data.classes[name] then parser:ScanName(name) end
   end
 
   -- drop players that left the list
@@ -175,8 +193,31 @@ local function ParseAnswer(text)
   end
 end
 
+local function WarnNearPull()
+  if ShaguDPS.testMode then return end
+  local setting = config.threat_warning or 0
+  local entry = data.threat[UnitName("player")]
+  if setting < 1 or setting > 5 or not entry or entry._tank then
+    warned = nil
+    return
+  end
+  local threshold = 75 + setting * 5
+  if entry._perc < threshold - 5 then
+    warned = nil
+  elseif not warned and entry._perc >= threshold then
+    warned = true
+    local message = string.format("ShaguDPS: %.0f%% to pull aggro on %s", entry._perc, threat.target)
+    if UIErrorsFrame then
+      UIErrorsFrame:AddMessage(message, 1, .25, .1, 1)
+    else
+      DEFAULT_CHAT_FRAME:AddMessage(message)
+    end
+  end
+end
+
 -- does any visible window show threat? returns the most bars they show
 local function ThreatBars()
+  if ShaguDPS.testMode then return end
   local bars
   for i = 1, 10 do
     local w = window[i]
@@ -227,6 +268,7 @@ local function Refresh()
 end
 
 local function Query(now)
+  if pending_at or now < guard_until or now < retry_at then return end
   if GetNumRaidMembers() == 0 and GetNumPartyMembers() == 0 then return end
   if not TargetUsable() or not UnitAffectingCombat("target") then return end
 
@@ -240,9 +282,7 @@ local function Query(now)
   threat.pending = true
   threat.requested_at = threat.requested_at or now
   local channel = GetNumRaidMembers() > 0 and "RAID" or "PARTY"
-  ExpireRequests(now)
-  if table.getn(requests) >= 8 then table.remove(requests, 1) end
-  table.insert(requests, { key = TargetKey(), generation = generation, time = now })
+  pending_key, pending_at = TargetKey(), now
   if measurement then measurement.sent = measurement.sent + 1 end
   SendAddonMessage(QUERY_PREFIX, "limit=" .. math.min(40, bars), channel)
 end
@@ -253,43 +293,57 @@ threat:RegisterEvent("PLAYER_REGEN_ENABLED")
 
 threat:SetScript("OnEvent", function()
   if event == "CHAT_MSG_ADDON" then
-    if not arg2 or not string.find(arg2, ANSWER_TAG, 1, true) then return end
+    if not arg2 then return end
+    local _, start = string.find(arg2, ANSWER_TAG, 1, true)
+    if not start then return end
+    local now = GetTime()
+    ExpireRequest(now)
+    local payload = string.sub(arg2, start + 1)
+    local cut = string.find(payload, "#", 1, true)
+    if cut then payload = string.sub(payload, 1, cut - 1) end
     if measurement then
       measurement.received = measurement.received + 1
-      local _, start = string.find(arg2, ANSWER_TAG, 1, true)
-      local payload = string.sub(arg2, start + 1)
-      local cut = string.find(payload, "#", 1, true)
-      if cut then payload = string.sub(payload, 1, cut - 1) end
+    end
+    if now < guard_until or not TargetUsable() or not UnitAffectingCombat("target")
+      or (GetNumRaidMembers() == 0 and GetNumPartyMembers() == 0)
+      or (pending_at and pending_key ~= TargetKey()) then
+      if measurement then measurement.ignored = measurement.ignored + 1 end
+      return
+    end
+    if not ValidPayload(payload) then
+      if measurement then measurement.malformed = measurement.malformed + 1 end
+      return
+    end
+    local matched = pending_at ~= nil
+    if matched then
+      pending_at, pending_key, threat.pending = nil, nil, nil
+      failures, retry_at = 0, 0
+    elseif now < retry_at then
+      if measurement then measurement.ignored = measurement.ignored + 1 end
+      return
+    else
+      -- Keep listening alongside another meter, but unmatched replies do not warn.
+      threat.last_foreign = now
+    end
+    if measurement then
+      if not matched then measurement.unmatched = measurement.unmatched + 1 end
+      if payload == "" then measurement.empty = measurement.empty + 1 end
       if measurement.previous and payload ~= measurement.previous then
         measurement.changed = measurement.changed + 1
       end
       measurement.previous = payload
     end
 
-    -- Replies contain no target ID. Match outstanding requests in send order;
-    -- reject those made for a previous target/generation, even with the same name.
-    ExpireRequests(GetTime())
-    local request = requests[1]
-    if request then
-      table.remove(requests, 1)
-      threat.pending = table.getn(requests) > 0 and true or nil
-      if request.generation ~= generation or request.key ~= TargetKey() then return end
-    else
-      threat.pending = nil
-      threat.last_foreign = GetTime()
-    end
-
-    -- answers are for the target of whoever asked: only take them while
-    -- we look at a target that can have one
-    if not TargetUsable() or not UnitAffectingCombat("target") then return end
-    if GetNumRaidMembers() == 0 and GetNumPartyMembers() == 0 then return end
     threat.stale = nil
     threat.target = UnitName("target")
-    threat.last_answer = GetTime()
-    ParseAnswer(arg2)
+    threat.last_answer = now
+    ParseAnswer(payload, now)
+    if matched then WarnNearPull() end
     Refresh()
   elseif event == "PLAYER_TARGET_CHANGED" then
-    generation = generation + 1
+    local now = GetTime()
+    RetireRequest(now)
+    retry_at, failures = 0, 0
     if measurement then
       measurement.switches = measurement.switches + 1
       measurement.previous = nil
@@ -303,7 +357,7 @@ threat:SetScript("OnEvent", function()
     -- Replies for the previous target must not delay the new target query.
     threat.last_foreign = nil
     Refresh()
-    Query(GetTime())
+    Query(now)
   elseif event == "PLAYER_REGEN_ENABLED" then
     Wipe(history)
   end
@@ -315,6 +369,7 @@ threat:SetScript("OnUpdate", function()
   DiagnosticTick(now)
   if (this.tick or 0) > now then return end
   this.tick = now + INTERVAL
+  ExpireRequest(now)
 
   local usable = TargetUsable()
   local active = usable and UnitAffectingCombat("target") and
@@ -326,6 +381,8 @@ threat:SetScript("OnUpdate", function()
     Clear()
     threat.stale = active and expired or nil
     if not active then
+      RetireRequest(now)
+      retry_at, failures = 0, 0
       threat.last_answer, threat.requested_at, threat.pending, threat.last_foreign = nil, nil, nil, nil
     end
   end

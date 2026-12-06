@@ -1,7 +1,5 @@
 gOutfitter_Settings = nil;
 
-Outfitter_cTitleVersion = GetAddOnMetadata( "Outfitter", "Title" ) .. " " .. GetAddOnMetadata( "Outfitter", "Version" )
-
 local AceEvent = AceLibrary:HasInstance("AceEvent-2.0") and AceLibrary("AceEvent-2.0")
 
 local Outfitter_cInitializationEvent = "PLAYER_ENTERING_WORLD";
@@ -9,6 +7,7 @@ local Outfitter_cInitializationEvent = "PLAYER_ENTERING_WORLD";
 local BANKED_FONT_COLOR = { r = 0.25, g = 0.2, b = 1.0 };
 local BANKED_FONT_COLOR_CODE = "|cff4033ff";
 local OUTFIT_MESSAGE_COLOR = { r = 0.2, g = 0.75, b = 0.3 };
+local Outfitter_cItemLinkPattern = "|Hitem:(%d+):(%-?%d+):(%-?%d+):%-?%d+|h%[([^%]]+)%]|h";
 
 local Outfitter_cSlotNames = {
 	-- First priority goes to armor
@@ -505,7 +504,6 @@ local Outfitter_cMinEquipmentUpdateInterval = 1.5;
 
 local gOutfitter_CurrentOutfit = nil;
 local gOutfitter_ExpectedOutfit = nil;
-local gOutfitter_CurrentInventoryOutfit = nil;
 local gOutfitter_CurrentProfessionOutfit = nil;
 local gOutfitter_EquippableItems = nil;
 
@@ -517,7 +515,7 @@ local gOutfitter_Suspended = false;
 -- equips anything. See Outfitter_BeginInventoryVerification.
 local gOutfitter_InventoryVerified = false;
 
-local gOutfitter_CurrentTarget = UnitName("target");
+local gOutfitter_CurrentTarget = nil;
 
 local Outfitter_cMaxDisplayedItems = 14;
 
@@ -786,6 +784,12 @@ function Outfitter_PlayerLeavingWorld()
 
 	gOutfitter_Suspended = true;
 	gOutfitter_InventoryVerified = false;
+	if AceEvent then
+		AceEvent:CancelScheduledEvent("OutfitterVerifyInventory");
+		AceEvent:CancelScheduledEvent("OutfitterUnitInventoryChanged");
+		AceEvent:CancelScheduledEvent("OutfitterAuraRecheck");
+		AceEvent:CancelScheduledEvent("OutfitterDelayedTargetChange");
+	end
 
 	Outfitter_SuspendEvent(OutfitterFrame, "BAG_UPDATE");
 	Outfitter_SuspendEvent(OutfitterFrame, "UNIT_INVENTORY_CHANGED");
@@ -799,8 +803,10 @@ function Outfitter_PlayerEnteringWorld()
 	OutfitterItemList_FlushEquippableItems();
 
 	Outfitter_RegenEnabled();
+	gOutfitter_CurrentTarget = nil;
+	Outfitter_TargetChanged();
+	gOutfitter_SpecialState.Riding = nil;
 	Outfitter_UpdateAuraStates();
-	Outfitter_SetSpecialOutfitEnabled("Riding", false);
 	Outfitter_pfUISkin()
 
 	Outfitter_ResumeLoadScreenEvents();
@@ -1033,82 +1039,40 @@ function Outfitter_TargetChanged()
 end
 
 function Outfitter_TargetChangedDelayedEvent()
-	-- GUID with SuperWoW/ClassicAPI, otherwise name + level. The old
-	-- name-only check skipped re-evaluation when a different mob shared the
-	-- previous target's name.
-	local newTarget = Outfitter_GetUnitIdentity("target");
-	-- check if target actually changed
-	if newTarget == gOutfitter_CurrentTarget or UnitIsDead("target") then
-		return ;
+	if gOutfitter_Suspended then
+		return;
 	end
 
-	gOutfitter_CurrentTarget = newTarget;
-
-	-- check level of target
-	-- -1 indicates ? (lvl 63+) unit. Also honour the worldboss
-	-- classification, which covers bosses whose level is shown.
-	local level = UnitLevel("target");
-	if level == -1 or (level ~= 0 and UnitClassification("target") == "worldboss") then
-		Outfitter_SetSpecialOutfitEnabled("Boss", true);
-		Outfitter_SetSpecialOutfitEnabled("Lvl63", true);
-		Outfitter_SetSpecialOutfitEnabled("Trash", false);
-		Outfitter_SetSpecialOutfitEnabled("Critter", false);
-	elseif level >= 63 then
-		Outfitter_SetSpecialOutfitEnabled("Boss", false);
-		Outfitter_SetSpecialOutfitEnabled("Lvl63", true);
-		Outfitter_SetSpecialOutfitEnabled("Trash", false);
-		Outfitter_SetSpecialOutfitEnabled("Critter", false);
-	elseif UnitCreatureType("target") == Outfitter_cCritter then
-		Outfitter_SetSpecialOutfitEnabled("Critter", true);
-		Outfitter_SetSpecialOutfitEnabled("Lvl63", false);
-		Outfitter_SetSpecialOutfitEnabled("Boss", false);
-		Outfitter_SetSpecialOutfitEnabled("BeastTrash", false);
-		Outfitter_SetSpecialOutfitEnabled("UndeadTrash", false);
-		Outfitter_SetSpecialOutfitEnabled("DemonTrash", false);
-	elseif level > 0 then
-		-- check if boss trash
-		Outfitter_SetSpecialOutfitEnabled("Critter", false);
-		if gBossTrashNames[UnitName("target")] then
-			Outfitter_SetSpecialOutfitEnabled("Boss", true);
-			Outfitter_SetSpecialOutfitEnabled("Lvl63", true);
-			Outfitter_SetSpecialOutfitEnabled("Trash", false);
-			Outfitter_SetSpecialOutfitEnabled("BeastTrash", false);
-			Outfitter_SetSpecialOutfitEnabled("UndeadTrash", false);
-			Outfitter_SetSpecialOutfitEnabled("DemonTrash", false);
-		else
-			Outfitter_SetSpecialOutfitEnabled("Boss", false);
-			Outfitter_SetSpecialOutfitEnabled("Lvl63", false);
-			Outfitter_SetSpecialOutfitEnabled("Trash", true);
-
-			local creatureType = UnitCreatureType("target");
-			-- check if undead trash
-			if creatureType == Outfitter_cCreatureBeast then
-				Outfitter_SetSpecialOutfitEnabled("BeastTrash", true);
-				Outfitter_SetSpecialOutfitEnabled("UndeadTrash", false);
-				Outfitter_SetSpecialOutfitEnabled("DemonTrash", false);
-			elseif creatureType == Outfitter_cCreatureUndead then
-				Outfitter_SetSpecialOutfitEnabled("BeastTrash", false);
-				Outfitter_SetSpecialOutfitEnabled("UndeadTrash", true);
-				Outfitter_SetSpecialOutfitEnabled("DemonTrash", false);
-			elseif creatureType == Outfitter_cCreatureDemon then
-				Outfitter_SetSpecialOutfitEnabled("BeastTrash", false);
-				Outfitter_SetSpecialOutfitEnabled("UndeadTrash", false);
-				Outfitter_SetSpecialOutfitEnabled("DemonTrash", true);
-			else
-				Outfitter_SetSpecialOutfitEnabled("BeastTrash", false);
-				Outfitter_SetSpecialOutfitEnabled("UndeadTrash", false);
-				Outfitter_SetSpecialOutfitEnabled("DemonTrash", false);
-			end
-		end
-	else
-		Outfitter_SetSpecialOutfitEnabled("Boss", false);
-		Outfitter_SetSpecialOutfitEnabled("Lvl63", false);
-		Outfitter_SetSpecialOutfitEnabled("Trash", false);
-		Outfitter_SetSpecialOutfitEnabled("BeastTrash", false);
-		Outfitter_SetSpecialOutfitEnabled("UndeadTrash", false);
-		Outfitter_SetSpecialOutfitEnabled("DemonTrash", false);
-		Outfitter_SetSpecialOutfitEnabled("Critter", false);
+	local vTarget = Outfitter_GetUnitIdentity("target");
+	local vHasLiveTarget = vTarget and not UnitIsDead("target");
+	if vHasLiveTarget and vTarget == gOutfitter_CurrentTarget then
+		return;
 	end
+	gOutfitter_CurrentTarget = vHasLiveTarget and vTarget or nil;
+
+	local vBoss, vLvl63, vTrash, vCritter = false, false, false, false;
+	local vCreatureType;
+	if vHasLiveTarget then
+		local vLevel = UnitLevel("target");
+		vCreatureType = UnitCreatureType("target");
+		vBoss = vLevel == -1 or UnitClassification("target") == "worldboss"
+				or (vLevel > 0 and vLevel < 63 and vCreatureType ~= Outfitter_cCritter
+				and gBossTrashNames[UnitName("target")]) and true or false;
+		vLvl63 = vBoss or vLevel >= 63;
+		vTrash = vLevel > 0 and not vLvl63;
+		vCritter = vTrash and vCreatureType == Outfitter_cCritter;
+	end
+
+	-- Apply all target layers before attempting any equipment changes.
+	Outfitter_BeginEquipmentUpdate();
+	Outfitter_SetSpecialOutfitEnabled("Boss", vBoss);
+	Outfitter_SetSpecialOutfitEnabled("Lvl63", vLvl63);
+	Outfitter_SetSpecialOutfitEnabled("Trash", vTrash);
+	Outfitter_SetSpecialOutfitEnabled("BeastTrash", vTrash and vCreatureType == Outfitter_cCreatureBeast);
+	Outfitter_SetSpecialOutfitEnabled("UndeadTrash", vTrash and vCreatureType == Outfitter_cCreatureUndead);
+	Outfitter_SetSpecialOutfitEnabled("DemonTrash", vTrash and vCreatureType == Outfitter_cCreatureDemon);
+	Outfitter_SetSpecialOutfitEnabled("Critter", vCritter);
+	Outfitter_EndEquipmentUpdate();
 end
 
 function Outfitter_InventoryChanged(pEvent)
@@ -1121,6 +1085,10 @@ function Outfitter_InventoryChanged(pEvent)
 end
 
 function Outfitter_InventoryChanged2()
+	if gOutfitter_Suspended then
+		return;
+	end
+
 	OutfitterItemList_FlushEquippableItems(); -- Flush everything because the game sends bag update
 	-- events for an item after it's already appeared in the inventory.  This
 	-- creates a brief situation in which the item appears to be both in the
@@ -1163,7 +1131,7 @@ function Outfitter_InventoryChanged2()
 			-- it for the new one
 
 			if vNewItemsOutfit.Items.BackSlot then
-				if gOutfitter_CurrentOutfit.Items.BackSlot.Code then
+				if gOutfitter_CurrentOutfit.Items.BackSlot and gOutfitter_CurrentOutfit.Items.BackSlot.Code then
 					if ShowingCloak() then
 						gOutfitter_Settings.HideCloak[gOutfitter_CurrentOutfit.Items.BackSlot.Code] = false;
 					else
@@ -1184,7 +1152,7 @@ function Outfitter_InventoryChanged2()
 			-- it for the new one
 
 			if vNewItemsOutfit.Items.HeadSlot then
-				if gOutfitter_CurrentOutfit.Items.HeadSlot.Code then
+				if gOutfitter_CurrentOutfit.Items.HeadSlot and gOutfitter_CurrentOutfit.Items.HeadSlot.Code then
 					if ShowingHelm() then
 						gOutfitter_Settings.HideHelm[gOutfitter_CurrentOutfit.Items.HeadSlot.Code] = false;
 					else
@@ -2583,34 +2551,31 @@ local cOutfitter_VerifyMaxAttempts = 60; -- 30 seconds
 
 local gOutfitter_VerifyAttempts = 0;
 local gOutfitter_VerifyLastSignature = nil;
+local gOutfitter_VerifySlotLinks = {};
 
 function Outfitter_ReadInventorySignature()
-	local vSignature = "";
 	local vNumItems = 0;
 	local vNumUnreadable = 0;
+	local vIndex = 0;
 
 	for _, vInventorySlot in Outfitter_cSlotNames do
 		if vInventorySlot ~= "AmmoSlot" then
 			local vSlotID = GetInventorySlotInfo(vInventorySlot);
-			local vItemInfo = Outfitter_GetItemInfoFromLink(GetInventoryItemLink("player", vSlotID));
+			local vLink = GetInventoryItemLink("player", vSlotID);
+			local _, _, vCode = strfind(vLink or "", Outfitter_cItemLinkPattern);
 
-			if vItemInfo then
+			vIndex = vIndex + 1;
+			gOutfitter_VerifySlotLinks[vIndex] = vLink or "";
+			if vCode and GetItemInfo(tonumber(vCode)) then
 				vNumItems = vNumItems + 1;
-				vSignature = vSignature .. vItemInfo.Code .. ",";
-			else
-				-- An icon with no readable link means the slot is occupied
-				-- but the item data hasn't arrived yet
-
-				if GetInventoryItemTexture("player", vSlotID) then
-					vNumUnreadable = vNumUnreadable + 1;
-				end
-
-				vSignature = vSignature .. "0,";
+			elseif vLink or GetInventoryItemTexture("player", vSlotID)
+					or (Outfitter_ClientMods.HasInventoryItemID and GetInventoryItemID("player", vSlotID)) then
+				vNumUnreadable = vNumUnreadable + 1;
 			end
 		end
 	end
 
-	return vSignature, vNumItems, vNumUnreadable;
+	return table.concat(gOutfitter_VerifySlotLinks, "\n"), vNumItems, vNumUnreadable;
 end
 
 -- True when the client has item data for everything the saved outfit
@@ -2656,12 +2621,12 @@ function Outfitter_BeginInventoryVerification()
 	if AceEvent then
 		AceEvent:ScheduleEvent("OutfitterVerifyInventory", Outfitter_VerifyInventoryTick, cOutfitter_VerifyInterval);
 	else
-		Outfitter_InventoryVerifiedNow();
+		Outfitter_InventoryVerifiedNow(true);
 	end
 end
 
 function Outfitter_VerifyInventoryTick()
-	if gOutfitter_InventoryVerified then
+	if gOutfitter_InventoryVerified or gOutfitter_Suspended then
 		return ;
 	end
 
@@ -2678,14 +2643,17 @@ function Outfitter_VerifyInventoryTick()
 			and Outfitter_ExpectedItemsAreCached()
 			and (vNumItems > 0 or Outfitter_ExpectedOutfitIsEmpty());
 
-	if vReady or vTimedOut then
-		Outfitter_InventoryVerifiedNow();
+	if vReady or (vTimedOut and vStable and vNumUnreadable == 0) then
+		-- After a timeout, allow swaps from a stable, readable snapshot,
+		-- but don't record differences against an unverified saved outfit.
+		Outfitter_InventoryVerifiedNow(vReady);
 	else
-		AceEvent:ScheduleEvent("OutfitterVerifyInventory", Outfitter_VerifyInventoryTick, cOutfitter_VerifyInterval);
+		local vDelay = vTimedOut and 2 or cOutfitter_VerifyInterval;
+		AceEvent:ScheduleEvent("OutfitterVerifyInventory", Outfitter_VerifyInventoryTick, vDelay);
 	end
 end
 
-function Outfitter_InventoryVerifiedNow()
+function Outfitter_InventoryVerifiedNow(pRecordDifferences)
 	gOutfitter_InventoryVerified = true;
 
 	Outfitter_BeginEquipmentUpdate();
@@ -2695,7 +2663,7 @@ function Outfitter_InventoryVerifiedNow()
 	OutfitterItemList_FlushEquippableItems();
 	gOutfitter_CurrentOutfit = Outfitter_GetInventoryOutfit();
 
-	if gOutfitter_ExpectedOutfit then
+	if pRecordDifferences and gOutfitter_ExpectedOutfit then
 		local vNewItemsOutfit = Outfitter_GetNewItemsOutfit(gOutfitter_ExpectedOutfit);
 
 		-- Even after waiting, never turn a mass disappearance of gear into a
@@ -2709,7 +2677,7 @@ function Outfitter_InventoryVerifiedNow()
 
 	gOutfitter_DisplayIsDirty = true;
 
-	Outfitter_EndEquipmentUpdate("Outfitter_InventoryVerifiedNow");
+	Outfitter_EndEquipmentUpdate();
 end
 
 function OutfitterStack_DumpStackContents(pOperation)
@@ -2757,7 +2725,7 @@ function Outfitter_WearOutfit(pOutfit, pCategoryID, pWearBelowOutfit)
 	gOutfitter_EquippedNeedsUpdate = true;
 	gOutfitter_WeaponsNeedUpdate = true;
 
-	Outfitter_EndEquipmentUpdate("Outfitter_WearOutfit");
+	Outfitter_EndEquipmentUpdate();
 
 	Outfitter_UpdateCurrentOutfit();
 end
@@ -2904,7 +2872,7 @@ function Outfitter_RemoveOutfit(pOutfit)
 	gOutfitter_EquippedNeedsUpdate = true;
 	gOutfitter_WeaponsNeedUpdate = true;
 
-	Outfitter_EndEquipmentUpdate("Outfitter_RemoveOutfit");
+	Outfitter_EndEquipmentUpdate();
 
 	Outfitter_DispatchOutfitEvent("UNWEAR_OUTFIT", pOutfit.Name, pOutfit);
 
@@ -3462,7 +3430,7 @@ function Outfitter_BeginEquipmentUpdate()
 	gOutfitter_EquipmentUpdateCount = gOutfitter_EquipmentUpdateCount + 1;
 end
 
-function Outfitter_EndEquipmentUpdate(pCallerName)
+function Outfitter_EndEquipmentUpdate()
 	gOutfitter_EquipmentUpdateCount = gOutfitter_EquipmentUpdateCount - 1;
 
 	if gOutfitter_EquipmentUpdateCount == 0 then
@@ -3489,6 +3457,12 @@ function Outfitter_UpdateEquippedItems()
 	if gOutfitter_IsDead then
 		--	or gOutfitter_IsFeigning then -- no longer disabling outfit changes during FD
 		return ;
+	end
+
+	-- Let the player or another addon finish its cursor operation first.
+	if CursorHasItem() or SpellIsTargeting() then
+		OutfitterTimer_AdjustTimer();
+		return;
 	end
 
 	local vCurrentTime = GetTime();
@@ -3550,11 +3524,7 @@ function Outfitter_UpdateEquippedItems()
 	local vEquipmentChangeList = Outfitter_BuildEquipmentChangeList(vCompiledOutfit, vEquippableItems);
 
 	if vEquipmentChangeList then
-		-- local	vExpectedEquippableItems = OutfitterItemList_New();
-
-		Outfitter_ExecuteEquipmentChangeList(vEquipmentChangeList, Outfitter_GetEmptyBagSlotList(), vExpectedEquippableItems);
-
-		-- Outfitter_DumpArray("ExpectedEquippableItems", vExpectedEquippableItems);
+		Outfitter_ExecuteEquipmentChangeList(vEquipmentChangeList, Outfitter_GetEmptyBagSlotList());
 	end
 
 	-- Update the outfit we're expecting to see on the player
@@ -3774,10 +3744,9 @@ function Outfitter_GetItemInfoFromLink(pItemLink)
 		return nil;
 	end
 	-- |cff1eff00|Hitem:1465:803:0:0|h[Tigerbane]|h|r
-	-- |cff1eff00|Hitem:1465:803:0:0|h[Tigerbane]|h|r
 	-- |(hex code for item color)|Hitem:(item ID code):(enchant code):(added stats code):0|h[(item name)]|h|r
 
-	local vStartIndex, vEndIndex, vLinkColor, vItemCode, vItemEnchantCode, vItemSubCode, vUnknownCode, vItemName = strfind(pItemLink, "|(%x+)|Hitem:(%d+):(%d+):(%d+):(%d+)|h%[([^%]]+)%]|h|r");
+	local vStartIndex, _, vItemCode, vItemEnchantCode, vItemSubCode, vItemName = strfind(pItemLink, Outfitter_cItemLinkPattern);
 
 	if not vStartIndex then
 		return nil;
@@ -4081,7 +4050,7 @@ function Outfitter_GetNewItemsOutfit(pPreviousOutfit)
 	-- Get the current outfit and the list
 	-- of equippable items
 
-	gOutfitter_CurrentInventoryOutfit = Outfitter_GetInventoryOutfit(gOutfitter_CurrentInventoryOutfit);
+	local vCurrentOutfit = Outfitter_GetInventoryOutfit();
 
 	local vEquippableItems = OutfitterItemList_GetEquippableItems();
 
@@ -4091,7 +4060,7 @@ function Outfitter_GetNewItemsOutfit(pPreviousOutfit)
 	local vOutfitHasItems = false;
 
 	for _, vInventorySlot in Outfitter_cSlotNames do
-		local vCurrentItem = gOutfitter_CurrentInventoryOutfit.Items[vInventorySlot];
+		local vCurrentItem = vCurrentOutfit.Items[vInventorySlot];
 		local vPreviousItem = pPreviousOutfit.Items[vInventorySlot];
 		local vSkipSlot = false;
 
@@ -4118,7 +4087,7 @@ function Outfitter_GetNewItemsOutfit(pPreviousOutfit)
 		return nil;
 	end
 
-	return vNewItemsOutfit, gOutfitter_CurrentInventoryOutfit;
+	return vNewItemsOutfit, vCurrentOutfit;
 end
 
 function Outfitter_UpdateTemporaryOutfit(pNewItemsOutfit)
@@ -4212,6 +4181,9 @@ local function Outfitter_GetBuffTooltipTextCached(pBuffIndex, pSpellID, pAuraNam
 	end
 
 	local vCached = gOutfitter_AuraTooltipCache[pSpellID];
+	if vCached and pAuraName and pAuraName ~= vCached.Text1 then
+		return Outfitter_GetBuffTooltipText(pBuffIndex);
+	end
 
 	if not vCached then
 		local vText1, vText2 = Outfitter_GetBuffTooltipText(pBuffIndex);
@@ -4484,14 +4456,17 @@ end
 function Outfitter_SetSpecialOutfitEnabled(pSpecialID, pEnable)
 	local vOutfit = Outfitter_GetSpecialOutfit(pSpecialID);
 
-	if not vOutfit
-			or vOutfit.Disabled
-			or (pEnable and vOutfit.BGDisabled and Outfitter_InBattlegroundZone())
-			or (pEnable and vOutfit.InstDisabled and Outfitter_InInstanceZone()) then
+	if not vOutfit then
 		return ;
 	end
 
 	if pEnable then
+		if vOutfit.Disabled
+				or (vOutfit.BGDisabled and Outfitter_InBattlegroundZone())
+				or (vOutfit.InstDisabled and Outfitter_InInstanceZone()) then
+			return;
+		end
+
 		-- Start monitoring health and mana if it's the dining outfit
 
 		if pSpecialID == "Dining" then
@@ -5080,7 +5055,7 @@ function Outfitter_GetItemStatsFromTooltip(pTooltip, pDistribution)
 	local vStats = {};
 	local vTooltipName = pTooltip:GetName();
 
-	for vLineIndex = 1, 30 do
+	for vLineIndex = 1, math.min(pTooltip:NumLines(), 30) do
 		local vLeftText = getglobal(vTooltipName .. "TextLeft" .. vLineIndex):GetText();
 		-- local	vRightText = getglobal(vTooltipName.."TextRight"..vLineIndex):GetText();
 
@@ -5113,7 +5088,7 @@ end
 function Outfitter_TooltipContainsText(pTooltip, pText)
 	local vTooltipName = pTooltip:GetName();
 
-	for vLineIndex = 1, 30 do
+	for vLineIndex = 1, math.min(pTooltip:NumLines(), 30) do
 		local vLeftText = getglobal(vTooltipName .. "TextLeft" .. vLineIndex):GetText();
 
 		if vLeftText
@@ -5125,8 +5100,8 @@ function Outfitter_TooltipContainsText(pTooltip, pText)
 	return false;
 end
 
-function Outfitter_CanEquipBagItem(pBagIndex, pBagSlotIndex)
-	local vItemInfo = Outfitter_GetBagItemInfo(pBagIndex, pBagSlotIndex);
+function Outfitter_CanEquipBagItem(pBagIndex, pBagSlotIndex, pItemInfo)
+	local vItemInfo = pItemInfo or Outfitter_GetBagItemInfo(pBagIndex, pBagSlotIndex);
 
 	if vItemInfo
 			and vItemInfo.Level
@@ -5919,27 +5894,24 @@ function Outfitter_HookPaperDollFrame()
 end
 
 local Outfitter_cMaxNumQuickSlots = 27;
-local Outfitter_cSlotIDToInventorySlot = nil;
+local Outfitter_cQuickSlotButtons = nil;
 
 function Outfitter_PaperDollItemSlotButton_OnClick(pButton, pIgnoreModifiers)
-	-- Build the table to convert from slot ID to inventory slot name
-
-	if not Outfitter_cSlotIDToInventorySlot then
-		Outfitter_cSlotIDToInventorySlot = {};
-
+	if not Outfitter_cQuickSlotButtons then
+		Outfitter_cQuickSlotButtons = {};
 		for _, vInventorySlot in Outfitter_cSlotNames do
-			local vSlotID = GetInventorySlotInfo(vInventorySlot);
-
-			Outfitter_cSlotIDToInventorySlot[vSlotID] = vInventorySlot;
+			local vButton = getglobal("Character" .. vInventorySlot);
+			if vButton then
+				Outfitter_cQuickSlotButtons[vButton] = vInventorySlot;
+			end
 		end
 	end
 
-	--
-
-	local vSlotID = this:GetID();
-	local vInventorySlot = Outfitter_cSlotIDToInventorySlot[vSlotID];
-	local vItemLink = GetInventoryItemLink("player", vSlotID);
-	local vSlotIsEmpty = vItemLink == nil;
+	local vInventorySlot = Outfitter_cQuickSlotButtons[this];
+	if not vInventorySlot then
+		return gOutfitter_PaperDollItemSlotButton_OnClick(pButton, pIgnoreModifiers);
+	end
+	local vSlotIsEmpty = GetInventoryItemLink("player", this:GetID()) == nil;
 
 	-- Call the original function
 
@@ -5950,12 +5922,6 @@ function Outfitter_PaperDollItemSlotButton_OnClick(pButton, pIgnoreModifiers)
 
 	if not OutfitterQuickSlots:IsVisible()
 			and (CursorHasItem() or vSlotIsEmpty) then
-		-- Hide the tooltip so that it isn't in the way
-
-		GameTooltip:Hide();
-
-		-- Open QuickSlots
-
 		OutfitterQuickSlots_Open(vInventorySlot);
 	else
 		OutfitterQuickSlots_Close();
@@ -6160,7 +6126,7 @@ function OutfitterItemList_GetEquippableItems(pIncludeItemStats)
 					if vItemInfo
 							and vItemInfo.Code ~= 0
 							and vItemInfo.ItemSlotName
-							and Outfitter_CanEquipBagItem(vBagIndex, vBagSlotIndex)
+							and Outfitter_CanEquipBagItem(vBagIndex, vBagSlotIndex, vItemInfo)
 							and not Outfitter_BagItemWillBind(vBagIndex, vBagSlotIndex) then
 						vItemInfo.BagIndex = vBagIndex;
 						vItemInfo.BagSlotIndex = vBagSlotIndex;
@@ -6409,6 +6375,11 @@ end
 
 function OutfitterItemList_CompiledUnusedItemsList(pEquippableItems)
 	OutfitterItemList_ResetIgnoreItemFlags(pEquippableItems);
+	for _, vFamilyItems in pEquippableItems.ItemsByCode do
+		for _, vItem in vFamilyItems do
+			vItem.UsedInOutfit = nil;
+		end
+	end
 
 	for vCategoryID, vOutfits in gOutfitter_Settings.Outfits do
 		for vOutfitIndex, vOutfit in vOutfits do
@@ -6521,21 +6492,25 @@ function OutfitterItemList_InventorySlotContainsItem(pEquippableItems, pInventor
 end
 
 function OutfitterQuickSlots_Open(pSlotName)
-	local vPaperDollSlotName = "Character" .. pSlotName;
+	local vPaperDollSlot = pSlotName and getglobal("Character" .. pSlotName);
+	if not vPaperDollSlot then
+		return;
+	end
 
 	-- Hide the tooltip so that it isn't in the way
 
 	GameTooltip:Hide();
 
 	-- Position the window
+	OutfitterQuickSlots:ClearAllPoints();
 
 	if pSlotName == "MainHandSlot"
 			or pSlotName == "SecondaryHandSlot"
 			or pSlotName == "RangedSlot"
 			or pSlotName == "AmmoSlot" then
-		OutfitterQuickSlots:SetPoint("TOPLEFT", vPaperDollSlotName, "BOTTOMLEFT", 0, 0);
+		OutfitterQuickSlots:SetPoint("TOPLEFT", vPaperDollSlot, "BOTTOMLEFT", 0, 0);
 	else
-		OutfitterQuickSlots:SetPoint("TOPLEFT", vPaperDollSlotName, "TOPRIGHT", 5, 6);
+		OutfitterQuickSlots:SetPoint("TOPLEFT", vPaperDollSlot, "TOPRIGHT", 5, 6);
 	end
 
 	OutfitterQuickSlots.SlotName = pSlotName;
@@ -6585,15 +6560,6 @@ end
 
 function OutfitterQuickSlots_OnLoad()
 	table.insert(UIMenus, this:GetName());
-end
-
-function OutfitterQuickSlots_OnShow()
-end
-
-function OutfitterQuickSlots_OnHide()
-end
-
-function OutfitterQuickSlots_OnEvent(pEvent)
 end
 
 function OutfitterQuickSlotItem_OnLoad()
@@ -6793,7 +6759,7 @@ function Outfitter_DispatchEvent(pFrame, pEvent)
 
 	Outfitter_BeginEquipmentUpdate();
 	vEventHandler(pEvent);
-	Outfitter_EndEquipmentUpdate("Outfitter_DispatchEvent(" .. pEvent .. ")");
+	Outfitter_EndEquipmentUpdate();
 
 	return true;
 end
@@ -6858,7 +6824,7 @@ function Outfitter_DepositOutfit(pOutfit, pUniqueItemsOnly)
 	local vNumChanges = table.getn(vEquipmentChangeList);
 
 	while vChangeIndex <= vNumChanges do
-		vEquipmentChange = vEquipmentChangeList[vChangeIndex];
+		local vEquipmentChange = vEquipmentChangeList[vChangeIndex];
 
 		if Outfitter_IsBankBagIndex(vEquipmentChange.FromLocation.BagIndex) then
 			table.remove(vEquipmentChangeList, vChangeIndex);
@@ -6874,7 +6840,7 @@ function Outfitter_DepositOutfit(pOutfit, pUniqueItemsOnly)
 
 	-- Execute the changes
 
-	Outfitter_ExecuteEquipmentChangeList2(vEquipmentChangeList, vEmptyBankSlots, Outfitter_cDepositBagsFullError, vExpectedEquippableItems);
+	Outfitter_ExecuteEquipmentChangeList2(vEquipmentChangeList, vEmptyBankSlots, Outfitter_cDepositBagsFullError);
 end
 
 function Outfitter_WithdrawOutfit(pOutfit)
@@ -6896,7 +6862,7 @@ function Outfitter_WithdrawOutfit(pOutfit)
 	local vNumChanges = table.getn(vEquipmentChangeList);
 
 	while vChangeIndex <= vNumChanges do
-		vEquipmentChange = vEquipmentChangeList[vChangeIndex];
+		local vEquipmentChange = vEquipmentChangeList[vChangeIndex];
 
 		if not Outfitter_IsBankBagIndex(vEquipmentChange.FromLocation.BagIndex) then
 			table.remove(vEquipmentChangeList, vChangeIndex);
@@ -6912,7 +6878,7 @@ function Outfitter_WithdrawOutfit(pOutfit)
 
 	-- Execute the changes
 
-	Outfitter_ExecuteEquipmentChangeList2(vEquipmentChangeList, vEmptyBagSlots, Outfitter_cWithdrawBagsFullError, vExpectedEquippableItems);
+	Outfitter_ExecuteEquipmentChangeList2(vEquipmentChangeList, vEmptyBagSlots, Outfitter_cWithdrawBagsFullError);
 end
 
 function Outfitter_TestOutfitCombinations()

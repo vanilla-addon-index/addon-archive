@@ -39,10 +39,14 @@ Nampower = QueueSpellByName ~= nil
 NampowerFeatureLevel = 0
 Nampower_v3_0 = 1
 NampowerLatest = Nampower_v3_0
+NampowerNeedsEventCVars = false
 if GetNampowerVersion then
-    local major, minor, patch = GetNampowerVersion()
+    local major, minor = GetNampowerVersion()
     if major >= 3 then
         NampowerFeatureLevel = Nampower_v3_0
+        -- Event registration enables these events from 4.5 onward.
+        -- Nampower 5.0 removes the old CVars entirely.
+        NampowerNeedsEventCVars = Nampower and (major < 4 or (major == 4 and minor < 5))
     end
 end
 VanillaUtils = pcall(UnitXP, "unitPosition", "player")
@@ -60,6 +64,10 @@ do
         -- C_UnitAuras slot enumeration; the fill-a-table form is checked on first use (see UseClassicAuraSlots)
         AuraSlots = ClassicAPI and auras ~= nil and auras.GetAuraSlots ~= nil and auras.UnitAuraBySlot ~= nil,
         AuraDelta = ClassicAPI and eventValid("UNIT_AURA_DELTA"),
+        AuraInstance = ClassicAPI and auras ~= nil and auras.GetAuraDataByAuraInstanceID ~= nil,
+        UnitIdentity = ClassicAPI and UnitGUID ~= nil,
+        SpellCost = ClassicAPI and (CLASSIC_API_VERSION or 0) >= 12002 and
+            C_Spell ~= nil and type(C_Spell.GetSpellPowerCost) == "function" and type(GetSpellInfo) == "function",
         Cooldown = ClassicAPI, -- Native Cooldown frames are checked on first use (see CreateNativeCooldown)
         Distance = ClassicAPI and UnitDistanceSquared ~= nil,
         Sight = ClassicAPI and UnitInLineOfSight ~= nil,
@@ -847,7 +855,7 @@ end
 
 function GetSpellID(spellname)
     local id = 1
-    local matchingSpells = compost:GetTable()
+    local matchingSpell
     local spellRank = ExtractSpellRank(spellname)
 
     if spellRank ~= nil then
@@ -862,15 +870,13 @@ function GetSpellID(spellname)
                 if rank == spellRank then -- If the rank is specified, then we can check if this is the right spell
                     return id
                 else
-                    table.insert(matchingSpells, id)
+                    matchingSpell = id
                 end
             end
             id = id + 1
         end
     end
-    local foundID = matchingSpells[getn(matchingSpells)]
-    compost:Reclaim(matchingSpells)
-    return foundID
+    return matchingSpell
 end
 
 local costCache = {}
@@ -880,7 +886,7 @@ function MarkSpellCostCacheDirty()
     costCacheDirty = true
 end
 -- Returns the numerical cost and the resource name; "unknown" if the spell is unknown; 0 if the spell is free
-function GetResourceCost(spellName)
+local function GetFallbackResourceCost(spellName)
     if costCacheDirty then
         ClearTable(costCache)
         ClearTable(costTypeCache)
@@ -921,15 +927,54 @@ function GetResourceCost(spellName)
 end
 
 if HasModVersion("Nampower", Nampower_v3_0) then
-    function GetResourceCost(spellName)
+    function GetFallbackResourceCost(spellName)
         local spellID = GetSpellIdForName(spellName)
+        if not spellID or spellID <= 0 then return "unknown" end
         local cost = GetSpellRecField(spellID, "manaCost")
         local powerType = GetSpellRecField(spellID, "powerType")
-        if powerType == 1 then -- Rage is 10x for some reason
+        if powerType == 1 and cost then -- Nampower stores rage in tenths
             cost = cost / 10
         end
         return cost or "unknown", PowerTypeMap[powerType]
     end
+end
+
+-- Resolve a learned player spell before asking for costs: nil from the cost API
+-- can mean either free or unavailable. Never pass a spellbook slot as a spell ID.
+local function GetClassicResourceCost(spellName)
+    if not IsClassicAPIActive("SpellCost") or not UnitExists("player") then return end
+    local lookup = string.gsub(spellName, "%s+%(", "(")
+    local slot = GetSpellID(lookup)
+    if not slot then return "unknown" end
+    local requestedRank = ExtractSpellRank(lookup)
+    local _, actualRank = GetSpellName(slot, "spell")
+    if requestedRank and requestedRank ~= actualRank then return "unknown" end
+    local name, rank, icon, infoCost, isFunnel, powerType, castTime, minRange, maxRange, id = GetSpellInfo(slot, "spell")
+    if not name or not id or id <= 0 or isFunnel then return end
+    local costs = C_Spell.GetSpellPowerCost(id)
+    if costs == nil then
+        if infoCost == 0 then return 0, PowerTypeMap[powerType] end
+        return -- Missing data with a nonzero metadata cost: use the existing provider.
+    end
+    if type(costs) ~= "table" or table.getn(costs) ~= 1 then return end
+    local cost = costs[1]
+    if type(cost) == "table" and type(cost.cost) == "number" and cost.cost >= 0 and
+            PowerTypeMap[cost.type] then
+        return cost.cost, PowerTypeMap[cost.type]
+    end
+end
+
+function GetResourceCost(spellName)
+    if costCacheDirty then
+        ClearTable(costCache)
+        ClearTable(costTypeCache)
+        costCacheDirty = false
+    end
+    if costCache[spellName] ~= nil then return costCache[spellName], costTypeCache[spellName] end
+    local cost, resource = GetClassicResourceCost(spellName)
+    if cost == nil then cost, resource = GetFallbackResourceCost(spellName) end
+    costCache[spellName], costTypeCache[spellName] = cost, resource
+    return cost, resource
 end
 
 -- Returns the aura's name and its school type
@@ -1639,15 +1684,19 @@ function CanClientGetPreciseDistance(alsoEnemies)
 end
 
 function GetUnitPosition(unit)
-    return nil
-end
-
-if VanillaUtils then
-    GetUnitPosition = function(unit)
-        return UnitXP("unitPosition", unit)
+    if VanillaUtils then
+        local x, y = UnitXP("unitPosition", unit)
+        if type(x) == "number" and type(y) == "number" then
+            return x, y
+        end
     end
-elseif SuperWoW then
-    GetUnitPosition = UnitPosition
+    -- UnitXP can return an incomplete position, particularly for GUID units.
+    if SuperWoW and UnitPosition then
+        local x, y = UnitPosition(unit)
+        if type(x) == "number" and type(y) == "number" then
+            return x, y
+        end
+    end
 end
 
 -- Returns whether unit is in sight if UnitXP SP3 is present, otherwise always true.
@@ -1737,6 +1786,10 @@ end
 function GetUnitDirection(from, to)
     local sx, sz = GetUnitPosition(from)
     local tx, tz = GetUnitPosition(to)
+    if type(sx) ~= "number" or type(sz) ~= "number" or
+            type(tx) ~= "number" or type(tz) ~= "number" then
+        return nil
+    end
 
     local dx = tx - sx
     local dz = tz - sz
@@ -1745,15 +1798,22 @@ function GetUnitDirection(from, to)
 end
 
 function GetFacingAngle(unit)
-    local angle = GetUnitDirection("player", unit) - GetPlayerFacing()
-    angle = modulo(angle, math.pi * 2)
-    return angle
+    local direction = GetUnitDirection("player", unit)
+    if not direction then return nil end
+    local facing = GetPlayerFacing()
+    if type(facing) ~= "number" then return nil end
+    return modulo(direction - facing, math.pi * 2)
 end
 
 if VanillaUtils then
     function GetCameraFacing()
-        local sx, sy = GetUnitPosition("player")
+        -- Camera and player positions must come from the same provider.
+        local sx, sy = UnitXP("unitPosition", "player")
         local cx, cy = UnitXP("cameraPosition")
+        if type(sx) ~= "number" or type(sy) ~= "number" or
+                type(cx) ~= "number" or type(cy) ~= "number" then
+            return GetPlayerFacing()
+        end
         return math.atan2(cy - sy, cx - sx) + math.pi
     end
 else
@@ -1761,9 +1821,11 @@ else
 end
 
 function GetCameraFacingAngle(unit)
-    local cameraAngle = GetUnitDirection("player", unit) - GetCameraFacing()
-    cameraAngle = modulo(cameraAngle, math.pi * 2)
-    return cameraAngle
+    local direction = GetUnitDirection("player", unit)
+    if not direction then return nil end
+    local facing = GetCameraFacing()
+    if type(facing) ~= "number" then return nil end
+    return modulo(direction - facing, math.pi * 2)
 end
 
 

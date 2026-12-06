@@ -314,7 +314,9 @@ function M.create_config( caption, setting, widget, tooltip, ufunc, options )
     end
 
     frame.caption = frame:CreateFontString( "Status", "LOW", "GameFontWhite" )
-    frame.caption:SetPoint( "LEFT", frame, "LEFT", 3, 1 )
+    if widget ~= "header" then
+      frame.caption:SetPoint( "LEFT", frame, "LEFT", 3, 1 )
+    end
     frame.caption:SetJustifyH( "LEFT" )
     frame.caption:SetText( caption )
   end
@@ -443,6 +445,11 @@ function M.create_config( caption, setting, widget, tooltip, ufunc, options )
         if ufunc then ufunc( value ) end
       end )
       frame.input:SetPoint( "RIGHT", -3, 0 )
+    end
+
+    if frame.input then
+      frame.caption:SetPoint( "RIGHT", frame, "RIGHT", -frame.input:GetWidth() - 9, 1 )
+      frame.caption:SetHeight( 20 )
     end
   end
 

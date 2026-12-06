@@ -6,6 +6,7 @@ if m.PlayerInfo then return end
 ---@class PlayerInfo
 ---@field get_name fun(): string
 ---@field get_class fun(): string
+---@field get_master_looter_name fun(): string?
 ---@field is_master_looter fun(): boolean
 ---@field is_leader fun(): boolean
 ---@field is_assistant fun(): boolean
@@ -22,19 +23,23 @@ function M.new( api )
     return api.UnitClass( "player" )
   end
 
-  local function is_master_looter()
-    if not api.IsInGroup() then return false end
+  local function get_master_looter_name()
+    if not api.IsInGroup() then return end
 
-    local loot_method, id = api.GetLootMethod()
-    if loot_method ~= "master" or not id then return false end
-    if id == 0 then return true end
-
-    if api.IsInRaid() then
-      local name = api.GetRaidRosterInfo( id )
-      return name == get_name()
+    local loot_method, party_id, raid_id = api.GetLootMethod()
+    if loot_method ~= "master" then return end
+    if party_id == 0 then return get_name() end
+    if raid_id and raid_id > 0 and api.IsInRaid() then
+      local name = api.GetRaidRosterInfo( raid_id )
+      if name then return name end
     end
 
-    return api.UnitName( "party" .. id ) == get_name()
+    if party_id and party_id > 0 then return api.UnitName( "party" .. party_id ) end
+  end
+
+  local function is_master_looter()
+    local name = get_master_looter_name()
+    return name ~= nil and name == get_name()
   end
 
   local function is_leader()
@@ -58,6 +63,7 @@ function M.new( api )
   return {
     get_name = get_name,
     get_class = get_class,
+    get_master_looter_name = get_master_looter_name,
     is_master_looter = is_master_looter,
     is_leader = is_leader,
     is_assistant = is_assistant

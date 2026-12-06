@@ -65,7 +65,7 @@ function RunTrackingScan()
 
         for _, unit in ipairs(prevSightTrackedUnits) do
             for ui in UnitFrames(unit) do
-                ui:UpdateSight()
+                QueueUnitRender(ui, "sight")
             end
         end
         --EndTiming("TrackingEval")
@@ -78,7 +78,7 @@ function RunTrackingScan()
             if cache and cache:UpdateDistance() then
                 for ui in UnitFrames(unit) do
                     if ui:IsActive() then -- Hidden frames catch up in UpdateAll when shown
-                        ui:UpdateRange()
+                        QueueUnitRender(ui, "range")
                     end
                 end
             end
@@ -93,7 +93,7 @@ function RunTrackingScan()
             if cache and cache:UpdateSight() then
                 for ui in UnitFrames(unit) do
                     if ui:IsActive() then
-                        ui:UpdateSight()
+                        QueueUnitRender(ui, "sight")
                     end
                 end
             end
@@ -112,16 +112,16 @@ function EvaluateTracking(unit, update)
     if distanceChanged or sightChanged or new then
         for ui in UnitFrames(unit) do
             if distanceChanged or new then
-                ui:UpdateRange()
+                QueueUnitRender(ui, "range")
             end
             if sightChanged or new then
-                ui:UpdateSight()
+                QueueUnitRender(ui, "sight")
             end
         end
     end
     if cache:UpdatePVP() then
         for ui in UnitFrames(unit) do
-            ui:UpdatePVP()
+            QueueUnitRender(ui, "pvp")
         end
     end
     local isTarget = UnitIsUnit(unit, "target")

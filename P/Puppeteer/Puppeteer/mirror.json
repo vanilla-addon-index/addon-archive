@@ -9,8 +9,12 @@
     "url": "https://octowow.st/git/OEVG/Puppeteer",
     "api": "https://octowow.st/git/api/v1/repos/OEVG/Puppeteer"
   },
-  "commit": "ee273a93ef7f6d3f60376b601e27a9ec2f49595f",
+  "commit": "e84ee0da1d279664a77788a03ce357933258a1e8",
   "sourceFiles": {
+    ".gitattributes.upstream": {
+      "sha256": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+      "bytes": 19
+    },
     "assets/textures/arrow.tga": {
       "sha256": "00f493e8c492a9d5e61dd9ec565e48c465698fdc7049bd2eea15e9790a8fef0d",
       "bytes": 220404
@@ -79,6 +83,14 @@
       "sha256": "2dfdf32b7bf8c0b8343305a113fcb2e1ed4f8a050c55fe7fcf2b70d4ac53799b",
       "bytes": 3223
     },
+    "assets/textures/RESURRECTION-NOTICE.txt": {
+      "sha256": "fe68a3ad4dd9c6e94b15e36fe6743c6292ffe1eca1c4ae6a60aa17576781619a",
+      "bytes": 1253
+    },
+    "assets/textures/resurrection.tga": {
+      "sha256": "806d332c37347a781134d4654876328cbe7c16b706c0905403761b3003f2af78",
+      "bytes": 4140
+    },
     "assets/textures/roles/Damage.tga": {
       "sha256": "77dde1c1f3a733c5a8260b63eff9d90c38a80dee51a1209738a56a5c80e35c0e",
       "bytes": 11976
@@ -96,8 +108,8 @@
       "bytes": 2615
     },
     "CHANGELOG.md": {
-      "sha256": "a21f60ce50fca274ed31babe81d8acbdca2592c656480c759c27770ee8ffe201",
-      "bytes": 11805
+      "sha256": "a91997c10c93e3c7541f5b14f65dcda43f6b483687d2a8f35b69bcd2cea363e8",
+      "bytes": 3509
     },
     "core/ActionBindings.lua": {
       "sha256": "4c410f8758fe2c6504529d29a1ae4874aacc9d989bf692446aee50b821ab8695",
@@ -112,28 +124,36 @@
       "bytes": 6285
     },
     "core/EnemyTracker.lua": {
-      "sha256": "547ac2416aad46a6e27ce0d160e6f5ed95064de4122db316c5bbc1a9c87d27df",
-      "bytes": 3258
+      "sha256": "3a5bee2929132c141e38d793d1ec4f29ee2a1c37d49db01c9026f425702c27e7",
+      "bytes": 3246
     },
     "core/EventHandler.lua": {
-      "sha256": "4395be39d0109d9d01b03e475ac7ba12eb7bd59ea959663beaa9876d8710c595",
-      "bytes": 8857
+      "sha256": "2882df4d31ef8242130e72422d18df45990aa6cc321e6c57dc21e84f35fd8823",
+      "bytes": 10277
+    },
+    "core/FrameDrag.lua": {
+      "sha256": "9356da0d352f5e7248dbe9bf2c71a42a654935ad6c0f340522c8cb4cc080744e",
+      "bytes": 3937
     },
     "core/OverrideBindings.lua": {
       "sha256": "c56855de0f0b0286267bdede84caa5c7d2d1078268bf824c0edac5b36e99b28f",
       "bytes": 6653
+    },
+    "core/RenderQueue.lua": {
+      "sha256": "505d53df1e62cc153cd59466deda20b007c262cd12dcb7a933d06278323bc300",
+      "bytes": 2536
     },
     "core/Roles.lua": {
       "sha256": "0d39c47c82afa31bdfd4afa276cada43ae93e8da426db80070c98d86ef67b4c7",
       "bytes": 13636
     },
     "core/SpellsTooltip.lua": {
-      "sha256": "536013cab2608790927dacf1d3d05dcc90aa080d247bd72f28567ac177550144",
-      "bytes": 13227
+      "sha256": "8efbaff97e2668aae1b54d19ecf8608cca24c5818214cd0a5e0995b2c3eca106",
+      "bytes": 13538
     },
     "core/UnitTracker.lua": {
-      "sha256": "4235e4c7bd5caf712e8eb4857cf13d5c3ed211f25f6c1a4b43757caaf898e027",
-      "bytes": 5150
+      "sha256": "acce81b52e73b004e1fd88ebde6656ddb849c63e7492fdbc428f0320b345f139",
+      "bytes": 5222
     },
     "gui/component/BindingOptions.lua": {
       "sha256": "b6d94d48316efe426a62b0629706c8b4702feb0b3568a619ce2a168e6c482258",
@@ -176,8 +196,8 @@
       "bytes": 1448
     },
     "gui/component/uf/CastIcon.lua": {
-      "sha256": "4616683d6fc3acf7e446ceae9aa99ab78f545d8028cf5e7948a7f7d2e83c6956",
-      "bytes": 8767
+      "sha256": "599baa5d9e396b36b9e93f1f998755f21e58e1f2ef008584c920d9af5b1f6682",
+      "bytes": 9246
     },
     "gui/component/uf/HighlightBorder.lua": {
       "sha256": "a1a5fec3cb48909a6b839285c847db58f40bb59c7ba27c72c37de5394254360a",
@@ -336,28 +356,28 @@
       "bytes": 2306
     },
     "libs/HealPredict.lua": {
-      "sha256": "a96154edcb53b49ccfe445b02ba6bd4e4a598b64716627869b03e905dfc9a7d3",
-      "bytes": 32581
+      "sha256": "038892d23ad67ea15ddbbeb0d42fcbe29d285f04ff2dfa385143f0546f335422",
+      "bytes": 35492
     },
     "libs/Pool.lua": {
       "sha256": "ee627c31ef9c9b06f7a9c2e4ad9c9a4a6327f1b08a5136c0de8192bd1288ac89",
       "bytes": 3888
     },
     "libs/PTUnit.lua": {
-      "sha256": "adb5a9bff907d3d600c01438b91c61898f595be44927436582d73347d4c84d1d",
-      "bytes": 23698
+      "sha256": "ee313a26acb55a690e8987630d7563246afb486e6c554ba898107af9b8bf874a",
+      "bytes": 27088
     },
     "libs/ShaguUtil.lua": {
       "sha256": "1739298600cccd24bdcf6178f997a934f26fd3f0e4b282a19976e85c8ab3ac72",
       "bytes": 11220
     },
     "libs/UnitProxy.lua": {
-      "sha256": "b5e0f024a4248809aafc37cf82d6e7247328a0acb6e1ffd3f7969f7f0ec17334",
-      "bytes": 14507
+      "sha256": "3b2b1e24bd8b3497d731449984d44de72d1c678f2715849c4f93d1b9aeb0dfc6",
+      "bytes": 14696
     },
     "libs/Util.lua": {
-      "sha256": "14ce964048b5dc7ec05882acacd46a014e35ef14580e48de2211073ee0ab83f0",
-      "bytes": 53587
+      "sha256": "698229b4e9d027516d658d98a25d6fdda27f12aec673cac7994e354cba7f1d3f",
+      "bytes": 56821
     },
     "locale/deDE.lua": {
       "sha256": "1686d822013782debc13de008b041212e9a0a2537f8eefbcdc5a37cd946b100e",
@@ -396,28 +416,28 @@
       "bytes": 22963
     },
     "PTUnitFrame.lua": {
-      "sha256": "b5c66c8ef7f8c4c442f5448cda7ee79664fef927417c1f9a0876c13d276ab347",
-      "bytes": 74971
+      "sha256": "c8427eaf5a860110af83ae9be06e90e7868699370f8d256b8c9cedeb7cce2d3c",
+      "bytes": 79049
     },
     "PTUnitFrameGroup.lua": {
-      "sha256": "96c1cef51c51c269fd6713b1fe3159e77c0d9b49e206242c328f695b88ad38a2",
-      "bytes": 28386
+      "sha256": "1bae0dbb08d8f32f8714434a090ae0bcb25ac198af3db2dfba17c9a0572019ca",
+      "bytes": 26087
     },
     "Puppeteer.lua": {
-      "sha256": "c940e226eb803bff1d374a7d409e8971dcd0697ad9ccbc27cead5937ee054e2f",
-      "bytes": 30209
+      "sha256": "7d323d55cf55b3b77e8fe36c78c3fe0d55498c2972241970e1a557c5da337744",
+      "bytes": 33580
     },
     "Puppeteer.toc": {
-      "sha256": "888454aa1d9193ab7fa91feaec2ee83e893d3e997da2e109daa0869801c821ad",
-      "bytes": 2442
+      "sha256": "1180984a69b0e70aacbc301e1f2e5746f5a2b63a94b512f70cae027d162ec4b1",
+      "bytes": 2484
     },
     "PuppeteerSettings.lua": {
       "sha256": "8eadff7c00f64f40a000d8472486ecbb239b9a517bd2e3288d796ef5553637c6",
       "bytes": 25556
     },
     "README.md": {
-      "sha256": "3911a89629d48a7679991865b8e55cfc56c0f541ae10a2fb577d3ea2cf83ea8a",
-      "bytes": 12803
+      "sha256": "50b4f6dc56f2a19fd46aabf6a1c115b25bb589ae8c4ff925cced7db2efc093e8",
+      "bytes": 10848
     },
     "screenshots/party-blizzard-modern.png": {
       "sha256": "1799fbaaeb8621a2e4ef4896cc7aa1f59bbbd77c72b98342aa9309262711d4ff",
@@ -426,6 +446,42 @@
     "screenshots/raid-blizzard-modern.png": {
       "sha256": "bddbdf19d295fdd0a07ff5c0f193e0a5fb0683d12e66e5895b402d857b1635ec",
       "bytes": 170281
+    },
+    "tests/parse.lua": {
+      "sha256": "fa12fe3afe152329210e6d9bb05fca699a82365e0fe1d2f1e9deded715fdfaac",
+      "bytes": 63
+    },
+    "tests/README.md": {
+      "sha256": "22cc792437e017860ca34ce5ca9aad12c2c9b80f6d22d6cf89c6a451af8e288d",
+      "bytes": 14380
+    },
+    "tests/run_all.sh": {
+      "sha256": "99003624f4b2042d912c071bfc999351c44845aedc2befcf03402c584fc33f7d",
+      "bytes": 349
+    },
+    "tests/test_stage1.lua": {
+      "sha256": "88ea3c312b837a91a690364b4a424e17bbc1e9c6f24c8bb87d02133f5dd6819a",
+      "bytes": 15003
+    },
+    "tests/test_stage2.lua": {
+      "sha256": "d05719bdb013732cc0b8a5ac1d8c65366678fc62cad39fffefa23301933f499b",
+      "bytes": 15362
+    },
+    "tests/test_stage3.lua": {
+      "sha256": "fea3be4b74b6892131dc4a493daa4ae78ea0db0acffe4d0ef516ad11b799808a",
+      "bytes": 15112
+    },
+    "tests/test_stage4.lua": {
+      "sha256": "34b8c80c1d87b4a2d6483d5a65a55b612123d4e8b10a92ea1ca3b799bcd430f2",
+      "bytes": 6645
+    },
+    "tests/test_stage5.lua": {
+      "sha256": "6aec3e97e8a78a124c175b0baa771b0ed0783d5aceffe2bdf80a0a8f9ecea076",
+      "bytes": 7047
+    },
+    "tests/test_stage6.lua": {
+      "sha256": "633e08cf5d3e21cdda7d4d85159d4c3ba246951fe8ee3a282840f2a2a6dffa4c",
+      "bytes": 19194
     }
   },
   "symlinks": {},

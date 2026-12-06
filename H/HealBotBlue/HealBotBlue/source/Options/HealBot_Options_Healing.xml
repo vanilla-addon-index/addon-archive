@@ -1,0 +1,526 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\FrameXML\UI.xsd">
+  <Script file="HealBot_Options_Healing.lua" />
+      <Frame name="HealBot_Options_Panel3" parent="HealBot_Options" hidden="true" setAllPoints="true">
+        <Frames>
+
+      <Frame name="HealBot_Options_HealTargetFrame">
+        <Size>
+          <AbsDimension y="88"/>
+        </Size>
+        <Anchors>
+          <Anchor point="TOPLEFT">
+            <Offset>
+              <AbsDimension x="21" y="-30"/>
+            </Offset>
+          </Anchor>
+          <Anchor point="TOPRIGHT">
+            <Offset>
+              <AbsDimension x="-21" y="0"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+
+	<Layers>
+	<Layer level="BACKGROUND">
+	<FontString name="HealBot_HealButtons_Text" text="HEALBOT_OPTIONS_HEAL_BUTTONS" inherits="GameFontNormalSmall">
+	  <Anchors>
+	   <Anchor point="TOP">
+	    <Offset>
+		<AbsDimension x="0" y="-8" />
+	    </Offset>
+	   </Anchor>
+	  </Anchors>
+	</FontString>
+	</Layer>
+	</Layers>
+
+        <Frames>
+        <CheckButton name="HealBot_Options_GroupHeals" inherits="OptionsCheckButtonTemplate">
+        <Anchors>
+          <Anchor point="TOPLEFT">
+            <Offset>
+              <AbsDimension x="85" y="-21" /> 
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_GroupHeals_OnLoad(this,HEALBOT_OPTIONS_GROUPHEALS_LABEL)</OnLoad> 
+          <OnClick>HealBot_Options_GroupHeals_OnClick(this)</OnClick> 
+        </Scripts>
+      </CheckButton>
+      <CheckButton name="HealBot_Options_TargetHeals" inherits="OptionsCheckButtonTemplate">
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_GroupHeals" relativePoint="TOPLEFT">
+            <Offset>
+              <AbsDimension x="122" y="0" /> 
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_TargetHeals_OnLoad(this,HEALBOT_OPTIONS_TARGETHEALS)</OnLoad> 
+          <OnClick>HealBot_Options_TargetHeals_OnClick(this)</OnClick> 
+        </Scripts>
+      </CheckButton>
+      <CheckButton name="HealBot_Options_TankHeals" inherits="OptionsCheckButtonTemplate">
+        <HitRectInsets>
+          <AbsInset left="0" right="-50" top="0" bottom="0"/>
+        </HitRectInsets>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_GroupHeals" relativePoint="TOPLEFT">
+            <Offset>
+              <AbsDimension x="244" y="0" /> 
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_TankHeals_OnLoad(this,HEALBOT_OPTIONS_TANKHEALS)</OnLoad> 
+          <OnClick>HealBot_Options_TankHeals_OnClick(this)</OnClick> 
+        </Scripts>
+      </CheckButton>
+      <CheckButton name="HealBot_Options_EmergencyHeals" inherits="OptionsCheckButtonTemplate">
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_GroupHeals" relativePoint="BOTTOMLEFT">
+            <Offset>
+              <AbsDimension x="0" y="-5" /> 
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_EmergencyHeals_OnLoad(this,HEALBOT_OPTIONS_EMERGENCYHEALS)</OnLoad> 
+          <OnClick>HealBot_Options_EmergencyHeals_OnClick(this)</OnClick> 
+        </Scripts>
+      </CheckButton>
+      <CheckButton name="HealBot_Options_PetHeals" inherits="OptionsCheckButtonTemplate">
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_GroupHeals" relativePoint="BOTTOMLEFT">
+            <Offset>
+              <AbsDimension x="122" y="-5" /> 
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_PetHeals_OnLoad(this,HEALBOT_OPTIONS_PETHEALS)</OnLoad> 
+          <OnClick>HealBot_Options_PetHeals_OnClick(this)</OnClick> 
+        </Scripts>
+      </CheckButton>
+      <Button name="HealBot_Options_TankManage" inherits="OptionsButtonTemplate" text="Set Tanks">
+        <Size>
+          <AbsDimension x="85" y="22"/>
+        </Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_TankHeals" relativePoint="BOTTOMLEFT">
+            <Offset><AbsDimension x="2" y="-7"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>this:SetFrameLevel(this:GetParent():GetFrameLevel() + 2)</OnLoad>
+          <OnClick>HealBot_Options_TanksButton_OnClick(this)</OnClick>
+          <OnEnter>HealBot_Options_TanksButton_OnEnter(this)</OnEnter>
+          <OnLeave>HealBot_Options_TanksButton_OnLeave(this)</OnLeave>
+        </Scripts>
+      </Button>
+
+        </Frames>
+      </Frame>
+
+      <Frame name="HealBot_Options_TanksDialog" toplevel="true" frameStrata="FULLSCREEN_DIALOG" hidden="true" enableMouse="true" parent="UIParent">
+        <Size>
+          <AbsDimension x="320" y="150"/>
+        </Size>
+        <Anchors>
+          <Anchor point="CENTER"/>
+        </Anchors>
+        <Scripts>
+          <OnLoad>table.insert(UISpecialFrames, this:GetName())</OnLoad>
+        </Scripts>
+        <Backdrop tile="true"
+            bgFile="Interface\DialogFrame\UI-DialogBox-Background"
+            edgeFile="Interface\DialogFrame\UI-DialogBox-Border">
+          <BackgroundInsets>
+            <AbsInset left="11" right="12" top="12" bottom="11"/>
+          </BackgroundInsets>
+          <TileSize>
+            <AbsValue val="32"/>
+          </TileSize>
+          <EdgeSize>
+            <AbsValue val="32"/>
+          </EdgeSize>
+        </Backdrop>
+        <Layers>
+          <Layer level="ARTWORK">
+            <FontString name="HealBot_Options_TanksTitleText" text="Tanks" inherits="GameFontNormal">
+              <Anchors>
+                <Anchor point="TOP">
+                  <Offset><AbsDimension x="0" y="-16"/></Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+            <FontString name="HealBot_Options_TanksHintText" text="Shift-click unit frames to add/remove players live." inherits="GameFontHighlightSmall">
+              <Anchors>
+                <Anchor point="TOP">
+                  <Offset><AbsDimension x="0" y="-36"/></Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Frames>
+          <Frame name="HealBot_Options_TanksEditBoxFrame">
+            <Size>
+              <AbsDimension x="270" y="32"/>
+            </Size>
+            <Anchors>
+              <Anchor point="TOP">
+                <Offset><AbsDimension x="0" y="-56"/></Offset>
+              </Anchor>
+            </Anchors>
+            <Backdrop tile="true"
+                bgFile="Interface\Tooltips\UI-Tooltip-Background"
+                edgeFile="Interface\Tooltips\UI-Tooltip-Border">
+              <EdgeSize>
+                <AbsValue val="16"/>
+              </EdgeSize>
+              <TileSize>
+                <AbsValue val="16"/>
+              </TileSize>
+              <BackgroundInsets>
+                <AbsInset left="5" right="5" top="5" bottom="5"/>
+              </BackgroundInsets>
+            </Backdrop>
+            <Scripts>
+              <OnLoad>this:SetBackdropColor(0, 0, 0, 0.8);</OnLoad>
+            </Scripts>
+            <Frames>
+              <EditBox name="HealBot_Options_TanksEditBox" autoFocus="false" historyLines="0">
+                <Size>
+                  <AbsDimension x="254" y="24"/>
+                </Size>
+                <Anchors>
+                  <Anchor point="CENTER"/>
+                </Anchors>
+                <FontString inherits="GameFontHighlightSmall"/>
+                <Scripts>
+                  <OnEscapePressed>HealBot_Options_TanksCancel_OnClick()</OnEscapePressed>
+                  <OnEnterPressed>HealBot_Options_TanksSave_OnClick()</OnEnterPressed>
+                </Scripts>
+              </EditBox>
+            </Frames>
+          </Frame>
+          <Button name="HealBot_Options_TanksSave" inherits="OptionsButtonTemplate" text="Save">
+            <Size><AbsDimension x="75" y="22"/></Size>
+            <Anchors>
+              <Anchor point="BOTTOMLEFT">
+                <Offset><AbsDimension x="25" y="18"/></Offset>
+              </Anchor>
+            </Anchors>
+            <Scripts>
+              <OnClick>HealBot_Options_TanksSave_OnClick()</OnClick>
+            </Scripts>
+          </Button>
+          <Button name="HealBot_Options_TanksClear" inherits="OptionsButtonTemplate" text="Clear">
+            <Size><AbsDimension x="75" y="22"/></Size>
+            <Anchors>
+              <Anchor point="BOTTOM">
+                <Offset><AbsDimension x="0" y="18"/></Offset>
+              </Anchor>
+            </Anchors>
+            <Scripts>
+              <OnClick>HealBot_Options_TanksClear_OnClick()</OnClick>
+            </Scripts>
+          </Button>
+          <Button name="HealBot_Options_TanksCancel" inherits="OptionsButtonTemplate" text="Cancel">
+            <Size><AbsDimension x="75" y="22"/></Size>
+            <Anchors>
+              <Anchor point="BOTTOMRIGHT">
+                <Offset><AbsDimension x="-25" y="18"/></Offset>
+              </Anchor>
+            </Anchors>
+            <Scripts>
+              <OnClick>HealBot_Options_TanksCancel_OnClick()</OnClick>
+            </Scripts>
+          </Button>
+        </Frames>
+      </Frame>
+
+      <Slider name="HealBot_Options_AlertLevel" inherits="HealBot_Options_SliderTemplate">
+        <Anchors>
+          <Anchor point="TOP">
+            <Offset>
+              <AbsDimension x="0" y="-132" /> 
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_Pct_OnLoad(this,HEALBOT_OPTIONS_ALERTLEVEL)</OnLoad> 
+          <OnValueChanged>HealBot_Options_AlertLevel_OnValueChanged(this)</OnValueChanged> 
+        </Scripts>
+      </Slider>
+      <Slider name="HealBot_Options_OverHeal" inherits="HealBot_Options_SliderTemplate">
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_AlertLevel" relativePoint="BOTTOMLEFT">
+            <Offset>
+              <AbsDimension x="0" y="-27" /> 
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_Pct_OnLoad(this,HEALBOT_OPTIONS_OVERHEAL)</OnLoad> 
+          <OnValueChanged>HealBot_Options_OverHeal_OnValueChanged(this)</OnValueChanged> 
+        </Scripts>
+      </Slider>
+
+
+      <Frame name="HealBot_Options_EmergencyFilter" inherits="UIDropDownMenuTemplate" id="1">
+        <Anchors>
+          <Anchor point="TOP">
+            <Offset>
+              <AbsDimension x="40" y="-205" /> 
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Layers>
+          <Layer level="OVERLAY">
+            <FontString inherits="GameFontNormalSmall" text="HEALBOT_OPTIONS_EMERGFILTER">
+              <Anchors>
+                <Anchor point="TOPLEFT">
+                  <Offset>
+                    <AbsDimension x="-110" y="-7"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+	<Scripts>
+          <OnLoad>
+             HealBot_Options_EmergencyFilter_OnLoad(this)
+          </OnLoad>
+	</Scripts>
+      </Frame>
+      
+      <Frame name="HealBot_Options_ExtraSort" inherits="UIDropDownMenuTemplate" id="1">
+        <Anchors>
+          <Anchor point="TOP">
+            <Offset>
+              <AbsDimension x="40" y="-238" /> 
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Layers>
+          <Layer level="OVERLAY">
+            <FontString inherits="GameFontNormalSmall" text="HEALBOT_OPTIONS_EXTRASORT">
+              <Anchors>
+                <Anchor point="TOPLEFT">
+                  <Offset>
+                    <AbsDimension x="-110" y="-7"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+	<Scripts>
+          <OnLoad>
+             HealBot_Options_ExtraSort_OnLoad(this)
+          </OnLoad>
+	</Scripts>
+      </Frame>
+
+      <Frame name="HealBot_Options_HealthText" inherits="UIDropDownMenuTemplate" id="1">
+        <Anchors>
+          <Anchor point="TOP">
+            <Offset>
+              <AbsDimension x="40" y="-271" /> 
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Layers>
+          <Layer level="OVERLAY">
+            <FontString inherits="GameFontNormalSmall" text="Health Text">
+              <Anchors>
+                <Anchor point="TOPLEFT">
+                  <Offset>
+                    <AbsDimension x="-110" y="-7"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+	<Scripts>
+          <OnLoad>
+             HealBot_Options_HealthText_OnLoad(this)
+          </OnLoad>
+	</Scripts>
+      </Frame>
+
+      <Frame name="HealBot_Options_EmergLFrame">
+        <Size>
+          <AbsDimension y="125"/>
+        </Size>
+        <Anchors>
+          <Anchor point="TOPLEFT">
+            <Offset>
+              <AbsDimension x="21" y="-308"/>
+            </Offset>
+          </Anchor>
+          <Anchor point="TOPRIGHT">
+            <Offset>
+              <AbsDimension x="-21" y="0"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+
+        <Frames>
+
+      <Frame name="HealBot_Options_EmergencyFClass" inherits="UIDropDownMenuTemplate" id="1">
+        <Anchors>
+          <Anchor point="TOP">
+            <Offset>
+              <AbsDimension x="40" y="-10" /> 
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Layers>
+          <Layer level="OVERLAY">
+            <FontString inherits="GameFontNormalSmall" text="HEALBOT_OPTIONS_EMERGFCLASS">
+              <Anchors>
+                <Anchor point="TOPLEFT">
+                  <Offset>
+                    <AbsDimension x="-105" y="-7"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+	<Scripts>
+          <OnLoad> HealBot_Options_EmergencyFClass_OnLoad(this) </OnLoad>
+	</Scripts>
+      </Frame>
+
+      <CheckButton name="HealBot_Options_EFClassDruid" inherits="SendMailRadioButtonTemplate" id="1">
+        <Anchors>
+	  <Anchor point="TOPLEFT" relativeTo="HealBot_Options_EmergencyFClass" relativePoint="BOTTOMLEFT">
+            <Offset>
+              <AbsDimension x="-90" y="-8"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_EFClass_OnLoad(this,HEALBOT_DRUID)</OnLoad>
+          <OnClick>HealBot_Options_EFClass_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <CheckButton name="HealBot_Options_EFClassHunter" inherits="SendMailRadioButtonTemplate" id="2">
+        <Anchors>
+	  <Anchor point="TOPLEFT" relativeTo="HealBot_Options_EFClassDruid" relativePoint="TOPRIGHT">
+            <Offset>
+              <AbsDimension x="62" y="0"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_EFClass_OnLoad(this,HEALBOT_HUNTER)</OnLoad>
+          <OnClick>HealBot_Options_EFClass_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <CheckButton name="HealBot_Options_EFClassMage" inherits="SendMailRadioButtonTemplate" id="3">
+        <Anchors>
+	  <Anchor point="TOPLEFT" relativeTo="HealBot_Options_EFClassHunter" relativePoint="TOPRIGHT">
+            <Offset>
+              <AbsDimension x="62" y="0"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_EFClass_OnLoad(this,HEALBOT_MAGE)</OnLoad>
+          <OnClick>HealBot_Options_EFClass_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <CheckButton name="HealBot_Options_EFClassPaladin" inherits="SendMailRadioButtonTemplate" id="4">
+        <Anchors>
+	  <Anchor point="TOPLEFT" relativeTo="HealBot_Options_EFClassDruid" relativePoint="BOTTOMLEFT">
+            <Offset>
+              <AbsDimension x="0" y="-8"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_EFClass_OnLoad(this,HEALBOT_PALADIN)</OnLoad>
+          <OnClick>HealBot_Options_EFClass_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <CheckButton name="HealBot_Options_EFClassPriest" inherits="SendMailRadioButtonTemplate" id="5">
+        <Anchors>
+	  <Anchor point="TOPLEFT" relativeTo="HealBot_Options_EFClassPaladin" relativePoint="TOPRIGHT">
+            <Offset>
+              <AbsDimension x="62" y="0"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_EFClass_OnLoad(this,HEALBOT_PRIEST)</OnLoad>
+          <OnClick>HealBot_Options_EFClass_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <CheckButton name="HealBot_Options_EFClassRogue" inherits="SendMailRadioButtonTemplate" id="6">
+        <Anchors>
+	  <Anchor point="TOPLEFT" relativeTo="HealBot_Options_EFClassPriest" relativePoint="TOPRIGHT">
+            <Offset>
+              <AbsDimension x="62" y="0"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_EFClass_OnLoad(this,HEALBOT_ROGUE)</OnLoad>
+          <OnClick>HealBot_Options_EFClass_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <CheckButton name="HealBot_Options_EFClassShaman" inherits="SendMailRadioButtonTemplate" id="7">
+        <Anchors>
+	  <Anchor point="TOPLEFT" relativeTo="HealBot_Options_EFClassPaladin" relativePoint="BOTTOMLEFT">
+            <Offset>
+              <AbsDimension x="0" y="-8"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_EFClass_OnLoad(this,HEALBOT_SHAMAN)</OnLoad>
+          <OnClick>HealBot_Options_EFClass_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <CheckButton name="HealBot_Options_EFClassWarlock" inherits="SendMailRadioButtonTemplate" id="8">
+        <Anchors>
+	  <Anchor point="TOPLEFT" relativeTo="HealBot_Options_EFClassShaman" relativePoint="TOPRIGHT">
+            <Offset>
+              <AbsDimension x="62" y="0"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_EFClass_OnLoad(this,HEALBOT_WARLOCK)</OnLoad>
+          <OnClick>HealBot_Options_EFClass_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <CheckButton name="HealBot_Options_EFClassWarrior" inherits="SendMailRadioButtonTemplate" id="9">
+        <Anchors>
+	  <Anchor point="TOPLEFT" relativeTo="HealBot_Options_EFClassWarlock" relativePoint="TOPRIGHT">
+            <Offset>
+              <AbsDimension x="62" y="0"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_EFClass_OnLoad(this,HEALBOT_WARRIOR)</OnLoad>
+          <OnClick>HealBot_Options_EFClass_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+        </Frames>
+      </Frame>  
+     </Frames>
+      </Frame>
+
+</Ui>

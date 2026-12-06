@@ -54,15 +54,21 @@ local function trim(str)
   return clean
 end
 
--- "Wolf (Hunter)" from the GUID-based sources is shown as "Pet: Wolf"
+-- Cache labels per pet and spell; repeated hits only perform table lookups.
 local pet_actions = {}
-local function PetAction(source)
-  local action = pet_actions[source]
-  if not action then
-    action = "Pet: " .. gsub(source, "%s%(.-%)$", "")
-    pet_actions[source] = action
+local function PetAction(source, action)
+  local pet = pet_actions[source]
+  if not pet then
+    pet = { prefix = "Pet: " .. gsub(source, "%s%(.-%)$", "") .. " - ", spells = {} }
+    pet_actions[source] = pet
   end
-  return action
+  action = action or UNKNOWN or "Unknown"
+  local label = pet.spells[action]
+  if not label then
+    label = pet.prefix .. action
+    pet.spells[action] = label
+  end
+  return label
 end
 
 local function combat()
@@ -111,6 +117,12 @@ local function FightStop(now)
   fight.current = duration
   fight.total = fight.total + duration
   if parser.OnFightEnd then parser.OnFightEnd(duration) end
+  -- The final duration can change after the last damage event.
+  if config.time_mode == 1 then
+    for _, callback in pairs(parser.callbacks.refresh) do
+      callback()
+    end
+  end
 end
 
 -- duration of a segment (0: overall, 1: current) in seconds, never below 1
@@ -222,8 +234,8 @@ end
 -- Dispel counters share segment boundaries with damage/healing, without timelines.
 data.dispels_done = data.dispels_done or { [0] = {}, [1] = {} }
 data.dispels_received = data.dispels_received or { [0] = {}, [1] = {} }
-local function PrepareSegment(source)
-  if start_next_segment and data.classes[source] and data.classes[source] ~= "__other__" then
+local function PrepareSegment(grouped)
+  if start_next_segment and grouped then
     data.damage[1], data.heal[1] = {}, {}
     data.dispels_done[1], data.dispels_received[1] = {}, {}
     start_next_segment = nil
@@ -252,7 +264,7 @@ parser.AddDispel = function(self, source, target, aura, ability)
   local done = self:ScanName(source) == "PLAYER"
   local received = self:ScanName(target) == "PLAYER"
   if not done and not received then return end
-  PrepareSegment(done and source or target)
+  PrepareSegment(true)
   if done then CountDispel(data.dispels_done, source, target, aura, ability) end
   if received then CountDispel(data.dispels_received, target, source, aura, ability) end
   if not fight.active then FightStart(GetTime()) end
@@ -285,7 +297,14 @@ parser.AddData = function(self, source, action, target, value, school, datatype,
     return
   end
 
-  PrepareSegment(source)
+  -- Classify the opening source before writing to either segment. A new pet
+  -- may not have an entry in data.classes until its first hit.
+  local sourceType
+  if start_next_segment then
+    sourceType = self:ScanName(source)
+    if not sourceType then return end
+    PrepareSegment(sourceType == "PLAYER" or sourceType == "PET")
+  end
 
   -- calculate effective value (heal)
   local effective = 0
@@ -310,14 +329,14 @@ parser.AddData = function(self, source, action, target, value, school, datatype,
 
     -- detect source and write initial table
     if not entry[source] then
-      local type = parser:ScanName(source)
-      if type == "PET" then
+      sourceType = sourceType or self:ScanName(source)
+      if sourceType == "PET" then
         -- create owner table if not yet existing
         local owner = data["classes"][source]
         if not entry[owner] and parser:ScanName(owner) then
           entry[owner] = { ["_sum"] = 0, ["_ctime"] = 1 }
         end
-      elseif not type then
+      elseif not sourceType then
         -- invalid or disabled unit type
         break
       end
@@ -335,7 +354,7 @@ parser.AddData = function(self, source, action, target, value, school, datatype,
       -- remove pet data
       entry[source] = nil
 
-      action = PetAction(source)
+      action = PetAction(source, action)
       source = data["classes"][source]
 
       -- write data into owner
@@ -359,7 +378,7 @@ parser.AddData = function(self, source, action, target, value, school, datatype,
       end
 
       -- the first data of a session starts the fight timer too
-      if segment == 1 then
+      if segment == 1 and not start_next_segment then
         if not fight.active then FightStart(GetTime()) end
         fight.last = GetTime()
       end

@@ -417,6 +417,7 @@ local function sourceMapTooltipTests(Q)
     if p.spawn.sourceName=="Wailing Ancestor" then ancestor=p end
   end end
   expect(pin and spawn and ancestor,"real drop and kill sources retain NPC identities on precise and spawn markers")
+  expect(pin.texture.textureValue[1]=="Interface\\GossipFrame\\VendorGossipIcon","single named Captain Dargol retains his drop bag")
   this=pin;pin.scripts.OnEnter();local text=WorldMapTooltip:GetText()
   expect(string.find(text,"Captain Dargol\n",1,true)==1 and string.find(text,Q:QuestTitle(entry),1,true),"Dargol's Skull marker shows its recorded drop NPC before the quest")
   expect(string.find(text,"Dargol's Skull: 0/1",1,true) and not string.find(text,"Ancestor",1,true),"skull tooltip shows only the related item despite reordered quest-log objectives")
@@ -432,6 +433,30 @@ local function sourceMapTooltipTests(Q)
   Q:ShowQuestTooltip(pin,entry,source,"Recorded NPC")
   expect(string.find(WorldMapTooltip:GetText(),source.name,1,true) and not string.find(WorldMapTooltip:GetText(),"Different live text",1,true),"unmatched source objectives show their known name without guessing counters or including unrelated progress")
   WorldMapTooltip:Hide();Q.partyQuestTooltip=nil
+  Q.GetMapZone=oldMapZone;QuestlineSettings.worldMapSpawns=spawns
+  Q.spawnCache=nil;Q:SetEntries(original);Q.mapDirty=true;Q:RefreshMap()
+end
+
+local function skullRockAreaTests(Q)
+  local original,oldMapZone,spawns=Q.quests,Q.GetMapZone,QuestlineSettings.worldMapSpawns
+  local data=QuestlineDB.quests[827]
+  local target=data.objectives[1]
+  local entry={key="827",id=827,title=data.title,level=data.level,data=data,
+    objectives={{text="Searing Collar: 0/6",kind="item",done=false}}}
+  local location=QuestlineDB.locations[target.key][14]
+  expect(#location.points==0,"Searing Collar mob camps compile without a standalone bag pin")
+  local rows=Q:AreaRows({target},14)
+  local covered=false
+  for _,span in ipairs(rows[math.floor(26.9*QuestlineDB.grid/100)] or {}) do
+    if span[1]<=42.3*QuestlineDB.grid/100 and span[2]>42.3*QuestlineDB.grid/100 then covered=true end
+  end
+  expect(covered,"compact western Burning Blade camp is shaded blue")
+  Q.GetMapZone=function() return 14 end;QuestlineSettings.worldMapSpawns=false
+  WorldMapFrame:Show();Q:SetEntries({entry});Q:Select(entry.key);Q:RefreshMap()
+  for _,pin in ipairs(Q.objectivePins) do expect(not pin:IsShown(),"Skull Rock renders no precise loot bags for regular mob camps") end
+  expect(Q.fills[1]:IsShown() or Q.edges[1]:IsShown(),"Skull Rock renders hunting area artwork")
+  entry.objectives[1].done=true;Q:SetEntries({entry});Q:RefreshMap()
+  expect(#Q:Targets(entry)==0,"finished collars clear the hunting areas")
   Q.GetMapZone=oldMapZone;QuestlineSettings.worldMapSpawns=spawns
   Q.spawnCache=nil;Q:SetEntries(original);Q.mapDirty=true;Q:RefreshMap()
 end
@@ -2328,6 +2353,7 @@ function runTests()
   craftingHintTests(Q)
   vendorMapTooltipTests(Q)
   sourceMapTooltipTests(Q)
+  skullRockAreaTests(Q)
   QuestlineSettings.nameplateBadges=false
   Q:SetTrackerMode("world");Q.titleIndex={};fire("PLAYER_LOGIN");tick(.2)
   expect(QuestlineSettings.nameplateBadges==false,"login preserves a saved disabled nameplate badges preference")

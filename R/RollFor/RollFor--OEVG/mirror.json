@@ -9,7 +9,7 @@
     "url": "https://octowow.st/git/OEVG/RollFor",
     "api": "https://octowow.st/git/api/v1/repos/OEVG/RollFor"
   },
-  "commit": "01977a70ef089422f7beff53f443270b89f2c8b3",
+  "commit": "baa2b6e02223dc0f6e815440678723009fc890af",
   "sourceFiles": {
     ".gitattributes.upstream": {
       "sha256": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
@@ -88,8 +88,8 @@
       "bytes": 303
     },
     "CHANGELOG.md": {
-      "sha256": "9d52c0e6d6a95d14ca6885f5f96c9fbe89ffb1118542886be3eafd274187721b",
-      "bytes": 1874
+      "sha256": "89f012c28d3dffe1cc35b31ffd99ccb42e5d4f908c6dce47ca80b73102e3e788",
+      "bytes": 2353
     },
     "libs/bcc/AceTimer-3.0/AceTimer-3.0.lua": {
       "sha256": "61fc9903d463c5199b632baa42c2c80f424e633b1fef1304b1bdaafb9290edee",
@@ -196,15 +196,15 @@
       "bytes": 1535
     },
     "main.lua": {
-      "sha256": "4307be06a274609ac5a094a4163c1738d8fa1228816134fcbf15b9e254425e67",
-      "bytes": 29977
+      "sha256": "ce5212cfdeefd6f080e81cbbe4516842862b6a563c851bda729f62183c19723d",
+      "bytes": 30098
     },
     "README.md": {
-      "sha256": "072bcc38b1bdfaddfa081d3d0bbc6609c237b94a0a22b59f93e20aa2ce1dfd08",
-      "bytes": 4813
+      "sha256": "c70c29181edec5529522fd2fdb7481f669c73925b899c116d9eba967e40bc523",
+      "bytes": 5314
     },
     "RollFor.toc": {
-      "sha256": "5f06b87e0ed19bc18b7105305ddbd45fb89aa0e6460cb65f74be25b389cb2046",
+      "sha256": "4116129513c734324d2003f5e39083f5f9d13a59b8aa0bb20b4c24398d34633f",
       "bytes": 2346
     },
     "src/ArgsParser.lua": {
@@ -252,16 +252,16 @@
       "bytes": 476
     },
     "src/Client.lua": {
-      "sha256": "52ba6bc512d01e8b943d2c84883de5d4f25243c4f5a0bb9bb9dc694bbd7e5341",
-      "bytes": 12969
+      "sha256": "036de1bd8655d10181af766af2362a23a6186083ec90395884f557b3091ec379",
+      "bytes": 17991
     },
     "src/ClientBroadcast.lua": {
       "sha256": "d17014ee4a07b886469e207666c06cd279170282dd100d785d3eeeb3f3a79441",
       "bytes": 5517
     },
     "src/Config.lua": {
-      "sha256": "de45787a71b239ad4af8e5a15d36dc0b9392896b9ecef3409ebf07b49cfdaeef",
-      "bytes": 20371
+      "sha256": "325fe0283a91ef28cf83e3553ea3f59a3fba6cc8489d54818cc6bda9de42daeb",
+      "bytes": 20654
     },
     "src/ConfirmPopup.lua": {
       "sha256": "4e5653f12e837a486562b2b1d66e38671d67046e0ac360ea0be8e362cf65e9c4",
@@ -292,8 +292,8 @@
       "bytes": 1848
     },
     "src/EventHandler.lua": {
-      "sha256": "0b3395e609168ccd882bd9fbe1a3709a0a4cec98b1613fc46b3a1f4c4e356dea",
-      "bytes": 5208
+      "sha256": "bf9d7fe1c7c54b76d6ecb97a4a8e2e1e4ddae01354beb9884aa0867c96ded117",
+      "bytes": 5354
     },
     "src/FrameBuilder.lua": {
       "sha256": "4daff478a7b77321b7a5e7fa21e8a91f34c7bf97ce412ba761ac883e534fb8dc",
@@ -408,16 +408,16 @@
       "bytes": 15421
     },
     "src/OptionsGuiElements.lua": {
-      "sha256": "43229b8b6d56c58ee20122ea9e441c7bf8df35802d73408507f82cf776101a33",
-      "bytes": 16530
+      "sha256": "8bf45ef5c66a5fe29b93ff817e86bc3ce967704bf8a533619547cc679301ec93",
+      "bytes": 16728
     },
     "src/OptionsPopup.lua": {
-      "sha256": "bddec7b86abfef695e1a15a2e796bd01bd0f304c38de6ac8ccf2c17be502748b",
-      "bytes": 21382
+      "sha256": "3f259f8751b33ebb8ce7ea4f17ddbcd08ec616463a8969592ba16101759f257a",
+      "bytes": 21750
     },
     "src/PlayerInfo.lua": {
-      "sha256": "87e8a7a8bb9022a89e831ac5b1f2804e4efde7f8166bc7f4308b7689b172afac",
-      "bytes": 1484
+      "sha256": "73725b68214ba8e5212d9d8634988bfd801931bbbd21612e717349ce5bf34376",
+      "bytes": 1792
     },
     "src/PopupBuilder.lua": {
       "sha256": "388e108564caa670f92f74afa2842a78a1db42fc887f2c2e31ddd3338519b46f",

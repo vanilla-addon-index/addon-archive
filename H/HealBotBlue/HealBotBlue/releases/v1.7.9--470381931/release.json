@@ -1,0 +1,9 @@
+{
+  "id": "470381931",
+  "tag": "v1.7.9",
+  "name": "v1.7.9",
+  "body": "## What's Changed\r\n* Dev by @Bluewhale1337 in https://github.com/Bluewhale1337/HealBotBlue/pull/28\r\n\r\ntl;dr;\r\nwhitelists and blacklists for buff tracking implemented\r\n\r\n**Full Changelog**: https://github.com/Bluewhale1337/HealBotBlue/compare/v1.7.8...v1.7.9",
+  "published": "2026-12-05T14:20:02Z",
+  "prerelease": false,
+  "url": "https://github.com/Bluewhale1337/HealBotBlue/releases/tag/v1.7.9"
+}

@@ -1760,15 +1760,6 @@
 			<OnLoad>
 				OutfitterQuickSlots_OnLoad();
 			</OnLoad>
-			<OnShow>
-				OutfitterQuickSlots_OnShow();
-			</OnShow>
-			<OnHide>
-				OutfitterQuickSlots_OnHide();
-			</OnHide>
-			<OnEvent>
-				OutfitterQuickSlots_OnEvent(event);
-			</OnEvent>
 		</Scripts>
 	</Frame>
 </UI>

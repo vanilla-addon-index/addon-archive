@@ -73,7 +73,11 @@ function geometry(points, forcePoints=false) {
   for(const group of clusters(unique)) {
     const center=representative(group); centers.push(center);
     const xs=group.map(p=>p[0]), ys=group.map(p=>p[1]);
-    if(forcePoints || group.length<4 || Math.hypot(Math.max(...xs)-Math.min(...xs),(Math.max(...ys)-Math.min(...ys))*Y_SCALE)<2) markers.push(center);
+    // Dense mob camps are hunting areas even when their spawns are tightly
+    // packed. Keep small groups (including single named loot NPCs) as pins.
+    const mobCamp=group.every(p=>p[4]==='unit');
+    const compact=Math.hypot(Math.max(...xs)-Math.min(...xs),(Math.max(...ys)-Math.min(...ys))*Y_SCALE)<2;
+    if(forcePoints || group.length<4 || (compact && !mobCamp)) markers.push(center);
     else {
       const expanded=[];
       for(const p of group) for(let a=0;a<8;a++) expanded.push([

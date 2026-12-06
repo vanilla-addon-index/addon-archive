@@ -247,7 +247,7 @@ function OnAddonLoaded()
     InitOverrideBindingsMapping()
     InitBindingDisplayCache()
 
-    if util.HasModVersion("Nampower", util.Nampower_v3_0) then
+    if util.NampowerNeedsEventCVars then
         SetCVar("NP_EnableAuraCastEvents", 1)
         SetCVar("NP_EnableSpellHealEvents", 1)
     end
@@ -286,7 +286,7 @@ function OnAddonLoaded()
         local needsManualUpdates = util.SuperWoWFeatureLevel < util.SuperWoW_v1_4
         local existing = {}
         local nextCleanup = GetTime() + 10
-        customUnitUpdater:SetScript("OnUpdate", function()
+        local function CustomUnit_OnUpdate()
             if GetTime() > nextUpdate then
                 nextUpdate = GetTime() + 0.25
 
@@ -318,7 +318,19 @@ function OnAddonLoaded()
                     end
                 end
             end
-        end)
+        end
+        function RefreshCustomUnitUpdater()
+            if next(GUIDCustomUnitMap) then
+                if not customUnitUpdater:GetScript("OnUpdate") then
+                    nextUpdate = GetTime()
+                    customUnitUpdater:SetScript("OnUpdate", CustomUnit_OnUpdate)
+                end
+            else
+                customUnitUpdater:SetScript("OnUpdate", nil)
+                for guid in pairs(existing) do existing[guid] = nil end
+            end
+        end
+        RefreshCustomUnitUpdater()
     else
         PTUnit.CreateCaches()
     end
@@ -384,12 +396,12 @@ function OnAddonLoaded()
             local unit = roster:GetUnitIDFromName(name)
             if unit then
                 for ui in UnitFrames(unit) do
-                    ui:UpdateHealth()
+                    QueueUnitRender(ui, "health")
                 end
             end
             if UnitName("target") == name then
                 for ui in UnitFrames("target") do
-                    ui:UpdateHealth()
+                    QueueUnitRender(ui, "health")
                 end
             end
         end)
@@ -736,15 +748,20 @@ end
 -- Same as CheckGroup, but may delay and consolidate checks if there's been many calls
 function CheckGroupThrottled()
     if UseGroupUpdateToken() then
-        CheckGroup()
+        CheckGroup(true)
         if PTOptions and PTOptions["Debug"] then
             print("Group Update "..groupUpdateTokens)
         end
     end
 end
 
--- Reevaluates what UI frames should be shown and updates the roster if using SuperWoW
-function CheckGroup()
+local rosterState = {} -- Stable records per real token; never infer pet identity from a name.
+local rosterSubgroups = {}
+local refreshedRosterCaches = {}
+
+-- Only roster events request incremental updates. Explicit checks/settings and
+-- entering the world still force a refresh, including vanilla without GUIDs.
+function CheckGroup(incremental)
     --StartTiming("CheckGroup")
     if GetNumRaidMembers() > 0 then
         if not CurrentlyInRaid then
@@ -763,12 +780,56 @@ function CheckGroup()
         GuidRoster.PopulateRoster()
         PTUnit.UpdateGuidCaches()
     end
+    for key in pairs(rosterSubgroups) do rosterSubgroups[key] = nil end
+    for i = 1, GetNumRaidMembers() do
+        local _, _, subgroup = GetRaidRosterInfo(i)
+        rosterSubgroups[util.RaidUnits[i]] = subgroup
+    end
+    for cache in pairs(refreshedRosterCaches) do refreshedRosterCaches[cache] = nil end
+    for _, group in pairs(UnitFrameGroups) do
+        group.rosterLayoutDirty = not incremental
+        group.rosterManaDirty = not incremental
+        group.rosterBecameShown = nil
+    end
+    for _, ui in ipairs(AllUnitFrames) do ui.rosterNeedsRefresh = not incremental end
+    local classicIdentity = util.IsClassicAPIActive("UnitIdentity")
     for _, unit in ipairs(util.AllRealUnits) do
         local exists, guid = UnitExists(unit)
+        exists = exists and true or false
+        if not superwow then guid = exists and classicIdentity and UnitGUID(unit) or nil end
+        local name = exists and UnitName(unit) or nil
+        local class = exists and util.GetClass(unit) or nil
+        local role = exists and GetUnitAssignedRole(unit) or nil
+        local online = exists and UnitIsConnected(unit) and true or false
+        local visible = exists and UnitIsVisible(unit) and true or false
+        local subgroup = rosterSubgroups[unit]
+        local state = rosterState[unit]
+        if not state then state = {} rosterState[unit] = state end
+        local layoutChanged = state.exists ~= exists or state.guid ~= guid or state.name ~= name
+            or state.class ~= class or state.role ~= role or state.subgroup ~= subgroup
+        local changed = not incremental or (exists and not guid) or layoutChanged
+            or state.online ~= online or state.visible ~= visible
+        state.exists, state.guid, state.name, state.class = exists, guid, name, class
+        state.role, state.subgroup, state.online, state.visible = role, subgroup, online, visible
+        -- Refresh caches before exposing/repainting their frames. GUID aliases share
+        -- a cache, so only the first alias refreshes it during this roster pass.
+        if changed then
+            local cache = PTUnit.Get(unit)
+            if cache ~= PTUnit and not refreshedRosterCaches[cache] then
+                cache:UpdateAll()
+                refreshedRosterCaches[cache] = true
+            end
+        end
+        for ui in UnitFrames(unit) do
+            if changed or not ui:IsShown() then ui.rosterNeedsRefresh = true end
+            local group = ui.owningGroup
+            if layoutChanged then group.rosterLayoutDirty = true end
+            if changed then group.rosterManaDirty = true end
+        end
         if unit ~= "target" then
             if exists then
                 for ui in UnitFrames(unit) do
-                    ui:Show()
+                    if not ui:IsShown() then ui:Show(true) end
                 end
             else
                 for ui in UnitFrames(unit) do
@@ -778,25 +839,22 @@ function CheckGroup()
         end
     end
     for _, group in pairs(UnitFrameGroups) do
-        group:EvaluateShown()
+        group:EvaluateShown(true)
         group:UpdateReportManaButton()
-    end
-    if not superwow then -- If SuperWoW isn't present, the units may have shifted and thus require a full scan
-        PTUnit.UpdateAllUnits()
-    end
-    for _, ui in ipairs(AllUnitFrames) do
-        if ui:IsShown() then
-            ui:UpdateRange()
-            ui:UpdateSight()
-            ui:UpdateAuras()
-            ui:UpdateIncomingHealing()
-            ui:UpdateOutline()
-        end
+        if group.rosterManaDirty or group.rosterBecameShown then group:RequestRaidManaUpdate() end
     end
     if superwow then
         PTHealPredict.SetRelevantGUIDsFromMap(GuidRoster.GuidUnitMap)
     end
     RunTrackingScan()
+    for _, ui in ipairs(AllUnitFrames) do
+        if ui:IsActive() and (ui.rosterNeedsRefresh or ui.owningGroup.rosterBecameShown) then
+            ui:UpdateAll()
+        end
+        ui.rosterNeedsRefresh = nil
+    end
+    -- Do not keep disposed GUID caches alive through this scratch set.
+    for cache in pairs(refreshedRosterCaches) do refreshedRosterCaches[cache] = nil end
     --EndTiming("CheckGroup")
 end
 

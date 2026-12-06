@@ -168,6 +168,10 @@ function _UpdateBindingDisplay(binding, entry)
             return
         end
         local cost, resource = GetResourceCost(spell)
+        needsUpdate = needsUpdate or entry.Cost ~= cost or entry.Resource ~= resource or
+            entry.MaxPower ~= maxPower or entry.PowerType ~= powerType
+        entry.Cost, entry.Resource = cost, resource
+        entry.MaxPower, entry.PowerType = maxPower, powerType
         if cost == "unknown" then
             if needsUpdate then
                 entry.Normal = colorize(spell.." (Unknown)", 1, 0.4, 0.4)
@@ -181,7 +185,7 @@ function _UpdateBindingDisplay(binding, entry)
         end
 
         local casts = math.floor(currentPower / cost)
-        local resourceColor = tooltipPowerColors[resource]
+        local resourceColor = tooltipPowerColors[resource] or normalFontColor
         if resource ~= powerType then -- A druid can't cast a spell that requires a different power type
             casts = 0
         end
@@ -194,7 +198,7 @@ function _UpdateBindingDisplay(binding, entry)
             if options.ShowManaCost then
                 costText = cost
             end
-            if options.ShowManaPercentCost then
+            if options.ShowManaPercentCost and maxPower > 0 then
                 costText = (costText and (costText.." ") or "")..util.RoundNumber((cost / maxPower) * 100, 1).."%"
             end
         else

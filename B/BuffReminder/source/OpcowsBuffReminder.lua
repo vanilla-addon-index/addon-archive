@@ -217,11 +217,16 @@ local function ResolveSound(v)
     return nil
 end
 
+-- a buff's icon. A name only finds spells in your spellbook, so for the rest, ex: a scroll's
+-- Intellect, it's the icon from when you last had the buff (see RememberSeen).
 local function SpellTexture(buff)
     if C_Spell and C_Spell.GetSpellTexture then
         local ok, tex = pcall(C_Spell.GetSpellTexture, tonumber(buff) or buff)
         if ok and tex and not issecretvalue(tex) then return tex end
     end
+    local seen = type(buff) == "string" and not tonumber(buff) and OpcowsBuffReminderDB
+        and OpcowsBuffReminderDB.Seen and OpcowsBuffReminderDB.Seen[buff:lower()]
+    if seen and seen.icon and not issecretvalue(seen.icon) then return seen.icon end
     return nil
 end
 
@@ -286,6 +291,8 @@ local function ReadPlayerBuffs()
             duration = aura.duration or 0,
             expires = aura.expirationTime or 0,
             applications = not issecretvalue(aura.applications) and aura.applications or 0,
+            -- who cast it, when readable (an item's buff is your own)
+            source = type(aura.sourceUnit) == "string" and not issecretvalue(aura.sourceUnit) and aura.sourceUnit or nil,
         }
         table.insert(list, entry)
         keep(aura.name and aura.name:lower(), entry)
@@ -315,7 +322,15 @@ local function RememberSeen(list)
     for k in pairs(seen) do table.insert(keys, k) end
     if #keys <= SEEN_MAX then return end
     table.sort(keys, function(a, b) return seen[a].t > seen[b].t end)
-    for i = SEEN_MAX + 1, #keys do seen[keys[i]] = nil end
+    -- a buff in a group or an alert keeps its entry: it's where its icon comes from (see SpellTexture)
+    local keep = {}
+    for _, group in pairs(OpcowsBuffReminderDB.BuffGroups or {}) do
+        for b in pairs(group.buffs or {}) do keep[tostring(b):lower()] = true end
+    end
+    for a in pairs(OpcowsBuffReminderDB.Alerts or {}) do keep[tostring(a):lower()] = true end
+    for i = SEEN_MAX + 1, #keys do
+        if not keep[keys[i]] then seen[keys[i]] = nil end
+    end
 end
 
 -- snapshot the state of every group, returns false if auras couldn't be read
@@ -332,6 +347,8 @@ function BR.ScanAuras()
     end
     BR.readFailed = nil
     RememberSeen(list)
+    BR.NoteEating(list)
+    local prev = BR.groupState or {}
     BR.groupState = {}
     for g, group in pairs(OpcowsBuffReminderDB.BuffGroups) do
         local best, bestBuff
@@ -344,6 +361,12 @@ function BR.ScanAuras()
             end
         end
         if best then
+            -- new, or put on again with more time: maybe from an item you just used
+            local p = prev[g]
+            if not (p and p.present) or (best.expires > 0 and type(p.expires) == "number" and best.expires > p.expires + 5) then
+                BR.NoteItemBuff(group, bestBuff, best)
+                BR.NoteWellFed(group, best)
+            end
             NoteLast(group, bestBuff, best.icon)
             BR.groupState[g] = { present = true, expires = best.expires, duration = best.duration,
                 applications = best.applications }
@@ -354,6 +377,7 @@ function BR.ScanAuras()
     -- an alert's icon and the ids of its aura's ranks, for following it in combat
     for aura, alert in pairs(OpcowsBuffReminderDB.Alerts) do
         local e = found[BuffKey(aura)]
+        BR.alertUp[aura] = e and true or false
         if e then
             alert.icon = e.icon or alert.icon
             if type(e.spellId) == "number" then alert.ids[e.spellId] = true end
@@ -856,6 +880,25 @@ end
 -- Out of combat the aura read that follows the cast replaces this with the exact state.
 BR.sentSelf = {}        -- [spell id] = true when the last cast of it was on you, false when on someone else
 BR.sentTarget = {}      -- [spell id] = the name the last cast of it was aimed at, when readable
+BR.sentCP = {}          -- [spell id] = your combo points when it was cast, for finishers like Slice and Dice
+
+-- your combo points on the target, nil when they can't be read
+local function ComboPoints()
+    if not GetComboPoints then return nil end
+    local ok, n = pcall(GetComboPoints, "player", "target")
+    return ok and Num(n) or nil
+end
+
+-- how long a buff cast with cp combo points lasts, from its spell's description, ex: Slice and
+-- Dice's "1 point: 9 seconds ... 5 points: 21 seconds". nil when it doesn't scale with them.
+local function ComboDuration(id, cp)
+    if not (cp and cp > 0 and C_Spell and C_Spell.GetSpellDescription) then return nil end
+    local ok, d = pcall(C_Spell.GetSpellDescription, id)
+    if not ok or type(d) ~= "string" or issecretvalue(d) then return nil end
+    local per = {}
+    for n, sec in d:gmatch("(%d) points?%s*:%s*(%d+)%s*sec") do per[tonumber(n)] = tonumber(sec) end
+    return per[cp]
+end
 
 local function Bool(v)
     if not issecretvalue(v) then return v and true or false end
@@ -873,6 +916,8 @@ end
 function BR.OnCastSent(target, id)
     id = Num(id)
     if not id then return end
+    -- spent by the time the cast lands
+    BR.sentCP[id] = ComboPoints()
     local onMe
     if type(target) == "string" and not issecretvalue(target) then
         -- nothing aimed at, or you. Forever gives your surname as UnitName's second value and
@@ -880,7 +925,17 @@ function BR.OnCastSent(target, id)
         local name, surname = UnitName("player")
         local full = type(surname) == "string" and surname ~= "" and name .. " " .. surname or name
         onMe = target == "" or target == name or target == full
-        BR.sentTarget[id] = target
+        if not onMe then
+            -- your enemy target: a buff can't land on it, so a self-only one like Slice and Dice
+            -- that the game names the target for is on you
+            local ok1, tname = pcall(UnitName, "target")
+            local ok2, enemy = pcall(UnitCanAttack, "player", "target")
+            if ok1 and ok2 and type(tname) == "string" and not issecretvalue(tname) and tname == target
+                and Bool(enemy) then
+                onMe = true
+            end
+        end
+        BR.sentTarget[id] = onMe and "" or target
     else
         BR.sentTarget[id] = nil
         -- the target is hidden: a helpful spell lands on you unless someone friendly is selected
@@ -926,8 +981,8 @@ function BR.OnCast(id)
         Debug("cast with a hidden spell id")
         return
     end
-    local onMe, target = BR.sentSelf[id], BR.sentTarget[id]
-    BR.sentSelf[id], BR.sentTarget[id] = nil, nil
+    local onMe, target, cp = BR.sentSelf[id], BR.sentTarget[id], BR.sentCP[id]
+    BR.sentSelf[id], BR.sentTarget[id], BR.sentCP[id] = nil, nil, nil
     if not (C_Spell and C_Spell.GetSpellName) then return end
     local ok, name = pcall(C_Spell.GetSpellName, id)
     if not ok or type(name) ~= "string" or issecretvalue(name) then
@@ -969,9 +1024,10 @@ function BR.OnCast(id)
         BR.castAt[g] = now
         NoteLast(OpcowsBuffReminderDB.BuffGroups[g], castBuff[g], SpellTexture(id))
     end
-    -- without a duration seen before, the time left isn't known
+    -- a finisher lasts as long as its combo points make it, else as long as it did when last
+    -- read. Without either the time left isn't known.
     local seen = OpcowsBuffReminderDB.Seen[name]
-    local dur = seen and Num(seen.duration)
+    local dur = ComboDuration(id, cp) or seen and Num(seen.duration)
     if not dur then
         Debug(("cast %s, its duration hasn't been seen yet"):format(name))
         return
@@ -983,10 +1039,11 @@ function BR.OnCast(id)
         local prev = BR.groupState[g]
         if not (prev and prev.present and prev.expires and Outlasts(prev, e)) then
             -- hits count down from full charges
-            local charges = BR.HitUse(OpcowsBuffReminderDB.BuffGroups[g]) ~= "off" and Num(seen.charges) or nil
+            local charges = seen and BR.HitUse(OpcowsBuffReminderDB.BuffGroups[g]) ~= "off" and Num(seen.charges) or nil
             BR.groupState[g] = { present = true, expires = e.expires, duration = e.duration,
                 applications = charges }
-            Debug(("cast %s, %s is up for %ds%s"):format(name, g, dur,
+            Debug(("cast %s%s, %s is up for %ds%s"):format(name,
+                cp and cp > 0 and (" with " .. cp .. " combo points") or "", g, dur,
                 charges and (" with " .. charges .. " charges") or ""))
         end
     end
@@ -1145,6 +1202,14 @@ local function BookSpell(id)
     return false
 end
 
+-- a weapon imbue by its name, like Flametongue Weapon, so a spell like Distract cast just before a
+-- poison goes on isn't taken for what put it on. Works by id whether or not the spell is yours.
+local function ImbueSpell(id)
+    local ok, name = pcall(C_Spell.GetSpellName, id)
+    if not ok or type(name) ~= "string" or issecretvalue(name) then return false end
+    return name:find("Weapon") ~= nil
+end
+
 -- UNIT_SPELLCAST_SENT, while the item used is still in your bags. Out of combat only, when
 -- enchants are put on, since it searches the bags.
 local function EnchantCastSent(id)
@@ -1153,11 +1218,11 @@ local function EnchantCastSent(id)
     local item = BagItemFor(id)
     if item then
         enchantSent = { id = id, item = item }
-    elseif BookSpell(id) then
+    elseif ImbueSpell(id) and BookSpell(id) then
         enchantSent = { id = id, spell = id }
     end
     Debug(("enchant watch: cast %d sent, %s"):format(id, item and ("item " .. item)
-        or enchantSent and "spellbook spell" or "not an item in your bags or a spellbook spell"))
+        or enchantSent and "weapon imbue" or "not an item in your bags or a weapon imbue"))
 end
 
 -- UNIT_SPELLCAST_SUCCEEDED
@@ -1167,7 +1232,202 @@ local function EnchantCastDone(id)
     enchantSent = nil
     c.t = GetTime()
     enchantCasts[c.item and "item" or "spell"] = c
+    if c.item then BR.NoteItemUse(c.item, c.id, c.t) end
     MatchEnchant()
+end
+
+-- Buffs from items, like food, a scroll or an elixir: the item that last gave you a group's buff is
+-- remembered in group.item = { id = item id, buff = the group's buff }, for clicking its icon. As with
+-- enchants nothing says where a buff came from, so an item you used is matched to a buff that shows up
+-- soon after: any time within FOOD_MATCH when the item casts the buff's own spell, or for food (its
+-- description says you become well fed) since Well Fed comes after eating a while, else within
+-- ITEM_MATCH.
+local ITEM_MATCH = 3
+local FOOD_MATCH = 45
+local ITEM_USES = 5
+local itemUses = {}         -- your last items used out of combat, { item, spell, t, food }
+
+-- in a do block: the main chunk is at Lua's 200 locals limit
+local FoodSpell
+do
+-- a spell's description, cached once it has loaded
+local descs = {}
+local function Description(id)
+    if descs[id] then return descs[id] end
+    if not (C_Spell and C_Spell.GetSpellDescription) then return nil end
+    local ok, desc = pcall(C_Spell.GetSpellDescription, id)
+    if not ok or type(desc) ~= "string" or issecretvalue(desc) or desc == "" then return nil end
+    descs[id] = desc
+    return desc
+end
+
+function FoodSpell(id)
+    local desc = Description(id)
+    return desc ~= nil and desc:lower():find("well fed") ~= nil
+end
+
+-- While you eat buff food, the icons of the groups with Well Fed or a remembered food show a swipe
+-- until you're well fed: BR.eating[g] = { expires, duration }. The time comes from the food's
+-- description ("at least 10 seconds eating"), else 10 seconds, which is what Forever's plain "Food"
+-- aura takes. (2.17 learned it from the last meal, but a Well Fed seen late made the next swipe run
+-- the whole meal.)
+BR.eating = {}
+local EAT_DEFAULT = 10
+local function EatSeconds(id)
+    local desc = Description(id)
+    return desc and tonumber(desc:lower():match("at least (%d+) sec"))
+end
+
+local function FoodGroup(group)
+    for b in pairs(group.buffs) do
+        if tostring(b):lower() == "well fed" then return true end
+    end
+    local spell = type(group.item) == "table" and ItemSpellId(group.item.id)
+    return spell and FoodSpell(spell) or false
+end
+
+-- ScanAuras, with the list of your buffs
+function BR.NoteEating(list)
+    BR.eating = {}
+    -- Forever's eating aura is the plain "Food" spell for any food, whose description doesn't say
+    -- well fed, as Forever makes all food give it: so the aura's name, or a remembered food's spell
+    local items = {}
+    for _, group in pairs(OpcowsBuffReminderDB.BuffGroups) do
+        local spell = type(group.item) == "table" and ItemSpellId(group.item.id)
+        if spell then items[spell] = true end
+    end
+    local eat
+    for _, e in ipairs(list) do
+        local name = type(e.name) == "string" and e.name:lower()
+        if Num(e.spellId) and Num(e.duration) and e.duration > 0 and (name == "food" or name == "food & drink"
+            or items[e.spellId] or FoodSpell(e.spellId)) then
+            eat = e
+            break
+        end
+    end
+    if not eat then return end
+    local start = eat.expires - eat.duration
+    -- for timing Well Fed in /obr debug, see BR.NoteWellFed
+    if not (BR.lastEat and BR.lastEat.start == start) then
+        Debug(("eating %s (%d), %.1f s meal, started %.1f s ago"):format(tostring(eat.name), eat.spellId,
+            eat.duration, GetTime() - start))
+    end
+    BR.lastEat = { start = start, ends = eat.expires }
+    local len = math.min(EatSeconds(eat.spellId) or EAT_DEFAULT, eat.duration)
+    for g, group in pairs(OpcowsBuffReminderDB.BuffGroups) do
+        if FoodGroup(group) then BR.eating[g] = { expires = start + len, duration = len } end
+    end
+end
+
+-- ScanAuras, when a group's buff is new or put on again: if it's Well Fed during a meal, /obr debug
+-- says how long the meal took to give it
+function BR.NoteWellFed(group, e)
+    local meal = BR.lastEat
+    if not (meal and FoodGroup(group)) then return end
+    BR.lastEat = nil
+    Debug(("well fed %.1f s into the meal"):format(GetTime() - meal.start))
+end
+end
+
+function BR.NoteItemUse(item, spell, t)
+    table.insert(itemUses, { item = item, spell = spell, t = t, food = FoodSpell(spell) })
+    if #itemUses > ITEM_USES then table.remove(itemUses, 1) end
+end
+
+-- the item that gave a buff, entry e from ReadPlayerBuffs, that just showed up, nil for none known
+function BR.WellFed(name)
+    return type(name) == "string" and name:lower():find("well fed") ~= nil
+end
+
+local function ItemForBuff(buff, e)
+    -- someone else's buff (ex: a paladin's blessing) didn't come from your item
+    if e.source and not UnitIsUnit(e.source, "player") then return nil end
+    local now = GetTime()
+    local function find(test)
+        for i = #itemUses, 1, -1 do
+            local u = itemUses[i]
+            local age = now - u.t
+            if age >= -ENCHANT_EARLY and test(u, age) then return u.item end
+        end
+    end
+    return find(function(u, age) return age <= FOOD_MATCH and u.spell == e.spellId end)
+        -- food gives Well Fed, nothing else
+        or (BR.WellFed(e.name) and find(function(u, age) return age <= FOOD_MATCH and u.food end) or nil)
+        -- only timing says this one came from the item, so it must be known to be cast by you (a
+        -- stranger's buff has no caster), and not by your own spell
+        or (e.source and not OwnSpellId(buff)
+            and find(function(u, age) return age <= ITEM_MATCH and not u.food end) or nil)
+end
+
+-- ScanAuras, for a group whose buff just showed up or was put on again
+function BR.NoteItemBuff(group, buff, e)
+    Debug(("%s on you, cast by %s"):format(tostring(buff), tostring(e.source or "unknown")))
+    -- another player gave it: a remembered item for it was a wrong match
+    local it = group.item
+    if e.source and not UnitIsUnit(e.source, "player") and type(it) == "table" and it.buff == buff then
+        group.item = nil
+        Debug(("%s: forgot item %s, %s cast it"):format(tostring(buff), tostring(it.id), e.source))
+        return
+    end
+    local item = ItemForBuff(buff, e)
+    if not item then return end
+    group.item = { id = item, buff = buff }
+    Debug(("%s: remembered item %d"):format(tostring(buff), item))
+end
+
+local function ItemName(id)
+    local get = C_Item and C_Item.GetItemNameByID or GetItemInfo
+    local ok, name = pcall(get, id)
+    if not ok or type(name) ~= "string" or issecretvalue(name) then return "item " .. id end
+    return name
+end
+
+local function ItemCount(id)
+    local count = (C_Item and C_Item.GetItemCount or GetItemCount)(id)
+    if issecretvalue(count) then return nil end
+    return count or 0
+end
+
+-- what clicking a group's icon uses instead of a spell: the item that last gave you its buff, when
+-- click is auto and that's the buff you last had or none of the group's spells are yours. Returns
+-- { item = "item:id", label = name, count }, nil for none or none left in your bags, unless anyCount.
+-- list is BR.ClickSpells(group).
+function BR.ClickItem(group, list, anyCount)
+    local it = group.item
+    if not OpcowsBuffReminderDB.Options.clicktocast or group.click ~= "auto" or type(it) ~= "table"
+        or not group.buffs[it.buff] then
+        return nil
+    end
+    -- before 2.19 food was remembered for any buff that came within 45 s of eating
+    local spell = ItemSpellId(it.id)
+    local buffName = it.buff
+    if type(buffName) == "number" then
+        local ok, n = pcall(C_Spell.GetSpellName, buffName)
+        buffName = ok and type(n) == "string" and not issecretvalue(n) and n or nil
+    end
+    if spell and buffName and FoodSpell(spell) and not BR.WellFed(buffName) then
+        group.item = nil
+        return nil
+    end
+    list = list or BR.ClickSpells(group)
+    if #list > 0 and group.last ~= it.buff then return nil end
+    local count = ItemCount(it.id)
+    if not anyCount and (count or 0) == 0 then return nil end
+    return { item = "item:" .. it.id, label = ItemName(it.id), count = count }
+end
+
+-- the bag count mark on a group's icon that uses an item when clicked, like an enchant's (see
+-- BR.EnchantMark): red at none when nothing else is cast instead
+function BR.GroupMark(group)
+    if BR.status.combat then return nil end
+    local list = BR.ClickSpells(group)
+    local a = BR.ClickItem(group, list, true)
+    if not a or not a.count then return nil end
+    if a.count == 0 then
+        if #list > 0 then return nil end
+        return "0", 1, 0.1, 0.1
+    end
+    return tostring(a.count), 1, 1, 1
 end
 
 function BR.ScanEnchants()
@@ -1664,21 +1924,37 @@ function BR.CombatStatus(g)
     return text, warn
 end
 
--- tell the user once about groups that are only predicted in combat
+-- tell the user once about groups that are only predicted in combat. Groups with the same reason
+-- share one line, and the how-to-fix hint is given once.
 local noticed = {}
 function BR.CombatNotices(only)
+    local byText, order, hint = {}, {}, false
     for g, group in pairs(OpcowsBuffReminderDB.BuffGroups) do
         if (only == nil or only == g) and group.conditions.always ~= 1 then
             local text, warn = BR.CombatStatus(g)
             if warn and noticed[g] ~= text then
                 noticed[g] = text
-                local hint = ""
-                if group.combat == "cdm" and not text:find("Blizzard Auras can", 1, true) then
-                    hint = " Add it to the Cooldown Manager's buffs, or switch the buff group to Blizzard Auras on the Buff groups tab (/obr)."
+                -- the reason without its ", it's predicted in combat" tail, said once up front
+                local reason = text:gsub(", it's predicted in combat%.?", "."):gsub("%(spell %d+, yours is %d+%)", "")
+                    :gsub("  +", " "):gsub(" %.", ".")
+                if not byText[reason] then
+                    byText[reason] = {}
+                    order[#order + 1] = reason
                 end
-                Print(('"%s": %s%s'):format(g, text, hint))
+                table.insert(byText[reason], g)
+                if group.combat == "cdm" and not text:find("Blizzard Auras can", 1, true) then hint = true end
             end
         end
+    end
+    if #order == 0 then return end
+    table.sort(order)
+    for _, reason in ipairs(order) do
+        local names = byText[reason]
+        table.sort(names)
+        Print(("predicted in combat: %s. %s"):format(table.concat(names, ", "), reason))
+    end
+    if hint then
+        Print("to read these live, add them to the Cooldown Manager's buffs or switch them to Blizzard Auras on the Buff groups tab (/obr).")
     end
 end
 
@@ -2451,6 +2727,8 @@ local function ShowIcon(f, item, now, shown, liveShown)
     local mark, r, g, b
     if BR.locked and not item.placeholder and item.key:sub(1, 1) == "2" then
         mark, r, g, b = BR.EnchantMark(item.key:sub(2))
+    elseif BR.locked and not item.placeholder and item.key:sub(1, 1) == "1" and item.group then
+        mark, r, g, b = BR.GroupMark(item.group)
     end
     f.bag:SetText(mark or "")
     if mark then
@@ -2580,16 +2858,19 @@ local function AuraSounds()
 end
 
 -- register the alert's sound with the game for each of its spell ids, again when either changed.
--- No alert or no sound takes it off.
-local function SetAlertSound(aura, alert, ids, idKey)
+-- No alert, no sound, or on false (its conditions hide the icon) takes it off: the game plays it
+-- whenever the aura is put on, so it's only registered while the icon could show.
+local function SetAlertSound(aura, alert, ids, idKey, on)
     local s = alertSounds[aura] or { ids = {} }
     alertSounds[aura] = s
-    local key = alert and alert.sound and (tostring(alert.sound) .. ":" .. idKey) or ""
+    s.idSet, s.idKey = ids, idKey
+    local key = on and alert and alert.sound and (tostring(alert.sound) .. ":" .. idKey) or ""
     if key == s.key then return end
     for _, id in ipairs(s.ids) do pcall(C_UnitAuras.RemoveAuraSound, id) end
     s.ids, s.key = {}, key
     if key == "" or not AuraSounds() then return end
     local sound = alert.sound
+    local failed
     for id in pairs(ids) do
         local ok, reg = pcall(C_UnitAuras.AddAuraSound, Enum.UnitAuraSoundTrigger.Added, {
             unitToken = "player",
@@ -2598,9 +2879,42 @@ local function SetAlertSound(aura, alert, ids, idKey)
             soundFileID = type(sound) == "number" and sound or nil,
             outputChannel = "Master",
         })
-        if ok and reg then table.insert(s.ids, reg) end
+        if ok and reg then table.insert(s.ids, reg) elseif not ok then failed = reg end
     end
+    if failed then
+        -- ex: not allowed in combat, tried again on the next refresh
+        s.key = nil
+        if not s.warned then Debug(("alert %s: sound can't be set: %s"):format(aura, tostring(failed))) end
+        s.warned = true
+        return
+    end
+    s.warned = nil
     Debug(("alert %s: sound on %d of its spell ids"):format(aura, #s.ids))
+end
+
+-- whether an alert's conditions and script let its icon show (BR.*: the main chunk is at Lua's
+-- 200 locals limit)
+function BR.AlertOn(aura, alert)
+    return not BR.hideAll and not IsSuppressed(alert.conditions) and not BR.alertScriptRes[aura]
+end
+
+BR.alertOn = {}     -- [aura] = whether its icon could show at the last refresh
+BR.alertUp = {}     -- [aura] = whether its aura was on you at the last read
+
+-- each refresh: the sound follows the conditions, and an alert whose icon comes on with its aura
+-- already up, ex: combat starting while Aspect of the Cheetah is on, plays it as the game would have
+function BR.AlertSoundOn(aura, alert)
+    local on = BR.AlertOn(aura, alert)
+    local was = BR.alertOn[aura]
+    BR.alertOn[aura] = on
+    local s = alertSounds[aura]
+    if s and s.idSet then SetAlertSound(aura, alert, s.idSet, s.idKey, on) end
+    -- the last read is only good while auras can be read, or right as combat starts
+    local fresh = not AurasSecret() or (BR.combatAt and GetTime() - BR.combatAt < 1)
+    if on and was == false and alert.sound and BR.alertUp[aura] and fresh then
+        Debug(("alert %s: shown with its aura up, sound played"):format(aura))
+        pcall(PlaySoundFile, alert.sound, "Master")
+    end
 end
 
 -- called by Blizzard once, when it makes the slot's button: the live button and our glow frame,
@@ -2682,7 +2996,7 @@ function BR.UpdateAlerts()
     end
     for aura, alert in pairs(alerts) do
         local ids, key = AlertIds(aura, alert)
-        SetAlertSound(aura, alert, ids, key)
+        SetAlertSound(aura, alert, ids, key, BR.AlertOn(aura, alert))
         local a = alertFrames[aura]
         if not (a and a.err) and key ~= "" then
             if not a then
@@ -2833,6 +3147,8 @@ local function AcquireClicker(i)
             if self.hand then
                 GameTooltip:AddLine(BR.ClickLabel(self.click) .. " to put it on your "
                     .. (self.hand == "main" and "main hand" or "off hand") .. ".", 1, 1, 1)
+            elseif self.useItem then
+                GameTooltip:AddLine(BR.ClickLabel(self.click) .. " to use it.", 1, 1, 1)
             else
                 GameTooltip:AddLine(BR.ClickLabel(self.click) .. " to cast it on " .. (self.who or "yourself") .. ".",
                     1, 1, 1)
@@ -2857,11 +3173,52 @@ local function AcquireClicker(i)
     return b
 end
 
+-- the key binding's button: it casts what a click on the first clickable icon would, so each press
+-- puts on the next missing buff. Bindings.xml binds a key to it, and a macro can /click it. It can
+-- only be changed out of combat, so it's emptied as combat starts and does nothing until it ends.
+BINDING_HEADER_OPCOWSBUFFREMINDER = "Opcow's Buff Reminder"
+_G["BINDING_NAME_CLICK OpcowsBuffReminderNext:LeftButton"] = "Cast the next missing buff"
+
+local nextButton = CreateFrame("Button", "OpcowsBuffReminderNext", UIParent, "SecureActionButtonTemplate")
+nextButton:SetSize(1, 1)
+nextButton:SetAlpha(0)
+nextButton:EnableMouse(false)
+-- the template casts on the press or the release, whichever the game is set to
+nextButton:RegisterForClicks("AnyUp", "AnyDown")
+nextButton:SetScript("PostClick", function(self, button, down)
+    if down then return end
+    if self.spell then
+        Debug(("key: casting %s on %s"):format(self.spell, self.who or "you"))
+    elseif InCombatLockdown() or BR.status.combat then
+        Print("the next buff key works out of combat only.")
+    elseif not BR.locked then
+        Print("the next buff key works only while the icons are locked.")
+    elseif not OpcowsBuffReminderDB.Options.clicktocast then
+        Print("the next buff key casts what clicking an icon would. Turn on Click to cast on the Options tab.")
+    else
+        Print("no missing buff to cast.")
+    end
+end)
+
+-- point the key at c, an entry of UpdateClickers' list, or at nothing
+local function SetNext(c)
+    local b = nextButton
+    b:SetAttribute("type", c and (c.item and "item" or "spell") or nil)
+    b:SetAttribute("spell", c and c.spell or nil)
+    b:SetAttribute("item", c and c.item or nil)
+    b:SetAttribute("target-slot", c and c.slot or nil)
+    b:SetAttribute("unit", c and c.unit or "player")
+    b.spell = c and (c.label or c.spell) or nil
+    b.who = c and c.who or nil
+end
+
 -- lay the secure buttons over the icons that can be clicked, list = { { f, spell, unit, who }, ... },
 -- unit and who for a party member's icon
 local function UpdateClickers(list)
     -- combat is set as it starts, before the lockdown
     if InCombatLockdown() or BR.status.combat then return end
+    -- your own icons come first in the list, then party members'
+    SetNext(list[1])
     local left, bottom = UIParent:GetLeft() or 0, UIParent:GetBottom() or 0
     local opts = OpcowsBuffReminderDB.Options
     local click = opts.clickbutton
@@ -2894,6 +3251,7 @@ local function UpdateClickers(list)
             b:SetAttribute("target-slot", c.slot)
             b:SetAttribute("unit", c.unit or "player")
             b.spell, b.who, b.hand, b.icon = c.label or c.spell, c.who, c.hand, c.f
+            b.useItem = c.item ~= nil
             b:Show()
         end
     end
@@ -2922,6 +3280,7 @@ end
 function BR.HideClickers()
     if InCombatLockdown() then return end
     for _, b in ipairs(clickers) do b:Hide() end
+    SetNext(nil)
 end
 
 -- click to dismiss -------------------------------------------------------------------------
@@ -2967,6 +3326,9 @@ function BR.Refresh()
     local now = GetTime()
     local list = {}
 
+    -- the alerts' sounds follow whether their icons can show
+    for aura, alert in pairs(OpcowsBuffReminderDB.Alerts) do BR.AlertSoundOn(aura, alert) end
+
     if not BR.hideAll then
         local secret = AurasSecret()
         for g, group in pairs(OpcowsBuffReminderDB.BuffGroups) do
@@ -2988,7 +3350,11 @@ function BR.Refresh()
             elseif st then
                 -- no state means auras haven't been readable yet, don't guess
                 if not st.present or (st.expires > 0 and st.expires <= now) then
-                    table.insert(list, { key = "1" .. g, icon = group.icon, group = group, missing = true })
+                    -- eating, the time until you're well fed
+                    local eat = BR.eating[g]
+                    if eat and eat.expires <= now then eat = nil end
+                    table.insert(list, { key = "1" .. g, icon = group.icon, group = group, missing = true,
+                        expires = eat and eat.expires, duration = eat and eat.duration })
                 else
                     local expiring = st.expires > 0 and st.expires - now <= group.warntime
                     local stacks = st.applications
@@ -3078,8 +3444,14 @@ function BR.Refresh()
             if BR.locked and not item.placeholder and not item.live and not item.alert and not item.fading
                 and f.baseAlpha > 0 then
                 if item.key:sub(1, 1) == "1" then
-                    local spell = BR.ClickSpell(item.group)
-                    if spell then table.insert(clicks, { f = f, spell = spell }) end
+                    -- the item that last gave you the buff, else a spell
+                    local a = BR.ClickItem(item.group)
+                    local spell = not a and BR.ClickSpell(item.group)
+                    if a then
+                        table.insert(clicks, { f = f, item = a.item, label = a.label })
+                    elseif spell then
+                        table.insert(clicks, { f = f, spell = spell })
+                    end
                 else
                     -- what you last put on the hand, used on it
                     local hand = item.key:sub(2)
@@ -3726,6 +4098,10 @@ function BR.SanityCheck()
             if before26 and group.hituse == "off" then group.hituse = "auto" end
             if group.icon == nil then group.icon = QUESTION_MARK end
             if group.last ~= nil and not group.buffs[group.last] then group.last = nil end
+            local it = group.item
+            if it ~= nil and (type(it) ~= "table" or not Num(it.id) or it.buff == nil or not group.buffs[it.buff]) then
+                group.item = nil
+            end
         end
     end
     for k in pairs(OpcowsBuffReminderDB.Enchants) do
@@ -3740,6 +4116,8 @@ function BR.SanityCheck()
         if type(eg.showcount) ~= "boolean" then eg.showcount = false end
         local last = eg.last
         if type(last) ~= "table" or not (Num(last.item) or Num(last.spell)) then eg.last = nil end
+        -- before 2.15 any spellbook spell cast just before an enchant showed up was remembered
+        if eg.last and not eg.last.item and not ImbueSpell(eg.last.spell) then eg.last = nil end
     end
     -- alerts, new in 2.6
     if type(OpcowsBuffReminderDB.Alerts) ~= "table" then OpcowsBuffReminderDB.Alerts = {} end
@@ -3787,6 +4165,8 @@ function BR.Init()
     if type(OpcowsBuffReminderDB) ~= "table" then OpcowsBuffReminderDB = {} end
     if type(OpcowsBuffReminderDB.BuffGroups) ~= "table" then OpcowsBuffReminderDB.BuffGroups = {} end
     if type(OpcowsBuffReminderDB.Options) ~= "table" then OpcowsBuffReminderDB.Options = DeepCopy(BR.DefaultOptions) end
+    -- 2.17's learned eating time, no longer used
+    OpcowsBuffReminderDB.WellFedAfter = nil
     BR.SanityCheck()
     BR.RememberCharacter()
     BR.CompileScripts()
@@ -3848,6 +4228,7 @@ frame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4, arg5)
         BR.ScanEnchants()
     elseif event == "PLAYER_REGEN_DISABLED" then
         BR.status.combat = true
+        BR.combatAt = GetTime()
         BR.HideClickers()
         BR.OnCombatStart()
     elseif event == "PLAYER_REGEN_ENABLED" then

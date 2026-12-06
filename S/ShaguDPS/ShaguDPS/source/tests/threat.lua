@@ -42,7 +42,9 @@ assert(data.threat.Tank and data.threat.Tank._sum == 1000.5, 'decimal threat mus
 assert(data.threat.Tester._perc == 50 and data.threat.Tester._melee)
 assert(data.threat['Pull Aggro']._sum == 1100)
 now = 12
-emit('CHAT_MSG_ADDON', 'TWTv4=Tank:1:1200:100:1;Tester:0:700:58:0;Bad:0:oops:10:1;')
+emit('CHAT_MSG_ADDON', 'TWTv4=Tank:1:1200:100:1;Bad:0:oops:10:1;')
+assert(data.threat.Tank._sum == 1000.5, 'malformed snapshots leave the previous data intact')
+emit('CHAT_MSG_ADDON', 'TWTv4=Tank:1:1200:100:1;Tester:0:700:58:0;')
 assert(data.threat.Tester._tps == 99.875)
 assert(not data.threat.Bad)
 assert(data.threat['Pull Aggro']._sum == 1560)
@@ -84,12 +86,16 @@ emit('PLAYER_TARGET_CHANGED')
 assert(string.find(threat:GetStatus(), 'Waiting for threat data', 1, true))
 emit('CHAT_MSG_ADDON', 'TWTv4=')
 assert(string.find(threat:GetStatus(), 'Waiting for threat data', 1, true), 'previous target reply discarded')
+now = 23
+update()
 emit('CHAT_MSG_ADDON', 'TWTv4=')
 assert(string.find(threat:GetStatus(), 'no threat entries', 1, true))
 -- Poll at 2 Hz, without waiting for the normal window refresh timer.
 emit('PLAYER_TARGET_CHANGED')
+emit('CHAT_MSG_ADDON', 'TWTv4=')
 now = 30
 update()
+emit('CHAT_MSG_ADDON', 'TWTv4=')
 local requests, previous_draws = table.getn(sent), draws
 now = 30.21
 update()
@@ -152,6 +158,7 @@ assert(string.find(messages[2], '20 replies (2.00/s)', 1, true))
 assert(string.find(messages[2], '0 changed replies', 1, true))
 now = 61
 update()
+emit('CHAT_MSG_ADDON', 'TWTv4=')
 assert(table.getn(messages) == 2, 'measurement stops automatically')
 -- A constant 100 TPS stream remains stable across rolling-window boundaries.
 now = 70
@@ -205,9 +212,14 @@ UnitGUID = function() return targetGuid end
 now = 100
 emit('PLAYER_TARGET_CHANGED')
 targetGuid = '0xB'
+local before_guard = table.getn(sent)
 emit('PLAYER_TARGET_CHANGED')
+assert(table.getn(sent) == before_guard and not threat.pending)
 emit('CHAT_MSG_ADDON', 'TWTv4=Tester:1:111:100:1;')
 assert(not next(data.threat), 'old same-name target reply must not populate new target')
+now = 100.8
+update()
+assert(threat.pending and table.getn(sent) == before_guard + 1)
 emit('CHAT_MSG_ADDON', 'TWTv4=Tester:1:222:100:1;')
 assert(data.threat.Tester._sum == 222)
 -- An expired pending request must not permanently block fresh replies.
@@ -226,4 +238,64 @@ emit('CHAT_MSG_ADDON', 'TWTv4=Francin:1:2614:100:1;Tester:0:486:16.9:1;')
 assert(data.threat.Tester._perc == 16.9)
 assert(data.threat['Pull Aggro']._sum == math.floor(2614 * 1.1))
 assert(data.threat['Pull Aggro']._perc == 100)
+-- One outstanding poll, with retry delay and late-reply quarantine.
+now = 110
+emit('PLAYER_TARGET_CHANGED')
+local first_poll = table.getn(sent)
+now = 110.5
+update()
+assert(table.getn(sent) == first_poll and threat.pending)
+now = 111.5
+update()
+assert(not threat.pending and table.getn(sent) == first_poll)
+emit('CHAT_MSG_ADDON', 'TWTv4=Tester:1:999:100:1;')
+assert(not next(data.threat))
+now = 112
+update()
+assert(table.getn(sent) == first_poll, 'retry waits after timeout')
+now = 112.5
+update()
+assert(table.getn(sent) == first_poll + 1)
+now = 114
+update()
+now = 115
+update()
+assert(table.getn(sent) == first_poll + 1, 'consecutive failures increase the delay')
+now = 116
+update()
+assert(table.getn(sent) == first_poll + 2)
+-- Warning only fires on usable local replies, rearms below the threshold,
+-- and never warns the player already holding aggro.
+local warnings = 0
+UIErrorsFrame = {AddMessage=function() warnings = warnings + 1 end}
+ShaguDPS.config.threat_warning = 3 -- 90%
+local function reply(perc, tank)
+  emit('CHAT_MSG_ADDON', 'TWTv4=Tester:' .. (tank or 0) .. ':900:' .. perc .. ':1;')
+end
+reply(90)
+assert(warnings == 1)
+local function pollReply(perc, tank)
+  now = now + .5
+  update()
+  assert(threat.pending)
+  reply(perc, tank)
+end
+pollReply(91)
+pollReply(89)
+pollReply(92)
+assert(warnings == 1, 'no repeat from small fluctuations')
+pollReply(84)
+pollReply(92)
+assert(warnings == 2)
+pollReply(100, 1)
+assert(warnings == 2, 'no warning for the aggro holder')
+reply(95)
+assert(warnings == 2, 'unmatched reply does not warn')
+now = now + .5
+emit('PLAYER_TARGET_CHANGED')
+reply(95)
+assert(warnings == 3, 'target change resets the warning')
+ShaguDPS.config.threat_warning = 0
+pollReply(99)
+assert(warnings == 3, 'warning can be disabled')
 print('Threat regression checks passed (Lua 5.0)')

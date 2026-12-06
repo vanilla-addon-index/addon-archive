@@ -28,8 +28,13 @@ RegisterEventHandler("ADDON_LOADED", function()
     GuidRoster = PTGuidRoster
     OnAddonLoaded()
 end)
+local SchedulePlayerAuraRefresh
 RegisterEventHandler("PLAYER_ENTERING_WORLD", function()
+    util.MarkSpellCostCacheDirty()
     CheckGroup()
+    if util.IsClassicAPIActive("AuraSlots") then
+        SchedulePlayerAuraRefresh()
+    end
 
     if PTOptions.DisablePartyFrames.InParty then
         SetPartyFramesEnabled(false)
@@ -44,19 +49,22 @@ RegisterEventHandler({"UNIT_HEALTH", "UNIT_MAXHEALTH"}, function()
     end
     for ui in UnitFrames(unit) do
         if ui:IsActive() then -- Hidden frames catch up in UpdateAll when shown
-            ui:UpdateHealth()
+            QueueUnitRender(ui, "health")
         end
     end
 end)
 RegisterEventHandler({"UNIT_MANA", "UNIT_RAGE", "UNIT_ENERGY", "UNIT_FOCUS", "UNIT_MAXMANA", "UNIT_DISPLAYPOWER"}, function()
     local unit = arg1
+    if unit == "player" and (event == "UNIT_MAXMANA" or event == "UNIT_DISPLAYPOWER") then
+        util.MarkSpellCostCacheDirty()
+    end
     if not IsRelevantUnit(unit) then
         return
     end
 
     for ui in UnitFrames(unit) do
         if ui:IsActive() then
-            ui:UpdatePower()
+            QueueUnitRender(ui, "power")
         end
     end
 
@@ -73,14 +81,31 @@ end)
 local function UpdateUnitAuras(unit)
     if unit == "player" then
         util.MarkSpellCostCacheDirty()
+        ReapplySpellsTooltip()
     end
     PTUnit.Get(unit):UpdateAuras() -- The unit cache stays current for every frame
     for ui in UnitFrames(unit) do
         if ui:IsActive() then
-            ui:UpdateAuras()
-            ui:UpdateHealth() -- Update health because there may be an aura that changes health bar color
+            QueueUnitRender(ui, "aura") -- Includes health/debuff-color presentation.
         end
     end
+end
+
+-- The initial roster scan can run before the player's buff timers are ready.
+-- Give the client time to populate them without waiting for another aura cast.
+local playerAuraRefresh = CreateFrame("Frame", "PTPlayerAuraRefresh")
+local playerAuraRefreshAt
+local function RefreshPlayerAurasAfterLogin()
+    if GetTime() < playerAuraRefreshAt then return end
+    playerAuraRefresh:SetScript("OnUpdate", nil)
+    if PTUnit.Get("player") ~= PTUnit then
+        UpdateUnitAuras("player")
+    end
+end
+
+SchedulePlayerAuraRefresh = function()
+    playerAuraRefreshAt = GetTime() + 0.5
+    playerAuraRefresh:SetScript("OnUpdate", RefreshPlayerAurasAfterLogin)
 end
 
 -- True once UNIT_AURA_DELTA handles the real unit tokens (see RegisterClassicAPIEvents)
@@ -113,13 +138,14 @@ function RegisterClassicAPIEvents()
             local info = arg2 -- Valid only during this handler
             if info and not info.isFullUpdate and not info.addedAuraInstanceIDs and not info.removedAuraInstanceIDs then
                 -- Only refreshes and stack changes: update the timers and stacks in place
-                if PTUnit.Get(unit):RefreshClassicAuras() then
+                if PTUnit.Get(unit):RefreshClassicAuras(info.updatedAuraInstanceIDs) then
                     if unit == "player" then
                         util.MarkSpellCostCacheDirty()
+                        ReapplySpellsTooltip()
                     end
                     for ui in UnitFrames(unit) do
                         if ui:IsActive() then
-                            ui:RefreshAuras()
+                            QueueUnitRender(ui, "auratime", PTUnit.Get(unit))
                         end
                     end
                     return
@@ -137,7 +163,7 @@ function RegisterClassicAPIEvents()
             end
             for ui in UnitFrames(unit) do
                 if ui:IsActive() then
-                    ui:UpdateHealth()
+                    QueueUnitRender(ui, "health")
                 end
             end
         end)
@@ -152,9 +178,9 @@ function RegisterClassicAPIEvents()
             PTUnit.Get(unit):UpdateDistance()
             for ui in UnitFrames(unit) do
                 if ui:IsActive() then
-                    ui:UpdateHealth()
-                    ui:UpdatePower()
-                    ui:UpdateRange()
+                    QueueUnitRender(ui, "health")
+                    QueueUnitRender(ui, "power")
+                    QueueUnitRender(ui, "range")
                 end
             end
         end)
@@ -173,10 +199,10 @@ function RegisterClassicAPIEvents()
             for ui in UnitFrames(unit) do
                 if ui:IsActive() then
                     if distanceChanged then
-                        ui:UpdateRange()
+                        QueueUnitRender(ui, "range")
                     end
                     if sightChanged then
-                        ui:UpdateSight()
+                        QueueUnitRender(ui, "sight")
                     end
                 end
             end
@@ -229,9 +255,17 @@ end)
 RegisterEventHandler("SPELLS_CHANGED", function()
     PuppeteerSettings.UpdateTrackedDebuffTypes()
     util.MarkSpellCostCacheDirty()
+    ReapplySpellsTooltip()
 end)
-RegisterEventHandler("CHARACTER_POINTS_CHANGED", function()
+RegisterEventHandler({"CHARACTER_POINTS_CHANGED", "PLAYER_LEVEL_UP", "UPDATE_SHAPESHIFT_FORM"}, function()
     util.MarkSpellCostCacheDirty()
+    ReapplySpellsTooltip()
+end)
+RegisterEventHandler("UNIT_INVENTORY_CHANGED", function()
+    if arg1 == "player" then
+        util.MarkSpellCostCacheDirty()
+        ReapplySpellsTooltip()
+    end
 end)
 RegisterEventHandler("RAID_TARGET_UPDATE", function()
     for _, ui in ipairs(AllUnitFrames) do
@@ -243,7 +277,7 @@ RegisterEventHandler("UNIT_FACTION", function()
         return
     end
     for ui in UnitFrames(arg1) do
-        ui:UpdatePVP()
+        QueueUnitRender(ui, "pvp")
     end
 end)
 RegisterEventHandler("PLAYER_LOGOUT", function()

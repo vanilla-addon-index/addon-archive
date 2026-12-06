@@ -30,10 +30,6 @@ PTUnitFrameGroup.petGroup = false
 PTUnitFrameGroup.environment = "all" -- party, raid, or all
 PTUnitFrameGroup.sortByRole = true
 
-PTUnitFrameGroup.moveContainer = CreateFrame("Frame", "PTUnitFrameGroupBulkMoveContainer", UIParent)
-PTUnitFrameGroup.moveContainer:EnableMouse(true)
-PTUnitFrameGroup.moveContainer:SetMovable(true)
-
 ContextMenu = PTGuiLib.Get("dropdown", UIParent)
 ContextMenu:SetDynamicOptions(function(addOption, level, args)
     addOption("text", "Lock Position",
@@ -63,12 +59,16 @@ function PTUnitFrameGroup:New(name, environment, units, petGroup, profile, sortB
     return obj
 end
 
-function PTUnitFrameGroup:EvaluateShown()
+function PTUnitFrameGroup:EvaluateShown(rosterPass)
     -- Test mode shows every group (raid groups too) whatever the real group is
     local environment = Puppeteer.CurrentlyInRaid and "raid" or "party"
     if (Puppeteer.TestUI or self:CanShowInEnvironment(environment)) and self:ShowCondition() then
-        self:Show()
-        self:UpdateUIPositions()
+        local wasShown = self.container:IsShown()
+        self:Show(rosterPass)
+        if rosterPass then self.rosterBecameShown = not wasShown end
+        if not rosterPass or not wasShown or self.rosterLayoutDirty then
+            self:UpdateUIPositions()
+        end
     else
         self:Hide()
     end
@@ -117,13 +117,15 @@ function PTUnitFrameGroup:CanShowInEnvironment(environment)
     return self.environment == "all" or self.environment == environment
 end
 
-function PTUnitFrameGroup:Show()
+function PTUnitFrameGroup:Show(skipRefresh)
     self.container:Show()
-    for _, ui in pairs(self.uis) do
-        ui:UpdateAll()
+    if not skipRefresh then
+        for _, ui in pairs(self.uis) do
+            if ui:IsShown() then ui:UpdateAll() end
+        end
+        self:UpdateReportManaButton()
+        self:UpdateRaidMana()
     end
-    self:UpdateReportManaButton()
-    self:UpdateRaidMana()
 end
 
 function PTUnitFrameGroup:UpdateRaidMana()
@@ -222,12 +224,6 @@ function PTUnitFrameGroup:Hide()
     self.container:Hide()
 end
 
--- Used while moving frames to avoid the lag while moving over other toplevel frames
-function PTUnitFrameGroup:RemoveToplevel()
-    self.container:SetToplevel(false)
-    self.container:SetFrameStrata("HIGH")
-end
-
 function PTUnitFrameGroup:ApplyToplevel()
     self.container:SetToplevel(true)
     self.container:SetFrameStrata("MEDIUM")
@@ -262,37 +258,7 @@ function PTUnitFrameGroup:Initialize()
             return
         end
 
-        container.isMoving = true
-
-        if (util.GetKeyModifier() == PTOptions.FrameDrag.AltMoveKey) == PTOptions.FrameDrag.MoveAll then
-            container:StartMoving()
-            container:SetUserPlaced(false) -- StartMoving sets this and needs to be reverted
-            self:RemoveToplevel()
-            return
-        end
-
-        container.bulkMovement = true
-
-        local moveContainer = PTUnitFrameGroup.moveContainer
-        moveContainer:ClearAllPoints()
-        moveContainer:SetPoint("TOPLEFT", 0, 0)
-        -- If the container doesn't have a size, it doesn't move
-        moveContainer:SetWidth(1)
-        moveContainer:SetHeight(1)
-        local movingGroups = {}
-        for _, group in pairs(Puppeteer.UnitFrameGroups) do
-            if not PuppeteerSettings.IsFrameLocked(group.name) and group:GetContainer():IsVisible() then
-                group:RemoveToplevel()
-                local gc = group:GetContainer()
-                local xOffset = gc:GetLeft()
-                local yOffset = gc:GetTop() - GetScreenHeight()
-                gc:ClearAllPoints()
-                gc:SetPoint("TOPLEFT", moveContainer, "TOPLEFT", xOffset, yOffset)
-                table.insert(movingGroups, group)
-            end
-        end
-        moveContainer.groups = movingGroups
-        moveContainer:StartMoving()
+        Puppeteer.StartFrameDrag(self)
     end)
 
     container:SetScript("OnMouseUp", function()
@@ -310,37 +276,11 @@ function PTUnitFrameGroup:Initialize()
             return
         end
 
-        container.isMoving = false
-
-        if not container.bulkMovement then
-            container:StopMovingOrSizing()
-            self:ApplyToplevel()
-            util.ConvertAnchor(container, PuppeteerSettings.GetFramePosition(self.name))
-            return
-        end
-
-        container.bulkMovement = false
-
-        local moveContainer = PTUnitFrameGroup.moveContainer
-        moveContainer:StopMovingOrSizing()
-        for _, group in pairs(moveContainer.groups) do
-            group:ApplyToplevel()
-            local gc = group:GetContainer()
-            util.ConvertAnchor(gc, PuppeteerSettings.GetFramePosition(group.name))
-        end
-        -- Prevent container from potentially blocking mouse by setting it back to 0 size
-        moveContainer:SetWidth(0)
-        moveContainer:SetHeight(0)
+        Puppeteer.StopFrameDrag()
     end)
 
     container:SetScript("OnHide", function()
-        if not container.isMoving then
-            return
-        end
-        local prevArg = arg1
-        arg1 = "LeftButton"
-        container:GetScript("OnMouseUp")()
-        arg1 = prevArg
+        Puppeteer.FrameDragGroupHidden(self)
     end)
 
     local header = CreateFrame("Frame", "$parentHeader", container)

@@ -9,7 +9,7 @@
     "url": "https://octowow.st/git/praxis/pfUI",
     "api": "https://octowow.st/git/api/v1/repos/praxis/pfUI"
   },
-  "commit": "8f8994af2a828f843036ffafd30937454fac8aca",
+  "commit": "f709f50eb92a8e5b1df5fcd744786ad57eda538f",
   "sourceFiles": {
     ".github/FUNDING.yml": {
       "sha256": "a11eece9ed2552e47d9d1f94d41f851678835c5ac491a141ed4e3aca58d72bf5",
@@ -748,8 +748,8 @@
       "bytes": 510
     },
     "pfUI.lua": {
-      "sha256": "8c63a2a7daec99bd8b65398176657461f0d66757b0e11f40254b75d8496a4972",
-      "bytes": 16341
+      "sha256": "7fb7a6cc12edd718602b5d2aef9ba95823bcdb58a61af73cb6acdf968a7521af",
+      "bytes": 16692
     },
     "pfUI.toc": {
       "sha256": "83dd3a7c6666d9fb11ab2c740a63bd2b95fc2f840e4b03d16004eab3d51e06f6",
@@ -954,6 +954,10 @@
     "skins/blizzard/turtle_shop.lua": {
       "sha256": "8fb72b036c71f1659d97383980f15188946595c9c5cd41c292006f19186176e3",
       "bytes": 3433
+    },
+    "tests/addon-name.lua": {
+      "sha256": "2518728fa29c0e121a57048f4d75b3350a99a7b4c3228a92759e76738c59c724",
+      "bytes": 2401
     }
   },
   "symlinks": {},

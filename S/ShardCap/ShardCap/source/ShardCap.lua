@@ -9,7 +9,7 @@
 ]]
 
 local ADDON   = "ShardCap"
-local VERSION = "2.1.1"
+local VERSION = "2.1.2"
 local SHARD_ID = 6265
 
 -- Known soul bags (vanilla): Soul Pouch, Felcloth Bag, Core Felcloth Bag,

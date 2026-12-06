@@ -1,35 +1,42 @@
 # Outfitter
-Outfitter is an equipment management addon which gives you fast access to multiple outfits.
 
-Updated and development continued for WoW 1.18.1 Clients.
+[![ClassicAPI](https://img.shields.io/badge/ClassicAPI-Optional-yellow.svg)](https://github.com/brues-code/ClassicAPI)
+[![SuperWoW](https://img.shields.io/badge/SuperWoW-Optional-yellow.svg)](https://github.com/balakethelock/SuperWoW)
 
-# Pepo changes
-- Added small display of current outfits that can be enabled in options
-- Added 'Trash' and 'Boss' outfits that will be used depending on level of target
-- Added 'BeastTrash', 'UndeadTrash', 'DemonTrash', and 'Critter' outfits that will be applied after the regular Trash outfit depending on target creature type
+Outfitter saves and swaps equipment sets on OctoWoW / TurtleWoW 1.18.1. It targets the WoW 1.12.1 addon API (Interface 11200) and uses optional client features when available.
 
-# 1.6.0 changes
+[Fork changelog](CHANGELOG.md)
 
-## Client mod support (optional)
-Outfitter runs unchanged on a stock 1.12.1 client. If SuperWoW or ClassicAPI is
-installed it uses them automatically. Type `/outfitter mods` to see what was detected.
+## Install and use
 
-| Feature | Stock client | With SuperWoW or ClassicAPI |
+1. Put the `Outfitter` folder in `Interface/AddOns/` so `Outfitter.toc` is directly inside it.
+2. Open Outfitter from its minimap button or from the character equipment window. Use **New Outfit** to save your gear and the slot checkboxes to choose which slots the outfit manages.
+3. Select an outfit from the minimap menu or assign it one of Outfitter's key bindings. Enable **Show Current Outfit** in Options for a movable display with a right-click outfit menu.
+
+Complete outfits set up a base set of gear. Partial and accessory outfits can layer changes on top. Special Occasion outfits can respond to mounting, swimming, zone changes, and targets. The target layers include Boss, Lvl63, Trash, BeastTrash, UndeadTrash, DemonTrash, and Critter. Creature-specific trash outfits and Critter layer over Trash. Enable and configure the target outfits you want to use.
+
+## Optional client features
+
+Type `/outfitter mods` to see which client mods Outfitter detected.
+
+| Feature | Stock 1.12.1 | Optional enhancement |
 |---|---|---|
-| Riding outfit | Guesses from buff tooltip text (English "speed"/"Riding" wording) | Uses the client's mounted flag: every mount, every locale, no false positives from speed buffs |
-| Buff scanning | Tooltip-scans every unrecognised buff on every aura change | Each distinct buff is tooltip-scanned once per session (cached by spell ID) |
-| Swimming outfit (new) | Worn while the breath bar is showing (underwater) | Worn whenever you swim, including at the surface; leaves after 1s out of the water |
-| Boss/Trash target outfits | Re-evaluates when name or level changes | Re-evaluates per mob (GUID) |
+| Riding | Buff tooltip heuristic | SuperWoW or ClassicAPI can read the mounted flag directly. |
+| Swimming | Breath timer while submerged | SuperWoW or ClassicAPI can detect swimming at the surface. |
+| Buff identification | Tooltip text | SuperWoW or ClassicAPI can cache tooltip results by spell ID. Recent ClassicAPI builds can read aura metadata without a Lua table per buff. |
+| Boss and Trash outfits | Target name and level | SuperWoW or ClassicAPI can track individual targets by GUID. |
+| Login inventory verification | Equipment links, textures, and item cache | ClassicAPI can identify an occupied slot while its item link and texture are unavailable. |
 
-Nampower and UnitXP SP3 are detected and listed, but Outfitter doesn't use them:
-nothing they add (spell queueing, cast timing, distance, line of sight, camera)
-improves equipment management.
+The diagnostic also reports Nampower and UnitXP SP3 if present.
 
-## Fixes (all clients)
-- Sunnyglade Valley outfit never equipped (zone was missing from the zone list)
-- "Disable outfit when in instances" only worked in AQ20/AQ40/ZG/ES/BM/K40; it now uses `IsInInstance()` so MC, BWL, Onyxia, Naxxramas and 5-man dungeons count
-- Boss outfit also applies to targets classified as world bosses whose level is visible
-- Beast/Undead/Demon/Critter target outfits work on German and French clients (creature types were hard-coded in English)
-- **Gear stripped after a crash:** after a crash the client's item cache is discarded, so for the first seconds after login equipped items can't be read. Outfitter took that as "every slot is empty", saved it as a temporary outfit on top of your stack, and the next outfit change (mounting, entering a city, targeting) moved all your gear into your bags. Outfitter now waits until your equipped items can actually be read (up to 30s) before comparing or equipping anything, ignores reads where several slots empty at once, and discards a leftover "strip" outfit saved by an earlier crash
-- Two accidental global variables (`vOutfit`, `vCommands`) made local
-- Added `## Title` to the TOC (the version string is built from it)
+## Documentation
+
+- [Legacy user manual](Documentation/UsersManual.html)
+- [Earlier revision history](Documentation/RevisionHistory.txt)
+
+## Credits
+
+- John Stephen (mundocani) created [Outfitter](https://www.wowinterface.com/downloads/info5467-5.20.1.html).
+- Lexie maintained [Outfitter for TurtleWoW](https://github.com/Lexiebean/Outfitter).
+- Pepo added the current-outfit display, Boss and Trash outfits, and creature-specific trash outfits. MarcelineVQ added the Critter outfit. Sica contributed pfUI support and profession outfits. [Upstream contributor history](https://github.com/Sheed90/Outfitter-octo/commits/master/)
+- Sheed90 adapted Outfitter for OctoWoW, including fixes to bag updates, outfit completeness, bind-on-equip checks, and minimap dragging. [Fixes for OctoWoW](https://github.com/Sheed90/Outfitter-octo/commit/0ac1d519f3dd919f742246200d2c6c1ba495a34c)

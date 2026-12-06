@@ -60,7 +60,7 @@ local function RefreshControls(page)
 	if not DB() then return end
 	page.updating = true
 	for _, control in ipairs(page.controls) do control:Update() end
-	if page.OnRefresh then page.OnRefresh() end
+	if page.RefreshStatus then page.RefreshStatus() end
 	page.updating = nil
 end
 
@@ -176,7 +176,7 @@ slider:SetScript("OnValueChanged", function()
 	if main.updating then return end
 	box:SetText(v)
 	SetCap(v)
-	if main.OnRefresh then main.OnRefresh() end
+	if main.RefreshStatus then main.RefreshStatus() end
 end)
 
 local function ApplyBox()
@@ -227,7 +227,7 @@ trim:SetScript("OnEnter", function()
 end)
 trim:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-main.OnRefresh = function()
+main.RefreshStatus = function()
 	local shards, reagents, bags = API.StatusLines()
 	statusShards:SetText(shards)
 	statusReagents:SetText(reagents)

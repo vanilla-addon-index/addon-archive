@@ -1,5 +1,5 @@
 ## Interface: 11200
-## Version: 1.2
+## Version: 1.2.3
 ## Title: Puppeteer
 ## Notes: Unit frames addon tailored for healers
 ## Author: OldManAlpha, Richard Truax(i2ichardt)
@@ -61,6 +61,7 @@ gui\component\uf\Arrow.lua
 
 Puppeteer.lua
 core\SpellsTooltip.lua
+core\RenderQueue.lua
 core\EventHandler.lua
 core\UnitTracker.lua
 core\Command.lua
@@ -73,6 +74,7 @@ core\EnemyTracker.lua
 PuppeteerSettings.lua
 PTUnitFrame.lua
 PTUnitFrameGroup.lua
+core\FrameDrag.lua
 Profile.lua
 ProfileManager.lua
 

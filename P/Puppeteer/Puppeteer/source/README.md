@@ -9,10 +9,13 @@
 
 Puppeteer, formerly HealersMate, is a unit frames addon for World of Warcraft Vanilla 1.12 that strives to be an alternative to modern WoW's VuhDo, Cell, or Healbot. Its features are tailored for healers, but it works as a unit frames addon for any class and spec.
 
-**This is OEVG's fork of [OldManAlpha/Puppeteer](https://github.com/OldManAlpha/Puppeteer), version 1.2.** It produces much less garbage in combat, supports ClassicAPI, and adds Blizzard Modern bar textures and a few options. See [What's new in this fork](#whats-new-in-this-fork).
+**This is OEVG's fork of [OldManAlpha/Puppeteer](https://github.com/OldManAlpha/Puppeteer), version 1.2.3.** It produces much less garbage in combat, supports ClassicAPI, and adds Blizzard Modern bar textures and a few options.
+
+See the [changelog](CHANGELOG.md) for release notes.
 
 ### Features
 - See health, power, marks, incoming healing, mob aggro, PvP status, and relevant buffs & debuffs of your party, raid, pets, and targets
+- See a resurrection icon in place of the health status while an incoming resurrection is detected by ClassicAPI, SuperWoW tracking, or HealComm
 - Bind mouse clicks, the mouse wheel, and keys to spells
 - See your bound spells, their cost, and available mana while hovering over frames
 - Assign roles to players
@@ -72,36 +75,7 @@ When updating, back up your existing addon folder. Your settings are kept in the
 | `/pt reset` | Reset frame positions |
 | `/pt toggle` | Toggle frame visibility |
 
-## What's New in This Fork
-
-Full details, including measurements and implementation notes, are in [CHANGELOG.md](CHANGELOG.md).
-
-### 1.2
-
-- **Optional ClassicAPI support.** Turn it off with **Use ClassicAPI** in `/pt` → Options → Mods (needs a reload). See [ClassicAPI](#classicapi).
-- **Less work for hidden frames.** Frames you can't see, such as the party frames while you're in a raid, skip event updates and catch up when they're shown.
-- **Idle heal prediction.** Heal prediction's cleanup check stops when there is nothing left to expire.
-- **Tooltip Behavior option** (Options → Other):
-  - **Default** keeps the game's tooltip.
-  - **Always** shows the unit tooltip even for far away members.
-  - **Never** hides the tooltip while you hover frames, so it doesn't cover other frames.
-- **Test UI** (`/pt testui`) shows raid frames while you're solo or in a party ([fey](https://github.com/fey/Puppeteer)).
-- **Fix:** when one resurrection on a target timed out, every resurrection on that target was dropped.
-- **Fix:** labels in the Other and About settings tabs no longer run outside the window.
-
-### Earlier changes in this fork
-
-- **Low garbage.** Much fewer temporary allocations in combat, group updates, target changes, healing and aura handling. A simulated Naxxramas-style fight went from 21.1 KB/s to 8.6 KB/s of garbage. See [CHANGELOG.md](CHANGELOG.md).
-- **Blizzard Modern bars** and white health/power numbers. See [Blizzard Modern appearance](#blizzard-modern-appearance).
-- **Puppeteer Flat** and **Puppeteer Flat Borderless** bar textures.
-- **Pets Use Owner's Class Color** option.
-- **Vanilla Shaman Color** option for the original pink shaman color.
-- **Move frames with hidden titles** by holding **Shift+Ctrl+Alt** and left-dragging a unit frame, unless frames are locked.
-- **Shorter Party/Raid title bars.**
-- **Raid and healer mana in the Raid header**, with reporting for raid leaders and officers ([skrymsli](https://github.com/skrymsli/Puppeteer)).
-- **Variable test UI size** with `/pt testui [count]` ([skrymsli](https://github.com/skrymsli/Puppeteer)).
-
-### Blizzard Modern Appearance
+## Blizzard Modern Appearance
 
 <p align="left">
   <img src="screenshots/raid-blizzard-modern.png" alt="Raid frames with Blizzard Modern bars" height=264>

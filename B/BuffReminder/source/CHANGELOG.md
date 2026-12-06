@@ -1,5 +1,67 @@
 # Changelog
 
+## 2.20
+
+### Fixed
+
+- An alert's sound played whenever its aura was put on you, even while its conditions hid the icon, ex: Aspect of the Cheetah set to show only in combat. The sound now plays only when the icon comes on: as the aura is put on while the icon can show, or as a condition lets it show with the aura already up, ex: combat starting with Aspect of the Cheetah on.
+
+## 2.19
+
+### Fixed
+
+- A buff that came soon after you ate (like a paladin's blessing) could remember the food, so clicking its icon ate instead of casting. Food is now only remembered for Well Fed, and a wrongly remembered food is dropped.
+- Other buffs could be taken for an item used just before them, like a stranger's blessing landing right after you drink an elixir. An item is now only matched by timing to a buff known to be cast by you, and a remembered item is forgotten when another player casts that buff on you.
+
+## 2.18
+
+### Fixed
+
+- The eating swipe sometimes ran for the whole meal instead of until Well Fed. It no longer learns the time from your last meal, which went wrong when Well Fed was noticed late; it's always 10 seconds, unless the food's tooltip says otherwise.
+
+## 2.17
+
+### Added
+
+- While you eat buff food, the food icon shows a swipe and a countdown until you'll be Well Fed. The time comes from the food's tooltip ("at least 10 seconds eating"). If the tooltip doesn't say, as with Forever's plain "Food" aura, it's how long Well Fed took to show up during your last meal, or 10 seconds before the first one. It shows on groups with Well Fed or a remembered food.
+
+## 2.16
+
+### Added
+
+- Buff groups remember the item that last gave you their buff, like food, a scroll or an elixir, and clicking the icon uses it again, the way weapon enchant icons do. It's remembered when you use one out of combat: food when Well Fed shows up while you eat, other items when their buff shows up right after. The icon shows how many are left in your bags. With your own spell in the group, the item is used only when its buff is the one you last had.
+
+## 2.15
+
+### Fixed
+
+- Clicking a weapon enchant icon could cast a spell that wasn't an imbue, ex: Distract for a rogue's main hand. Any spellbook spell cast just before an enchant showed up was remembered as what put it on. Only weapon imbues (Flametongue Weapon and the like) are remembered now, and a wrongly remembered spell is forgotten on load.
+
+## 2.14
+
+### Fixed
+
+- Slice and Dice cast in combat showed as gone too early: it was predicted to last as long as the last one read, whatever its combo points. A finisher buff now lasts what its combo points give it, from the spell's description.
+- A buff cast on yourself with an enemy targeted, ex: Slice and Dice, wasn't always counted as on you, so in combat its icon stayed up.
+
+## 2.13
+
+### Changed
+
+- Fewer chat lines on load: buff groups that are only predicted in combat for the same reason share one line, and how to fix it is said once instead of on every line.
+
+## 2.12
+
+### Fixed
+
+- A buff that isn't one of your spells, ex: Intellect from a scroll, showed a question mark in the buff list and on its icon. It now uses the icon it had the last time you had it. Buffs in a group or an alert are no longer dropped from the "Seen before" list, so their icons stay.
+
+## 2.11
+
+### Added
+
+- A key binding that casts the next missing buff. Set it with Escape → Options → Keybindings → AddOns → Opcow's Buff Reminder → "Cast the next missing buff", or put `/click OpcowsBuffReminderNext` in a macro. Each press casts what clicking the first clickable icon would, so pressing it again and again buffs you, then your party. Out of combat only, like clicking.
+
 ## 2.10
 
 ### Added

@@ -9,179 +9,43 @@
     "url": "https://github.com/Bluewhale1337/HealBotBlue",
     "api": "https://api.github.com/repos/Bluewhale1337/HealBotBlue"
   },
-  "commit": "18eff88f7b99c148e5674eceb85242e7d316b04a",
+  "commit": "4b3bb8434b58f28ddad7314ed1edde34918d0f6e",
   "sourceFiles": {
     "Bindings.xml": {
       "sha256": "aea076152bbf47f4bbecc7041ae8730221097f257e1213c57e7cebebc7386015",
       "bytes": 999
     },
-    "HealBot_Action.lua": {
-      "sha256": "79f475a1099022764f3609b82d2485203092e69fdd6208c1d34b2ad2b5c91254",
-      "bytes": 16157
+    "Controller/HealBot_Controller_Aura.lua": {
+      "sha256": "e5aac0312bf58739680bf56ac282c58d5ac201ce7ba74d92bed2f9879980b095",
+      "bytes": 16744
     },
-    "HealBot_Action.xml": {
-      "sha256": "5612a8b8e098b46951b61be1b63e7c4779eb8becd485be479996d8a4fc7f4a73",
-      "bytes": 23996
+    "Controller/HealBot_Controller_Casting.lua": {
+      "sha256": "19c9ea0716bd423b62d462f7db77b65485c78bcd8f34ecf469cfa7e6f612692e",
+      "bytes": 17831
     },
-    "HealBot_BonusScanner.lua": {
-      "sha256": "4542ce61e34f635a3f5797688508000b2908cb872c61002b90a493478a98a772",
-      "bytes": 7304
+    "Controller/HealBot_Controller_Comms.lua": {
+      "sha256": "3afb031d71057c56952dd20661108fb1d5650f8c0e39856964078a5c9b7f78d0",
+      "bytes": 12906
     },
-    "HealBot_Controller_Aura.lua": {
-      "sha256": "ba2d299579c770ba3963260023f00fa9d1101ab8fe3db4ff68a2b1121fc47e82",
-      "bytes": 15382
+    "Controller/HealBot_Controller_Events.lua": {
+      "sha256": "925a7f02e484ce018859592e81f7f571c565e9f83e6045c3fe20cd5608eae98c",
+      "bytes": 29851
     },
-    "HealBot_Controller_Comms.lua": {
-      "sha256": "2a9676189ea8327ffb08f82d809dad1353daade81c5b55a59eca3a286257e6ad",
-      "bytes": 8876
+    "Controller/HealBot_Controller_Range.lua": {
+      "sha256": "4548b002a1f135339de08506d114cc9ff196a44018af6bf8294765827d5dabb0",
+      "bytes": 3169
     },
-    "HealBot_Controller_Events.lua": {
-      "sha256": "56ba0fc3616d1f905c8e11352f52a361ea9c8fb2c1dd15e030e932f2fb6ae771",
-      "bytes": 26705
-    },
-    "HealBot_Controller_Range.lua": {
-      "sha256": "f154ccccb87c28080e331f41bf0c129e08ad391db0fb981d7d4b4dbf568472c9",
-      "bytes": 2611
-    },
-    "HealBot_Controller_Spells.lua": {
-      "sha256": "8bfde7324c48466d25c29d1fddd8de39f6c8f69888acd35fd6915d4ce1ee9aaa",
-      "bytes": 37220
-    },
-    "HealBot_Data.lua": {
-      "sha256": "97f7401101b63349bd75637da803f416e5b89f219dd935d11b160d20d6c0639b",
-      "bytes": 38227
-    },
-    "HealBot_Error.xml": {
-      "sha256": "fce407b00447c3b9d7e97fc6fdbe66114e5005e7dc800315c9a38d2c404a4e63",
-      "bytes": 12796
-    },
-    "HealBot_Errors.lua": {
-      "sha256": "ffb3d77898b9b43b627d178eaa3b17ac411c2e01d89c0d58a22000186eec88ad",
-      "bytes": 1242
-    },
-    "HealBot_Integrations.lua": {
-      "sha256": "3a42760250f623a41725c3e10894d41cc17e065fae8fd8bc0827d66405a9c147",
-      "bytes": 8201
-    },
-    "HealBot_Localization.de.lua": {
-      "sha256": "f779c9e4fddf2b0e6fceb7d26aa5a47b8a1cd52e8cbddb4f2f946e75c19cc117",
-      "bytes": 19540
-    },
-    "HealBot_Localization.en.lua": {
-      "sha256": "0f14a77ddedd93a4052ef1f77f64d6092246c65f967a4a4875b96f9ed13ba0d3",
-      "bytes": 20490
-    },
-    "HealBot_Localization.fr.lua": {
-      "sha256": "f182e9bf1cef75c605b6baf87f4c9f5eb318d3d076c17057b15583f41fcd3f60",
-      "bytes": 22738
-    },
-    "HealBot_Localization.kr.lua": {
-      "sha256": "bc23abd84ecea335126fee26b87b9b3f136fe01ee63be07bda5b98771622c133",
-      "bytes": 17919
-    },
-    "HealBot_Model.lua": {
-      "sha256": "8d78084cfb125c3418146aeb6eec90bc69caad35fb6ad34cb79eb620b59833dc",
-      "bytes": 16750
-    },
-    "HealBot_Options_Auto.lua": {
-      "sha256": "364c5601d8dea90c1722909bc149cfaf99e9c625d6f8973dd9dd0065f713d3d5",
-      "bytes": 2820
-    },
-    "HealBot_Options_Auto.xml": {
-      "sha256": "03abc7bc13791ff1a9126c4b6cc8045fd0d1d4e284025eec98a90e814ecc4fa4",
-      "bytes": 5367
-    },
-    "HealBot_Options_Buffs.lua": {
-      "sha256": "ed542d73efbb1bbb598af9d8bfdb7854e047d7d5813d4b1ffa10e16aadb20633",
-      "bytes": 4797
-    },
-    "HealBot_Options_Buffs.xml": {
-      "sha256": "1d537f147fe5b8fb65f65624498f239ce2819b389287329d398d47da06daee30",
-      "bytes": 13619
-    },
-    "HealBot_Options_CDC.lua": {
-      "sha256": "4d8b0e17d8e67c925923d266541aabb1d08e0f3e239087a2b14920cbe265124c",
-      "bytes": 18212
-    },
-    "HealBot_Options_CDC.xml": {
-      "sha256": "053a70ba8f30161e8ec14ecc097426840b0b474317f91dc2efd60fc8744c3819",
-      "bytes": 14359
-    },
-    "HealBot_Options_Chat.lua": {
-      "sha256": "8981ba1a1886b09b7431a3d582aedaffe518c8cb9cd7b49d647392b514b6b3ab",
-      "bytes": 2103
-    },
-    "HealBot_Options_Chat.xml": {
-      "sha256": "c8fdda80e097507015eeef3aedb1e6283eff3a002acaf9c9cfc95c2e3bee8ec9",
-      "bytes": 9907
-    },
-    "HealBot_Options_General.lua": {
-      "sha256": "984456992cb7f243c8739a9d532e9e9ced240aa6da47dfaae16284a626872275",
-      "bytes": 19243
-    },
-    "HealBot_Options_General.xml": {
-      "sha256": "687d399b9a28df76aecca153fb696c74475b8af813cd0199c58400cfa3a50f6d",
-      "bytes": 11155
-    },
-    "HealBot_Options_Healing.lua": {
-      "sha256": "9cd4ac65d635ec17c2b59259ab3c52824da28464c31c6b31456b5ea761858f61",
-      "bytes": 20562
-    },
-    "HealBot_Options_Healing.xml": {
-      "sha256": "2480eb5d747784adba26bd9e44d41a78b3dd3fd538d3fde45f2a944ff182a929",
-      "bytes": 13736
-    },
-    "HealBot_Options_Integrations.lua": {
-      "sha256": "4476c069499d7914996b5eb6f5b31c7f961d748d295197a5f9f17e040c220baf",
-      "bytes": 5088
-    },
-    "HealBot_Options_Integrations.xml": {
-      "sha256": "fbea12711815a083f6d2bda8e2c0ec21511bef8a943756d865860b9db0d6a817",
-      "bytes": 8360
-    },
-    "HealBot_Options_Skins.lua": {
-      "sha256": "5ea99f2a2864e67593d0e3eadbcfc2753cb649834b41ad1d2924b90d13e93d54",
-      "bytes": 15592
-    },
-    "HealBot_Options_Skins.xml": {
-      "sha256": "98a977860ec712dccfaa9287a5b4d4de34febc897973c52765afa04b71b0bfae",
-      "bytes": 30886
-    },
-    "HealBot_Options_Spells.lua": {
-      "sha256": "4036e3df0cc3ca19736ed88c8f34dc8b971831d8557e46b1bd18615626025670",
-      "bytes": 8066
-    },
-    "HealBot_Options_Spells.xml": {
-      "sha256": "25bcaa5b9bf9d3dc5d756c62e3f09b728a427a40ee888ba0d102dc691bc509d5",
-      "bytes": 12638
-    },
-    "HealBot_Options.lua": {
-      "sha256": "6dabec728b9df58e469e2f8cae3b93d12b91c104281200bed7bb719895addd1b",
-      "bytes": 16826
-    },
-    "HealBot_Options.xml": {
-      "sha256": "f7ba3213bdf14ba519ae0060c405cc0897ad928b201c5d4bbadc54aada98a57e",
-      "bytes": 8189
-    },
-    "HealBot_View_Layout.lua": {
-      "sha256": "1980f123d3fcbd04f4f055372c25df02a8df24775cf85a833441fcf4eb34f305",
-      "bytes": 74014
-    },
-    "HealBot_View_Tooltip.lua": {
-      "sha256": "d943119a5b46981207f7178c61362bf983824026959a91dd048117d0d339aa89",
-      "bytes": 12880
-    },
-    "HealBot.lua": {
-      "sha256": "d11e11e314c8d53b5b39e8d75a759e10e93adae4c4e40bb14e68cb3572fbce64",
-      "bytes": 13880
+    "Controller/HealBot_Controller_SpellBook.lua": {
+      "sha256": "e66c859de22493c04c70dadae5332a1a22a0acd6eb2b7e0d810e03b643db6d97",
+      "bytes": 22889
     },
     "HealBot.xml": {
-      "sha256": "fc3f26d9d6dc19c29d740778ead98301160bf8436d091765eb4db72a17f2ca74",
-      "bytes": 23178
+      "sha256": "ed64f7fbdb558564adcbd2f5c559a79a83da599b6a53559597b3241ccab11419",
+      "bytes": 22865
     },
     "HealBotBlue.toc": {
-      "sha256": "9bcc3c77ac230f00d43a3aefd09a9f126c63b3d8124ca79c4e8c455b7610f4c0",
-      "bytes": 972
+      "sha256": "818a483fa052f72075cbb283dd4abdc164e607d02862649767b2e865ca208c10",
+      "bytes": 1855
     },
     "Images/bar1.tga": {
       "sha256": "891891be795bb8c35fcb78f6e11763fb26c4bff17d30e959f8e9df4db9aeb393",
@@ -239,6 +103,26 @@
       "sha256": "dfb8508485a3dbf5dc3c479d3f6b4555fbaeb47118c9ef58cb1adaeac114d757",
       "bytes": 65580
     },
+    "Images/debuff_curse.tga": {
+      "sha256": "ffd958e77d30e5112320b0ebfbef020884126cf55e6ae45b6af4d55b3c638bd7",
+      "bytes": 1048620
+    },
+    "Images/debuff_disease.tga": {
+      "sha256": "0ec1dc056af58bd5ba2c0ed74f22277a07d9263a980ea6823241899799dcee09",
+      "bytes": 1048620
+    },
+    "Images/debuff_magic.tga": {
+      "sha256": "82c6a9c527698043244c8acb4d1e44db5cf3452a46f97a530540f805ff275f72",
+      "bytes": 1048620
+    },
+    "Images/debuff_poison.tga": {
+      "sha256": "649ce55593fd4548a06bc69458efe7417cf622c44f9cbf7efcc1fd1aa4180b10",
+      "bytes": 1048620
+    },
+    "Images/glow1.tga": {
+      "sha256": "a5384ec5b136c9a59a28f864313d861012eeb49bddf10eb3ba4b42903532f0c8",
+      "bytes": 65580
+    },
     "Images/HealBot.tga": {
       "sha256": "68b6435b6eee56a3bc98b4d93e9c30a9775c7c62b664db3fa63d52ae8777885d",
       "bytes": 3090
@@ -251,26 +135,174 @@
       "sha256": "a961d524fe8c24fe8e55f7fcd3c4e2c864fcc607d0408069b92e989a6bf62640",
       "bytes": 1042
     },
+    "Integrations/HealBot_BonusScanner.lua": {
+      "sha256": "894a9eec44c5c73e5cfd407783f388b699f18e51e54ef445a9ffcdcfd43f0b37",
+      "bytes": 7062
+    },
+    "Integrations/HealBot_Integrations.lua": {
+      "sha256": "375ab859a232eaed47f87ec97cc57ad1263902caa6f3030c2d91c03bdcf0cb87",
+      "bytes": 10217
+    },
     "LICENSE": {
       "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
       "bytes": 35149
     },
+    "Locales/HealBot_Localization.de.lua": {
+      "sha256": "b55e3e9f0d1ceaa272c9c794e9c9c31b75ffbce0dd483f59e54fc7136944b77f",
+      "bytes": 19605
+    },
+    "Locales/HealBot_Localization.en.lua": {
+      "sha256": "a0eeb1e90cbd5b93a98f32eda06d0015e651960739b7ab72a7d36b82936506b6",
+      "bytes": 20524
+    },
+    "Locales/HealBot_Localization.fr.lua": {
+      "sha256": "3613fa14ad6cb59bd783ccb8d1d1e9f704d04fad52fd741ceb8cbf8c5db0ef33",
+      "bytes": 22817
+    },
+    "Locales/HealBot_Localization.kr.lua": {
+      "sha256": "01ffb87ff0a4e4a25b067714c05bbf974ea220e5af5d4b322fc0680729fb4a4b",
+      "bytes": 18012
+    },
+    "Model/HealBot_Data.lua": {
+      "sha256": "4da504ea86b51c0c8441338f83bbee032efc43528fc13a9dd3d0478f8c2b5e0b",
+      "bytes": 39017
+    },
+    "Model/HealBot_Model.lua": {
+      "sha256": "e3be928e4dd906480629f76b779806473f777cd26cd01a9f008f19c2e699e596",
+      "bytes": 18642
+    },
+    "Options/HealBot_Options_Auto.lua": {
+      "sha256": "364c5601d8dea90c1722909bc149cfaf99e9c625d6f8973dd9dd0065f713d3d5",
+      "bytes": 2820
+    },
+    "Options/HealBot_Options_Auto.xml": {
+      "sha256": "03abc7bc13791ff1a9126c4b6cc8045fd0d1d4e284025eec98a90e814ecc4fa4",
+      "bytes": 5367
+    },
+    "Options/HealBot_Options_Buffs.lua": {
+      "sha256": "7457dc23b1e412a40982025615471a4746208adae325833c996a0936ba16616a",
+      "bytes": 17732
+    },
+    "Options/HealBot_Options_Buffs.xml": {
+      "sha256": "99ece6f76a121b11367dcb5d80b90bef097c9ed083d58853cd08949c0c94fa1e",
+      "bytes": 25538
+    },
+    "Options/HealBot_Options_CDC.lua": {
+      "sha256": "9573ac0010dc107e90a0c89e2f1e0c509b1cb151b8692868d28ac8a060e9836d",
+      "bytes": 20058
+    },
+    "Options/HealBot_Options_CDC.xml": {
+      "sha256": "a3ff479bc5122b993ef96db9b5bd868173f03c31fb30c3452d43ce10b129e65e",
+      "bytes": 15308
+    },
+    "Options/HealBot_Options_Chat.lua": {
+      "sha256": "8981ba1a1886b09b7431a3d582aedaffe518c8cb9cd7b49d647392b514b6b3ab",
+      "bytes": 2103
+    },
+    "Options/HealBot_Options_Chat.xml": {
+      "sha256": "c8fdda80e097507015eeef3aedb1e6283eff3a002acaf9c9cfc95c2e3bee8ec9",
+      "bytes": 9907
+    },
+    "Options/HealBot_Options_General.lua": {
+      "sha256": "f78988896ecfe8ff3456f0a89e3280f581cad86daaa3cb9bd9a04699ec0f0559",
+      "bytes": 20206
+    },
+    "Options/HealBot_Options_General.xml": {
+      "sha256": "687d399b9a28df76aecca153fb696c74475b8af813cd0199c58400cfa3a50f6d",
+      "bytes": 11155
+    },
+    "Options/HealBot_Options_Healing.lua": {
+      "sha256": "a1bf1f5f1b02d5616fae02837306e313d4f8b5707521ea3c9945891dbf5851f8",
+      "bytes": 26228
+    },
+    "Options/HealBot_Options_Healing.xml": {
+      "sha256": "5227f4ed34c4b763b4bcdc36d7978860d6388b09030e913b26c3a64440e90e13",
+      "bytes": 19220
+    },
+    "Options/HealBot_Options_Integrations.lua": {
+      "sha256": "4476c069499d7914996b5eb6f5b31c7f961d748d295197a5f9f17e040c220baf",
+      "bytes": 5088
+    },
+    "Options/HealBot_Options_Integrations.xml": {
+      "sha256": "fbea12711815a083f6d2bda8e2c0ec21511bef8a943756d865860b9db0d6a817",
+      "bytes": 8360
+    },
+    "Options/HealBot_Options_Skins.lua": {
+      "sha256": "60ace0b1d6497d61673f09a94ecd1b2358d9b2a9567d7d8d5088e4c45892a2d4",
+      "bytes": 17730
+    },
+    "Options/HealBot_Options_Skins.xml": {
+      "sha256": "7bfc56726488b5a71915b4e6625f734ac5c2d0e6d4880a90a4ffe8c99a8c13da",
+      "bytes": 39932
+    },
+    "Options/HealBot_Options_Spells.lua": {
+      "sha256": "4036e3df0cc3ca19736ed88c8f34dc8b971831d8557e46b1bd18615626025670",
+      "bytes": 8066
+    },
+    "Options/HealBot_Options_Spells.xml": {
+      "sha256": "25bcaa5b9bf9d3dc5d756c62e3f09b728a427a40ee888ba0d102dc691bc509d5",
+      "bytes": 12638
+    },
+    "Options/HealBot_Options.lua": {
+      "sha256": "57c386ce260756c53b29fdb3210c8b7cd09486bc6e7a874ad34663ff76ccdca1",
+      "bytes": 17879
+    },
+    "Options/HealBot_Options.xml": {
+      "sha256": "52a2bccf66dfbe7b6b9e69bd85a932f98222341ca74157011fa1e1a34e52a68d",
+      "bytes": 7990
+    },
     "README.md": {
-      "sha256": "2ed611b52cf0202b474880d830dadc3af041b0a0cbfd57f4253c575e424854a3",
-      "bytes": 33787
+      "sha256": "2c1991cd954fab34ead4668468276bbfd1349fd98655b7de608d53749a326b3d",
+      "bytes": 45824
+    },
+    "View/HealBot_Action.lua": {
+      "sha256": "4fdf3e1a00f6e19e462ee147211194c990b00807b95d7d6398795981a65ca1d1",
+      "bytes": 17124
+    },
+    "View/HealBot_Action.xml": {
+      "sha256": "a62bfac486bec4e44dc321d3d1c9624a1d7eb670b0d9f84972c21b1120477575",
+      "bytes": 24376
+    },
+    "View/HealBot_Error.xml": {
+      "sha256": "1170290401ab5cb1c73d6c9513073e3b66ae08c33712d8b2e884353e3aec353b",
+      "bytes": 12423
+    },
+    "View/HealBot_Errors.lua": {
+      "sha256": "b77f5f88fdac2326f61ea3a64e88dd96fa3100f928de4b7d06e4b80b45200a32",
+      "bytes": 1201
+    },
+    "View/HealBot_View_Bars.lua": {
+      "sha256": "899ab1223aa6ae8846ba7d3a22891814e520ee220fb8bb7e2248b16cc48bd2bc",
+      "bytes": 28550
+    },
+    "View/HealBot_View_Grid.lua": {
+      "sha256": "99c710070615aa64719a86052c33edc7e46f9937eb4075ad26563d664e175578",
+      "bytes": 46416
+    },
+    "View/HealBot_View_HoT.lua": {
+      "sha256": "586eecccad2eba00374d130888901d51af415a4f07d187e55de18f6050c362d7",
+      "bytes": 19489
+    },
+    "View/HealBot_View_Tooltip.lua": {
+      "sha256": "d943119a5b46981207f7178c61362bf983824026959a91dd048117d0d339aa89",
+      "bytes": 12880
+    },
+    "View/HealBot.lua": {
+      "sha256": "c788227dc53195bb28f0229fdc1a2160a4dd5465a1ea2f105e5b6aa70315437f",
+      "bytes": 18357
     }
   },
   "symlinks": {},
   "releases": {
-    "409010214": {
-      "tag": "v1.7.5",
-      "folder": "v1.7.5--409010214",
+    "470381931": {
+      "tag": "v1.7.9",
+      "folder": "v1.7.9--470381931",
       "assets": {},
       "source": {
-        "sha256": "d72c27b41e203b6281431537ec45048462dac46d3eb95eb2a377f0223330becf",
-        "bytes": 182686,
-        "path": "releases/v1.7.5--409010214/upstream-source.tar.gz",
-        "url": "https://api.github.com/repos/Bluewhale1337/HealBotBlue/tarball/v1.7.5"
+        "sha256": "265284743818f419a2302285e989b7436f9c3fa20db7d77c3670a3f37b442dab",
+        "bytes": 587854,
+        "path": "releases/v1.7.9--470381931/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/Bluewhale1337/HealBotBlue/tarball/v1.7.9"
       }
     }
   }

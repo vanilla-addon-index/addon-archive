@@ -1,13 +1,12 @@
 -- OutfitterClientMods.lua
 --
 -- Optional integration with 1.12.1 client mods. Every helper here has a
--- plain-vanilla fallback, so Outfitter behaves exactly as before when no
--- client mod is installed.
+-- plain-vanilla fallback.
 --
 --   SuperWoW   : UnitBuff() 3rd return = aura spell ID, IsMounted(),
 --                IsSwimming(), UnitExists() 2nd return = GUID
---   ClassicAPI : C_UnitAuras.GetAuraDataByIndex() (spellId + name),
---                IsMounted(), IsSwimming(), UnitGUID()
+--   ClassicAPI : C_UnitAuras (spell ID and name), IsMounted(),
+--                IsSwimming(), UnitGUID(), GetInventoryItemID()
 --   Nampower   : detected and reported only. Its item/cast/spell-queue API
 --                has no task inside Outfitter that it does better.
 --   UnitXP SP3 : detected and reported only. Distance, line of sight and
@@ -24,12 +23,24 @@ Outfitter_ClientMods = {
 };
 
 local OCM = Outfitter_ClientMods;
+local vClassicUnitBuff;
+local vClassicAuraData;
 
 function Outfitter_DetectClientMods()
 	OCM.SuperWoW = (SUPERWOW_VERSION ~= nil) or (SUPERWOW_STRING ~= nil);
 
-	OCM.ClassicAPI = (CLASSIC_API_VERSION ~= nil)
-			or (type(C_UnitAuras) == "table" and type(C_UnitAuras.GetAuraDataByIndex) == "function");
+	vClassicUnitBuff = nil;
+	vClassicAuraData = nil;
+	if type(C_UnitAuras) == "table" then
+		if type(C_UnitAuras.UnitBuff) == "function" then
+			vClassicUnitBuff = C_UnitAuras.UnitBuff;
+		end
+		if type(C_UnitAuras.GetAuraDataByIndex) == "function" then
+			vClassicAuraData = C_UnitAuras.GetAuraDataByIndex;
+		end
+	end
+
+	OCM.ClassicAPI = CLASSIC_API_VERSION ~= nil or vClassicUnitBuff ~= nil or vClassicAuraData ~= nil;
 
 	OCM.Nampower = type(GetNampowerVersion) == "function";
 
@@ -44,8 +55,9 @@ function Outfitter_DetectClientMods()
 
 	OCM.HasIsMounted = type(IsMounted) == "function" and (OCM.SuperWoW or OCM.ClassicAPI);
 	OCM.HasIsSwimming = type(IsSwimming) == "function" and (OCM.SuperWoW or OCM.ClassicAPI);
-	OCM.HasAuraSpellID = OCM.SuperWoW or OCM.ClassicAPI;
+	OCM.HasAuraSpellID = OCM.SuperWoW or vClassicUnitBuff ~= nil or vClassicAuraData ~= nil;
 	OCM.HasGUID = OCM.SuperWoW or (OCM.ClassicAPI and type(UnitGUID) == "function");
+	OCM.HasInventoryItemID = OCM.ClassicAPI and type(GetInventoryItemID) == "function";
 
 	OCM.Detected = true;
 end
@@ -54,29 +66,30 @@ end
 -- spellID is nil when no client mod provides it.
 
 function Outfitter_GetPlayerBuffInfo(pIndex)
-	if OCM.SuperWoW then
-		local vTexture, vCount, vSpellID = UnitBuff("player", pIndex);
+	local vTexture, _, vSpellID = UnitBuff("player", pIndex);
+	if not vTexture then
+		return nil;
+	end
+
+	if OCM.SuperWoW and vSpellID and vSpellID ~= 0 then
 		return vTexture, vSpellID;
 	end
 
-	if OCM.ClassicAPI then
-		local vTexture = UnitBuff("player", pIndex);
-
-		if not vTexture then
-			return nil;
+	-- Keep the native buff order used by SetUnitBuff. Check the icon
+	-- before using metadata from the corresponding ClassicAPI index.
+	if vClassicUnitBuff then
+		local vOK, vName, vIcon, _, _, _, _, _, _, _, vID = pcall(vClassicUnitBuff, "player", pIndex);
+		if vOK and vIcon == vTexture then
+			return vTexture, vID, vName;
 		end
-
-		local vOK, vData = pcall(C_UnitAuras.GetAuraDataByIndex, "player", pIndex, "HELPFUL");
-
-		if vOK and type(vData) == "table" then
-			-- name lets the caller confirm the two APIs agree on this index
+	elseif vClassicAuraData then
+		local vOK, vData = pcall(vClassicAuraData, "player", pIndex, "HELPFUL");
+		if vOK and type(vData) == "table" and vData.icon == vTexture then
 			return vTexture, vData.spellId, vData.name;
 		end
-
-		return vTexture, nil;
 	end
 
-	return UnitBuff("player", pIndex), nil;
+	return vTexture;
 end
 
 -- Returns true/false when a client mod can answer, nil when unknown

@@ -1,0 +1,646 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\FrameXML\UI.xsd">
+  <Script file="HealBot_Options_Buffs.lua" />
+  <Frame name="HealBot_Options_Panel6" parent="HealBot_Options" hidden="true" setAllPoints="true">
+    <Frames>
+      <Frame name="HealBot_Options_BuffFrame">
+        <Size>
+          <AbsDimension y="330"/>
+        </Size>
+        <Anchors>
+          <Anchor point="TOPLEFT">
+            <Offset>
+              <AbsDimension x="20" y="-30"/>
+            </Offset>
+          </Anchor>
+          <Anchor point="TOPRIGHT">
+            <Offset>
+              <AbsDimension x="-20" y="-30"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Layers>
+          <Layer level="BACKGROUND">
+            <FontString name="HealBot_BuffPanel_Text" text="Buff Settings" inherits="GameFontNormalSmall">
+              <Anchors>
+                <Anchor point="TOPLEFT">
+                  <Offset>
+                    <AbsDimension x="15" y="10"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+      </Frame>
+
+      <CheckButton name="HealBot_Options_BuffWatch" inherits="OptionsCheckButtonTemplate">
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_BuffFrame" relativePoint="TOPLEFT">
+            <Offset>
+              <AbsDimension x="15" y="-10"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_WarningSound_OnLoad(this,HEALBOT_OPTIONS_BUFFWATCH)</OnLoad>
+          <OnClick>HealBot_Options_BuffWatch_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+
+      <CheckButton name="HealBot_Options_BuffWatchInCombat" inherits="OptionsCheckButtonTemplate">
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_BuffWatch" relativePoint="BOTTOMLEFT">
+            <Offset>
+              <AbsDimension x="0" y="-4"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_WarningSound_OnLoad(this,HEALBOT_OPTIONS_BUFFWATCHINCOMBAT)</OnLoad>
+          <OnClick>HealBot_Options_BuffWatchInCombat_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+
+      <!-- Column 1 (Buffs 1-4) -->
+      <Frame name="HealBot_Options_Buff1" inherits="UIDropDownMenuTemplate" id="1">
+        <Layers>
+          <Layer level="BACKGROUND">
+            <FontString name="HealBot_Options_Buff1Text" text="HEALBOT_OPTIONS_BUFF1" inherits="GameFontNormalSmall">
+              <Anchors>
+                <Anchor point="TOPLEFT">
+                  <Offset>
+                    <AbsDimension x="-10" y="15"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_BuffWatchInCombat" relativePoint="BOTTOMLEFT">
+            <Offset>
+              <AbsDimension x="5" y="-30"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_Buff_OnLoad(this)</OnLoad>
+        </Scripts>
+      </Frame>
+      <CheckButton name="HealBot_Options_Buff1Self" inherits="UICheckButtonTemplate" id="1">
+        <Size><AbsDimension x="24" y="24"/></Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff1" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="110" y="6"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_BuffSelf_OnLoad(this)</OnLoad>
+          <OnClick>HealBot_Options_BuffSelf_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <Button name="HealBot_Options_Buff1Exclude" inherits="OptionsButtonTemplate" id="1" text="Override">
+        <Size>
+          <AbsDimension x="60" y="18"/>
+        </Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff1" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="112" y="-18"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnClick>HealBot_Options_BuffExclude_OnClick(this)</OnClick>
+          <OnEnter>HealBot_Options_BuffExclude_OnEnter(this)</OnEnter>
+          <OnLeave>HealBot_Options_BuffExclude_OnLeave(this)</OnLeave>
+        </Scripts>
+      </Button>
+
+      <Frame name="HealBot_Options_Buff2" inherits="UIDropDownMenuTemplate" id="2">
+        <Layers>
+          <Layer level="BACKGROUND">
+            <FontString name="HealBot_Options_Buff2Text" text="HEALBOT_OPTIONS_BUFF2" inherits="GameFontNormalSmall">
+              <Anchors>
+                <Anchor point="TOPLEFT">
+                  <Offset>
+                    <AbsDimension x="-10" y="15"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff1" relativePoint="BOTTOMLEFT">
+            <Offset>
+              <AbsDimension x="0" y="-28"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_Buff_OnLoad(this)</OnLoad>
+        </Scripts>
+      </Frame>
+      <CheckButton name="HealBot_Options_Buff2Self" inherits="UICheckButtonTemplate" id="2">
+        <Size><AbsDimension x="24" y="24"/></Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff2" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="110" y="6"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_BuffSelf_OnLoad(this)</OnLoad>
+          <OnClick>HealBot_Options_BuffSelf_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <Button name="HealBot_Options_Buff2Exclude" inherits="OptionsButtonTemplate" id="2" text="Override">
+        <Size>
+          <AbsDimension x="60" y="18"/>
+        </Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff2" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="112" y="-18"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnClick>HealBot_Options_BuffExclude_OnClick(this)</OnClick>
+          <OnEnter>HealBot_Options_BuffExclude_OnEnter(this)</OnEnter>
+          <OnLeave>HealBot_Options_BuffExclude_OnLeave(this)</OnLeave>
+        </Scripts>
+      </Button>
+
+      <Frame name="HealBot_Options_Buff3" inherits="UIDropDownMenuTemplate" id="3">
+        <Layers>
+          <Layer level="BACKGROUND">
+            <FontString name="HealBot_Options_Buff3Text" text="HEALBOT_OPTIONS_BUFF3" inherits="GameFontNormalSmall">
+              <Anchors>
+                <Anchor point="TOPLEFT">
+                  <Offset>
+                    <AbsDimension x="-10" y="15"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff2" relativePoint="BOTTOMLEFT">
+            <Offset>
+              <AbsDimension x="0" y="-28"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_Buff_OnLoad(this)</OnLoad>
+        </Scripts>
+      </Frame>
+      <CheckButton name="HealBot_Options_Buff3Self" inherits="UICheckButtonTemplate" id="3">
+        <Size><AbsDimension x="24" y="24"/></Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff3" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="110" y="6"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_BuffSelf_OnLoad(this)</OnLoad>
+          <OnClick>HealBot_Options_BuffSelf_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <Button name="HealBot_Options_Buff3Exclude" inherits="OptionsButtonTemplate" id="3" text="Override">
+        <Size>
+          <AbsDimension x="60" y="18"/>
+        </Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff3" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="112" y="-18"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnClick>HealBot_Options_BuffExclude_OnClick(this)</OnClick>
+          <OnEnter>HealBot_Options_BuffExclude_OnEnter(this)</OnEnter>
+          <OnLeave>HealBot_Options_BuffExclude_OnLeave(this)</OnLeave>
+        </Scripts>
+      </Button>
+
+      <Frame name="HealBot_Options_Buff4" inherits="UIDropDownMenuTemplate" id="4">
+        <Layers>
+          <Layer level="BACKGROUND">
+            <FontString name="HealBot_Options_Buff4Text" text="HEALBOT_OPTIONS_BUFF4" inherits="GameFontNormalSmall">
+              <Anchors>
+                <Anchor point="TOPLEFT">
+                  <Offset>
+                    <AbsDimension x="-10" y="15"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff3" relativePoint="BOTTOMLEFT">
+            <Offset>
+              <AbsDimension x="0" y="-28"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_Buff_OnLoad(this)</OnLoad>
+        </Scripts>
+      </Frame>
+      <CheckButton name="HealBot_Options_Buff4Self" inherits="UICheckButtonTemplate" id="4">
+        <Size><AbsDimension x="24" y="24"/></Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff4" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="110" y="6"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_BuffSelf_OnLoad(this)</OnLoad>
+          <OnClick>HealBot_Options_BuffSelf_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <Button name="HealBot_Options_Buff4Exclude" inherits="OptionsButtonTemplate" id="4" text="Override">
+        <Size>
+          <AbsDimension x="60" y="18"/>
+        </Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff4" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="112" y="-18"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnClick>HealBot_Options_BuffExclude_OnClick(this)</OnClick>
+          <OnEnter>HealBot_Options_BuffExclude_OnEnter(this)</OnEnter>
+          <OnLeave>HealBot_Options_BuffExclude_OnLeave(this)</OnLeave>
+        </Scripts>
+      </Button>
+
+      <!-- Column 2 (Buffs 5-8, anchored relative to Buff 1) -->
+      <Frame name="HealBot_Options_Buff5" inherits="UIDropDownMenuTemplate" id="5">
+        <Layers>
+          <Layer level="BACKGROUND">
+            <FontString name="HealBot_Options_Buff5Text" text="HEALBOT_OPTIONS_BUFF5" inherits="GameFontNormalSmall">
+              <Anchors>
+                <Anchor point="TOPLEFT">
+                  <Offset>
+                    <AbsDimension x="-10" y="15"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff1" relativePoint="TOPLEFT">
+            <Offset>
+              <AbsDimension x="235" y="0"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_Buff_OnLoad(this)</OnLoad>
+        </Scripts>
+      </Frame>
+      <CheckButton name="HealBot_Options_Buff5Self" inherits="UICheckButtonTemplate" id="5">
+        <Size><AbsDimension x="24" y="24"/></Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff5" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="110" y="6"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_BuffSelf_OnLoad(this)</OnLoad>
+          <OnClick>HealBot_Options_BuffSelf_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <Button name="HealBot_Options_Buff5Exclude" inherits="OptionsButtonTemplate" id="5" text="Override">
+        <Size>
+          <AbsDimension x="60" y="18"/>
+        </Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff5" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="112" y="-18"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnClick>HealBot_Options_BuffExclude_OnClick(this)</OnClick>
+          <OnEnter>HealBot_Options_BuffExclude_OnEnter(this)</OnEnter>
+          <OnLeave>HealBot_Options_BuffExclude_OnLeave(this)</OnLeave>
+        </Scripts>
+      </Button>
+
+      <Frame name="HealBot_Options_Buff6" inherits="UIDropDownMenuTemplate" id="6">
+        <Layers>
+          <Layer level="BACKGROUND">
+            <FontString name="HealBot_Options_Buff6Text" text="HEALBOT_OPTIONS_BUFF6" inherits="GameFontNormalSmall">
+              <Anchors>
+                <Anchor point="TOPLEFT">
+                  <Offset>
+                    <AbsDimension x="-10" y="15"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff5" relativePoint="BOTTOMLEFT">
+            <Offset>
+              <AbsDimension x="0" y="-28"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_Buff_OnLoad(this)</OnLoad>
+        </Scripts>
+      </Frame>
+      <CheckButton name="HealBot_Options_Buff6Self" inherits="UICheckButtonTemplate" id="6">
+        <Size><AbsDimension x="24" y="24"/></Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff6" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="110" y="6"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_BuffSelf_OnLoad(this)</OnLoad>
+          <OnClick>HealBot_Options_BuffSelf_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <Button name="HealBot_Options_Buff6Exclude" inherits="OptionsButtonTemplate" id="6" text="Override">
+        <Size>
+          <AbsDimension x="60" y="18"/>
+        </Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff6" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="112" y="-18"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnClick>HealBot_Options_BuffExclude_OnClick(this)</OnClick>
+          <OnEnter>HealBot_Options_BuffExclude_OnEnter(this)</OnEnter>
+          <OnLeave>HealBot_Options_BuffExclude_OnLeave(this)</OnLeave>
+        </Scripts>
+      </Button>
+
+      <Frame name="HealBot_Options_Buff7" inherits="UIDropDownMenuTemplate" id="7">
+        <Layers>
+          <Layer level="BACKGROUND">
+            <FontString name="HealBot_Options_Buff7Text" text="HEALBOT_OPTIONS_BUFF7" inherits="GameFontNormalSmall">
+              <Anchors>
+                <Anchor point="TOPLEFT">
+                  <Offset>
+                    <AbsDimension x="-10" y="15"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff6" relativePoint="BOTTOMLEFT">
+            <Offset>
+              <AbsDimension x="0" y="-28"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_Buff_OnLoad(this)</OnLoad>
+        </Scripts>
+      </Frame>
+      <CheckButton name="HealBot_Options_Buff7Self" inherits="UICheckButtonTemplate" id="7">
+        <Size><AbsDimension x="24" y="24"/></Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff7" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="110" y="6"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_BuffSelf_OnLoad(this)</OnLoad>
+          <OnClick>HealBot_Options_BuffSelf_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <Button name="HealBot_Options_Buff7Exclude" inherits="OptionsButtonTemplate" id="7" text="Override">
+        <Size>
+          <AbsDimension x="60" y="18"/>
+        </Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff7" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="112" y="-18"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnClick>HealBot_Options_BuffExclude_OnClick(this)</OnClick>
+          <OnEnter>HealBot_Options_BuffExclude_OnEnter(this)</OnEnter>
+          <OnLeave>HealBot_Options_BuffExclude_OnLeave(this)</OnLeave>
+        </Scripts>
+      </Button>
+
+      <Frame name="HealBot_Options_Buff8" inherits="UIDropDownMenuTemplate" id="8">
+        <Layers>
+          <Layer level="BACKGROUND">
+            <FontString name="HealBot_Options_Buff8Text" text="HEALBOT_OPTIONS_BUFF8" inherits="GameFontNormalSmall">
+              <Anchors>
+                <Anchor point="TOPLEFT">
+                  <Offset>
+                    <AbsDimension x="-10" y="15"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff7" relativePoint="BOTTOMLEFT">
+            <Offset>
+              <AbsDimension x="0" y="-28"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_Buff_OnLoad(this)</OnLoad>
+        </Scripts>
+      </Frame>
+      <CheckButton name="HealBot_Options_Buff8Self" inherits="UICheckButtonTemplate" id="8">
+        <Size><AbsDimension x="24" y="24"/></Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff8" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="110" y="6"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_BuffSelf_OnLoad(this)</OnLoad>
+          <OnClick>HealBot_Options_BuffSelf_OnClick(this)</OnClick>
+        </Scripts>
+      </CheckButton>
+      <Button name="HealBot_Options_Buff8Exclude" inherits="OptionsButtonTemplate" id="8" text="Override">
+        <Size>
+          <AbsDimension x="60" y="18"/>
+        </Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_Buff8" relativePoint="TOPLEFT">
+            <Offset><AbsDimension x="112" y="-18"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnClick>HealBot_Options_BuffExclude_OnClick(this)</OnClick>
+          <OnEnter>HealBot_Options_BuffExclude_OnEnter(this)</OnEnter>
+          <OnLeave>HealBot_Options_BuffExclude_OnLeave(this)</OnLeave>
+        </Scripts>
+      </Button>
+
+      <Button name="HealBot_Options_ClearBuffOverrides" inherits="OptionsButtonTemplate" text="Clear buff overrides">
+        <Size><AbsDimension x="160" y="24"/></Size>
+        <Anchors>
+          <Anchor point="TOP" relativeTo="HealBot_Options_Buff4" relativePoint="BOTTOM">
+            <Offset><AbsDimension x="115" y="-30"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnClick>HealBot_Options_ClearBuffOverrides_OnClick(this)</OnClick>
+          <OnEnter>HealBot_Options_ClearBuffOverrides_OnEnter(this)</OnEnter>
+          <OnLeave>HealBot_Options_ClearBuffOverrides_OnLeave(this)</OnLeave>
+        </Scripts>
+      </Button>
+
+      <Frame name="HealBot_Options_BuffOverrideDialog" toplevel="true" frameStrata="FULLSCREEN_DIALOG" hidden="true" enableMouse="true" parent="UIParent">
+        <Size>
+          <AbsDimension x="330" y="195"/>
+        </Size>
+        <Anchors>
+          <Anchor point="CENTER"/>
+        </Anchors>
+        <Backdrop tile="true"
+            bgFile="Interface\DialogFrame\UI-DialogBox-Background"
+            edgeFile="Interface\DialogFrame\UI-DialogBox-Border">
+          <BackgroundInsets>
+            <AbsInset left="11" right="12" top="12" bottom="11"/>
+          </BackgroundInsets>
+          <TileSize>
+            <AbsValue val="32"/>
+          </TileSize>
+          <EdgeSize>
+            <AbsValue val="32"/>
+          </EdgeSize>
+        </Backdrop>
+        <Layers>
+          <Layer level="ARTWORK">
+            <FontString name="HealBot_Options_BuffOverrideTitleText" inherits="GameFontNormal">
+              <Anchors>
+                <Anchor point="TOP">
+                  <Offset><AbsDimension x="0" y="-16"/></Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+            <FontString name="HealBot_Options_BuffOverrideHintText" text="Shift-click unit frames to add/remove players live." inherits="GameFontHighlightSmall">
+              <Anchors>
+                <Anchor point="TOP">
+                  <Offset><AbsDimension x="0" y="-112"/></Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Frames>
+          <CheckButton name="HealBot_Options_BuffOverrideModeExclude" inherits="SendMailRadioButtonTemplate">
+            <Anchors>
+              <Anchor point="TOPLEFT">
+                <Offset><AbsDimension x="25" y="-38"/></Offset>
+              </Anchor>
+            </Anchors>
+            <Scripts>
+              <OnClick>HealBot_Options_BuffOverrideMode_OnClick("EXCLUDE")</OnClick>
+            </Scripts>
+          </CheckButton>
+          <CheckButton name="HealBot_Options_BuffOverrideModeInclude" inherits="SendMailRadioButtonTemplate">
+            <Anchors>
+              <Anchor point="TOPLEFT">
+                <Offset><AbsDimension x="175" y="-38"/></Offset>
+              </Anchor>
+            </Anchors>
+            <Scripts>
+              <OnClick>HealBot_Options_BuffOverrideMode_OnClick("INCLUDE")</OnClick>
+            </Scripts>
+          </CheckButton>
+          <Frame name="HealBot_Options_BuffOverrideEditBoxFrame">
+            <Size>
+              <AbsDimension x="280" y="32"/>
+            </Size>
+            <Anchors>
+              <Anchor point="TOP">
+                <Offset><AbsDimension x="0" y="-68"/></Offset>
+              </Anchor>
+            </Anchors>
+            <Backdrop tile="true"
+                bgFile="Interface\Tooltips\UI-Tooltip-Background"
+                edgeFile="Interface\Tooltips\UI-Tooltip-Border">
+              <EdgeSize>
+                <AbsValue val="16"/>
+              </EdgeSize>
+              <TileSize>
+                <AbsValue val="16"/>
+              </TileSize>
+              <BackgroundInsets>
+                <AbsInset left="5" right="5" top="5" bottom="5"/>
+              </BackgroundInsets>
+            </Backdrop>
+            <Scripts>
+              <OnLoad>this:SetBackdropColor(0, 0, 0, 0.8);</OnLoad>
+            </Scripts>
+            <Frames>
+              <EditBox name="HealBot_Options_BuffOverrideEditBox" autoFocus="false" historyLines="0">
+                <Size>
+                  <AbsDimension x="264" y="24"/>
+                </Size>
+                <Anchors>
+                  <Anchor point="CENTER"/>
+                </Anchors>
+                <FontString inherits="GameFontHighlightSmall"/>
+                <Scripts>
+                  <OnEscapePressed>HealBot_Options_BuffOverrideCancel_OnClick()</OnEscapePressed>
+                  <OnEnterPressed>HealBot_Options_BuffOverrideSave_OnClick()</OnEnterPressed>
+                </Scripts>
+              </EditBox>
+            </Frames>
+          </Frame>
+          <Button name="HealBot_Options_BuffOverrideSave" inherits="OptionsButtonTemplate" text="Save">
+            <Size><AbsDimension x="75" y="22"/></Size>
+            <Anchors>
+              <Anchor point="BOTTOMLEFT">
+                <Offset><AbsDimension x="25" y="20"/></Offset>
+              </Anchor>
+            </Anchors>
+            <Scripts>
+              <OnClick>HealBot_Options_BuffOverrideSave_OnClick()</OnClick>
+            </Scripts>
+          </Button>
+          <Button name="HealBot_Options_BuffOverrideClear" inherits="OptionsButtonTemplate" text="Clear">
+            <Size><AbsDimension x="75" y="22"/></Size>
+            <Anchors>
+              <Anchor point="BOTTOM">
+                <Offset><AbsDimension x="0" y="20"/></Offset>
+              </Anchor>
+            </Anchors>
+            <Scripts>
+              <OnClick>HealBot_Options_BuffOverrideClear_OnClick()</OnClick>
+            </Scripts>
+          </Button>
+          <Button name="HealBot_Options_BuffOverrideCancel" inherits="OptionsButtonTemplate" text="Cancel">
+            <Size><AbsDimension x="75" y="22"/></Size>
+            <Anchors>
+              <Anchor point="BOTTOMRIGHT">
+                <Offset><AbsDimension x="-25" y="20"/></Offset>
+              </Anchor>
+            </Anchors>
+            <Scripts>
+              <OnClick>HealBot_Options_BuffOverrideCancel_OnClick()</OnClick>
+            </Scripts>
+          </Button>
+        </Frames>
+        <Scripts>
+          <OnLoad>table.insert(UISpecialFrames, 1, this:GetName());</OnLoad>
+        </Scripts>
+      </Frame>
+    </Frames>
+  </Frame>
+</Ui>

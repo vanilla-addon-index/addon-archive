@@ -9,7 +9,7 @@
     "url": "https://github.com/opcow/BuffReminder",
     "api": "https://api.github.com/repos/opcow/BuffReminder"
   },
-  "commit": "a85f276464f21ef40a3fb5aa22d0979a05d08de2",
+  "commit": "b6e5421abad44c77f618c64aed69c3f767d5b8c2",
   "sourceFiles": {
     ".gitattributes.upstream": {
       "sha256": "98cf3231a8aaec8f9df980f39d9f363095bdaa527072a049cc55293cd6dcf3ff",
@@ -23,13 +23,17 @@
       "sha256": "1dc0c32698a2f54f87a7e441c70fdc89555a81348b14a3fe6b73f5f914bddf64",
       "bytes": 81
     },
+    "Bindings.xml": {
+      "sha256": "207cc160fe2517b6f078c6c72f4479b86334c9ecd7c7341f2a53270a406592c7",
+      "bytes": 131
+    },
     "CHANGELOG.md": {
-      "sha256": "5562e0ac06fc2dcf1c75dec3b93faf93588c370a3bfa742e031f17421b4809ea",
-      "bytes": 10798
+      "sha256": "cb28623d123650a499290f91458d059b5a30d142eb7d6bffb7a0dcc64d439b7c",
+      "bytes": 14469
     },
     "Config.lua": {
-      "sha256": "c86c67783951026919ab00678103d4ad69c546d76136d1f9c706aabe04a557e3",
-      "bytes": 88380
+      "sha256": "a98cfe0b7be088b94722642dabe2977897709ee2bc2ce486adb360878aa4c406",
+      "bytes": 89130
     },
     "docs/logo.png": {
       "sha256": "879eda312e7c46a757f82444ff580884010c63754450e240664a005b1d9516cd",
@@ -56,11 +60,11 @@
       "bytes": 16428
     },
     "OpcowsBuffReminder.lua": {
-      "sha256": "32efdc9e0fc9b98c7df5ad0c4a018f048896572e54cc25b1fc0da2a200cd2839",
-      "bytes": 163787
+      "sha256": "8c6a08ec7882a4fbf82099fef2ebf125ddd09b1098826561f98525b655e79ffc",
+      "bytes": 182138
     },
     "OpcowsBuffReminder.toc": {
-      "sha256": "3d9c55d33bcc291ec28963e4bed757a94719af5eb0ed8ee2099d50f4b667b0ec",
+      "sha256": "8bb9d0378aa495c9a495a77713933bb9d6c9cdbbbc9c512375f67c389ed7ab21",
       "bytes": 594
     },
     "Party.lua": {
@@ -68,38 +72,38 @@
       "bytes": 23076
     },
     "README.md": {
-      "sha256": "4382fb60a01e62ac55ab65311658ae8f9763d084eefd4b7a31f76578a49f498a",
-      "bytes": 16762
+      "sha256": "260d844e0a07f5fb26371e071a2ef33d3dc8ebdf0a006bf889f9a9058b0595c7",
+      "bytes": 18151
     }
   },
   "symlinks": {},
   "releases": {
-    "414594520": {
-      "tag": "v2.10",
-      "folder": "v2.10--414594520",
+    "463095298": {
+      "tag": "v2.20",
+      "folder": "v2.20--463095298",
       "assets": {
-        "646281508": {
-          "sha256": "8f48373522465504faf359452379e4bb99fc0830f5080a69467d1c60dc87879b",
-          "bytes": 89454,
-          "id": "646281508",
-          "name": "OpcowsBuffReminder-v2.10-forever.zip",
-          "url": "https://github.com/opcow/BuffReminder/releases/download/v2.10/OpcowsBuffReminder-v2.10-forever.zip",
-          "path": "releases/v2.10--414594520/assets/OpcowsBuffReminder-v2.10-forever.zip"
+        "811836182": {
+          "sha256": "ba8aae2c101eff54354eda6936509e300885d4d624f6a5eb6c6aafc11354a08c",
+          "bytes": 96783,
+          "id": "811836182",
+          "name": "OpcowsBuffReminder-v2.20-forever.zip",
+          "url": "https://github.com/opcow/BuffReminder/releases/download/v2.20/OpcowsBuffReminder-v2.20-forever.zip",
+          "path": "releases/v2.20--463095298/assets/OpcowsBuffReminder-v2.20-forever.zip"
         },
-        "646281575": {
-          "sha256": "8cd7e3da4168fc518077f3bd0c3168206751a58d926df2bf48fd9d4fb848f1fd",
+        "811836235": {
+          "sha256": "9b393bcc4efc19be140d5648b2878b93059d6059d72918daf40b62b3d88aa7e2",
           "bytes": 182,
-          "id": "646281575",
+          "id": "811836235",
           "name": "release.json",
-          "url": "https://github.com/opcow/BuffReminder/releases/download/v2.10/release.json",
-          "path": "releases/v2.10--414594520/assets/release.json"
+          "url": "https://github.com/opcow/BuffReminder/releases/download/v2.20/release.json",
+          "path": "releases/v2.20--463095298/assets/release.json"
         }
       },
       "source": {
-        "sha256": "880c2e39eb7abd7d948810dc2a290158a6a140e59e945f98056ae32cca4a6175",
-        "bytes": 87675,
-        "path": "releases/v2.10--414594520/upstream-source.tar.gz",
-        "url": "https://api.github.com/repos/opcow/BuffReminder/tarball/v2.10"
+        "sha256": "9c935ca24b2c6dee514f61f1acf6de926b4347d74fd6313ec79f0bef23496727",
+        "bytes": 94907,
+        "path": "releases/v2.20--463095298/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/opcow/BuffReminder/tarball/v2.20"
       }
     }
   }

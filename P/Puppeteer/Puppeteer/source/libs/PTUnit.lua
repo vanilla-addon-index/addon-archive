@@ -17,6 +17,7 @@ local canGetAuraIDs = util.CanClientGetAuraIDs()
 local classicAuras = false
 local classicResurrection = false
 local GetAuraSlots, UnitAuraBySlot
+local GetAuraDataByAuraInstanceID
 
 local compost = PTPool
 
@@ -57,6 +58,9 @@ function ApplyClassicAPIOptions()
     if classicAuras then
         GetAuraSlots = C_UnitAuras.GetAuraSlots
         UnitAuraBySlot = C_UnitAuras.UnitAuraBySlot
+        if util.IsClassicAPIActive("AuraInstance") then
+            GetAuraDataByAuraInstanceID = C_UnitAuras.GetAuraDataByAuraInstanceID
+        end
         canGetAuraIDs = true -- Spell IDs come with every aura
     end
     classicResurrection = util.IsClassicAPIActive("Resurrection")
@@ -144,6 +148,16 @@ function PTUnit:New(unit)
 end
 
 function PTUnit:Dispose()
+    -- classicTime is owned by its entry; time may instead borrow tracked aura
+    -- data. Reclaim only the owned table, never recurse through those aliases.
+    for _, entry in pairs(self.BuffEntries) do
+        compost:Reclaim(entry.classicTime)
+        entry.classicTime = nil
+    end
+    for _, entry in pairs(self.DebuffEntries) do
+        compost:Reclaim(entry.classicTime)
+        entry.classicTime = nil
+    end
     ReleaseArrayMap(self.BuffsMap)
     ReleaseArrayMap(self.DebuffsMap)
     ReleaseArrayMap(self.TypedDebuffs)
@@ -158,6 +172,9 @@ function PTUnit:Dispose()
     compost:Reclaim(self.TrackedDebuffTypes)
     compost:Reclaim(self.BuffEntries, 1)
     compost:Reclaim(self.DebuffEntries, 1)
+    compost:Reclaim(self.AuraInstances)
+    compost:Reclaim(self.AuraSpellEntries)
+    compost:Reclaim(self.UpdatedAuras)
     util.CompostReclaim(self.AuraTimes)
     compost:Reclaim(self.AuraTimesByName)
 end
@@ -181,8 +198,8 @@ function PTUnit:UpdatePVP()
     if not self.Unit then
         return
     end
-    local shouldDisplay = UnitIsPVP(self.Unit) and (not util.IsReallyInInstance() or not UnitIsVisible(self.Unit))
-    if self.DisplayPVP ~= (shouldDisplay == 1 or shouldDisplay == true) then
+    local shouldDisplay = UnitIsPVP(self.Unit) and (not util.IsReallyInInstance() or not UnitIsVisible(self.Unit)) and true or false
+    if self.DisplayPVP ~= shouldDisplay then
         self.DisplayPVP = shouldDisplay
         return true
     end
@@ -199,6 +216,10 @@ function PTUnit:UpdateDistance()
         return
     end
     local prevDist = self.Distance
+    -- Without GUID caches, target/raid tokens can start naming another unit.
+    if not superwow then
+        self.IsSelf = UnitIsUnit(self.Unit, "player")
+    end
     self.Distance = self.IsSelf and 0 or util.GetDistanceTo(self.Unit)
 
     return self.Distance ~= prevDist
@@ -214,6 +235,9 @@ function PTUnit:UpdateSight()
         return
     end
     local wasInSight = self.InSight
+    if not superwow then
+        self.IsSelf = UnitIsUnit(self.Unit, "player")
+    end
     self.InSight = self.IsSelf or util.IsInSight(self.Unit)
 
     return self.InSight ~= wasInSight
@@ -320,6 +344,11 @@ function PTUnit:AllocateAuras()
     self.TrackedDebuffTypes = compost:GetTable()
     self.BuffEntries = compost:GetTable()
     self.DebuffEntries = compost:GetTable()
+    if classicAuras then
+        self.AuraInstances = compost:GetTable()
+        self.AuraSpellEntries = compost:GetTable()
+        self.UpdatedAuras = compost:GetTable()
+    end
 end
 
 function PTUnit:ClearAuras()
@@ -335,6 +364,12 @@ function PTUnit:ClearAuras()
     ReleaseArrayMap(self.TypedDebuffs)
     ClearSet(self.AfflictedDebuffTypes)
     ClearSet(self.TrackedDebuffTypes)
+    if self.AuraInstances then
+        ClearSet(self.AuraInstances)
+        ClearSet(self.AuraSpellEntries)
+        ClearSet(self.UpdatedAuras)
+    end
+    self.AuraSortChanged = false
     self.HasHealingModifier = false
     self.AurasPopulated = false
     self.HasImportantDebuff = false
@@ -366,6 +401,22 @@ end
 -- ClassicAPI aura reading. One slot enumeration per range, then a positional read per aura,
 -- so a scan creates no tables after each entry's first use.
 local slotBuffer = {}
+local instanceBuffer = {}
+
+-- Positional slot reads do not expose instance IDs. Bind them lazily on the
+-- first delta, only when a spell identifies exactly one cached aura. Duplicates
+-- take the full scan path rather than guessing a caster or allocating AuraData.
+local function IndexClassicEntry(self, entry)
+    entry.instanceID = nil
+    if entry.id then
+        local previous = self.AuraSpellEntries[entry.id]
+        if previous ~= nil then
+            self.AuraSpellEntries[entry.id] = false
+        else
+            self.AuraSpellEntries[entry.id] = entry
+        end
+    end
+end
 
 -- Fills the entry's own time table from ClassicAPI's duration and expiration. Returns nil when unknown.
 local function ApplyClassicTime(entry, duration, expirationTime, source, now)
@@ -416,6 +467,7 @@ function PTUnit:ScanClassicAuras(unit, time)
             buff.type = type or ""
             buff.id = id
             buff.time = ApplyClassicTime(buff, duration, expirationTime, source, time) or FindTrackedTime(self, id, time)
+            IndexClassicEntry(self, buff)
             local nameArray = buffsMap[name]
             if not nameArray then
                 nameArray = GetArray()
@@ -461,6 +513,7 @@ function PTUnit:ScanClassicAuras(unit, time)
             debuff.type = type
             debuff.id = id
             debuff.time = ApplyClassicTime(debuff, duration, expirationTime, source, time) or FindTrackedTime(self, id, time)
+            IndexClassicEntry(self, debuff)
             local nameArray = debuffsMap[name]
             if not nameArray then
                 nameArray = GetArray()
@@ -487,39 +540,56 @@ function PTUnit:ScanClassicAuras(unit, time)
     end
 end
 
--- Re-reads stacks and timers of the scanned auras in place. Returns false if the aura list itself
--- changed, in which case a full UpdateAuras is needed.
-local function RefreshClassicList(unit, filter, list, now)
-    local _, count = GetAuraSlots(unit, filter, nil, nil, slotBuffer)
-    count = count or 0
-    if count ~= getn(list) then
+-- Process borrowed delta IDs synchronously; never retain the event payload.
+-- False requests a full scan, including tracked-time fallback assignment.
+function PTUnit:RefreshClassicAuras(updatedIDs)
+    local unit = self.Unit
+    if not classicAuras or not GetAuraDataByAuraInstanceID or not updatedIDs
+            or not unit or self == PTUnit or not self.AurasPopulated then
         return false
     end
-    for index = 1, count do
-        local name, _, stacks, _, duration, expirationTime, source, _, _, id = UnitAuraBySlot(unit, slotBuffer[index])
-        local entry = list[index]
-        if not name or entry.id ~= id or entry.index ~= index then
+    ClearSet(self.UpdatedAuras)
+    self.AuraSortChanged = false
+    local now = GetTime()
+    for _, instanceID in ipairs(updatedIDs) do
+        local data = GetAuraDataByAuraInstanceID(unit, instanceID, instanceBuffer)
+        if not data then return false end
+        if data ~= instanceBuffer then
+            -- Older implementations without the reusable-buffer form fall back.
+            GetAuraDataByAuraInstanceID = nil
             return false
         end
-        entry.stacks = stacks or 0
-        local classicTime = ApplyClassicTime(entry, duration, expirationTime, source, now)
-        if classicTime then
-            entry.time = classicTime
-        elseif entry.time == entry.classicTime then
-            entry.time = nil
+        local entry = self.AuraInstances[instanceID] or self.AuraSpellEntries[data.spellId]
+        if not entry or (entry.instanceID and entry.instanceID ~= instanceID)
+                or data.auraInstanceID ~= instanceID or entry.id ~= data.spellId
+                or entry.name ~= data.name or entry.texture ~= data.icon
+                or entry.type ~= (data.dispelName or "")
+                or (entry.filter == "HELPFUL" and not data.isHelpful)
+                or (entry.filter == "HARMFUL" and not data.isHarmful) then
+            return false
+        end
+        -- A full scan assigns fallback times across duplicate spell/caster entries
+        -- consistently. Do not retain an expired ClassicAPI time or share a fallback.
+        local hasNativeTime = data.duration and data.duration > 0 and data.expirationTime and data.expirationTime > 0
+        if not hasNativeTime and (entry.time or self.AuraTimes[entry.id]) then
+            return false
+        end
+        local previous = entry.time
+        local oldEnd = previous and (previous.startTime + previous.duration)
+        local oldMine = previous and previous.owner and UnitIsUnit(previous.owner, "player") and true or false
+        entry.time = hasNativeTime and ApplyClassicTime(entry, data.duration, data.expirationTime, data.sourceUnit, now) or nil
+        entry.stacks = data.applications or 0
+        entry.instanceID = instanceID
+        self.AuraInstances[instanceID] = entry
+        self.UpdatedAuras[entry] = true
+        local current = entry.time
+        local newEnd = current and (current.startTime + current.duration)
+        local newMine = current and current.owner and UnitIsUnit(current.owner, "player") and true or false
+        if entry.filter == "HARMFUL" and (oldEnd ~= newEnd or oldMine ~= newMine) then
+            self.AuraSortChanged = true
         end
     end
     return true
-end
-
--- For UNIT_AURA_DELTA events that only refreshed auras (new duration or stack count)
-function PTUnit:RefreshClassicAuras()
-    local unit = self.Unit
-    if not classicAuras or not unit or self == PTUnit or not self.AurasPopulated then
-        return false
-    end
-    local now = GetTime()
-    return RefreshClassicList(unit, "HELPFUL", self.Buffs, now) and RefreshClassicList(unit, "HARMFUL", self.Debuffs, now)
 end
 
 function PTUnit:UpdateAuras()
@@ -730,7 +800,7 @@ function PTUnit:ApplyTimedAura(spellName, spellID, owner, duration, isNampower)
 
     self:UpdateAuras()
     for ui in Puppeteer.UnitFrames(self.Unit) do
-        ui:UpdateAuras()
+        Puppeteer.QueueUnitRender(ui, "aura")
     end
 end
 

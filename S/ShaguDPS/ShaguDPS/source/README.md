@@ -4,18 +4,19 @@
 [![Nampower](https://img.shields.io/badge/Nampower-Optional-yellow.svg)](https://github.com/brues-code/nampower)
 [![SuperWoW](https://img.shields.io/badge/SuperWoW-Optional-yellow.svg)](https://github.com/balakethelock/SuperWoW)
 
-A very small and lightweight damage, healing, threat and dispel meter for WoW 1.18.1
-clients (Interface 11200, Lua 5.0).
+A lightweight damage, healing, threat and dispel meter for OctoWoW 1.18.1
+(Interface 11200, Lua 5.0). This fork adds server threat, saved boss kills and wipes,
+optional native bar smoothing, and a preview for testing window layouts.
 
 It reads structured combat events from **ClassicAPI** or **Nampower** when one is loaded
 and falls back to parsing the chat combat log on a plain client.
 
-Based on [ShaguDPS](https://github.com/shagu/ShaguDPS) by Shagu and the Nampower parser
-from [Duciel's fork](https://github.com/Duciel/ShaguDPS). See the [changelog](CHANGELOG.md)
-for what changed in each version.
+Current version: 4.6.3.
+See the [changelog](CHANGELOG.md) for release changes.
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Installation](#installation)
 - [Features](#features)
 - [Data sources](#data-sources)
@@ -23,6 +24,19 @@ for what changed in each version.
 - [Combat log range](#combat-log-range)
 - [Diagnostics](#diagnostics)
 - [Notes](#notes)
+- [Credits](#credits)
+
+## Screenshots
+
+Settings and sample Threat and Damage rows from `/sdps test`.
+
+| Classic with the default palette | Classic with Golden UI |
+| --- | --- |
+| ![Default Classic settings and meters](docs/screenshots/classic-default.png) | ![Golden Classic settings and meters](docs/screenshots/classic-golden.png) |
+
+| Classic with Darkened UI | Flat |
+| --- | --- |
+| ![Darkened Classic settings and meters](docs/screenshots/classic-darkened.png) | ![Flat settings and meters](docs/screenshots/flat.png) |
 
 ## Installation
 
@@ -56,13 +70,16 @@ overhealing to heal lines and name the boss, kill or wipe and the fight length f
 
 ### Segments and boss fight history
 
-The segment menu reads *Current*, *Fights* and *Overall*.
+The segment menu reads *Current*, *Fights*, *Wipes* and *Overall*.
 
-- *Fights* opens the last 10 boss fights, newest first, with their length. Wipes are greyed out.
+- *Fights* opens the last 15 boss kills, newest first, with their length.
+- *Wipes*, below Fights, opens the last 5 boss wipes. Each list has its own limit,
+  so wipes cannot evict kills. Existing history is separated automatically.
 - A fight counts as a boss fight when someone in the group targeted a raid boss
   (boss classification or skull level) while it ran. Trash fights are not kept.
 - The history is saved per character and survives reloads and logouts. A raid boss fight
-  takes roughly 50 KB, so ten of them stay under 1 MB. *Reset Data* clears it.
+  takes roughly 50 KB; up to 20 saved attempts use roughly 1 MB at that size.
+  Actual size varies with fight data. *Reset Data* clears both lists.
 - With ClassicAPI, boss deaths are detected by GUID; otherwise the chat death message is used.
 
 ### Threat
@@ -70,18 +87,24 @@ The segment menu reads *Current*, *Fights* and *Overall*.
 - Shows each player's threat and percent of their pull threshold, with a red *Pull Aggro*
   line where you would take aggro: 110% of the tank's threat in melee range, 130% at range.
   The server shows the aggro holder at 100%. Hover a bar to see who has aggro.
-- TPS is a rolling five-second average. Switching targets requests fresh data immediately.
-- Asks the server twice a second, only while a window shows threat, you are in a group and
-  your target is an elite or boss in combat. If TWThreat is also running, ShaguDPS reads
-  its answers instead of asking a second time.
+- TPS is a rolling five-second average. Switching targets clears the old bars and
+  requests fresh data, after a brief guard if a reply was still outstanding.
+- Polls up to twice per second with one request pending, while a window shows threat
+  and you target an engaged elite or boss in a group. Timeouts delay retries by
+  one, two, then four seconds. Unmatched replies outside the guard can supply the
+  display and temporarily suppress polling when another meter is active.
 - Old bars clear when the target dies, combat ends, you leave the group, or no reply
   arrives for three seconds.
 - If you are missing from the reply, the threshold shows a raw-threat range of 110% to 130%
   of the tank's threat until your range is known.
-- Replies to older requests are discarded using the target GUID (or name) and a switch
-  generation. The server payload has no request ID, so attribution relies on reply order
-  with a short expiry and can't be guaranteed if replies are lost, reordered, or supplied
-  by another addon.
+- The server payload has no request ID or target GUID. The request guard reduces
+  stale replies, but attribution remains approximate when replies arrive late or
+  another addon queries at the same time.
+- **Near-Pull Warning** in `/sdps config` defaults to Off, with thresholds from 80%
+  to 100%. It shows a screen message on reaching the selected server pull-relative
+  percentage in a reply associated with a local poll. It skips the aggro holder
+  and rearms after dropping more than five percentage points below the threshold
+  or changing targets. Unmatched replies do not trigger it.
 
 ### Dispels
 
@@ -116,9 +139,19 @@ of it the unit was active.
   and *Blizzard Retail (Modern)* (`/sdps texture 8`) with modern palette colors for all nine classes.
 - **Class icons** beside player names in Damage, Heal and Threat, scaled with the bar height.
 - **Lock button** next to the + button locks or unlocks moving and resizing of all windows.
+- **Native bar smoothing:** separate *Smooth Damage / Heal Bars* and *Smooth Threat Bars*
+  options, both off by default. Requires ClassicAPI's status-bar interpolation feature;
+  other clients keep immediate bars. Options take effect without a reload. Only the
+  fills animate: numbers, ranking and recorded totals update immediately. Dispel bars
+  stay immediate, and rows snap when reassigned or switched to another segment/target.
 - New windows start with the size and view of the first window.
 - Long names no longer run into the numbers, and unmerged pets show as "Owner - Pet".
 - The settings window closes with Escape.
+- The settings window follows ShaguTweaks Darkened/Golden UI when its recolor
+  function is available, including controls built on first opening.
+- Classic meter headers use a silver stone strip with the default palette.
+  They use Golden UI's palette for their fading underline and
+  native stone title strip when Golden UI is active in ShaguTweaks.
 
 ### Performance
 
@@ -139,6 +172,12 @@ settings show which source is in use and why a forced one isn't available.
 
 Pets and totems of group members are matched to their owner through the GUID
 (`UnitOwnerGUID` with ClassicAPI, the owner token with SuperWoW).
+With pet merging enabled, the owner's breakdown keeps separate pet abilities,
+such as `Pet: Gratal - Firebolt`. Existing combined pet entries remain as recorded;
+reset data to start a clean breakdown after updating. Pet/ability labels are cached.
+With ClassicAPI, current combat-event flags invalidate cached ownership when a
+demon turns hostile or returns to your control. Hostile damage is not credited to
+the former owner; Track All can still show the creature separately.
 
 ### Healing and overhealing
 
@@ -161,6 +200,7 @@ events show *Reflect (School)*. Damage ownership is the same either way.
 ```text
 /sdps config           Open the settings
 /sdps threatdebug      Measure threat requests/replies for 10 seconds
+/sdps test             Toggle sample rows in all meter views
 /sdps perf             Measure addon CPU/memory for 10 seconds
 /sdps visible 1        Show main window (0 or 1)
 /sdps height 15        Bar height (any number)
@@ -204,7 +244,11 @@ reset it back to `40`.
 
 ## Diagnostics
 
-- `/sdps threatdebug` counts threat requests, replies and changed replies for ten seconds.
+The [4.6.2 validation checklist](docs/validation-4.6.2.md) covers warlock damage/pets,
+healing accuracy, native smoothing, and a repeatable in-game performance comparison.
+
+- `/sdps threatdebug` counts threat requests and replies for ten seconds, including
+  changed, empty, malformed, ignored, unmatched accepted replies and timeouts.
 - `/sdps perf` measures ShaguDPS for ten seconds. Memory is reported in KB with its change;
   garbage collection can change that value. CPU results need a ClassicAPI build with addon
   profiling: run `/console scriptProfile 1` and `/reload` first, and switch it off again with
@@ -219,3 +263,12 @@ reset it back to `40`.
 - The combat log events and global strings the chat parser uses are listed in
   [docs/combat-log.md](docs/combat-log.md).
 - Detailed notes per release are in [docs/](docs/).
+
+## Credits
+
+- **Shagu** created the original meter. [ShaguDPS](https://github.com/shagu/ShaguDPS)
+- **Duciel** developed the Nampower parser this fork builds on. [Duciel's ShaguDPS fork](https://github.com/Duciel/ShaguDPS)
+- **brues-code** develops ClassicAPI, which provides structured combat events and native bar smoothing. [ClassicAPI](https://github.com/brues-code/ClassicAPI)
+- **TWThreat contributors** provided the reference for the server threat protocol and Tank Mode reply format. [TWThreat](https://github.com/MarcelineVQ/TWThreat)
+- **NovaElysium** provided a reference for threat retry handling. [CawDPSMeter](https://github.com/NovaElysium/CawDPSMeter)
+- **Bodify** created the Blizzard Retail bar texture used by the Modern preset. [Texture attribution and rights notice](img/bars/BlizzardRetailBar-attribution.txt)

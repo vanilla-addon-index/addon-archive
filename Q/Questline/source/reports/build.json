@@ -1,5 +1,5 @@
 {
-  "build": "d5ab1aa04c0a81f3",
+  "build": "97651c746356a06b",
   "sourceRevision": "sha256:3e3a787de08525f0aa8853212141a9517ddd30b1734b453fc5d1f4011ddeefaf",
   "grid": 1280,
   "quests": 6704,
@@ -3846,8 +3846,8 @@
           {
             "key": "item:5096",
             "spawns": 103,
-            "scanlines": 526,
-            "points": 1
+            "scanlines": 583,
+            "points": 0
           }
         ]
       },

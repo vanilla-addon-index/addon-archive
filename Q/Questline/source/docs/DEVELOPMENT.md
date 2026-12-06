@@ -2,7 +2,21 @@
 
 Standalone quest tracker and selected-quest map areas for the English OctoWoW / Vanilla 1.12 client. This is the first questing proof of concept, not a leveling route guide yet.
 
-Current version: **0.1.77**. The addon title and chat prefix use `#8cccff`, matching the tracker mode buttons. Player-facing documentation belongs in the root README; this file preserves implementation details and verification guidance.
+Current version: **0.1.78**. The addon title and chat prefix use `#8cccff`, matching the tracker mode buttons. Player-facing documentation belongs in the root README; this file preserves implementation details and verification guidance.
+
+Compact mob camps (0.1.78): clusters of at least four distinct unit spawn
+positions retain hunting-area shading even when their extent is less than two
+map-percent units. The six western Burning Blade Fanatic/Apprentice spawns for
+Skull Rock / Searing Collar previously collapsed into a bag at 42.3/26.9.
+The shared records already describe mob loot; this is a Questline geometry
+correction and does not change OctoQuestDatabase. Small groups, single named
+drop sources such as Captain Dargol, compact object interactions, vendors and
+forced point destinations retain their existing pins. Optional individual
+spawn markers retain their existing icons. Regression checks cover every
+recorded Durotar collar spawn, separation between camps, the rendered map,
+objective completion, and the named-mob exception. In game, reload and select
+Skull Rock with world-map spawn markers off; confirm the western camp has a
+small blue area and no bag. Check Dargol's Skull still has its single-source bag.
 
 Starter faction filtering (2026-10-18): Dark Iron Aggression (41905), No Mercy
 For The Wicked (41906), and The Gemstone of Naraz (41850) have no quest race

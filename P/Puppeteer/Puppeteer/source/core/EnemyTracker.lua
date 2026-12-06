@@ -67,7 +67,7 @@ end)
 local nextUpdate = GetTime() + 0.25
 local EnemyTracker_OnUpdate = function()
     if GetTime() > nextUpdate then
-        nextUpdate = nextUpdate + 0.25
+        nextUpdate = GetTime() + 0.25
 
         local enemyUnits = CustomUnitsMap["enemy"]
         if not enemyUnits then
@@ -83,7 +83,7 @@ local EnemyTracker_OnUpdate = function()
             end
         end
 
-        for i = lastIndex + 1, maxEnemies - lastIndex do
+        for i = lastIndex + 1, maxEnemies do
             local enemyUnit = enemyUnits[i]
             if CustomUnitGUIDMap[enemyUnit] then
                 SetCustomUnitGuid(enemyUnit, nil)

@@ -3,17 +3,17 @@
 [![ClassicAPI](https://img.shields.io/badge/ClassicAPI-Optional-yellow.svg)](https://github.com/brues-code/ClassicAPI)
 [![SuperWoW](https://img.shields.io/badge/SuperWoW-Optional-yellow.svg)](https://github.com/balakethelock/SuperWoW)
 
-RollFor manages raid loot, soft reserves, and item rolls. Version **4.8.3** targets OctoWoW / TurtleWoW 1.18.1 on the Vanilla 1.12 client and builds on prodigeomix's RollFor 4.8.2.
+RollFor manages raid loot, soft reserves, and item rolls. Version **4.8.4** targets OctoWoW / TurtleWoW 1.18.1 on the Vanilla 1.12 client and builds on prodigeomix's RollFor 4.8.2.
 
-## Fork changelog
+## What's in this fork
 
-### 4.8.3 · 2026-11-21
+- Show the roll popup for the master looter's Raid Warning item links, including when they use another addon or announce rolls by hand.
+- Keep settings labels from overlapping checkboxes and other controls.
+- Fixed ClassicAPI minimap clicks and accidental window toggles after dragging the button.
+- Fixed main-spec tie-break errors and roll rows spilling outside the popup.
+- Reduced roster and soft-reserve processing when group membership stays the same.
 
-- Fixed minimap clicks on ClassicAPI clients and prevented a minimap drag from toggling a window when released.
-- Fixed a main-spec tie-break error that could leave roll rows outside the popup. Older master-looter clients can omit +1 counts, which now default to zero.
-- Cached group roster lookups and limited automatic soft-reserve name matching and version broadcasts to changes in group membership.
-
-See the [dated changelog](CHANGELOG.md) for the local changes and inherited release history.
+See the [full changelog](CHANGELOG.md).
 
 ## Features
 
@@ -22,6 +22,7 @@ See the [dated changelog](CHANGELOG.md) for the local changes and inherited rele
 - Use automatic Master Loot for bosses and return to Group Loot after looting and rolls finish. The award window groups recipients by class and confirms the award.
 - Open the winners window to review awards and raid trades. Click a column header to sort, right-click it to filter, or right-click a roll type to change it.
 - Show the roll popup to group members using RollFor when the master looter starts a roll. Set it to `Eligible` or `Always` with `/rf config client show-roll`.
+- Enable **Show popup for Raid Warnings** on the Client tab or toggle it with `/rf config client raid-warning-popup`. When another master looter links one uncommon-or-better item, the popup opens and tracks MS 100, OS 99, and transmog 98 rolls. It stops accepting rolls after 15 seconds without a valid roll. This option is off by default and works independently of **Show roll popup**.
 
 ## Installation
 
@@ -76,4 +77,5 @@ Hover over the minimap button for details. Green means everyone in the group has
 - **sica42** maintained the fork that introduced features such as the winners and options windows. [sica42/RollFor](https://github.com/sica42/RollFor)
 - **prodigeomix** maintained the upstream fork used as the 4.8.2 base. [prodigeomix/RollFor](https://github.com/prodigeomix/RollFor)
 - **Salahaja** contributed the ClassicAPI minimap click fix. [Salahaja/RollFor](https://github.com/Salahaja/RollFor)
+- **FSuhas** created LootBlare, the reference for the Raid Warning trigger. [FSuhas/LootBlare](https://github.com/FSuhas/LootBlare)
 - **Itamedruids** built Raidres and its RollFor export. Thanks to the Turtle WoW team, raiders, testers, and bug reporters.
