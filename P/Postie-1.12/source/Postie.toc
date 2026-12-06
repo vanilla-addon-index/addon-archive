@@ -1,0 +1,20 @@
+## Interface: 11200
+## Title: Postie
+## Notes: Open all mail at a safe pace, with favorites and guild and friend contacts.
+## Version: 0.2.8
+## SavedVariables: PostieDB
+## OptionalDeps: pfUI
+Postie.lua
+Compat\Mail.lua
+Core\Scanner.lua
+Core\Filter.lua
+Core\Opener.lua
+UI\Skin.lua
+UI\Sound.lua
+UI\Inbox.lua
+UI\InboxFilter.lua
+UI\Tabs.lua
+UI\Settings.lua
+UI\About.lua
+UI\Send.lua
+UI\Slash.lua

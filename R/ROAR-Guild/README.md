@@ -1,6 +1,6 @@
 # ROAR-Guild
 
-[Original listing](https://vanilla-addon-index.github.io/addon/roar-guild) · Chat & Social · Listed
+[Original listing](https://vanilla-addon-index.github.io/addon/roar-guild) · Chat & Social · No longer listed; archive retained
 
 | Component | Upstream | Status |
 |---|---|---|

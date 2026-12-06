@@ -1074,5 +1074,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Brewmasters-Buddy](B/Brewmasters-Buddy/) | Professions | 1 | mirrored |
 | [TurtleGuides](T/TurtleGuides/) | Professions | 1 | mirrored |
 | [Octo-Details](O/Octo-Details/) | Combat | 1 | mirrored |
+| [Goblinomics](G/Goblinomics/) | Auction & Economy | 1 | mirrored |
+| [Postie-1.12](P/Postie-1.12/) | Auction & Economy | 1 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.

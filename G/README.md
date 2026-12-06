@@ -47,3 +47,4 @@
 | [GryphonHeart-Items-TurtleWow](GryphonHeart-Items-TurtleWow/) | Roleplay | 1 | mirrored |
 | [GearRack](GearRack/) | Bags & Inventory | 1 | mirrored |
 | [GimmetbarbieAddonManager](GimmetbarbieAddonManager/) | Miscellaneous | 1 | mirrored |
+| [Goblinomics](Goblinomics/) | Auction & Economy | 1 | mirrored |

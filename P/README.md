@@ -76,3 +76,4 @@
 | [pfUI_CombatLedgerExt](pfUI_CombatLedgerExt/) | UI & Appearance | 1 | mirrored |
 | [pfUI-Octo](pfUI-Octo/) | UI & Appearance | 1 | mirrored |
 | [pfUI-Clique](pfUI-Clique/) | Unit Frames | 1 | mirrored |
+| [Postie-1.12](Postie-1.12/) | Auction & Economy | 1 | mirrored |

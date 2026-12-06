@@ -1,0 +1,9 @@
+{
+  "id": "1039",
+  "tag": "v0.2.8-1.12",
+  "name": "Postie 0.2.8 — for OctoWoW 1.12",
+  "body": "Postie for the regular OctoWoW 1.12 client (Interface 11200). Works with the standard game interface and with pfUI.\r\n\r\nDownload `Postie-0.2.8-1.12.zip` below, then extract the `Postie` folder into `Interface/AddOns`.\r\n\r\n0.2.8 brings the sound for new mail. When mail arrives while you play, Postie plays a sound: ten come with it, in `Media/Sounds`. The \"Mail sound\" menu on the Postie tab has Off and the ten sounds, and choosing one plays it at once. The choice is saved with your other settings. Mail that is already there when you log in is not announced. `/postie sound test` plays the chosen sound, and `/postie sound use <number>` chooses one.\r\n\r\nChecked outside the game with Lua 5.0: every file parses, 159 checks of the opening logic, 490 checks of the whole addon with the default interface and 520 with a stand-in for pfUI.\r\n\r\nIn the game, by its author, with pfUI's skin for the mailbox on: the sound and its menu have been heard and seen (2026-12-06). The look without pfUI's skin has not been seen in the game.\r\n\r\nSHA-256: `00b998155cccd2948d6edb157b9656cb8d7230a6ccb7891bd8b4f2cba7d9a3fe`",
+  "published": "2026-12-06T08:05:30Z",
+  "prerelease": false,
+  "url": "https://octowow.st/git/vibraloop/Postie-1.12/releases/tag/v0.2.8-1.12"
+}

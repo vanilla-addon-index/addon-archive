@@ -1,0 +1,48 @@
+Goblinomics implementation and data provenance
+
+The Goblinomics implementation in this folder was authored independently
+for this project. No implementation source, texture, sound or binary
+from the seven reference addons is included. No third-party Lua library is
+required. Native UI textures/templates are referenced from the user's own
+WoW client and are not redistributed in this package.
+
+The project owner supplied goblinomics_wordm.png and goblinomics_main.png
+for this interface. Three included TGA textures derive only from those
+images by proportional resizing, padding and tiling. No creative redraw or
+third-party reference artwork is included. Original files and reproducible
+build hashes are preserved in the development repository. This attribution
+records the supplied provenance and does not invent an ownership/license grant.
+
+The project's final distribution license has not been selected by the
+owner. This local review build does not choose it on the owner's behalf.
+The optional comparison view reads loaded user price observations and can
+save explicit local summaries. No source addon implementation code is shipped.
+The static vendor data exception is documented below. ClassicAPI is optional
+and is not bundled.
+
+Optional pfUI styling is independently implemented using native client widgets
+and read-only validated pfUI appearance colors. No pfUI code, fonts, textures,
+API implementation or configuration file is redistributed or modified.
+
+The development-only Lua 5.0.3 test interpreter and compiler are excluded
+from this addon. Their provenance is recorded in the development docs.
+
+STATIC NPC SELL VALUES (0.8.5)
+Data/VendorSeed.lua contains 17703 item-ID/unit-copper sell values extracted
+from the owner's installed pfUI 8.3.0 modules/turtle-wow.lua pfSellData table.
+Original pfUI creator: Shagu (https://github.com/shagu/pfUI).
+Installed fork maintainer credited by its TOC/README: me0wg4ming.
+The installed README states: "Same as original pfUI - free to use and modify."
+The owner explicitly authorized copying this installed price information for
+Goblinomics on 2026-12-03 and public Gitea distribution on 2026-12-05.
+Only literal NPC sell values were extracted; pfUI's Lua implementation,
+purchase-price column, assets and live global table are not included or needed.
+Source file hashes, source table lines, output hash and reproducible extraction
+are recorded in docs/VENDOR_SEED_085.json and tools/build_vendor_seed.py in
+the development repository. Missing item IDs remain unknown; explicit zeros
+are retained. Existing owner/verified values take priority over the seed.
+No claim is made that copyright does not exist or that the owner selected a
+final distribution license. This records actual data provenance.
+
+ThunderClan Warriors logo: tcw.png supplied and authorized by the project owner
+for the About credits. Only proportional texture conversion; original unchanged.

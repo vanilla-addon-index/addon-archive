@@ -1,6 +1,6 @@
 # OctoGroupBuffToggle
 
-[Original listing](https://vanilla-addon-index.github.io/addon/octogroupbufftoggle) · Buffs & Debuffs · Listed
+[Original listing](https://vanilla-addon-index.github.io/addon/octogroupbufftoggle) · Buffs & Debuffs · No longer listed; archive retained
 
 | Component | Upstream | Status |
 |---|---|---|

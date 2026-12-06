@@ -1,0 +1,57 @@
+## Interface: 11200
+## Title: Goblinomics
+## Notes: Because you crave the G's. Independent AH, observed prices, cash flow and inventory accounting.
+## Version: 0.8.30-m7
+## SavedVariables: GoblinomicsDB
+Bootstrap.lua
+Locales\enUS.lua
+Compat\Native.lua
+Core\Diagnostics.lua
+Core\Events.lua
+Core\Work.lua
+Core\BetaAccess.lua
+Core\Sounds.lua
+Data\Schema.lua
+Data\VendorSeed.lua
+Data\Storage.lua
+Data\History.lua
+Compat\Auction.lua
+Data\Scans.lua
+Modules\Scan.lua
+Modules\Pricing.lua
+Modules\Vendor.lua
+Modules\Market.lua
+Modules\Comparison.lua
+Modules\Metadata.lua
+Modules\Deals.lua
+Modules\Search.lua
+Modules\Trading.lua
+Modules\TradingCancellation.lua
+Modules\Posting.lua
+Data\Finance.lua
+Data\Archive.lua
+Modules\Ledger.lua
+Modules\Inventory.lua
+Modules\Mail.lua
+Modules\Reconcile.lua
+Modules\Imports.lua
+UI\Branding.lua
+UI\Theme.lua
+UI\Auction.lua
+UI\Shell.lua
+UI\Scan.lua
+UI\PriceChart.lua
+UI\Market.lua
+UI\WorkspaceLayout.lua
+UI\Trading.lua
+UI\TradingLayout.lua
+UI\TradingSelection.lua
+UI\Sell.lua
+UI\Status.lua
+UI\Finance.lua
+UI\FinanceOverview.lua
+UI\Deals.lua
+UI\Tooltips.lua
+UI\BagPrices.lua
+Core\Commands.lua
+Core\Lifecycle.lua

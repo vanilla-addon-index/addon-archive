@@ -1,0 +1,290 @@
+{
+  "upstream": "https://octowow.st/git/vibraloop/Goblinomics",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "vibraloop",
+    "repo": "Goblinomics",
+    "name": "Goblinomics",
+    "url": "https://octowow.st/git/vibraloop/Goblinomics",
+    "api": "https://octowow.st/git/api/v1/repos/vibraloop/Goblinomics"
+  },
+  "commit": "2921ce5e898fc1f8cb2f4897affb897ed96a0a95",
+  "sourceFiles": {
+    ".assets/apollyx-signature-subtle.png": {
+      "sha256": "bf4f26d24185aab62dc12c1b398374a8bcfcaf6cbd922f5830d62753e88c8b90",
+      "bytes": 50844
+    },
+    ".assets/goblinomics_ad.png": {
+      "sha256": "ef953a40b7f0562561b400d3f275d84658e6e892cf729590d7ca7bb0b071a1bf",
+      "bytes": 2119513
+    },
+    "Bootstrap.lua": {
+      "sha256": "90e4cda267d75fe645cfd8be84a85e74230752f19ee04924aab87b31f7832850",
+      "bytes": 1175
+    },
+    "Compat/Auction.lua": {
+      "sha256": "9846ed2bba4a3d051d60ca6a292572fe12ac56d0fdd697a661db7befd98a2035",
+      "bytes": 6662
+    },
+    "Compat/Native.lua": {
+      "sha256": "6139a24a70aa97dc7b4c70784dada98bd0def0bac42f9e4d8a9bba3fc1a4afc9",
+      "bytes": 4411
+    },
+    "Core/BetaAccess.lua": {
+      "sha256": "fc7a60da99c2d30c29e61e8323ac51abfbcb735e803e0b38acee09103c068da7",
+      "bytes": 422
+    },
+    "Core/Commands.lua": {
+      "sha256": "91131a528e9619061c8102a75aa9030b5b0de8a244e6d9dcf315c6846efb48b9",
+      "bytes": 3700
+    },
+    "Core/Diagnostics.lua": {
+      "sha256": "264b62e5792b1affa28f8455f0412086df694de7daa365b4c55462bd694a03d7",
+      "bytes": 2730
+    },
+    "Core/Events.lua": {
+      "sha256": "23051ff22ed4754bc8c00c65e128abbfbb3ec6da90a00ee80f1ef6230503b8cc",
+      "bytes": 2484
+    },
+    "Core/Lifecycle.lua": {
+      "sha256": "5c04d80c31b06f264914e216632642f244d414c00cdf01a4eb8117f6945acbbb",
+      "bytes": 3376
+    },
+    "Core/Sounds.lua": {
+      "sha256": "c3966cdf403c9dbde4d34e06dd410db7ad076d59d46f3907cdf5a94cc1c075cc",
+      "bytes": 1919
+    },
+    "Core/Work.lua": {
+      "sha256": "557bba20ce206bdf102632d2dac46bfbad69bef9ec32ca73fad863f01196006b",
+      "bytes": 1721
+    },
+    "Data/Archive.lua": {
+      "sha256": "d0edad016b17fe2ede7cfe388fa1e20df7e0de89fd9a2443a5c516516ebe172c",
+      "bytes": 12832
+    },
+    "Data/Finance.lua": {
+      "sha256": "dbe69c1ff8199bde7208dd80608a4c9bae2af20f49ea33fbb2e6f618fd4de2fb",
+      "bytes": 2580
+    },
+    "Data/History.lua": {
+      "sha256": "365ba5a4a91d659f220563dd5d32b8b660c812b07ce375b09cd8a90d1b41ea84",
+      "bytes": 9785
+    },
+    "Data/Scans.lua": {
+      "sha256": "f0fc46d804512a6f5ecaef5ad2d5801297c1cd59d5b1733d5ab4eb14b98aa26c",
+      "bytes": 13011
+    },
+    "Data/Schema.lua": {
+      "sha256": "4c550ecdbebc9c540b1d812146ec260bf4ecbe78aacbaaf6837e864d1b0879f6",
+      "bytes": 4983
+    },
+    "Data/Storage.lua": {
+      "sha256": "d846d86cfea4ab889d0724eb1395234f51f0393b2d5d7c8dcbceedb83a5f166d",
+      "bytes": 4303
+    },
+    "Data/VendorSeed.lua": {
+      "sha256": "7270b0b944dce98655567e513a3d6f478ddb3aabac7c6f5ea00e6e3f04c5f4ac",
+      "bytes": 226016
+    },
+    "Goblinomics.toc": {
+      "sha256": "f4ec302d493710cce30ae7e47a8627766698521f60035cd8e6b3e610faa6051a",
+      "bytes": 1136
+    },
+    "Locales/enUS.lua": {
+      "sha256": "67d0130611ca70286ebeff87a61038270e8396855fb7df26df759dab64e2bdef",
+      "bytes": 32250
+    },
+    "Media/AboutLeft.tga": {
+      "sha256": "ce3473a888bfbc5f0f8f4cb63b238a7e5869523ac2623eae3602be66039bea19",
+      "bytes": 1048620
+    },
+    "Media/AboutRight.tga": {
+      "sha256": "a53098b3988ac11441a9f1b63ac90aa5f94893016ce9740d6994b296ac153127",
+      "bytes": 1048620
+    },
+    "Media/ChartLine.tga": {
+      "sha256": "60d6cfc4149c4acb0e814948f979d171c7f8dd10ad623b9c81c8da1fec2fe627",
+      "bytes": 8236
+    },
+    "Media/ThunderClan.tga": {
+      "sha256": "58c77163ab9219d0192c175b3ebc90b0e4f090988cf6998519ecc1491f02ac53",
+      "bytes": 262188
+    },
+    "Media/Wordmark.tga": {
+      "sha256": "891daa0858612ae1dad05eb291ccdbfc0e6ea16959bc72622e90a9bcb566ea82",
+      "bytes": 524332
+    },
+    "Modules/Comparison.lua": {
+      "sha256": "351cf1b597519e606c69f5522a4e5383a752769ae53c574b987cec0b473da44c",
+      "bytes": 12872
+    },
+    "Modules/Deals.lua": {
+      "sha256": "c48e35cdf24b85476052c6f249bc0c8ec3d6131945ccb261bac04cc8189e02dd",
+      "bytes": 2556
+    },
+    "Modules/Imports.lua": {
+      "sha256": "83ab42b1f723c953c827f78f2e20d057193455f704cb340d8d9708db0ed274b0",
+      "bytes": 17536
+    },
+    "Modules/Inventory.lua": {
+      "sha256": "4db59e8464785cd5cd09a11956c9631b00410bcdf9e4b394cad243dd4ba8f3fa",
+      "bytes": 25026
+    },
+    "Modules/Ledger.lua": {
+      "sha256": "3d0f38b41bfff421c176f168b445167827454a16d44810de296d75eeb3a22633",
+      "bytes": 21537
+    },
+    "Modules/Mail.lua": {
+      "sha256": "35f96a106828dbdb901811ad3f54ee85aee0b6bdfabaa949529026c8d286df51",
+      "bytes": 12059
+    },
+    "Modules/Market.lua": {
+      "sha256": "bdef302018ee44d243b598c892090ad98bba9d794cf515b58e69faae8213bad7",
+      "bytes": 25521
+    },
+    "Modules/Metadata.lua": {
+      "sha256": "09f0cd762018c1c52b8643de3e97edb82f969270956b64c87b01d60af6cfac61",
+      "bytes": 3830
+    },
+    "Modules/Posting.lua": {
+      "sha256": "5f78dbfe06b38d417e3fc49b952f2f5d546dda08d0ad0e3c0f3274cd4a42d4e2",
+      "bytes": 42907
+    },
+    "Modules/Pricing.lua": {
+      "sha256": "5c3e8daf384531a0ae131c425d6030f5ae46be35568c46ce4407a1f9040ae2bd",
+      "bytes": 16833
+    },
+    "Modules/Reconcile.lua": {
+      "sha256": "2a25f03b4089d4fb76e327037a928c2b23f903595cb05cd66c351010ffc5cb43",
+      "bytes": 8453
+    },
+    "Modules/Scan.lua": {
+      "sha256": "0ccfda5bd1d5dd94f3e791a8e6d896ad70479f5d4e5e30da931db60c255682a9",
+      "bytes": 31661
+    },
+    "Modules/Search.lua": {
+      "sha256": "4c69b42f6ee85806862bf7d321baf72ae437e93e2ebaba2d42661b37296880f9",
+      "bytes": 12448
+    },
+    "Modules/Trading.lua": {
+      "sha256": "6e6ce7886066ba45748ca5c2b6a036f6ef483ea2d4e89b6a8e890603b9722958",
+      "bytes": 43759
+    },
+    "Modules/TradingCancellation.lua": {
+      "sha256": "cf052c601e06ccca514bf9dce67ae02fb8cd284b7155d2660f9648b7057cfc82",
+      "bytes": 19690
+    },
+    "Modules/Vendor.lua": {
+      "sha256": "eb67d26b485bd353e4c9db31c30c21f0c99e68e4c6a2fcfc46c4efb4fa8c6f3c",
+      "bytes": 7824
+    },
+    "NOTICES.txt": {
+      "sha256": "e8dab36522ec08b97e3f0e0d09afcd123433862ec91a1e8d1162478fdc58c72a",
+      "bytes": 2918
+    },
+    "README.md": {
+      "sha256": "2ca64f74b3e234da2fdb7cb11b962ff6adc5ccf05b1c0a28ec3eb4df351aabdf",
+      "bytes": 3346
+    },
+    "README.txt": {
+      "sha256": "6ed33ccc8eb1af6a4e69180177f372440d34ea9b6e3bd31c763116e9da8593ea",
+      "bytes": 10779
+    },
+    "UI/Auction.lua": {
+      "sha256": "1558892a2fcfb4a33da0ad8853316c4a3dccdd4caa8717cea9256de7df5bf70e",
+      "bytes": 5902
+    },
+    "UI/BagPrices.lua": {
+      "sha256": "df01636a4397a5959c40798fb5c41403dedba4b7ef9d6d9623f144f9f9c6e5c7",
+      "bytes": 4742
+    },
+    "UI/Branding.lua": {
+      "sha256": "5a764e877c0453dfbcd9a73f5cd03617d00bbe7f2238f66636298ff62215dfba",
+      "bytes": 1168
+    },
+    "UI/Deals.lua": {
+      "sha256": "521ce8f79707f3efb84d16684776d916ec44d12b8a299e74049ef3b39575af48",
+      "bytes": 7685
+    },
+    "UI/Finance.lua": {
+      "sha256": "498a7190412f62e40360a01f173c878a1087d43e7f140c4f819fea20fd66eb7e",
+      "bytes": 35767
+    },
+    "UI/FinanceOverview.lua": {
+      "sha256": "bd1193396a923b76ccd2d30241b6fe9fc9f84a8143eeaf4eebb0b03cb137a3ff",
+      "bytes": 9555
+    },
+    "UI/Market.lua": {
+      "sha256": "baf8a5b171fde97468007ecffbb06a3d705cb2d156b3f28788b91930c8469d21",
+      "bytes": 43944
+    },
+    "UI/PriceChart.lua": {
+      "sha256": "92c9ed6c218877f832bc5dd4a7c41bfce67c866d3dbcaf5bee3073381e68754a",
+      "bytes": 12956
+    },
+    "UI/Scan.lua": {
+      "sha256": "22c281f10e037e940daf020a0b829b3d36849bfc620332c15745068ddbf937ba",
+      "bytes": 6224
+    },
+    "UI/Sell.lua": {
+      "sha256": "53498b599a1bde1c6b8fc34812542fed208fe3ed701c251ec694aa3a54b360d4",
+      "bytes": 25962
+    },
+    "UI/Shell.lua": {
+      "sha256": "413cc49a5075c930bda3245ba3e5042fe23dc48dd752cce6f187f95ba0ed9723",
+      "bytes": 12363
+    },
+    "UI/Status.lua": {
+      "sha256": "60826b57074cb0a5ea304cc78c87f07514eac9b10b886a34d9345491ddf879fb",
+      "bytes": 9544
+    },
+    "UI/Theme.lua": {
+      "sha256": "952b332082e169499c0b144e0637d1d5223e5e6272fe49f75bf0d25fdbf3b43c",
+      "bytes": 7912
+    },
+    "UI/Tooltips.lua": {
+      "sha256": "8f4b019ea792ecbd1769fd85c745b1c485ff5a9f44bebfc096f0141da28ea3f8",
+      "bytes": 4868
+    },
+    "UI/Trading.lua": {
+      "sha256": "368efb92027ba0e42a7ae540fc181132aba32f77a907565d973d5a094febfd9d",
+      "bytes": 34093
+    },
+    "UI/TradingLayout.lua": {
+      "sha256": "bcb2ad53777934be940a6680ed3ade34e26269eeeafb78f2542a9ae88283e3bf",
+      "bytes": 24383
+    },
+    "UI/TradingSelection.lua": {
+      "sha256": "23af89833bd601c64adec29addf0b40b8551021e449062099b33a4b616ab71dd",
+      "bytes": 8021
+    },
+    "UI/WorkspaceLayout.lua": {
+      "sha256": "374a3f682b1d35c28c0a0c31eb16cf957842a27618cb610fe9d00519f3fc245c",
+      "bytes": 8790
+    }
+  },
+  "symlinks": {},
+  "releases": {
+    "1037": {
+      "tag": "v0.8.30-m7",
+      "folder": "v0.8.30-m7--1037",
+      "assets": {
+        "182": {
+          "sha256": "044efb7edac8583d7df9f2f9a9e9a62ee388b7a09a151b2be530d1b46db8012a",
+          "bytes": 1974854,
+          "id": "182",
+          "name": "Goblinomics-0.8.30-m7.zip",
+          "url": "https://octowow.st/git/vibraloop/Goblinomics/releases/download/v0.8.30-m7/Goblinomics-0.8.30-m7.zip",
+          "path": "releases/v0.8.30-m7--1037/assets/Goblinomics-0.8.30-m7.zip"
+        }
+      },
+      "source": {
+        "sha256": "7378d0fe780dc9bb3aef0a387942bcfdcfac285a5e858e43ef614d655b53cf30",
+        "bytes": 4057105,
+        "path": "releases/v0.8.30-m7--1037/upstream-source.tar.gz",
+        "url": "https://octowow.st/git/api/v1/repos/vibraloop/Goblinomics/archive/v0.8.30-m7.tar.gz"
+      }
+    }
+  }
+}

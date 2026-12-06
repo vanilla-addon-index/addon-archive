@@ -1,0 +1,158 @@
+{
+  "upstream": "https://octowow.st/git/vibraloop/Postie-1.12",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "vibraloop",
+    "repo": "Postie-1.12",
+    "name": "Postie-1.12",
+    "url": "https://octowow.st/git/vibraloop/Postie-1.12",
+    "api": "https://octowow.st/git/api/v1/repos/vibraloop/Postie-1.12"
+  },
+  "commit": "d9bb425bf51c4aefae09bb8db7d07bec1887a017",
+  "sourceFiles": {
+    "Compat/Mail.lua": {
+      "sha256": "4ccf583b28326aec6a38eee6b039ebde1c9be5b21d9ab2940832ae9a7e03cabc",
+      "bytes": 2471
+    },
+    "Core/Filter.lua": {
+      "sha256": "5834ef2e12b2e5aec956d7e79c9781e871b651ddc027c3369f3c1efbcfdf9a65",
+      "bytes": 1438
+    },
+    "Core/Opener.lua": {
+      "sha256": "3dc306958e08990a4f78958d89a8b2f2d87386097f6469746d5b730f2c7c08ab",
+      "bytes": 10104
+    },
+    "Core/Scanner.lua": {
+      "sha256": "2cfe3bcc6ba12e51f8d8ad8f3358d90199d7723bb44ce25dd48457e54ead7b86",
+      "bytes": 2511
+    },
+    "images/postie-banner.png": {
+      "sha256": "73fde0bb35fa66db8de9042950f27fb5c3645618f5916f483aabe69348b6ef03",
+      "bytes": 3070703
+    },
+    "Media/Logo.tga": {
+      "sha256": "ecb22c800abd714d63769dddf4fc7c1de2ff55075d7cd9a6b649fe3e0a8c94ab",
+      "bytes": 524332
+    },
+    "Media/Sounds/mail.mp3": {
+      "sha256": "c95c35d7fdb6e60cccc08c2f8d12415f281acc31a74bab3c1aca214e11c7895b",
+      "bytes": 41795
+    },
+    "Media/Sounds/mail10.mp3": {
+      "sha256": "4cf74fd1f9cc2b4d643c75d84972741650a7ababbd0cf3dbcd55af556846164e",
+      "bytes": 65201
+    },
+    "Media/Sounds/mail2.mp3": {
+      "sha256": "b1559967dedb7994a82371f10cec9f7f3992e6b147b4cd88d62112bcdc3f9ba3",
+      "bytes": 78576
+    },
+    "Media/Sounds/mail3.mp3": {
+      "sha256": "8fce20db07135820a4fc33c284fc89f79ed2965ec46f981035c1c70f83e8dc62",
+      "bytes": 88607
+    },
+    "Media/Sounds/mail4.mp3": {
+      "sha256": "7a520887e33c4b594a80abae43c972358f693e44b11b0ea15eb9797843545390",
+      "bytes": 50991
+    },
+    "Media/Sounds/mail5.mp3": {
+      "sha256": "f7687a9f91dec6c79b4dca2963debb60828bb433dc0b469c6e32e0566bfb71e1",
+      "bytes": 78576
+    },
+    "Media/Sounds/mail6.mp3": {
+      "sha256": "4445ce06cc3d6b2b5e41e1c01be86f97775b8856407db36bb55ab7897c79d643",
+      "bytes": 65201
+    },
+    "Media/Sounds/mail7.mp3": {
+      "sha256": "33b200c45be66dfecd8130e94b8942b34720abe8fdffb36981aa18286f78237a",
+      "bytes": 71889
+    },
+    "Media/Sounds/mail8.mp3": {
+      "sha256": "d2aeaeaf928b8670feca70fd4aabf8b4dd83e615dedf0bb47d9dd50bc546ab6a",
+      "bytes": 66037
+    },
+    "Media/Sounds/mail9.mp3": {
+      "sha256": "42f6807a4ca04dac647ae192de5b0d04483af07fb510b6be72fa832c8e74cfa0",
+      "bytes": 93622
+    },
+    "Media/ThunderClan.tga": {
+      "sha256": "58c77163ab9219d0192c175b3ebc90b0e4f090988cf6998519ecc1491f02ac53",
+      "bytes": 262188
+    },
+    "Postie.lua": {
+      "sha256": "45332068803a03830bfdf445c2f341ca7208f6fb80ec5f42ffb4a21f32e68fb0",
+      "bytes": 5143
+    },
+    "Postie.toc": {
+      "sha256": "8d2663d61f04fa9b6df2350a27197505d8fd0725e696c0d1b3b70e878d6dfca0",
+      "bytes": 390
+    },
+    "README.md": {
+      "sha256": "2858b91e64b89d795c71d1e8396a6515f91e76b73bad63a7170d3949e2e3c287",
+      "bytes": 6592
+    },
+    "README.txt": {
+      "sha256": "a5a5fc709b75fac157575d0f17de6579df9f7e7f0adb3036f82ac5962b15e7f4",
+      "bytes": 6330
+    },
+    "UI/About.lua": {
+      "sha256": "116d6a2a01716619d0057dc0d198af0082aa0eb974cf7e18cf80ad14647b8494",
+      "bytes": 3136
+    },
+    "UI/Inbox.lua": {
+      "sha256": "a331fa1ed16410cae1e9588c3d76b45c9ce56e444c2fc75a736534b484f4725c",
+      "bytes": 28440
+    },
+    "UI/InboxFilter.lua": {
+      "sha256": "33bb6f2531be5e5387ad0da2a88b4fe702af4a14d24578011bbc6067959b920e",
+      "bytes": 4312
+    },
+    "UI/Send.lua": {
+      "sha256": "eaeb2dde6ef325d4bac8c15f0b8e0a75f209e453bdab9e10fdab598c371befe2",
+      "bytes": 9246
+    },
+    "UI/Settings.lua": {
+      "sha256": "c96b12d7437578d9eda4306506e2e85455a4f6c6cd3f4ca10cfdc2a7435beb85",
+      "bytes": 11931
+    },
+    "UI/Skin.lua": {
+      "sha256": "4ba6a8bc036205ab9b761d016002d42bbd8c39aeedb57b1ae73082c5f3f7fb45",
+      "bytes": 2508
+    },
+    "UI/Slash.lua": {
+      "sha256": "2e5561bafc47629780565f72a3489f65517488ad3beb43014714ae2f0c4fe6dd",
+      "bytes": 10061
+    },
+    "UI/Sound.lua": {
+      "sha256": "0e6d77d65f2b484c0649d3aadc0044ad25a37cb8fdaa95a6e4b5d90727390f87",
+      "bytes": 1581
+    },
+    "UI/Tabs.lua": {
+      "sha256": "35ac0d5bb66852b0ef4bc7670453a6234f718d3dc85f7f6735ce7a60f5b3591f",
+      "bytes": 7603
+    }
+  },
+  "symlinks": {},
+  "releases": {
+    "1039": {
+      "tag": "v0.2.8-1.12",
+      "folder": "v0.2.8-1.12--1039",
+      "assets": {
+        "183": {
+          "sha256": "00b998155cccd2948d6edb157b9656cb8d7230a6ccb7891bd8b4f2cba7d9a3fe",
+          "bytes": 1010333,
+          "id": "183",
+          "name": "Postie-0.2.8-1.12.zip",
+          "url": "https://octowow.st/git/vibraloop/Postie-1.12/releases/download/v0.2.8-1.12/Postie-0.2.8-1.12.zip",
+          "path": "releases/v0.2.8-1.12--1039/assets/Postie-0.2.8-1.12.zip"
+        }
+      },
+      "source": {
+        "sha256": "e10dcbe333f749478974d60156e22c46716b67e1577be9e6af5379b9ba4aa694",
+        "bytes": 4080968,
+        "path": "releases/v0.2.8-1.12--1039/upstream-source.tar.gz",
+        "url": "https://octowow.st/git/api/v1/repos/vibraloop/Postie-1.12/archive/v0.2.8-1.12.tar.gz"
+      }
+    }
+  }
+}

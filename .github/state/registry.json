@@ -8189,11 +8189,11 @@
           },
           "status": "mirrored",
           "error": null,
-          "active": true,
+          "active": false,
           "license": "MIT"
         }
       ],
-      "active": true,
+      "active": false,
       "kind": "Chat & Social",
       "site": "https://vanilla-addon-index.github.io/addon/roar-guild"
     },
@@ -30190,11 +30190,11 @@
           },
           "status": "mirrored",
           "error": null,
-          "active": true,
+          "active": false,
           "license": "MIT"
         }
       ],
-      "active": true,
+      "active": false,
       "kind": "Buffs & Debuffs",
       "site": "https://vanilla-addon-index.github.io/addon/octogroupbufftoggle"
     },
@@ -31159,6 +31159,60 @@
       "active": true,
       "kind": "Combat",
       "site": "https://vanilla-addon-index.github.io/addon/octo-details"
+    },
+    {
+      "id": 1133,
+      "name": "Goblinomics",
+      "folder": "G/Goblinomics",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/vibraloop/Goblinomics",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "vibraloop",
+            "repo": "Goblinomics",
+            "name": "Goblinomics",
+            "url": "https://octowow.st/git/vibraloop/Goblinomics",
+            "api": "https://octowow.st/git/api/v1/repos/vibraloop/Goblinomics"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Auction & Economy",
+      "site": "https://vanilla-addon-index.github.io/addon/goblinomics"
+    },
+    {
+      "id": 1134,
+      "name": "Postie-1.12",
+      "folder": "P/Postie-1.12",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/vibraloop/Postie-1.12",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "vibraloop",
+            "repo": "Postie-1.12",
+            "name": "Postie-1.12",
+            "url": "https://octowow.st/git/vibraloop/Postie-1.12",
+            "api": "https://octowow.st/git/api/v1/repos/vibraloop/Postie-1.12"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Auction & Economy",
+      "site": "https://vanilla-addon-index.github.io/addon/postie-1-12"
     }
   ],
   "archiveTitle": "Addon archive",

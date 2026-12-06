@@ -1,0 +1,9 @@
+{
+  "id": "1037",
+  "tag": "v0.8.30-m7",
+  "name": "Goblinomics 0.8.30-m7 — Live AH buying",
+  "body": "Goblinomics for the regular OctoWoW 1.12 client (Interface 11200). Open beta for everyone; no guild or character lock.\r\n\r\n### Buying improvements\r\n- No timed full-list re-search: Buy follows native AH list updates.\r\n- Keep unchanged selection and scrolling as prices and rows update.\r\n- Accepted purchases reuse the updated client list. Only a delayed unchanged buffer needs one catch-up search.\r\n- Late seller names fill in automatically. Each purchase and bid still requires explicit confirmation.\r\n- At AH: native live search. Away from AH: clearly labelled saved scan data. Market graphs remain historical observations.\r\n\r\nDownload Goblinomics-0.8.30-m7.zip below and extract the Goblinomics folder into Interface/AddOns. Existing users can update and /reload when no auction operation is running.\r\n\r\nOffline verification: 880 cases on each of two Lua 5.0.3 runtimes, 52 syntax-checked Lua files and a deterministic 60-file addon package. The owner reports this build now appears to work; continued beta feedback and bug reports are welcome.\r\n\r\nSHA-256: 044efb7edac8583d7df9f2f9a9e9a62ee388b7a09a151b2be530d1b46db8012a",
+  "published": "2026-12-06T07:05:19Z",
+  "prerelease": true,
+  "url": "https://octowow.st/git/vibraloop/Goblinomics/releases/tag/v0.8.30-m7"
+}
