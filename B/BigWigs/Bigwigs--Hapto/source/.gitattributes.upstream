@@ -1,0 +1,3 @@
+# Batch files must keep Windows line endings (cmd mis-reads labels otherwise),
+# also in downloads from the repository page: store them byte for byte.
+*.bat -text

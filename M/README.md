@@ -44,7 +44,7 @@
 | [MCP-TW](MCP-TW/) | Miscellaneous | 1 | mirrored |
 | [Meeting](Meeting/) | Chat & Social | 1 | mirrored |
 | [MeleeStats](MeleeStats/) | UI & Appearance | 1 | mirrored |
-| [MessageBox](MessageBox/) | Chat & Social | 1 | mirrored |
+| [MessageBox](MessageBox/) | Chat & Social | 2 | mirrored |
 | [MetaHunt](MetaHunt/) | Class | 2 | mirrored |
 | [Metamap](Metamap/) | Map & Minimap | 1 | mirrored |
 | [MiniMage_TWOW](MiniMage_TWOW/) | Class | 1 | mirrored |

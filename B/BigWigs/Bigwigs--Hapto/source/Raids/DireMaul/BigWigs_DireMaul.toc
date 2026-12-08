@@ -1,0 +1,10 @@
+## Interface: 11200
+## Title: |cFFFF8080Pepopo|r Big Wigs |cff7fff7f-DireMaul-|r
+## Notes: BigWigs boss modules for Dire Maul (loaded on demand)
+## Author: see BigWigs
+## Dependencies: BigWigs
+## LoadOnDemand: 1
+## X-BigWigs-LoadInZone: Dire Maul
+
+CaptainKromcrush.lua
+Gordok.lua

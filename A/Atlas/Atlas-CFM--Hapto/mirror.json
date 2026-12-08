@@ -1,0 +1,1137 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/Atlas-CFM",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "Atlas-CFM",
+    "name": "Atlas-CFM",
+    "url": "https://octowow.st/git/Hapto/Atlas-CFM",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/Atlas-CFM"
+  },
+  "commit": "8f6ca86cfc12724978431ffa5abd3c5677dac605",
+  "sourceFiles": {
+    "Atlas-CFM/.gitignore.upstream": {
+      "sha256": "0d8db931c017d4e4b4a1616edbc854b5d637d55ddfdb2f9d3015e9fab1ca9190",
+      "bytes": 4
+    },
+    "Atlas-CFM/Atlas-CFM.toc": {
+      "sha256": "0eccbc53f7efe16fda1fb2981aa3da552a30c9583fcaf18b7b460f13ffda7285",
+      "bytes": 941
+    },
+    "Atlas-CFM/Bindings.xml": {
+      "sha256": "96fb31224035113c69d8bd450de476f8caeae93f47d6e92ead4574f5c282c78f",
+      "bytes": 1652
+    },
+    "Atlas-CFM/CFMAtlas/AtlasConfig.lua": {
+      "sha256": "3866b44aeed6b02a6401b41517fe78ad7ada347d7494a812699693091d44d524",
+      "bytes": 5810
+    },
+    "Atlas-CFM/CFMAtlas/AtlasMapMarkers.lua": {
+      "sha256": "19570f993d019c1c0173d7f4b636625f5bcba2d584feb10ece967dfc31b8f4ab",
+      "bytes": 29860
+    },
+    "Atlas-CFM/CFMAtlas/AtlasServer.lua": {
+      "sha256": "ac83489d9f82d536cc7c15516085e7e6c4e3eb490a14200d6c2ea11a629108be",
+      "bytes": 8242
+    },
+    "Atlas-CFM/FUNDING.yml": {
+      "sha256": "32a47ddc78790ca2da42fa88d7b3175da8fc554c97df09e539a596e27d3f4f28",
+      "bytes": 821
+    },
+    "Atlas-CFM/Images/Container-Border.blp": {
+      "sha256": "8387bce3adc952b1428d5f0f5986caf3e22b3b25e29042591b00e64e42b653a3",
+      "bytes": 16532
+    },
+    "Atlas-CFM/Images/Frame-Bottom.blp": {
+      "sha256": "1117cd8c3100df0f4864b5896e0efb437e5d1859ffedea5039c1353c255623e4",
+      "bytes": 175972
+    },
+    "Atlas-CFM/Images/Frame-Bottom2.blp": {
+      "sha256": "1a3e2bf3e1921d03412b9bd4b29ca333d63db8e024fe61c3dd5ec22155390ef6",
+      "bytes": 88612
+    },
+    "Atlas-CFM/Images/Frame-Left.blp": {
+      "sha256": "4d8fcc25b874ee18d7f555cc16600f8b01737de3ebd266cd9bed8bf8ebca9b07",
+      "bytes": 12196
+    },
+    "Atlas-CFM/Images/Frame-Right.blp": {
+      "sha256": "9fa55365680717a3bfc31f65a72f53ed36bd5194274a1fcbecef8206917827a1",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Frame-Top.blp": {
+      "sha256": "755d583d3cc01508182eccc87057c58d048d46ce49ceab27987a25ad802375c2",
+      "bytes": 88612
+    },
+    "Atlas-CFM/Images/LockButton-Locked-Down.blp": {
+      "sha256": "6e96d3e9572170d784b9686bd2d0d8a843ca1d0d2243ef941324935b325808d7",
+      "bytes": 2564
+    },
+    "Atlas-CFM/Images/LockButton-Locked-Up.blp": {
+      "sha256": "ce20bccd510f5e77fa3065c50e0e933881c1924fda45662cb2f9dfd6a67160b8",
+      "bytes": 2564
+    },
+    "Atlas-CFM/Images/LockButton-Unlocked-Down.blp": {
+      "sha256": "a60f474b3d418f592a838966a5ee080fd68141d1c8111d6bd7c1f06a643e03d5",
+      "bytes": 2564
+    },
+    "Atlas-CFM/Images/LockButton-Unlocked-Up.blp": {
+      "sha256": "4a51373edc1deee19c97496f417ad7b6283d781cecd089d3fdec1da26add19e6",
+      "bytes": 2564
+    },
+    "Atlas-CFM/Images/Maps/Azuregos.blp": {
+      "sha256": "643400c2f605247440ca0bfcca09fefb943509da0df2244630edc928a2a1f0c7",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/BGAlteracValleyNorth.blp": {
+      "sha256": "ae758ea431110488f8a5273b4884fe2b2027ab1560fe6a5c770f8497d127fc5c",
+      "bytes": 349700
+    },
+    "Atlas-CFM/Images/Maps/BGAlteracValleySouth.blp": {
+      "sha256": "5cb43bed874610a47544956b5cb58ee487b2f219f784423c5b87ea2cd6e1f5d8",
+      "bytes": 349700
+    },
+    "Atlas-CFM/Images/Maps/BGArathiBasin.blp": {
+      "sha256": "ba834f7fbb55c7d2f88d380a197ec2eaa0ae1aea604da8e8ca75525c3c3cb9f7",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/BGThornGorge.blp": {
+      "sha256": "4bcec4c38ac628a9ea67fa5e300497e00f8a90c7e43e8fa60cb14fb6ff3a5b12",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/BGWarsongGulch.blp": {
+      "sha256": "b5bb35250cd2b7f75d35a0947f74ac21cbece228d210b250da2b386908ab4165",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/BlackfathomDeeps.blp": {
+      "sha256": "fc0b40a21237d35b1cb945e402fa823452dbadfd5f269dd62457575882551ab9",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/BlackfathomDeepsEnt.blp": {
+      "sha256": "b5e270afb10788c5a95eb58ab127696be54bc437f28d5cae7cbf41dc7426a023",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/BlackrockDepths.blp": {
+      "sha256": "824067b9a9a5c949bb70ddf170984e578cb3d6849ac95a3250831929a0ff869b",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/BlackrockMountainEnt.blp": {
+      "sha256": "bd26e5e5bedff68cc76fac29a39116e97527002de57827efe39ac56a2c5288b5",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/BlackrockSpireLower.blp": {
+      "sha256": "2d5d50d46c4fbaa871b8286fba2341120ae6eee901d5b7f2488d6594f2025d2e",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/BlackrockSpireUpper.blp": {
+      "sha256": "1c7a2d28675d3924c161126188a0bb7a149862b43c092066efabb757afa1a13e",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/BlackwingLair.blp": {
+      "sha256": "55f02b1c448371cca0b07a33c6fd0305d928bf36097ae1b28485172fe066ddb3",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/CavernsOfTimeBlackMorass.blp": {
+      "sha256": "f9dc3386ec7343a622ebe6fbe34cb5facfde90299cbd52734c00dce845c62cc2",
+      "bytes": 263316
+    },
+    "Atlas-CFM/Images/Maps/Clackora.blp": {
+      "sha256": "f6bf186e8cff977e7ed4e88146e8702089c11df74447faf624943928e33cc8fa",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/Concavius.blp": {
+      "sha256": "d933125077014d39788a599b09ca31a325bfde6b7308ed1f925e90088144a2fb",
+      "bytes": 344212
+    },
+    "Atlas-CFM/Images/Maps/CowKing.blp": {
+      "sha256": "af86efbae93adc7809c89c0e9f019287f96152cd8bf5f73a79b052c30ca3b5fe",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/DireMaulEast.blp": {
+      "sha256": "a74a935b70791b9db031be6b87cee808f407273bebab76d972816d3e3b9b865c",
+      "bytes": 349700
+    },
+    "Atlas-CFM/Images/Maps/DireMaulEnt.blp": {
+      "sha256": "e7e5deb51342efd93778a82cc57dd576059b361ef9d75e6120f1094f03742631",
+      "bytes": 349700
+    },
+    "Atlas-CFM/Images/Maps/DireMaulNorth.blp": {
+      "sha256": "ebb63a002aed6b8b97a5be3ac9b4d5a902318a4e83d0d9bfac32766a36d55052",
+      "bytes": 349700
+    },
+    "Atlas-CFM/Images/Maps/DireMaulWest.blp": {
+      "sha256": "876edb8f947012ce179baa8e57a8f37f261781012588da7bd646dfbf54844aa7",
+      "bytes": 349700
+    },
+    "Atlas-CFM/Images/Maps/DLEast.blp": {
+      "sha256": "4928117f652b4e1aed018c5ee8888c47bce586b9035190a03606f897dc63016f",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/DLWest.blp": {
+      "sha256": "32154925c87c547cada5cdee203a9dff82bf382b8e7a3f1ba17915358ee79785",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/DragonmawRetreat.blp": {
+      "sha256": "b4068027543b217c0bf245904ffdb4cf6a08c9bfc58cebfb3a3870655146937d",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/EmeraldSanctum.blp": {
+      "sha256": "9cbe9b8cc7b451d244e3ba1bb6f3fea666a7d3145c591bcc79d2ef050ddf5721",
+      "bytes": 263316
+    },
+    "Atlas-CFM/Images/Maps/FourDragons.blp": {
+      "sha256": "2809f0b35e720c2eb4ae30080a5b7ded0b00679feaeb8252090b3683950b0ff3",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/FPAllianceEast.blp": {
+      "sha256": "392291cca7b9172eced04053cc8d9092f1b152b1f6df3e9da32741ab20b71052",
+      "bytes": 263316
+    },
+    "Atlas-CFM/Images/Maps/FPAllianceWest.blp": {
+      "sha256": "d6f4ddda81e10a4a9d32a617566bb04120fd5d237eef5c4763b092463f5020b4",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/FPHordeEast.blp": {
+      "sha256": "40df9a2590b8b9600aae68f4677c9496e12f182bdf8474d6a0b9d85b6d9b9969",
+      "bytes": 263316
+    },
+    "Atlas-CFM/Images/Maps/FPHordeWest.blp": {
+      "sha256": "bdb6dd532478f2f0da0cf0b5d162087e94cf66fd77cd5591ec927f78a255a31b",
+      "bytes": 263316
+    },
+    "Atlas-CFM/Images/Maps/FrostmaneHollow.blp": {
+      "sha256": "962a41218142840b9f912e059f0764a41649b558d7a93ddc285d861d5ba21c88",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/GilneasCity.blp": {
+      "sha256": "000ce0941d385d6aa288f8ee4a4b8f82fc2b7961529a33788d4ec7d30895b197",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/Gnomeregan.blp": {
+      "sha256": "675583585605aa59c8d2c400501a0cf92927f6b2f52bef5d44eb3a5366087f28",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/GnomereganEnt.blp": {
+      "sha256": "c943ec7e0396b3ba655d3f647e6f79ffaf094f01b2ddf45550ad0eef9ef22ce1",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/HateforgeQuarry.blp": {
+      "sha256": "a075e9134594fe2885d2cd4255ce336f7665059b8d53d5ba9cbcb86361ffaa31",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/KarazhanCrypt.blp": {
+      "sha256": "ee760793e1f7728f457637690618b8623a27f0fc1c627515547d2ad52d4e8646",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/LordKazzak.blp": {
+      "sha256": "02bb9174f0f73290c5e4a6cce332afc3bf51e34628b186a52c417ef995d90a7c",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/LowerKarazhan.blp": {
+      "sha256": "6563dc632f406570c0fec4e3cd3dae3a7b34c887d004df56eef21fd742021432",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/Maraudon.blp": {
+      "sha256": "b59cac4b6502cb82c6fb1278e46a5668d9121bfa5d89122d1549bb57b0e919a7",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/MaraudonEnt.blp": {
+      "sha256": "4f15700e6bfc853bd489011337ce9a77f1d1660474d0eafbf820287d2dc6c493",
+      "bytes": 349700
+    },
+    "Atlas-CFM/Images/Maps/MoltenCore.blp": {
+      "sha256": "5fe5c75b5fe7d826c8dab77dc7d479dcaba1a700cb3d09e46e3c737e0e5c9133",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/Naxxramas.blp": {
+      "sha256": "0622273feb0b5700b0d90dcb2cbf0176520eada17d9e590359ac263dd5754323",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/Nerubian.blp": {
+      "sha256": "cef75fe8ffe1a60d0ac4f0973817080641fd49d26ca2d3d74f8c4b8238972ba6",
+      "bytes": 350740
+    },
+    "Atlas-CFM/Images/Maps/OnyxiasLair.blp": {
+      "sha256": "44c737357c117224a6e13d0efdd881d0b655c81522696629f156fb7f2fcf39db",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/Ostarius.blp": {
+      "sha256": "c2dab2fdd3a48f7a53e7e04322df56222c0a506c5dbeb1accb2342216b3be1c7",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/RagefireChasm.blp": {
+      "sha256": "82663aab9458cc396bdee9293fa2fae272d3023e5deaa6d97a904fd5129d5f1c",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/RareMobs.blp": {
+      "sha256": "ca7ed8f96de0c7992cd8a53756070a978beaf6f28a4172b4a1de446fe29f5396",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/RazorfenDowns.blp": {
+      "sha256": "4c8302b46c732729406214f6118b416c72fa5e73a46cdd581d2aaddd5bfaf582",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/RazorfenKraul.blp": {
+      "sha256": "817d9398e5c8974c089ca3b7c1135a01d05c0a7a675a9fdeff7c254f1a4d7cb0",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/Reaver.blp": {
+      "sha256": "0d9c45f9b4e25ba6e9a9961f1a58d97b90a196aedaf1c1c82ab6abbd207c27d8",
+      "bytes": 327828
+    },
+    "Atlas-CFM/Images/Maps/ScarletMonasteryArmory.blp": {
+      "sha256": "13b8ed5735883732eed65236b47bc792cf190ce272859e0e17b93f3a05bba864",
+      "bytes": 263316
+    },
+    "Atlas-CFM/Images/Maps/ScarletMonasteryCathedral.blp": {
+      "sha256": "6b01fa2eaa1812237933d9fe8e9668722afb11beabcb11e4afd2abb3cd130448",
+      "bytes": 263316
+    },
+    "Atlas-CFM/Images/Maps/ScarletMonasteryEnt.blp": {
+      "sha256": "b23d9f14498bc39f4d274d3b483215e1724489f888984c986a5aab9efa1aa2da",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/ScarletMonasteryGraveyard.blp": {
+      "sha256": "025795c8f07d6e4aee03deb0d02c60c83f643de67b375d87ec5ae9e9c60f3b5d",
+      "bytes": 263316
+    },
+    "Atlas-CFM/Images/Maps/ScarletMonasteryLibrary.blp": {
+      "sha256": "1773baaa388919c698bf63be53bcf7423646bba68d64070fb1ed2fb85ca43ff6",
+      "bytes": 263316
+    },
+    "Atlas-CFM/Images/Maps/Scholomance.blp": {
+      "sha256": "851871cb40b9c18de7e6e89dc6df7d7d005a552cc6f0111b868f564186f61391",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/ShadowfangKeep.blp": {
+      "sha256": "a16f5c524533cce641792ecb240ad09f69fec5718b7e503f4cf9436d1a2f97db",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/StormwindVault.blp": {
+      "sha256": "a27ba70e5c441c7c527357d468caad1c225ac69dc52174db05626e8afc220441",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/StormwroughtRuins.blp": {
+      "sha256": "117f2fc9ea2ca019d8e4983029d07a598ea2acd58b19dcdc1b5adaab1d92e5a3",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/Stratholme.blp": {
+      "sha256": "2eadd82cdca4e2d0b0f1564222c77c6b96cff9f651773374371a879b415e39b2",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/TheCrescentGrove.blp": {
+      "sha256": "afb22cef8687459e92f340b9151601fa5a34eb896114b69650755622dcc0784b",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/TheDeadmines.blp": {
+      "sha256": "621063c0d90e3617a81d149b584762df7bd6c2d231108a1826fbf209307d584f",
+      "bytes": 263316
+    },
+    "Atlas-CFM/Images/Maps/TheDeadminesEnt.blp": {
+      "sha256": "398dea4d1e1d87282ee52eefa9889682deef09d96b09e0cdfb53b91baae05bbc",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/TheRuinsofAhnQiraj.blp": {
+      "sha256": "24b46103e7848a77bb8c81c78c4a5e3e37b538320351349a7015e5a0922a3dcc",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/TheStockade.blp": {
+      "sha256": "4d443d7d1a906dc90f3249828df588d8c09d0355d38fe57446a3e324771291c7",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/TheSunkenTemple.blp": {
+      "sha256": "985b1647de4d0ff553b76239ecc2bb3fc41f72b0b0297188f9beaae956b163e0",
+      "bytes": 349700
+    },
+    "Atlas-CFM/Images/Maps/TheSunkenTempleEnt.blp": {
+      "sha256": "3a889aa3cd37e3e09ee0140f4d2191e3b456eb3f566d550de793b1edc0ca6e3d",
+      "bytes": 349700
+    },
+    "Atlas-CFM/Images/Maps/TheTempleofAhnQiraj.blp": {
+      "sha256": "64a232bc75f9cf46ca60bd6f4ee085da37e0e33c47f47a9190179eb5fab04a33",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/TimbermawHold.blp": {
+      "sha256": "b50291569d1bff9989800bf55bc2d37ce0201ee1c3e6ec0e20a48e0a69d72463",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/TowerofKarazhan.blp": {
+      "sha256": "a5c9db345da5755ccf7c84191d0a9ddd799a737924e89f98363f0e41e7603dc1",
+      "bytes": 263316
+    },
+    "Atlas-CFM/Images/Maps/TransportRoutes.blp": {
+      "sha256": "b40a786e761b65576c7abf8405b1fdb47fc027210223e56782954901de28b2df",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/Uldaman.blp": {
+      "sha256": "b59af2268f449dfea169b1cad8421375d185cc6f4aef85bbb3fc8cea0de2d03a",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/UldamanEnt.blp": {
+      "sha256": "18694d33463a69e2284c8e058eeab8b2c386cc2429cfacf78b0fc43ab427b9b9",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/WailingCaverns.blp": {
+      "sha256": "fa516b00fbce444e94d4a71b8819efdb7270b1a4c9d93ed40bfa20bc1e4a7131",
+      "bytes": 263316
+    },
+    "Atlas-CFM/Images/Maps/WailingCavernsEnt.blp": {
+      "sha256": "962ac06678a60e6cec661c2417f3fd6740fa435809f201de4b863a27daa6e91b",
+      "bytes": 350724
+    },
+    "Atlas-CFM/Images/Maps/WindhornCanyon.blp": {
+      "sha256": "69f50e530d3c601309619b6923b43d3044f07cdb3cdda069be40cdbe5cff81d0",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/ZulFarrak.blp": {
+      "sha256": "1b482463517b0914fe6b9369fcec9484ad2d295dadbab1f589fb415f8d860222",
+      "bytes": 262292
+    },
+    "Atlas-CFM/Images/Maps/ZulGurub.blp": {
+      "sha256": "73996eb22f2e5f1a059088f5e94ab283061597a89c257d5bab7028179212ba28",
+      "bytes": 350740
+    },
+    "Atlas-CFM/Images/Markers/boat.blp": {
+      "sha256": "21f873e9bb5aa7fd808290e63f2969975697b267f9e65bb314e1f197c7a0621c",
+      "bytes": 4244
+    },
+    "Atlas-CFM/Images/Markers/dungeon.blp": {
+      "sha256": "9122a3cd9005a2072a05238047b1e95ee3896123100107eebb38d1ecea9a870a",
+      "bytes": 4244
+    },
+    "Atlas-CFM/Images/Markers/raid.blp": {
+      "sha256": "c1bcfb87fedde0f1462e2b470e70bb2e70a649118968b9f78e8133740f5a3ffc",
+      "bytes": 4244
+    },
+    "Atlas-CFM/Images/Markers/tram.blp": {
+      "sha256": "714e63287c9f93c317d5e83d6e5896fccf7b969ceca5bc1ef0623823557f9535",
+      "bytes": 4244
+    },
+    "Atlas-CFM/Images/Markers/worldboss.blp": {
+      "sha256": "5a1f514c8f2d79e40c2be43dd45a1c2b76a507b46a123f06684e65c557d443f5",
+      "bytes": 4244
+    },
+    "Atlas-CFM/Images/Markers/zepp.blp": {
+      "sha256": "ceb23a27144b9ff0b953899194ba605ab6bb91ad3fa7ad9e50cdd594f8f2d73e",
+      "bytes": 4244
+    },
+    "Atlas-CFM/Images/Scrolldown.blp": {
+      "sha256": "f20c854eb2b457026432fcec7a2efaa466dcee5f252885fe961272bc78c8222c",
+      "bytes": 32916
+    },
+    "Atlas-CFM/Images/Turtle-Border.blp": {
+      "sha256": "6857ed7ab8f17d29e01f7423da03722e2affd73d00abca4bc0bec36d52ac0506",
+      "bytes": 16532
+    },
+    "Atlas-CFM/Images/V+Border.blp": {
+      "sha256": "292fdd17390c6483e4489442c225e36731814f5e5d337c7500e8bfe5c760e056",
+      "bytes": 16532
+    },
+    "Atlas-CFM/LICENSE": {
+      "sha256": "b416d97012fb5756fb93293b731f18b11cdf1f1947f02881830df658f9ffcfc4",
+      "bytes": 758
+    },
+    "Atlas-CFM/Locales/deDE/Bosses.lua": {
+      "sha256": "38347d420c6b51257c321f362dac1aab53a92a54c3c9fc530a2add3b11e2b987",
+      "bytes": 31845
+    },
+    "Atlas-CFM/Locales/deDE/Classes.lua": {
+      "sha256": "4c6e33abf111301df04cb6be8df13e296ffecd54c3ebbcb8f3cbe1e864d0d926",
+      "bytes": 482
+    },
+    "Atlas-CFM/Locales/deDE/Core.lua": {
+      "sha256": "78c7000cc99fe6b958014ec3c0cbb6d581964ec86733b448f44253c7a6ca0978",
+      "bytes": 27681
+    },
+    "Atlas-CFM/Locales/deDE/Factions.lua": {
+      "sha256": "4b8692f6c9294b9e3a2d29d885456f896d49e09724a983eecdf7fc12c64deed8",
+      "bytes": 2013
+    },
+    "Atlas-CFM/Locales/deDE/ItemSets.lua": {
+      "sha256": "695c55571ebda93c39a3a10cb2f40b5ad4405f32e7205d3b01905dd87f716e5d",
+      "bytes": 13814
+    },
+    "Atlas-CFM/Locales/deDE/MapData.lua": {
+      "sha256": "28f4a033f18dc975d89f7426e017a518141db3cda6850ad6209611e6187ea0d0",
+      "bytes": 28449
+    },
+    "Atlas-CFM/Locales/deDE/Spells.lua": {
+      "sha256": "5643b5381c20f34df5fb5d3ca600cf205d996aef661b246e33215f1199c53922",
+      "bytes": 18514
+    },
+    "Atlas-CFM/Locales/deDE/Zones.lua": {
+      "sha256": "183e1f0e13214da1d1cb4b4e12f145117f660699154787100e6d6ac9ebe67dc1",
+      "bytes": 5956
+    },
+    "Atlas-CFM/Locales/enUS/Bosses.lua": {
+      "sha256": "d7f0d48a4552b0ed233ceb46de2a4cd1eb25b52dc7c6eb4e37341de240af94c6",
+      "bytes": 29618
+    },
+    "Atlas-CFM/Locales/enUS/Classes.lua": {
+      "sha256": "11b35b3291b54f91634009459d80bbf2a6d8f20cc806c9fc645eff9e99e0a700",
+      "bytes": 420
+    },
+    "Atlas-CFM/Locales/enUS/Core.lua": {
+      "sha256": "5e9aac9e735fcdbeb1dd3bdd1ce5298d4ac67aca140ed56ae4d8e72157a92aad",
+      "bytes": 21993
+    },
+    "Atlas-CFM/Locales/enUS/Factions.lua": {
+      "sha256": "83addb1655ab9bc894dd92b8fc1f3bef99de41b290e95b9288c9599ace6c7421",
+      "bytes": 1532
+    },
+    "Atlas-CFM/Locales/enUS/ItemSets.lua": {
+      "sha256": "30c7b741af594a9d211a73effc47444f3c63d217a06303849a9fa9a3ccf18a97",
+      "bytes": 9384
+    },
+    "Atlas-CFM/Locales/enUS/MapData.lua": {
+      "sha256": "e5007decf2207f65ad087eb60166bc841ac323cc0744d78d9bb32f462629738b",
+      "bytes": 20012
+    },
+    "Atlas-CFM/Locales/enUS/Spells.lua": {
+      "sha256": "83a5d96a0ee8675bdfafb27abf5ced40c34570ff52ae6028e399e9ebad9e2d22",
+      "bytes": 11389
+    },
+    "Atlas-CFM/Locales/enUS/Zones.lua": {
+      "sha256": "5990aed87d3de25883e8858c8155cae666d545f3034909cba12ac41ca086ec6e",
+      "bytes": 4592
+    },
+    "Atlas-CFM/Locales/esES/Bosses.lua": {
+      "sha256": "14afb4ee0fb71ab31c718f56153cac3fab72300fb10f73c462889f736e9f967d",
+      "bytes": 32044
+    },
+    "Atlas-CFM/Locales/esES/Classes.lua": {
+      "sha256": "8c667d5a80c73734e0aeafe755019e6b8e39536c4d5a4e6496b4867f068758b9",
+      "bytes": 458
+    },
+    "Atlas-CFM/Locales/esES/Core.lua": {
+      "sha256": "f3610eb20ac9ad1913d8b38ea778f159e9b1a52824b147130a63383306af0225",
+      "bytes": 28379
+    },
+    "Atlas-CFM/Locales/esES/Factions.lua": {
+      "sha256": "ec4d52560ae80fbce9b635a6df2efb04eefa96209388119b0aaa3a08cc02de25",
+      "bytes": 2010
+    },
+    "Atlas-CFM/Locales/esES/ItemSets.lua": {
+      "sha256": "13bf91748214933d95fee7efca7e635c50333fbd749b8ba875422ca4badc9c04",
+      "bytes": 13886
+    },
+    "Atlas-CFM/Locales/esES/MapData.lua": {
+      "sha256": "3587472d964b5036b6498bd3d9bacbecd57ce0a9be260c66ca7878a646a7ea99",
+      "bytes": 26977
+    },
+    "Atlas-CFM/Locales/esES/Spells.lua": {
+      "sha256": "da1d2a985522261be51da9211294c29393cb986c6ed6c958928d723150d3ea98",
+      "bytes": 17582
+    },
+    "Atlas-CFM/Locales/esES/Zones.lua": {
+      "sha256": "b8a66a35405aaf1078c9736436759ae45c89d491ad003bfda136778c072f75b2",
+      "bytes": 6110
+    },
+    "Atlas-CFM/Locales/locales.xml": {
+      "sha256": "a070552af41fae1a823b4ac1288793c0521f0018a05a48604e04a2bc2ce2d76e",
+      "bytes": 1711
+    },
+    "Atlas-CFM/Locales/LocalizationFramework.lua": {
+      "sha256": "45409102e3bd08d1c1267db07688402abec2c26c69258fbf499399cc80c87ad2",
+      "bytes": 4212
+    },
+    "Atlas-CFM/Locales/ptBR/Bosses.lua": {
+      "sha256": "477fa544a22f0c98a0414038cc6f7edaede26a8d7ef8dbe0cb3888a2e1a63352",
+      "bytes": 31855
+    },
+    "Atlas-CFM/Locales/ptBR/Classes.lua": {
+      "sha256": "3293657bb646ff959ed92deed875168f797e61fbeb70ae2e553e90415cc1917f",
+      "bytes": 463
+    },
+    "Atlas-CFM/Locales/ptBR/Core.lua": {
+      "sha256": "9d2189ab033a2f39844967dd46f5c2fb1a0f4270c34b763ce7f1d7bd61f2e7ab",
+      "bytes": 28051
+    },
+    "Atlas-CFM/Locales/ptBR/Factions.lua": {
+      "sha256": "dc4ba1ee96547b0dfe3029c9701552b85e01547db8c5ebb93799bdaa04e09517",
+      "bytes": 2026
+    },
+    "Atlas-CFM/Locales/ptBR/ItemSets.lua": {
+      "sha256": "47cc1b59c8529476c6585c59dd397d34d39e7033afcdba2e40089fac2838dfd2",
+      "bytes": 13930
+    },
+    "Atlas-CFM/Locales/ptBR/MapData.lua": {
+      "sha256": "94aa3f34a4ed56e21f765730af493fd632bf437b68be35ce0d39b975275d00ac",
+      "bytes": 28484
+    },
+    "Atlas-CFM/Locales/ptBR/Spells.lua": {
+      "sha256": "1d3e9e230c98c4fcea2f8fe2e3ff02dee2168df24e7d45d3805e808c946df884",
+      "bytes": 17797
+    },
+    "Atlas-CFM/Locales/ptBR/Zones.lua": {
+      "sha256": "b793abf122be49fdf0695c4865d64c6e3fa513ef356663c248f7c269cfdea48f",
+      "bytes": 6055
+    },
+    "Atlas-CFM/Locales/zhCN/Bosses.lua": {
+      "sha256": "a88c4cdef75156782b69ce6976a0d8b15844ceaa2e36b55944edf2354458f731",
+      "bytes": 32988
+    },
+    "Atlas-CFM/Locales/zhCN/Classes.lua": {
+      "sha256": "fe7a56317993a81a9c04c5daa0d16675aae3f6928ce7809838869fc0ae936a2d",
+      "bytes": 462
+    },
+    "Atlas-CFM/Locales/zhCN/Core.lua": {
+      "sha256": "9f5710f7450e01984e9e746958909695b405b3502774d3c66fe08dc4cde49725",
+      "bytes": 23562
+    },
+    "Atlas-CFM/Locales/zhCN/Factions.lua": {
+      "sha256": "565773c2fd12f12a6e4f0d511fa5d254b977ec6ac074f5ce23b3f54fa061c5fe",
+      "bytes": 1837
+    },
+    "Atlas-CFM/Locales/zhCN/ItemSets.lua": {
+      "sha256": "d4f5418de9c2005c162cb11bcd0accda1285f490d0caa00f990cf8ec0600cf3e",
+      "bytes": 11276
+    },
+    "Atlas-CFM/Locales/zhCN/MapData.lua": {
+      "sha256": "b477ae2211307d97f9e326542d9d01e2f066fa306df5ed9bb8c2b46d9cf090ff",
+      "bytes": 26782
+    },
+    "Atlas-CFM/Locales/zhCN/Spells.lua": {
+      "sha256": "ac7d2c11920bc30d5f34f1ac2540b73e4a10f52859edef1cc4602a39db5a0b9f",
+      "bytes": 16171
+    },
+    "Atlas-CFM/Locales/zhCN/Zones.lua": {
+      "sha256": "5b1ec67c02ed0d05abd57b8b43e0c01b5aef71ffec4572028d872c401087d639",
+      "bytes": 5664
+    },
+    "Atlas-CFM/SPLIT-README.txt": {
+      "sha256": "c8cae84392685103d11541d8d49570bff8ff6a7681ab49dbcd5704a22381ee89",
+      "bytes": 2417
+    },
+    "Atlas-CFM/Stub/Loader.lua": {
+      "sha256": "cbe3a277c6ca671510f90f0f74f5eb3b4c00e4f9c542e03964c19d7b743889bc",
+      "bytes": 12870
+    },
+    "Atlas-CFM/Stub/MarkerNames.lua": {
+      "sha256": "3107a563da6992f0c8d7e9d60ddb4c4ed4ff3a2e3cbbb17e4f1d39098df71d30",
+      "bytes": 5281
+    },
+    "Atlas-CFM/Stub/Minimap.lua": {
+      "sha256": "77a2525ed0a5a189877f20fb4ba0c9add9286b01aff873ca0939c1ff77dc759a",
+      "bytes": 7190
+    },
+    "Atlas-CFM/Stub/Persistence.lua": {
+      "sha256": "560f963c3a065a762f10c100eee872eec5e2ba6067e8e34b7f1ba48b509e84d4",
+      "bytes": 8406
+    },
+    "Atlas-CFM_Core/Atlas-CFM_Core.toc": {
+      "sha256": "ad4ff67c92065d4551748f3279c1640f359972a11e620f85cda345995812d229",
+      "bytes": 740
+    },
+    "Atlas-CFM_Core/CFMAtlas/Atlas.lua": {
+      "sha256": "ef72fa89dbf0dd044f7e3bffb18f80762b7b6dbed9a8caa9d1de3e51553c6045",
+      "bytes": 31815
+    },
+    "Atlas-CFM_Core/CFMAtlas/AtlasDropDown.lua": {
+      "sha256": "f7fc5e89e293067fa59164c7cbcf11aa4f0449bbc56f3cd7f4c21b4e056959e9",
+      "bytes": 15225
+    },
+    "Atlas-CFM_Core/CFMAtlas/AtlasHewdrop.lua": {
+      "sha256": "eb38f1e3b323d52332e7f743b95b9db1d6dbedc2dd15bf49faede8a9f33264a7",
+      "bytes": 35258
+    },
+    "Atlas-CFM_Core/CFMAtlas/AtlasOptions.lua": {
+      "sha256": "bfcef68653777b56ecc7aae7628b9ce244a800e505badbcf9666654e1a720037",
+      "bytes": 23479
+    },
+    "Atlas-CFM_Core/CFMAtlas/AtlasOptionsUI.lua": {
+      "sha256": "86f3d4850a6b2bcc4a825c8120453805e8e16d81264b6cd6b4da2e944de1dd0f",
+      "bytes": 28819
+    },
+    "Atlas-CFM_Core/CFMAtlas/AtlaspfUI.lua": {
+      "sha256": "c7e19731200c4706a45e32e37b638b2d778941d4520ed1f9e1ebc28d7df61852",
+      "bytes": 48868
+    },
+    "Atlas-CFM_Core/CFMAtlas/AtlasUI.lua": {
+      "sha256": "88fa378bc1cfb366947cae1e71e28876625bac6b45b7ed3682dd7618e2836449",
+      "bytes": 18703
+    },
+    "Atlas-CFM_Core/CFMAtlas/AtlasUILogic.lua": {
+      "sha256": "4e3a2dfe0067b145d0b3f869352a64f4620299b2ca20baaf83c0e3352b8cf2fb",
+      "bytes": 6246
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/Cache.lua": {
+      "sha256": "785ebc15835090d4a73a65722382e053f310a23db6ca9606107d453482a458c2",
+      "bytes": 17165
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/Compare.lua": {
+      "sha256": "9c3f63d68a7374bde9fb34522579f1703506dccf091b06795d93040b026b6bbc",
+      "bytes": 8345
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/Container.lua": {
+      "sha256": "849313a045907830e2530195b0e37458023de9107f1ea6ed3c6d3442120697f0",
+      "bytes": 8192
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/DataIndex.lua": {
+      "sha256": "c7872ab5c88fe5462c97d0528e05dc03d61555b4f0cbd2dc49d4b02d4f82d0a2",
+      "bytes": 48306
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/DataResolver.lua": {
+      "sha256": "4be0bb5cc436ec08467b9885f286af837694133f00c5e5eec6dd8c59f7348528",
+      "bytes": 13952
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/Init.lua": {
+      "sha256": "113091cb7c93190fe03148496089854197e2083775d8a8024198223a627fc866",
+      "bytes": 4012
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/Integrations.lua": {
+      "sha256": "d3183d6f9adaa0dd9dbcefd891f0f15fa0e2338ac804478b9ba1cfcfbbf59d72",
+      "bytes": 19891
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/Interactions.lua": {
+      "sha256": "fe5ec9263a12fe1fd50ab5ed09b26474436136ebefabf99d751e8bafff39fe86",
+      "bytes": 46279
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/ItemDB.lua": {
+      "sha256": "63e873b97976d244223eabef29814c57191e4e42a9f2d8dd8d6fc14fa6773999",
+      "bytes": 26401
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/LootBrowserUI.lua": {
+      "sha256": "331e38ef0793798d562221d498dffa7365beb6b8ffef08180b93f4f7077c0474",
+      "bytes": 50314
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/Menu.lua": {
+      "sha256": "776eed0fabdd47be57960bffe9f15ece89f972c0ed40660c138d3ae3e63c0c96",
+      "bytes": 20401
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/ProfessionHooks.lua": {
+      "sha256": "53a103c82cb6259ab1f3b978d43a7cc776c035f8f003e1c27cf7f7c3290cd3dd",
+      "bytes": 85822
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/QuickLook.lua": {
+      "sha256": "1e3415d39132486406358155c3843d56651f2bef969a5808df16ec353f535c67",
+      "bytes": 3579
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/ReagentData.lua": {
+      "sha256": "e6870814c5407d0180bdf6b46b4ccb70fccbc6cd2624fa6a66e501bcad6a4201",
+      "bytes": 6187
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/Search.lua": {
+      "sha256": "bf9b7d0182b9562ef7a1f7b0d7998efe2fdf8fbdfd75bd82b0a1c344d3ee66bb",
+      "bytes": 8819
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/Tooltip.lua": {
+      "sha256": "b3eb6ae702afafd676d118e771005712ebdf22b90114697dae8ab4d13ca3d0c2",
+      "bytes": 21323
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/TooltipExtras.lua": {
+      "sha256": "2a84d5a17ae5f42f3e59ec3f1b43eec1e5b0ca3bbf001c93c342ddb2a6e01843",
+      "bytes": 3462
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/Utils.lua": {
+      "sha256": "6240ddab77ddee00fb57e0f92ea1b8b0c79aa96c31e8a29a9dea18b97aae29fb",
+      "bytes": 36732
+    },
+    "Atlas-CFM_Core/CFMLoot/Core/WishList.lua": {
+      "sha256": "c5347ec0f57c21c3822016cafa99c71c2e0db6d763138b97cc6f0688620f336d",
+      "bytes": 29480
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/DataInit.xml": {
+      "sha256": "c666db4cf12026d079084d9db6c4bb2548c7d496eb5f3fdfd5f4ba7d349b2d33",
+      "bytes": 4253
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Info/DLEast.lua": {
+      "sha256": "127a8b024992c7aba70302844cb737e7b339fd56051b04df16f8ee29877930e3",
+      "bytes": 6866
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Info/DLWest.lua": {
+      "sha256": "bff976da630520103903bc6a2040e7ac786df349fc9bc8902047b94f0fa61344",
+      "bytes": 4822
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Info/FPAllianceEast.lua": {
+      "sha256": "60fc4b2ca18be77096fd2b14d1de41deac5d9b9d318933a265dccf53fb52ba1c",
+      "bytes": 5700
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Info/FPAllianceWest.lua": {
+      "sha256": "a382bb00f663a4905cf8d57562e7b0ee0e3a73c1d1ceb058b400b0cd60497395",
+      "bytes": 5099
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Info/FPHordeEast.lua": {
+      "sha256": "75092e50d6dfdd8c34fabcc0af201749e62f12ae03ba5070f3d587213f37aebf",
+      "bytes": 3965
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Info/FPHordeWest.lua": {
+      "sha256": "a0280c85c6bdbe291de1cf306dd55b892490dd318cd177da12f5d6108e4f0477",
+      "bytes": 5170
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Info/TransportRoutes.lua": {
+      "sha256": "0e17fa1641fb107b7dbe7d5aff5c7f86f71bc99ba16307c5cfc4a904b5ec4bf4",
+      "bytes": 5993
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/BlackfathomDeeps.lua": {
+      "sha256": "15c667ff3996ed7be32cd03da3e623801b3aec72fab949117c46d5e8e679008a",
+      "bytes": 8584
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/BlackrockDepths.lua": {
+      "sha256": "ea73cdce3dded80b33c030b9fc647e6f66919ae35fbbb7e48f601c9102f570dc",
+      "bytes": 60915
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/BlackrockSpireLower.lua": {
+      "sha256": "e9b140b7779d6db08d54fcb4204895e4d5d43e8d2faccb16b348dd7a70d9b126",
+      "bytes": 51573
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/BlackrockSpireUpper.lua": {
+      "sha256": "1aad0d80e867f3d44effa3203f59b9fc5c2eb10b9ac2a2d2ea76ea46a03adb9e",
+      "bytes": 30892
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/BlackwingLair.lua": {
+      "sha256": "69f4db9b8dd3ce76bf129f757e52845dd5f47a45518fa7cf3679e1886b10ff1f",
+      "bytes": 49950
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/DireMaul.lua": {
+      "sha256": "8b990a41c96a15e3cf47813f615077a9cd2689e5ea7da9cd73b4da44db4c19a5",
+      "bytes": 78000
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/DragonmawRetreat.lua": {
+      "sha256": "220a21301a05f4992925663a6600f56c3a0e69e278ccb9672d1233d91275cb3c",
+      "bytes": 11610
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/EmeraldSanctum.lua": {
+      "sha256": "c708d5e43448730909827b3c8ebfe12e95ed9d4e2ddcca957da7cf18727758f6",
+      "bytes": 11720
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/FrostmaneHollow.lua": {
+      "sha256": "df178353034b9dc2dc0135f02b1c465067228c71737045bc1bbf5025e24229fe",
+      "bytes": 3801
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/GilneasCity.lua": {
+      "sha256": "03247738e13e333ccbe3607e16545e8369f993f8bb0cff697b46cc0bae7ca439",
+      "bytes": 9358
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/Gnomeregan.lua": {
+      "sha256": "da651fafb52359f07ae904905035c7db918be4a018b612a05963bb455b9401fc",
+      "bytes": 15318
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/HateforgeQuarry.lua": {
+      "sha256": "56e1c752d65c3d73b78395f5b40edf6766b7869d8e3f22e031e21d9de57252e7",
+      "bytes": 10674
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/KarazhanCrypt.lua": {
+      "sha256": "9310c63ad9d05334d6cae3c46798a05282c937403d16806b4c87631282e20ebe",
+      "bytes": 16735
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/LowerKarazhanHalls.lua": {
+      "sha256": "2f38b45e22d54408791ecb3ea39fc3440306edca56bb087cb1ccf95fa39040c2",
+      "bytes": 17851
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/Maraudon.lua": {
+      "sha256": "a94a268b298dbdc9e02f44ca2799f95b1bba7c3ac61f83cc2456b71cf1f10343",
+      "bytes": 16266
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/MoltenCore.lua": {
+      "sha256": "7b9a0b9f14697b19c19d3685525af9449129ad8c30178394a0c2bdc9babab15e",
+      "bytes": 83453
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/Naxxramas.lua": {
+      "sha256": "010a37f79b9abad711506ca14b36389daa24925e8e30d0c2b49613704f0c88e7",
+      "bytes": 70840
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/OnyxiasLair.lua": {
+      "sha256": "5d5264f2ad559ffe234386fffb2b0e23620febe1880c23a4c634d5758d87b18b",
+      "bytes": 11628
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/RagefireChasm.lua": {
+      "sha256": "9386077d2b1a1792771c721da43e8fff4a5ed1d239f783305cb36df4d277a1be",
+      "bytes": 6020
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/RazorfenDowns.lua": {
+      "sha256": "d01fb7c3641e362d0bee36578c647fb5fa23b1cbfbb8a340a53e8e6a08c5e6c4",
+      "bytes": 9134
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/RazorfenKraul.lua": {
+      "sha256": "0428efa47455d508e60ba29e55c64f2a726c3f0fcd0a5f497d5e1e7cd56b8f0e",
+      "bytes": 10296
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/RuinsofAhnQiraj.lua": {
+      "sha256": "3fb0898a86d9645abc7749d8d5d84f117a8bbb48ef96d2e3522ff7bb779fa9d1",
+      "bytes": 23856
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/ScarletMonastery.lua": {
+      "sha256": "8055e878ebba2f57eb713d43004f7d2f3553dcf1a700a41914d0714c429fceba",
+      "bytes": 24791
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/Scholomance.lua": {
+      "sha256": "7aaee8751ae488da2d50fe1344b9f5ada8a5934c903709b94500c377609cfee7",
+      "bytes": 39410
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/ShadowfangKeep.lua": {
+      "sha256": "46a4c76aae9243de03da74f9d26092306cdbacca3b05e80e454ccb6c428d4746",
+      "bytes": 9963
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/StormwindVault.lua": {
+      "sha256": "e4bcaaeafb34e653699073f18c2931cd9075627d8af3cb90f165e9d0893bb0bb",
+      "bytes": 12658
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/StormwroughtRuins.lua": {
+      "sha256": "b9e01c76197a765ef7a948aac26104139c06925637acd3dfa6491488ea3bbd09",
+      "bytes": 13822
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/Stratholme.lua": {
+      "sha256": "99f60afb1508ef9fc3ee6ea8c6fcf9ff108a403d0ff74dadb3e731f058111c69",
+      "bytes": 57711
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/TempleofAhnQiraj.lua": {
+      "sha256": "d4a706cec6337a83925551bb3089626b456a9ff959a7543c7f49f1af66db018d",
+      "bytes": 32030
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/TheBlackMorass.lua": {
+      "sha256": "d861fd0f8d47a36de3e64c85615f7016e87c9c8f2346acb54cd8dc4d23735957",
+      "bytes": 16745
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/TheCrescentGrove.lua": {
+      "sha256": "5b17b6470ea571d13a0e611ecd74cce29d952ad566fb1cfbe8a6bbdfdbc518a3",
+      "bytes": 7515
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/TheDeadmines.lua": {
+      "sha256": "1650a4ff59050014141338e841b6f965f0600e14a1f75737ef5d37a491b60c2f",
+      "bytes": 12360
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/TheStockade.lua": {
+      "sha256": "e2662eae56088dd9ecda91b72b086eb45dca31b2b273f8b88cadf218ef0e4d3e",
+      "bytes": 5902
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/TheSunkenTemple.lua": {
+      "sha256": "261dd60b95e147c577f056e8eabfa434b8661c7dd54fc048ad9749480ffcfe8a",
+      "bytes": 25810
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/TimbermawHold.lua": {
+      "sha256": "aa1144683d2d63e77942c446a490be8fd3fb1457a56881102a6e60a5c01016d2",
+      "bytes": 20696
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/TowerofKarazhan.lua": {
+      "sha256": "27e5225ab3a6ccb81ba0f09085f45e304c64869ee15d60100fcf020176bbcbe7",
+      "bytes": 16595
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/Uldaman.lua": {
+      "sha256": "66afb82a37f440b3b9c894dcae1d509a3cd658982f9a92800dffea007727f1b6",
+      "bytes": 14535
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/WailingCaverns.lua": {
+      "sha256": "6d0b1643519ff9401ff4d08321b83ed01cbcf0740ab1aac4e5f60f1cf7c24e4f",
+      "bytes": 14766
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/WindhornCanyon.lua": {
+      "sha256": "39711324a61efc7460dc008c7289eebd65fd45e948b29fb18cb61b472d35afdc",
+      "bytes": 6658
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/ZulFarrak.lua": {
+      "sha256": "55677e0032b107fe1fe83d1fe856157f65a540005eafce5dd7bd48e81e294d9c",
+      "bytes": 13583
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Instances/ZulGurub.lua": {
+      "sha256": "c2a7d96e04f280f32f651e599e241107353af6bedfe364ee3912702678e78f31",
+      "bytes": 33528
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Menu/Crafting.lua": {
+      "sha256": "903d5c9d399f0b4dfc488ce52f5ff66863007da422d06d31d7566177824722aa",
+      "bytes": 34894
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Menu/Dungeons.lua": {
+      "sha256": "737bbb274497422b1caaacb11498906ee0a505b0c438efd6920aefb09806f076",
+      "bytes": 6180
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Menu/Factions.lua": {
+      "sha256": "c107c42c53a5e9a114ca316531070200a73fd88a3d0eec77797245c8b4bf6f56",
+      "bytes": 9643
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Menu/PvP.lua": {
+      "sha256": "2dd64605259fccdb1b369dd7e37d0b16b4a4c6344c768846ed70a2917ccf490d",
+      "bytes": 6942
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Menu/Sets.lua": {
+      "sha256": "b16af4b139e62ba685c9168db3a4ef3f4d645beb7bf7a0b68143c74f84c2bd31",
+      "bytes": 23952
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Menu/WeaponSkills.lua": {
+      "sha256": "e9e5a16cc86d6fb1aa2e149914c46175c3a64056d7b4d3e119e8bf94648c7c77",
+      "bytes": 2304
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Menu/World.lua": {
+      "sha256": "843917b94f3eb94e223d1506a4b13b870766868f20fb1e2a7b987b92a7e1bf10",
+      "bytes": 4588
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Menu/WorldEvents.lua": {
+      "sha256": "0efbe0d3c8981866b14f032895674339bb61876fb799a1e4a2ea7b39b0f9a979",
+      "bytes": 3505
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/PvP/AlteracValleyNorth.lua": {
+      "sha256": "d1c45ec1a259bf16701c17e7e00a7616f0619557f2281f4d465e2f7218b3e5e7",
+      "bytes": 9550
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/PvP/AlteracValleySouth.lua": {
+      "sha256": "dadf0a3c9407a5a695e9e9153633bebb4254752a85867e91eae854c3e0f4b5de",
+      "bytes": 7214
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/PvP/ArathiBasin.lua": {
+      "sha256": "e067224da13b2f4fe661cfed96f97ae775eb86f3dcc363600c068db163de482b",
+      "bytes": 1163
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/PvP/PVPRewards.lua": {
+      "sha256": "9fc79b1142183c780003d6d5c74a87c7858aea56cba113ebe6168ee921e63c74",
+      "bytes": 110422
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/PvP/ThornGorge.lua": {
+      "sha256": "8dfe97b806267147d0b790386eb3d776ee39950227010f0aec6d4e47a391bd80",
+      "bytes": 1230
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/PvP/WarsongGulch.lua": {
+      "sha256": "9a203839fc1f110ce5c8e2c23bef452fcbf3ac7cc805b7520425b2c8f8021421",
+      "bytes": 1206
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Tables/Crafting.lua": {
+      "sha256": "2ee1a304ccb0ef919403da12e1d0cf5f326b7a5aa4c165a9f7c3d115e3a4ea2b",
+      "bytes": 425786
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Tables/Events.lua": {
+      "sha256": "d99817debb634866c17b1e5d8168a1dad3ca53884eac8648efd3953a5d45b537",
+      "bytes": 35443
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Tables/Factions.lua": {
+      "sha256": "3023ef94d6aaad7558527fd8c5f6dea63e7340789898dfd19e7720ef2f4a8cad",
+      "bytes": 87182
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Tables/ProfessionTrainers.lua": {
+      "sha256": "539ddd590ac55cb6d23f4109f2d674cb1713a85c0c259eca63f98c6aaab0ea40",
+      "bytes": 55706
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Tables/Sets.lua": {
+      "sha256": "d754125aa9c51b5a0b0720ef9f6930d8ee9147c61fe6ce51133787c873a2c2bc",
+      "bytes": 145682
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Tables/Spells.lua": {
+      "sha256": "cc2f7c00c22eebbaddc6eb2f2fc0ecce66f6fe4b605b377726daa6f2c5a7b92b",
+      "bytes": 336695
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/Tables/WeaponSkills.lua": {
+      "sha256": "562c2aa95d99f90725bd3aa53dd868f0d3c6b0dc2f457502a3ca43f4c0778cf2",
+      "bytes": 7230
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/World/Azuregos.lua": {
+      "sha256": "690cd13983e86ed8f002827c7a6255f0a0d5b4ee89dabaacbf5265c45133a9d6",
+      "bytes": 3730
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/World/Clackora.lua": {
+      "sha256": "dc3f71fbff282ab6637148a5b784af858792a163fbab7c076a0dd5465a135329",
+      "bytes": 2373
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/World/Concavius.lua": {
+      "sha256": "4956835770493f5a60a03f0ad47d1f52f3b7f10eeac5e00f856312b334d0090f",
+      "bytes": 2959
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/World/CowKing.lua": {
+      "sha256": "251ddcee2738392fc6e4e3b5ee726dda2a1c2a6442f7e08c26adae4297387eb2",
+      "bytes": 2349
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/World/FourDragons.lua": {
+      "sha256": "79829c2cf88d6af1ec3c99f0cf891dd00bce5ec3d23862e7d6d8d9a656c91fdb",
+      "bytes": 9477
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/World/KingMosh.lua": {
+      "sha256": "1dcdf5d54251246c49c42b00aeae669fd7612e7a9a63ec2e8f9c0c29d6342638",
+      "bytes": 2167
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/World/Kurinnaxx.lua": {
+      "sha256": "62386bc6395e4101536b66bc2335c95a1c14857c17187e6d1cf0ca9043aab25a",
+      "bytes": 2325
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/World/LadyHederine.lua": {
+      "sha256": "c262479a302c8cb6af53c7098983d289f5b1ece5a34a68ae83b9cf41daf4bcc3",
+      "bytes": 2002
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/World/LordKazzak.lua": {
+      "sha256": "82d3c19c1a61d3f4fb54181c8c0f8f55db07e1f77ea788b1a63706be9dfec0cb",
+      "bytes": 8026
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/World/NerubianOverseer.lua": {
+      "sha256": "3571da6d5d300fd91556557790b89de08a2c6f3ff570a69989ae898fa2f2edde",
+      "bytes": 2992
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/World/Ostarius.lua": {
+      "sha256": "4b5d5639605f6dd48c77debca311cd1ef121f85771b3042c020c7b7e53ef26d8",
+      "bytes": 4410
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/World/RareMobs.lua": {
+      "sha256": "8e02ce685f60dabb2a6617f3f87c4e57143fd21b138c9325330590bb04387f98",
+      "bytes": 23036
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/World/Reaver.lua": {
+      "sha256": "d209484e92cddc291c524799b9ea5f2e1ab343f181eb9c6e466676b0062de17e",
+      "bytes": 3191
+    },
+    "Atlas-CFM_Core/CFMLoot/Data/World/TeremustheDevourer.lua": {
+      "sha256": "403cddda49a7e57b304379366ceb29c8148ad4d6dd7d2d8854a24cbdf10b0317",
+      "bytes": 1804
+    },
+    "Atlas-CFM_Core/CFMLoot/LootInit.xml": {
+      "sha256": "62b35479af0e40e59e696b6eac2aab75a0bc8dd52870d819b63dbff1912527d9",
+      "bytes": 989
+    },
+    "Atlas-CFM_Core/CFMLoot/LootUI.lua": {
+      "sha256": "99c5bd767659ce9513c8986803dc36ac11b6e3dbefb8b9b5445c53b32cb8410c",
+      "bytes": 51265
+    },
+    "Atlas-CFM_Core/CFMQuest/QuestInit.xml": {
+      "sha256": "010c52f8f1e108f8e19213fd92054ce5621b63eaa857ab713c6504842729d5b8",
+      "bytes": 323
+    },
+    "Atlas-CFM_Core/CFMQuest/QuestLogic.lua": {
+      "sha256": "7720e5511dc21802284df65523647764dba369c4bb0f125ed5f09d348493a3f2",
+      "bytes": 24614
+    },
+    "Atlas-CFM_Core/CFMQuest/QuestMain.lua": {
+      "sha256": "226b90932e2c397d48e248347801ae65a5f61a4b41fd6832c9066119bfa9e0e8",
+      "bytes": 26435
+    },
+    "Atlas-CFM_Core/CFMQuest/QuestUI.lua": {
+      "sha256": "630abb721f81007894a516f03f84ee9c968c102db953b19d3449dcb87a07f2ee",
+      "bytes": 9309
+    },
+    "Atlas-CFM_Core/CFMQuest/QuestUIinAtlas.lua": {
+      "sha256": "13e36a21da10a8e7a1f5b1c2bfc68cf9d14a3df09229548ae51476b8fe879d35",
+      "bytes": 8746
+    },
+    "Atlas-CFM_Core/Locales/deDE/QuestData.lua": {
+      "sha256": "9c59ff4a5cdd2acc59ab48e57feaee7e8d8be98259fd6e251f71bcc677f19ec0",
+      "bytes": 494521
+    },
+    "Atlas-CFM_Core/Locales/enUS/QuestData.lua": {
+      "sha256": "92798237425d528efece3a626e0c1026d5a052c2f39da29619dc43f3ca87ce21",
+      "bytes": 465697
+    },
+    "Atlas-CFM_Core/Locales/esES/QuestData.lua": {
+      "sha256": "8259d2ef1b794b0401340c84da2438b3c43e540a1246cd3c601e738335260d3c",
+      "bytes": 496317
+    },
+    "Atlas-CFM_Core/Locales/ptBR/QuestData.lua": {
+      "sha256": "c177f4ac956dce0e2b7fb4addaaf8c271c2a14d0700f92a6d3206e603285402a",
+      "bytes": 487009
+    },
+    "Atlas-CFM_Core/Locales/QuestData.xml": {
+      "sha256": "812cc2f15565a349af1ad4d0ac3d134cab1d9c8c9c1215a101fd91c6f5c5cbeb",
+      "bytes": 503
+    },
+    "Atlas-CFM_Core/Locales/zhCN/QuestData.lua": {
+      "sha256": "ca87e4c3614385c997747b23a1434461252e325ce73498ca6d0bcc4af3d3e6a0",
+      "bytes": 440177
+    },
+    "Atlas-CFM_Core/Replay/Begin.lua": {
+      "sha256": "9ba0789aa5f0314e1ec8dae4faa2cea8c4322b259cdb56a7a61aac2a537c9b76",
+      "bytes": 2086
+    },
+    "Atlas-CFM_Core/Replay/End.lua": {
+      "sha256": "a363340cc37a33bb6beea1fb4358b52651b82732faa574945d20a7376a84e92a",
+      "bytes": 344
+    },
+    "README.md": {
+      "sha256": "26acd2d9477727ac2c5b2e9d90f8c94256a14b931a1d53a71b5f828e2fb9df6a",
+      "bytes": 6274
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

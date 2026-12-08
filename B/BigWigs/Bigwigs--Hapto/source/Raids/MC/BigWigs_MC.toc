@@ -1,0 +1,25 @@
+## Interface: 11200
+## Title: |cFFFF8080Pepopo|r Big Wigs |cff7fff7f-MC-|r
+## Notes: BigWigs boss modules for Molten Core (loaded on demand)
+## Author: see BigWigs
+## Dependencies: BigWigs
+## LoadOnDemand: 1
+## X-BigWigs-LoadInZone: Molten Core
+
+Lucifron.lua
+BaronGeddon.lua
+Magmadar.lua
+Majordomo.lua
+Ragnaros.lua
+Shazzrah.lua
+Garr.lua
+Sulfuron.lua
+Golemagg.lua
+Incindis.lua
+Thaurissan.lua
+TwinGolems.lua
+AncientCoreHound.lua
+FlameImp.lua
+Surger.lua
+CoreHound.lua
+Firelord.lua

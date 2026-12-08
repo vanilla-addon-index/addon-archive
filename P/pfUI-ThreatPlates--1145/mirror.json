@@ -1,0 +1,33 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/pfUI-ThreatPlates",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "pfUI-ThreatPlates",
+    "name": "pfUI-ThreatPlates",
+    "url": "https://octowow.st/git/Hapto/pfUI-ThreatPlates",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-ThreatPlates"
+  },
+  "commit": "3b2d5b159075f9aed248bc7421333173e3cd7ef5",
+  "sourceFiles": {
+    "pfUI-ThreatPlates.lua": {
+      "sha256": "a38f7aeb8cc2bed9ca1176ea7c112c736ff4e3b4224a31158af6221e633b0341",
+      "bytes": 50596
+    },
+    "pfUI-ThreatPlates.toc": {
+      "sha256": "e25994c4e01e5eb69f28414b1b4f49ea83b08c58ee14a86d50896f1c3036f1fb",
+      "bytes": 308
+    },
+    "README.fr.md": {
+      "sha256": "27a4f24521f9d05e40b5c5d3b6baa09d555f87835ce540574b13437376736571",
+      "bytes": 9467
+    },
+    "README.md": {
+      "sha256": "e2ad7e498da871053fbf9f787f6a95ea291994ff7eb6641a75720ec7ad46b759",
+      "bytes": 8781
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

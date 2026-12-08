@@ -33,7 +33,7 @@
 | [TurtleEnchant](TurtleEnchant/) | Professions | 1 | mirrored |
 | [TurtleHardcoreChatTamer](TurtleHardcoreChatTamer/) | Hardcore | 1 | mirrored |
 | [TurtleHonorSpyEnhanced](TurtleHonorSpyEnhanced/) | PvP | 1 | mirrored |
-| [TurtleMail](TurtleMail/) | Auction & Economy | 2 | mirrored |
+| [TurtleMail](TurtleMail/) | Auction & Economy | 3 | mirrored |
 | [TurtleMenagerie](TurtleMenagerie/) | Miscellaneous | 1 | mirrored |
 | [TurtlePetSearch](TurtlePetSearch/) | Miscellaneous | 1 | mirrored |
 | [TurtlePvp](TurtlePvp/) | PvP | 1 | mirrored |

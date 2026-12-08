@@ -1769,6 +1769,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/AutoMarker",
+          "folder": "AutoMarker",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "AutoMarker",
+            "name": "AutoMarker",
+            "url": "https://octowow.st/git/Hapto/AutoMarker",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/AutoMarker"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -2056,6 +2073,23 @@
             "name": "aux-addon-ClassicAPI",
             "url": "https://octowow.st/git/OEVG/aux-addon-ClassicAPI",
             "api": "https://octowow.st/git/api/v1/repos/OEVG/aux-addon-ClassicAPI"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/aux-addon-ClassicAPI",
+          "folder": "aux-addon-ClassicAPI--Hapto",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "aux-addon-ClassicAPI",
+            "name": "aux-addon-ClassicAPI",
+            "url": "https://octowow.st/git/Hapto/aux-addon-ClassicAPI",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/aux-addon-ClassicAPI"
           },
           "status": "mirrored",
           "error": null,
@@ -3782,6 +3816,23 @@
             "name": "ChronicleCompanion",
             "url": "https://github.com/Emyrk/ChronicleCompanion",
             "api": "https://api.github.com/repos/Emyrk/ChronicleCompanion"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/ChronicleCompanion",
+          "folder": "ChronicleCompanion",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "ChronicleCompanion",
+            "name": "ChronicleCompanion",
+            "url": "https://octowow.st/git/Hapto/ChronicleCompanion",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/ChronicleCompanion"
           },
           "status": "mirrored",
           "error": null,
@@ -7116,6 +7167,23 @@
           "error": null,
           "active": false,
           "license": "MIT"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/pfQuest",
+          "folder": "pfQuest--Hapto",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "pfQuest",
+            "name": "pfQuest",
+            "url": "https://octowow.st/git/Hapto/pfQuest",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/pfQuest"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "MIT"
         }
       ],
       "active": true,
@@ -7194,6 +7262,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/pfUI",
+          "folder": "pfUI--Hapto",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "pfUI",
+            "name": "pfUI",
+            "url": "https://octowow.st/git/Hapto/pfUI",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "MIT"
         }
       ],
       "active": true,
@@ -8372,6 +8457,23 @@
             "name": "RollFor",
             "url": "https://octowow.st/git/OEVG/RollFor",
             "api": "https://octowow.st/git/api/v1/repos/OEVG/RollFor"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/RollFor",
+          "folder": "RollFor--Hapto",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "RollFor",
+            "name": "RollFor",
+            "url": "https://octowow.st/git/Hapto/RollFor",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/RollFor"
           },
           "status": "mirrored",
           "error": null,
@@ -13383,6 +13485,23 @@
           "error": null,
           "active": false,
           "license": "MIT"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/pfExtend",
+          "folder": "pfExtend--Hapto",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "pfExtend",
+            "name": "pfExtend",
+            "url": "https://octowow.st/git/Hapto/pfExtend",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/pfExtend"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "MIT"
         }
       ],
       "active": true,
@@ -17317,6 +17436,23 @@
             "name": "TurtleMail",
             "url": "https://octowow.st/git/Dusk/TurtleMail",
             "api": "https://octowow.st/git/api/v1/repos/Dusk/TurtleMail"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/TurtleMail",
+          "folder": "TurtleMail--Hapto",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "TurtleMail",
+            "name": "TurtleMail",
+            "url": "https://octowow.st/git/Hapto/TurtleMail",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/TurtleMail"
           },
           "status": "mirrored",
           "error": null,
@@ -23363,6 +23499,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/MessageBox",
+          "folder": "MessageBox",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "MessageBox",
+            "name": "MessageBox",
+            "url": "https://octowow.st/git/Hapto/MessageBox",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/MessageBox"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -24628,6 +24781,23 @@
             "name": "Rinse",
             "url": "https://github.com/Otari98/Rinse",
             "api": "https://api.github.com/repos/Otari98/Rinse"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "MIT"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/Rinse",
+          "folder": "Rinse",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "Rinse",
+            "name": "Rinse",
+            "url": "https://octowow.st/git/Hapto/Rinse",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/Rinse"
           },
           "status": "mirrored",
           "error": null,
@@ -27165,6 +27335,23 @@
           "error": null,
           "active": true,
           "license": "GPL"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/Atlas-CFM",
+          "folder": "Atlas-CFM--Hapto",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "Atlas-CFM",
+            "name": "Atlas-CFM",
+            "url": "https://octowow.st/git/Hapto/Atlas-CFM",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/Atlas-CFM"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -27326,6 +27513,23 @@
             "name": "BigWigs",
             "url": "https://github.com/ElesionWoW/BigWigs",
             "api": "https://api.github.com/repos/ElesionWoW/BigWigs"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/Bigwigs",
+          "folder": "Bigwigs--Hapto",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "Bigwigs",
+            "name": "Bigwigs",
+            "url": "https://octowow.st/git/Hapto/Bigwigs",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/Bigwigs"
           },
           "status": "mirrored",
           "error": null,
@@ -31213,6 +31417,303 @@
       "active": true,
       "kind": "Auction & Economy",
       "site": "https://vanilla-addon-index.github.io/addon/postie-1-12"
+    },
+    {
+      "id": 1135,
+      "name": "AutoTradeSand",
+      "folder": "A/AutoTradeSand",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/AutoTradeSand",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "AutoTradeSand",
+            "name": "AutoTradeSand",
+            "url": "https://octowow.st/git/Hapto/AutoTradeSand",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/AutoTradeSand"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Loot Distribution",
+      "site": "https://vanilla-addon-index.github.io/addon/autotradesand"
+    },
+    {
+      "id": 1136,
+      "name": "DucielAggro",
+      "folder": "D/DucielAggro",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/DucielAggro",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "DucielAggro",
+            "name": "DucielAggro",
+            "url": "https://octowow.st/git/Hapto/DucielAggro",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/DucielAggro"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Miscellaneous",
+      "site": "https://vanilla-addon-index.github.io/addon/ducielaggro"
+    },
+    {
+      "id": 1138,
+      "name": "DuSplit",
+      "folder": "D/DuSplit",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/DuSplit",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "DuSplit",
+            "name": "DuSplit",
+            "url": "https://octowow.st/git/Hapto/DuSplit",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/DuSplit"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Miscellaneous",
+      "site": "https://vanilla-addon-index.github.io/addon/dusplit"
+    },
+    {
+      "id": 1139,
+      "name": "PerfLog",
+      "folder": "P/PerfLog",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/PerfLog",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "PerfLog",
+            "name": "PerfLog",
+            "url": "https://octowow.st/git/Hapto/PerfLog",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/PerfLog"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Miscellaneous",
+      "site": "https://vanilla-addon-index.github.io/addon/perflog"
+    },
+    {
+      "id": 1140,
+      "name": "pfUI-ConsumeManager",
+      "folder": "P/pfUI-ConsumeManager",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/pfUI-ConsumeManager",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "pfUI-ConsumeManager",
+            "name": "pfUI-ConsumeManager",
+            "url": "https://octowow.st/git/Hapto/pfUI-ConsumeManager",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-ConsumeManager"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Buffs & Debuffs",
+      "site": "https://vanilla-addon-index.github.io/addon/pfui-consumemanager"
+    },
+    {
+      "id": 1141,
+      "name": "pfUI-PaladinBar",
+      "folder": "P/pfUI-PaladinBar",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/pfUI-PaladinBar",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "pfUI-PaladinBar",
+            "name": "pfUI-PaladinBar",
+            "url": "https://octowow.st/git/Hapto/pfUI-PaladinBar",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-PaladinBar"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Class",
+      "site": "https://vanilla-addon-index.github.io/addon/pfui-paladinbar"
+    },
+    {
+      "id": 1142,
+      "name": "pfUI-PetFeed",
+      "folder": "P/pfUI-PetFeed",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/pfUI-PetFeed",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "pfUI-PetFeed",
+            "name": "pfUI-PetFeed",
+            "url": "https://octowow.st/git/Hapto/pfUI-PetFeed",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-PetFeed"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Class",
+      "site": "https://vanilla-addon-index.github.io/addon/pfui-petfeed"
+    },
+    {
+      "id": 1143,
+      "name": "pfUI-RaidProfile",
+      "folder": "P/pfUI-RaidProfile",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/pfUI-RaidProfile",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "pfUI-RaidProfile",
+            "name": "pfUI-RaidProfile",
+            "url": "https://octowow.st/git/Hapto/pfUI-RaidProfile",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-RaidProfile"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Miscellaneous",
+      "site": "https://vanilla-addon-index.github.io/addon/pfui-raidprofile"
+    },
+    {
+      "id": 1144,
+      "name": "pfUI-ReadyCheck",
+      "folder": "P/pfUI-ReadyCheck",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/pfUI-ReadyCheck",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "pfUI-ReadyCheck",
+            "name": "pfUI-ReadyCheck",
+            "url": "https://octowow.st/git/Hapto/pfUI-ReadyCheck",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-ReadyCheck"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Raid & Party",
+      "site": "https://vanilla-addon-index.github.io/addon/pfui-readycheck"
+    },
+    {
+      "id": 1145,
+      "name": "pfUI-ThreatPlates",
+      "folder": "P/pfUI-ThreatPlates--1145",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/pfUI-ThreatPlates",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "pfUI-ThreatPlates",
+            "name": "pfUI-ThreatPlates",
+            "url": "https://octowow.st/git/Hapto/pfUI-ThreatPlates",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-ThreatPlates"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Unit Frames",
+      "site": "https://vanilla-addon-index.github.io/addon/pfui-threatplates"
+    },
+    {
+      "id": 1146,
+      "name": "pfUI-TotemBar",
+      "folder": "P/pfUI-TotemBar",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/pfUI-TotemBar",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "pfUI-TotemBar",
+            "name": "pfUI-TotemBar",
+            "url": "https://octowow.st/git/Hapto/pfUI-TotemBar",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-TotemBar"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Class",
+      "site": "https://vanilla-addon-index.github.io/addon/pfui-totembar"
     }
   ],
   "archiveTitle": "Addon archive",

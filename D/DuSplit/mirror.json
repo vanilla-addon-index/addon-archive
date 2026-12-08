@@ -1,0 +1,25 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/DuSplit",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "DuSplit",
+    "name": "DuSplit",
+    "url": "https://octowow.st/git/Hapto/DuSplit",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/DuSplit"
+  },
+  "commit": "1516e5fb7deb73a52107a93cff18937236012c12",
+  "sourceFiles": {
+    "DuSplit.lua": {
+      "sha256": "7e59b2301bc16d4489d03251e45c101e4c8ca0c52e96bfad5be2e866f9882c24",
+      "bytes": 30418
+    },
+    "DuSplit.toc": {
+      "sha256": "53fbc412c25919f95741ab2d0d6b5d14dd20a1f48e29f5e7fec6d7f9527c9370",
+      "bytes": 226
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

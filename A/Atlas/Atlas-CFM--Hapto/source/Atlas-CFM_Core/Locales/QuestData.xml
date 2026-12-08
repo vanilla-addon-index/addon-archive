@@ -1,0 +1,9 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/">
+	<!-- [Atlas-CFM split] Quest databases moved out of Atlas-CFM\Locales\locales.xml.
+	     Each file returns early unless it matches the client locale. -->
+	<Include file="enUS\QuestData.lua"/>
+	<Include file="deDE\QuestData.lua"/>
+	<Include file="esES\QuestData.lua"/>
+	<Include file="ptBR\QuestData.lua"/>
+	<Include file="zhCN\QuestData.lua"/>
+</Ui>

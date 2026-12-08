@@ -1,0 +1,114 @@
+## Interface: 11200
+
+## X-Revision: 30147
+## X-Fork: Pepo
+## Title: |cFFFF8080Pepopo|r Big Wigs |cff7fff7f30147|r |cffabd473Turtle-WoW|r
+## Title-zhCN: |cffabd473Turtle-WoW|r Big Wigs
+## Notes: Boss Mods with Timer bars.
+## Notes-esES: Módulos para Jefes con barras temporizadoras.
+## Notes-zhCN: 团队首领战信息提示插件，带有计时条。
+## Notes-zhTW: 團隊首領戰訊息提示插件，帶有計時條。
+## Author: Relar, Balake, Pepopo, Bethy, Tekkub Stoutwrithe, Ammo, Shyva, Rabbit, LYQ, Dorann, Hosq & Others
+## Version: 2.0.7
+## X-Website: https://github.com/pepopo978/BigWigs/
+## X-Category: Raid
+## X-RelSite-WoWI: 5086
+## X-RelSite-Curse: 4356
+## X-AceForum: 1222
+## X-FlySpray: 1
+
+## OptionalDeps: Ace2, FuBar, FuBarPlugin-2.0, Babble-2.2, CandyBar, CompostLib, DewdropLib, PaintChipsLib, TabletLib, SurfaceLib, Surfaces, MikScrollingBattleText, sct, SpellStatusLib, SpellCacheLib, GratuityLib, Deformat, SpecialEventsEmbed, RosterLib
+## X-Embeds: Ace2, FuBarPlugin-2.0, Babble-2.2, CandyBar, CompostLib, DewdropLib, PaintChipsLib, TabletLib, SurfaceLib
+
+## SavedVariables: BigWigsDB, BigWigsFubarDB, BigWigsCommonAurasDB, BigWigsZombieFoodDB, BigWigsRespawnTimersDB, BigWigsContributeFlag
+## SavedVariablesPerCharacter: BigWigsDBPerChar, BigWigsBarClick
+
+Libs\AceLibrary\AceLibrary.lua
+
+Libs\Compost-2.0\Compost-2.0.lua
+
+Libs\AceOO-2.0\AceOO-2.0.lua
+Libs\AceAddon-2.0\AceAddon-2.0.lua
+Libs\AceConsole-2.0\AceConsole-2.0.lua
+Libs\AceHook-2.1\AceHook-2.1.lua
+Libs\AceDB-2.0\AceDB-2.0.lua
+Libs\AceDebug-2.0\AceDebug-2.0.lua
+Libs\AceEvent-2.0\AceEvent-2.0.lua
+Libs\AceLocale-2.2\AceLocale-2.2.lua
+Libs\AceModuleCore-2.0\AceModuleCore-2.0.lua
+Libs\Babble-Boss-2.2\Babble-Boss-2.2.lua
+Libs\Babble-Spell-2.3\Babble-Spell-2.3.lua
+Libs\Babble-Zone-2.2\Babble-Zone-2.2.lua
+Libs\Dewdrop-2.0\Dewdrop-2.0.lua
+Libs\Tablet-2.0\Tablet-2.0.lua
+Libs\FuBarPlugin-2.0\FuBarPlugin-2.0.lua
+Libs\PaintChips-2.0\PaintChips-2.0.lua
+Libs\CandyBar-2.2\CandyBar-2.2.lua
+Libs\Surface-1.0\Surface-1.0.lua
+Libs\Deformat-2.0\Deformat-2.0.lua
+Libs\Gratuity-2.0\Gratuity-2.0.lua
+Libs\SpellCache-1.0\SpellCache-1.0.lua
+Libs\SpellStatusV2-2.0\SpellStatusV2-2.0.lua
+Libs\SpecialEvents-Aura-2.0\SpecialEvents-Aura-2.0.lua
+Libs\RosterLib-2.0\RosterLib-2.0.lua
+
+LoadOnDemand.lua
+Core.lua
+Options.lua
+
+Plugins\Comm.lua
+Plugins\Colors.lua
+Plugins\TargetMonitor.lua
+Plugins\Bars.lua
+Plugins\Messages.lua
+Plugins\Sound.lua
+Plugins\RaidWarn.lua
+Plugins\BossBlock.lua
+Plugins\RaidIcon.lua
+Plugins\WorldMarkers.lua
+Plugins\Areas.lua
+Plugins\Range.lua
+Plugins\CommonAuras.lua
+Plugins\Version.lua
+Plugins\Test.lua
+Plugins\Threat.lua
+Plugins\CustomBar.lua
+Plugins\Tranq.lua
+Plugins\ZombieFood.lua
+Plugins\RespawnTimers.lua
+Plugins\WarningSign.lua
+Plugins\BossRecords.lua
+Plugins\RaidOfficer.lua
+Plugins\AutoReply.lua
+Plugins\Proximity.lua
+Plugins\WorldBuffTimers.lua
+Plugins\MageTools.lua
+Plugins\MageToolEventsV1.lua
+Plugins\MageToolEventsV2.lua
+Plugins\FRBuffMacro.lua
+Plugins\Farclip.lua
+Plugins\FrostBlast.lua
+Plugins\Pulltimer.lua
+Plugins\CombatAnnouncement.lua
+Plugins\SpellRequests.lua
+Plugins\ResistCheck.lua
+
+# Raid boss modules (except Raids\Other) live in LoD sub-addons Raids\<X>\BigWigs_<X>.toc,
+# linked into Interface\AddOns by tools\link-lod-addons.ps1 and loaded by LoadOnDemand.lua.
+
+Raids\Other\Azuregos.lua
+Raids\Other\Emeriss.lua
+Raids\Other\Lethon.lua
+Raids\Other\Taerar.lua
+Raids\Other\Ysondre.lua
+Raids\Other\Kazzak.lua
+Raids\Other\DarkReaverOfKarazhan.lua
+Raids\Other\NerubianOverseer.lua
+Raids\Other\TwilightCorrupter.lua
+Raids\Other\Ostarius.lua
+Raids\Other\DrWeavil.lua
+Raids\Other\Atiesh.lua
+Raids\Other\Concavius.lua
+
+Battlegrounds\AlteracValley.lua
+Battlegrounds\ArathiBasin.lua

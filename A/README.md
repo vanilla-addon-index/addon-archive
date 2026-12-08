@@ -59,21 +59,21 @@
 | [AutoLFM](AutoLFM/) | Chat & Social | 1 | mirrored |
 | [AutoLock](AutoLock/) | Class | 1 | mirrored |
 | [AutoMana](AutoMana/) | Combat | 1 | mirrored |
-| [AutoMarker](AutoMarker/) | Raid & Party | 1 | mirrored |
+| [AutoMarker](AutoMarker/) | Raid & Party | 2 | mirrored |
 | [AutoMasterLooter](AutoMasterLooter/) | Loot Distribution | 1 | mirrored |
 | [Automaton](Automaton/) | Miscellaneous | 1 | mirrored |
 | [AutoQuest](AutoQuest/) | Quests & Leveling | 1 | mirrored |
 | [AutoReputationBar](AutoReputationBar/) | Quests & Leveling | 1 | mirrored |
 | [AutoSpellRanker](AutoSpellRanker/) | Combat | 1 | mirrored |
 | [AutoTurnIn](AutoTurnIn/) | Quests & Leveling | 2 | mirrored |
-| [Aux](_Aux/) | Auction & Economy | 6 | error, mirrored |
+| [Aux](_Aux/) | Auction & Economy | 7 | error, mirrored |
 | [AuxMerchantPrices](AuxMerchantPrices/) | Auction & Economy | 1 | mirrored |
 | [Avbars](Avbars/) | PvP | 1 | mirrored |
 | [AutoMessage](AutoMessage/) | Chat & Social | 1 | mirrored |
 | [AutoProfit](AutoProfit/) | Auction & Economy | 1 | mirrored |
 | [AutoShot](AutoShot/) | Miscellaneous | 1 | mirrored |
 | [AddOnOrganizer](AddOnOrganizer/) | Miscellaneous | 1 | mirrored |
-| [Atlas](Atlas/) | Raid & Party | 3 | mirrored |
+| [Atlas](Atlas/) | Raid & Party | 4 | mirrored |
 | [AtlasLoot](AtlasLoot/) | Raid & Party | 3 | mirrored |
 | [AtlasQuest](AtlasQuest/) | Raid & Party | 1 | mirrored |
 | [AnySCT](AnySCT/) | Combat | 1 | mirrored |
@@ -86,3 +86,4 @@
 | [AdeTalents](AdeTalents/) | Libraries | 1 | mirrored |
 | [AdeChatFix](AdeChatFix/) | Chat & Social | 1 | mirrored |
 | [AdeLazyBuffs](AdeLazyBuffs/) | Buffs & Debuffs | 1 | mirrored |
+| [AutoTradeSand](AutoTradeSand/) | Loot Distribution | 1 | mirrored |

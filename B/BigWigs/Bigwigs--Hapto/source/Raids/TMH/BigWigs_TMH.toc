@@ -1,0 +1,18 @@
+## Interface: 11200
+## Title: |cFFFF8080Pepopo|r Big Wigs |cff7fff7f-TMH-|r
+## Notes: BigWigs boss modules for Timbermaw Hold (loaded on demand)
+## Author: see BigWigs
+## Dependencies: BigWigs
+## LoadOnDemand: 1
+## X-BigWigs-LoadInZone: Timbermaw Hold
+
+Karrsh.lua
+Kronn.lua
+Loktanag.lua
+Partath.lua
+Ormanos.lua
+Rotgrowl.lua
+Ursol.lua
+Perotharn.lua
+Selenaxx.lua
+TimbermawTrash.lua

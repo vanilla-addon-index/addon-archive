@@ -1,0 +1,25 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/DucielAggro",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "DucielAggro",
+    "name": "DucielAggro",
+    "url": "https://octowow.st/git/Hapto/DucielAggro",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/DucielAggro"
+  },
+  "commit": "1c0ea368eb37ea0cc2596c80b9c5d48de397be5d",
+  "sourceFiles": {
+    "DucielAggro.lua": {
+      "sha256": "5fa81a9bb038cdfe07f7e18b301e4d3960be9bd3ca69d52bd354ef3d91316308",
+      "bytes": 40730
+    },
+    "DucielAggro.toc": {
+      "sha256": "9573dc9062c6b8694b559af43d19962db05a0810c46a33baa66ee71f5b3d3dcd",
+      "bytes": 208
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

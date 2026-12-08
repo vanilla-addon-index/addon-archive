@@ -1,0 +1,1395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PerfLog Viewer</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --surface-2: #f2f1ed;
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781; --grid: #e1e0d9; --line: #d6d5cd;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #6250d6;
+  --band: rgba(235,104,52,0.09); --bgband: rgba(137,135,129,0.16); --gpuband: rgba(98,80,214,0.16);
+  --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b; --info: #2a78d6;
+  --sel: rgba(42,120,214,0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232321;
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781; --grid: #2c2c2a; --line: #3a3a37;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #9085e9;
+    --band: rgba(217,89,38,0.13); --info: #3987e5; --sel: rgba(57,135,229,0.2); --bgband: rgba(137,135,129,0.2); --gpuband: rgba(144,133,233,0.22);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232321;
+  --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781; --grid: #2c2c2a; --line: #3a3a37;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #9085e9;
+  --band: rgba(217,89,38,0.13); --info: #3987e5; --sel: rgba(57,135,229,0.2); --bgband: rgba(137,135,129,0.2); --gpuband: rgba(144,133,233,0.22);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 60px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 16px; margin: 0 0 10px; }
+.sub { color: var(--ink-2); }
+.muted { color: var(--muted); }
+header.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; margin-bottom: 16px; }
+button, select, input[type=search] {
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 10px; cursor: pointer;
+}
+input[type=search] { cursor: text; min-width: 220px; }
+button:hover { background: var(--surface-2); }
+button.on { border-color: var(--s1); box-shadow: inset 0 0 0 1px var(--s1); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+#drop { border: 2px dashed var(--line); border-radius: 12px; padding: 40px 20px; text-align: center; background: var(--surface); }
+#drop.hover { border-color: var(--s1); background: var(--sel); }
+#drop code, .card code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.filters .grp { display: inline-flex; gap: 0; }
+.filters .grp button { border-radius: 0; margin-left: -1px; }
+.filters .grp button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+.filters .grp button:last-child { border-radius: 0 8px 8px 0; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.kpi .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--ink-2); font-size: 12.5px; }
+.kpi .d { color: var(--muted); font-size: 12px; }
+.chart { position: relative; margin-bottom: 4px; }
+.chart .ttl { font-size: 12.5px; color: var(--ink-2); margin: 6px 0 2px; }
+.chart svg { display: block; width: 100%; user-select: none; touch-action: none; }
+#tip { position: fixed; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); display: none; z-index: 10; min-width: 170px; }
+#tip .row { display: flex; align-items: center; gap: 8px; }
+#tip .row b { font-variant-numeric: tabular-nums; min-width: 64px; display: inline-block; }
+#tip .key { width: 12px; height: 2px; display: inline-block; }
+.findings { list-style: none; margin: 0; padding: 0; }
+.findings > li { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--grid); }
+.findings > li:first-child { border-top: 0; }
+.sev { font-size: 12px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.sev i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.findings .t { font-weight: 600; }
+.findings .x { color: var(--ink-2); margin-top: 2px; }
+.findings .x ul { margin: 4px 0 0; padding-left: 18px; }
+.tblwrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+th { color: var(--ink-2); font-weight: 600; cursor: pointer; position: sticky; top: 0; background: var(--surface); }
+th.l, td.l { text-align: left; }
+td.l { white-space: normal; }
+td { font-variant-numeric: tabular-nums; }
+th.sorted::after { content: " ▾"; }
+th.sorted.asc::after { content: " ▴"; }
+.bar { height: 8px; border-radius: 0 4px 4px 0; background: var(--s1); display: inline-block; vertical-align: middle; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.small { font-size: 12.5px; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); font-size: 12px; margin: 2px 4px 2px 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid2 > * { min-width: 0; }
+@media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } .findings > li { grid-template-columns: 1fr; gap: 2px; } }
+details summary { cursor: pointer; color: var(--ink-2); }
+.hide { display: none !important; }
+.legendline { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-size: 12.5px; color: var(--ink-2); }
+.legendline i { display: inline-block; width: 14px; height: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div>
+      <h1>PerfLog Viewer</h1>
+      <div class="sub">Performance log analyzer for <b>!!PerfLog</b> (WoW 1.12)</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <select id="sessionSel" class="hide" aria-label="Session"></select>
+      <button id="openBtn">Open a log…</button>
+      <button id="themeBtn" title="Light / dark theme" style="min-width:38px">◐</button>
+      <input id="file" type="file" multiple accept=".log,.txt,.lua" class="hide">
+    </div>
+  </header>
+
+  <div id="drop">
+    <p style="font-size:16px;margin:0 0 8px"><b>Drop one or more log files here</b></p>
+    <p class="sub" style="margin:0 0 6px">Logs are written to <code>&lt;WoW folder&gt;\CustomData\PerfLog_&lt;Character&gt;_&lt;Realm&gt;_&lt;date&gt;_&lt;client&gt;.log</code> — one file per client session, you can drop several at once.</p>
+    <p class="muted small" style="margin:0">Without nampower: <code>WTF\Account\&lt;ACCOUNT&gt;\SavedVariables\!!PerfLog.lua</code> (after a logout or /reload).<br>Everything stays in your browser: nothing is uploaded anywhere.</p>
+  </div>
+
+  <div id="app" class="hide">
+    <div class="card" id="sessionInfo"></div>
+
+    <div class="filters">
+      <span class="grp" id="modeGrp">
+        <button data-mode="all" class="on">Whole session</button>
+        <button data-mode="combat">In combat</button>
+        <button data-mode="nocombat">Out of combat</button>
+      </span>
+      <button id="resetRange" class="hide">✕ Reset zoom</button>
+      <span class="muted small" id="rangeLbl">Tip: drag across a chart to zoom into a time range.</span>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card">
+      <h2>Automatic diagnosis</h2>
+      <ul class="findings" id="findings"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Timeline</h2>
+      <div>
+        <span class="legendline"><i style="background:var(--band)"></i>in combat</span>
+        <span class="legendline"><i style="background:var(--bgband)"></i>game window in background (ignored)</span>
+        <span class="legendline"><i style="background:var(--gpuband)"></i>waiting for the graphics card</span>
+        <span class="legendline"><i style="background:var(--critical);width:3px;height:10px"></i>hitch</span>
+        <span class="legendline"><i style="border-left:1px dashed var(--muted);height:12px;width:1px"></i>marker (zone, loading screen, /perflog mark)</span>
+      </div>
+      <div id="charts"></div>
+    </div>
+
+    <div class="card hide" id="bossCard">
+      <h2>Boss fights</h2>
+      <p class="sub small" style="margin:-4px 0 10px">From BigWigs (PerfLog 1.8.0+). Each fight's own figures, whatever the range and filter above. Click a fight to zoom the timeline on it.</p>
+      <div class="tblwrap"><table id="bossTbl"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Cost per addon</h2>
+      <p class="sub small" style="margin:-4px 0 10px"><i>Exclusive</i> Lua CPU time of handlers (OnEvent / OnUpdate / OnShow / OnHide) and Lua memory allocated. “ms/s” = milliseconds used per second of play: 10 ms/s = 1% of total time.</p>
+      <div class="tblwrap"><table id="ownerTbl"></table></div>
+    </div>
+
+    <div class="card hide" id="memCard">
+      <h2>Lua memory by addon</h2>
+      <p class="sub small" style="margin:-4px 0 10px">Memory each addon holds (ClassicAPI), recorded at each loading screen and on /perflog mem. Every garbage collection walks all of it: the bigger it is, the longer each collection pauses the game.</p>
+      <div class="tblwrap" style="max-height:480px;overflow:auto"><table id="memTbl"></table></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <h2 style="margin:0">Most expensive handlers</h2>
+        <input type="search" id="hSearch" placeholder="Filter (addon, frame, event)…">
+      </div>
+      <div class="tblwrap" style="max-height:520px;overflow:auto"><table id="handlerTbl"></table></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Events</h2>
+        <p class="sub small" style="margin:-4px 0 10px">“Dispatch” = number of handler calls triggered (one event × the frames registered for it).</p>
+        <div class="tblwrap" style="max-height:480px;overflow:auto"><table id="eventTbl"></table></div>
+      </div>
+      <div class="card">
+        <h2>Hitches</h2>
+        <div class="tabs">
+          <button id="hSortMs" class="on">Worst first</button>
+          <button id="hSortT">Chronological</button>
+        </div>
+        <div class="tblwrap" style="max-height:480px;overflow:auto"><table id="hitchTbl"></table></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>Recorded configuration (CVars, addons, mods)</summary>
+        <div id="configBox" style="margin-top:10px"></div>
+      </details>
+    </div>
+  </div>
+</main>
+<div id="tip"></div>
+
+<script>
+"use strict";
+// ------------------------------------------------------------------ utilities
+const $ = (s) => document.querySelector(s);
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    if (k === "class") e.className = attrs[k];
+    else if (k === "style") e.style.cssText = attrs[k];
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  for (const k of kids.flat()) {
+    if (k == null || k === false) continue;
+    e.appendChild(typeof k === "string" || typeof k === "number" ? document.createTextNode(String(k)) : k);
+  }
+  return e;
+}
+const SVGNS = "http://www.w3.org/2000/svg";
+function sv(tag, attrs) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+const fmt = (v, d = 0) => (v == null || isNaN(v)) ? "–" : Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtKB = (kb) => kb >= 1024 ? fmt(kb / 1024, 1) + " MB" : fmt(kb, 0) + " KB";
+const pct = (v, d = 1) => fmt(v * 100, d) + "%";
+function median(a) { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function quantile(a, q) { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.max(0, Math.floor(q * (s.length - 1))))]; }
+// "?" = PerfLog could not attribute the frame; "(unknown)" = ducielperf bucket for code without a source file
+// ducielperf >= 0.5.1: "SV:<Addon>" = allocations while that addon's SavedVariables load (login, /reload);
+// kept as their own rows, not merged into the addon's runtime figures
+const ownerLabel = (o) => o === "?" ? "(unknown)" : o === "(unknown)" ? "(no source file)"
+  : (typeof o === "string" && o.startsWith("SV:")) ? o.slice(3) + " (SavedVariables load)" : o;
+
+// ------------------------------------------------------------------ parsing
+function unescapeLua(s) {
+  return s.replace(/\\(\r?\n|\d{1,3}|.)/g, (m, c) => {
+    if (c === "n" || c === "\n" || c === "\r\n") return "\n";
+    if (c === "t") return "\t";
+    if (c === "r") return "\r";
+    if (/^\d+$/.test(c)) return String.fromCharCode(parseInt(c, 10));
+    return c;
+  });
+}
+function extractFromSavedVariables(text) {
+  const k = text.indexOf('["chunks"]');
+  if (k < 0) return null;
+  let i = text.indexOf("{", k) + 1, depth = 1;
+  const parts = [];
+  while (i < text.length && depth > 0) {
+    const ch = text[i];
+    if (ch === '"') {
+      let j = i + 1, buf = "";
+      while (j < text.length && text[j] !== '"') { if (text[j] === "\\") { buf += text[j] + text[j + 1]; j += 2; } else { buf += text[j]; j++; } }
+      parts.push(unescapeLua(buf));
+      i = j + 1; continue;
+    }
+    if (ch === "-" && text[i + 1] === "-") { while (i < text.length && text[i] !== "\n") i++; continue; }
+    if (ch === "{") depth++;
+    if (ch === "}") depth--;
+    i++;
+  }
+  return parts.join("");
+}
+
+// ducielperf engine counters (inclusive, they overlap: never add them up)
+// ui* = the client's UI work (ducielperf >= 0.9.4, PerfLog >= 1.12.0). Inclusive: uiUpdate holds
+// uiOnUpdate (which runs the Lua OnUpdate scripts) and uiLayout; uiRender holds uiBatch.
+// ducielperf >= 0.9.6, PerfLog >= 1.13.0: uiRender also holds worldRender (the 3D world, which holds
+// worldUpdate and worldPlates = the chat bubble position pass, not nameplates) and uiDraw (= uiRender - worldRender); present (GPU sync + Present) is outside.
+const DP_NAMES = ["fileRead", "decompress", "fileFind", "modelOpen", "modelProcess", "textureLoad", "textureDone", "packet", "gc",
+  "uiUpdate", "uiOnUpdate", "uiLayout", "uiResize", "uiLayoutQueue", "uiRender", "uiBatch",
+  "worldRender", "worldUpdate", "worldPlates", "uiDraw", "present",
+  // damage numbers (ducielperf >= 0.9.11-0.9.13, PerfLog >= 1.14.0): ftPass holds ftUpdate and ftRender,
+  // ftUpdate holds ftProject (which holds ftPlace) and the rest; ftLive calls = numbers alive summed over frames
+  "ftPass", "ftUpdate", "ftRender", "ftSpawn", "ftRebuild", "ftLive", "ftLookup", "ftScale",
+  "ftAlpha", "ftProject", "ftMove", "ftCapped", "ftPlace", "ftPlaceCheck", "ftMerged"];
+const DP_LABEL = { fileRead: "disk / MPQ reads", decompress: "MPQ decompression", fileFind: "file lookups", modelOpen: "model loading", modelProcess: "model processing", textureLoad: "texture loading", textureDone: "texture callbacks", packet: "server packets", gc: "Lua garbage collection",
+  uiUpdate: "UI update (all)", uiOnUpdate: "UI OnUpdate scripts", uiLayout: "UI layout", uiResize: "UI frames laid out", uiLayoutQueue: "UI layout queue", uiRender: "UI render", uiBatch: "UI batch rebuild",
+  worldRender: "3D world render", worldUpdate: "world update", worldPlates: "chat bubbles", uiDraw: "UI draw (without the world)", present: "present (GPU wait)",
+  ftPass: "damage numbers", ftUpdate: "damage numbers: update", ftRender: "damage numbers: draw", ftSpawn: "damage numbers: created", ftRebuild: "damage numbers: text rebuild",
+  ftLive: "damage numbers alive", ftLookup: "damage numbers: unit lookup", ftScale: "damage numbers: scale", ftAlpha: "damage numbers: fade", ftProject: "damage numbers: screen projection",
+  ftMove: "damage numbers: move", ftCapped: "damage numbers capped", ftPlace: "damage numbers: placement", ftPlaceCheck: "damage numbers: placement check", ftMerged: "damage numbers merged",
+  // world render detail (ducielperf >= 0.9.17-0.9.20, PerfLog >= 1.15.0; V and Y lines). wrScene and worldUpdate
+  // are inside worldRender; wr* are disjoint parts of wrScene, wu* of worldUpdate, wm* of wuMap
+  wrScene: "3D scene", wrCull: "scene: culling", wrSky: "scene: sky", wrTerrain: "scene: terrain", wrWmo: "scene: WMO buildings",
+  wrLiquid: "scene: water / lava", wrDoodads: "scene: doodads", wrWorld2: "scene: world pass 2", wrM2Animate: "scene: M2 model animation",
+  wrModels: "scene: M2 model draw", wrWeather: "scene: weather", wrParticulates: "scene: particulates", wrEffects: "scene: effects (lightning, ribbons)",
+  wrTexCache: "scene: texture cache", wrDayNight: "scene: day/night", wrScreenFx: "scene: screen effects", wrOther: "scene: other",
+  wrM2Lights: "scene: M2 lights", wrNameplates: "scene: nameplates", wrWorldPrep: "scene: setup (frustum, portals, sorting)", wrTexWait: "scene: texture wait",
+  wuCamera: "world update: camera", wuUnits: "world update: units", wuWorld: "world update: world", wuModelLists: "world update: model lists",
+  wuMap: "world update: map", wuOther: "world update: other",
+  wmCamera: "map: camera", wmLight: "map: lights", wmUpdate: "map update", wmAreas: "map: area streaming", wmAreaWait: "map: synchronous area load",
+  wmChunkCreate: "map: chunk creation", wmWmoGroups: "map: WMO groups", wmWmoLoad: "map: WMO group load", wmPass1: "map: pass 1", wmPass2: "map: pass 2",
+  wmPass3: "map: chunk pass (far clip)", wmPass4: "map: pass 4", wmTail: "map: tail", wmTailParticles: "map: particle field",
+  wrDoodadsWmo: "scene: WMO doodads", wrDoodadShadow: "scene: WMO doodad shadows", wmChunks: "map: chunks updated", wmChunkSort: "map: chunk sort",
+  wmChunkWmo: "map: chunk WMO refs", wmChunkLiquid: "map: chunk liquid", rosterCoalesced: "group updates coalesced" };
+// world render detail counters: their Y/V 4th field is a raw count (wrM2Animate = M2 models)
+function DP_RAW(nm) { return /^w[rum][A-Z]/.test(nm) || nm === "rosterCoalesced"; }
+// counters of a frame, biggest first (ms >= min)
+function dpTop(c, min) { return Object.entries(c || {}).filter(([, v]) => v.ms >= min).sort((a, b) => b[1].ms - a[1].ms); }
+function dpText(c, min) { return dpTop(c, min).map(([k, v]) => `${DP_LABEL[k] || k} ${fmt(v.ms, 0)} ms${v.calls ? ` (${fmt(v.calls)}×${v.kb >= 1 ? ", " + fmtKB(v.kb) : ""}${k === "wrM2Animate" && v.n ? ", " + fmt(v.n) + " models" : ""})` : ""}`).join(" · "); }
+
+// The player's own macros run through FrameXML's MacroEditBox (EXECUTE_CHAT_LINE): shown as
+// their own "addon" instead of inflating the Blizzard UI's cost.
+const MACROS = "Your macros";
+function ownerOfHandler(r, key) {
+  if (!r) return "?";
+  return r.name === "MacroEditBox" && key === "EXECUTE_CHAT_LINE" ? MACROS : r.owner;
+}
+// PerfLog >= 1.16.0 with ducielperf >= 0.9.56 (S handlerTiming "scripttime ..."): the DLL times
+// every script, so a handler is a function "<file>:<line>" (R script "script"), with no Lua memory
+// per handler and no dispatch count per event. Older logs and the wrapper path: frame + script.
+const scriptTime = (sess) => /^scripttime/.test(sess.S.handlerTiming || "");
+const handlerName = (r, key) => r.script === "script" ? r.name : `${r.name} · ${key}`;
+
+function parseLog(text, fileName) {
+  let sessionName = fileName;
+  if (/PerfLogDB\s*=/.test(text)) {
+    const m = text.match(/\["session"\]\s*=\s*"([^"]*)"/);
+    if (m) sessionName = m[1] + " (SavedVariables)";
+    text = extractFromSavedVariables(text) || "";
+  }
+  const S = {}, A = [], C = {}, R = {}, T = [], H = [], P = [], E = [], M = [], F = [], G = [], X = [], Y = [], B = [], K = [], Q = [], Z = [], V = [], N = [];
+  const lines = text.split(/\r?\n/);
+  for (const line of lines) {
+    if (!line) continue;
+    const f = line.split("\t");
+    switch (f[0]) {
+      case "S": S[f[1]] = f.slice(2).join("\t"); break;
+      case "A": A.push({ name: f[1], enabled: f[2] === "1", loaded: f[3] === "1" }); break;
+      case "C": C[f[1]] = f[2]; break;
+      case "R": R[f[1]] = { id: +f[1], owner: f[2], script: f[3], name: f[4], src: f[5] }; break;
+      case "T": T.push({ t: +f[1], dur: +f[2], frames: +f[3], max: +f[4], n33: +f[5], n50: +f[6], n100: +f[7], lat: +f[8], mem: +f[9], thr: +f[10], alloc: +f[11], gc: +f[12], freed: +f[13], lua: +f[14], self: +f[15], combat: f[16] === "1", loading: f[17] === "1", group: +f[18], children: +f[19], bgSec: f[20] != null && f[20] !== "" ? +f[20] : null,
+        gcMs: f[21] != null && f[21] !== "" ? +f[21] : null }); break;   // PerfLog >= 1.6.0 (exact with ducielperf, see S gcStats)
+      case "H": H.push({ t: +f[1], ms: +f[2], lua: +f[3], alloc: +f[4], gc: f[5] === "1", freed: +f[6],
+        spikes: f[7] && f[7] !== "-" ? f[7].split(";").map(s => { const p = s.split("|"); return { id: p[0], key: p[1], ms: +p[2] }; }) : [],
+        events: f[8] && f[8] !== "-" ? f[8].split(";").map(s => { const p = s.split("|"); return { ev: p[0], n: +p[1] }; }) : [],
+        combat: f[9] === "1",
+        // PerfLog >= 1.4.0 with ducielperf: biggest allocators in the second before the hitch
+        allocTop: f[10] && f[10] !== "-" ? f[10].split(";").map(s => { const p = s.split("|"); return { owner: p[0], kb: +p[1] }; }) : [],
+        // PerfLog >= 1.6.0 with ducielperf: exact GC time of the frame (null = estimate only)
+        gcMs: f[11] && f[11] !== "-" ? +f[11] : null }); break;
+      case "G": G.push({ t: +f[1], win: +f[2], owner: f[3], kb: +f[4], n: +f[5] }); break;
+      // PerfLog >= 1.7.0 with ducielperf >= 0.5.0: strings built through luaL_Buffer per window
+      case "B": B.push({ t: +f[1], win: +f[2], results: +f[3], large: +f[4], largeKB: +f[5], live: +f[6] }); break;
+      // PerfLog >= 1.8.0: Lua memory held per addon (snapshot = all K lines with the same t)
+      case "K": K.push({ t: +f[1], owner: f[2], kb: +f[3] }); break;
+      // PerfLog >= 1.9.0: per-addon sum of the handlers too cheap for a P line
+      case "Q": Q.push({ t: +f[1], win: +f[2], owner: f[3], handlers: +f[4], n: +f[5], ms: +f[6], max: +f[7] }); break;
+      // PerfLog >= 1.9.0: PerfLog's own allocations by job (KB)
+      case "Z": Z.push({ t: +f[1], win: +f[2], total: +f[3], frame: +f[4], flush: +f[5], dump: +f[6], scan: +f[7], tick: +f[8], hitch: +f[9], event: +f[10], create: +f[11], creates: +f[12], handlers: +f[13], stats: +f[14], createApi: +f[15] || 0 }); break;
+      // PerfLog >= 1.5.0 with ducielperf: engine counters per tick (X) and for a hitch's slow frame (Y)
+      case "X": { const c = {}; DP_NAMES.forEach((nm, i) => { c[nm] = { ms: +f[4 + 3 * i] || 0, calls: +f[5 + 3 * i] || 0, kb: (+f[6 + 3 * i] || 0) / 1024 }; });
+        X.push({ t: +f[1], frames: +f[2], frameMs: +f[3], c }); break; }
+      // world render detail counters (PerfLog >= 1.15.0): the 4th field is a raw count, not KB
+      case "Y": { const c = {}; for (const s of f.slice(3)) { const p = s.split("|"); c[p[0]] = DP_RAW(p[0]) ? { ms: +p[1], calls: +p[2], kb: 0, n: +p[3] } : { ms: +p[1], calls: +p[2], kb: +p[3] }; }
+        Y.push({ t: +f[1], frameMs: +f[2], c }); break; }
+      // PerfLog >= 1.15.0 with ducielperf >= 0.9.17: world render detail per window and combat state
+      case "V": { const c = {}; for (const s of f.slice(7)) { const p = s.split("|"); c[p[0]] = { ms: +p[1], calls: +p[2], n: +p[3] }; }
+        V.push({ t: +f[1], win: +f[2], combat: f[3] === "1", frames: +f[4], maxModels: +f[5], maxWorld: +f[6], c }); break; }
+      // PerfLog >= 1.15.1 with ducielperf >= 0.9.22: group update coalescing per window (only windows with traffic)
+      case "N": N.push({ t: +f[1], win: +f[2], passed: +f[3] || 0, dropped: +f[4] || 0, trailing: +f[5] || 0 }); break;
+      case "P": P.push({ t: +f[1], win: +f[2], id: f[3], key: f[4], n: +f[5], ms: +f[6], max: +f[7], kb: +f[8], gc: +f[9] }); break;
+      case "E": E.push({ t: +f[1], win: +f[2], ev: f[3], fires: +f[4], disp: +f[5] }); break;
+      case "M": M.push({ t: +f[1], type: f[2], text: f.slice(3).join("\t") }); break;
+      case "F": F.push({ t: +f[1], ms: +f[2], bytes: +f[3] }); break;
+    }
+  }
+  T.sort((a, b) => a.t - b.t);
+  H.sort((a, b) => a.t - b.t);
+  // X lines share their T line's time, Y lines their H line's time
+  const tKey = (t) => t.toFixed(3);
+  const tMap = new Map(T.map(r => [tKey(r.t), r]));
+  for (const x of X) { const r = tMap.get(tKey(x.t)); if (r) r.x = x; }
+  const hMap = new Map(H.map(h => [tKey(h.t), h]));
+  for (const y of Y) {
+    const h = hMap.get(tKey(y.t)); if (!h) continue;
+    h.dp = y;
+    // A collection that ran early in the slow frame (before PerfLog's OnUpdate, e.g. the one
+    // ducielperf runs right after a fight) is counted by PerfLog in the previous frame: the H
+    // line shows no GC. The DLL's own counters for the slow frame (Y) have it.
+    const g = y.c.gc;
+    if (g && g.ms > (h.gcMs || 0)) { h.gcMs = g.ms; h.gc = true; if (!h.freed) h.freed = g.kb; }
+  }
+  // PerfLog < 1.11.0: its K line includes the frame tables other addons create through its
+  // CreateFrame hook (Z createApi, KB since load). Take them out, as PerfLog >= 1.11.0 does.
+  const ver = (S.addonVersion || "").split(".").map(Number);
+  const oldK = ver.length >= 2 && (ver[0] < 1 || (ver[0] === 1 && ver[1] < 11));
+  if (oldK && Z.length) {
+    for (const k of K) {
+      if (k.owner !== "!!PerfLog") continue;
+      let api = Z.filter(z => z.t <= k.t + 1).reduce((a, z) => a + z.createApi, 0);
+      if (!api && Z[0].t < 30) api = Z[0].createApi;   // first Z line a few seconds after the login snapshot
+      k.kb = Math.max(0, k.kb - api);
+    }
+  }
+  const bg = markBackground(T, H, M);
+  const gpu = markGpuBound(T, H);
+  // boss fights (PerfLog >= 1.8.0, BigWigs): boss_start ... boss_kill | boss_wipe
+  const fights = []; let open = null;
+  for (const m of [...M].sort((a, b) => a.t - b.t)) {
+    if (m.type === "boss_start") { if (open) { open.t1 = m.t; open.result = "?"; fights.push(open); } open = { name: m.text, t0: m.t, t1: null, result: null }; }
+    else if ((m.type === "boss_kill" || m.type === "boss_wipe") && open) {
+      open.t1 = m.t; open.result = m.type === "boss_kill" ? "kill" : "wipe";
+      // ducielperf >= 0.7.0: collections deferred during the fight
+      const d = m.text.match(/gcDeferred=(\d+) capHits=(\d+)(?: peakExtraMB=([\d.]+))?/);
+      if (d) { open.deferred = +d[1]; open.capHits = +d[2]; }
+      fights.push(open); open = null;
+    }
+  }
+  if (open) { open.t1 = T.length ? T[T.length - 1].t : open.t0; open.result = "unfinished"; fights.push(open); }
+  return { name: sessionName, S, A, C, R, T, H, P, E, M, F, G, X, Y, B, K, Q, Z, V, N, fights, bg, gpu };
+}
+
+// ------------------------------------------------------------------ GPU-bound stretches
+// Seconds where the frame mostly waits for the graphics card (present = GPU sync + Present,
+// ducielperf >= 0.9.6): present >= 25 ms per frame and >= 40% of the time. Runs of them (gaps
+// up to 2 s) lasting 5 s or more are one problem, not hundreds of hitches: the hitches inside
+// get h.gpu (same rule as Tools\perflog_report.lua).
+function markGpuBound(T, H) {
+  const out = []; let cur = null, miss = 0;
+  const close = () => { if (cur && cur.t1 - cur.t0 >= 5) out.push(cur); cur = null; };
+  for (const r of T) {
+    const p = r.x && r.x.c.present ? r.x.c.present.ms : 0;
+    const ok = r.x && !r.loading && !r.bg && r.frames > 0 && r.dur > 0;
+    const hot = ok && p / r.frames >= 25 && p >= 0.4 * r.dur * 1000;
+    if (hot) {
+      if (!cur) cur = { t0: r.t - r.dur, n: 0, frames: 0, dur: 0, present: 0, world: 0, combat: 0 };
+      cur.t1 = r.t; cur.n++; cur.frames += r.frames; cur.dur += r.dur; cur.present += p;
+      cur.world += r.x.c.worldRender ? r.x.c.worldRender.ms : 0;
+      if (r.combat) cur.combat++;
+      miss = 0;
+    } else if (cur) {
+      miss++;
+      if (miss > 2 || r.loading) close();
+    }
+  }
+  close();
+  for (const h of H) { const g = out.find(g => h.t > g.t0 && h.t <= g.t1 + 0.5); if (g) { h.gpu = g; g.hitches = (g.hitches || 0) + 1; } }
+  return out;
+}
+
+// ------------------------------------------------------------------ background window
+// When WoW is not the active window it throttles itself to a fixed low frame rate
+// (~4 FPS, ~260 ms frames). Those frames are not hitches.
+// PerfLog >= 1.3.0 detects it in game (bgSec in T lines, bg_start/bg_end markers, no H line).
+// For older logs, the runs are rebuilt from the H lines: >= 3 consecutive frames >= 150 ms,
+// each within 15% of the previous one, with almost no Lua time.
+const BG = { minMs: 150, run: 3, tol: 0.15 };
+function markBackground(T, H, M) {
+  const hasField = T.some(r => r.bgSec != null);
+  const iv = [];
+  if (!hasField) {
+    let run = [], on = false;
+    const close = () => { if (on && run.length) iv.push([run[0].t - run[0].ms / 1000, run[run.length - 1].t]); run = []; on = false; };
+    for (const h of H) {
+      const long = h.ms >= BG.minMs && h.lua < h.ms * 0.25;
+      const prev = run[run.length - 1];
+      // consecutive frame: starts where the previous one ended (small tolerance)
+      const contiguous = prev && Math.abs((h.t - h.ms / 1000) - prev.t) < 0.05 + 0.25 * h.ms / 1000;
+      if (long && contiguous && (on || Math.abs(h.ms - prev.ms) <= prev.ms * BG.tol)) {
+        run.push(h);
+        if (run.length >= BG.run) on = true;
+      } else {
+        close();
+        if (long) run = [h];
+      }
+    }
+    close();
+    for (const h of H) h.bg = false;
+    let j = 0;
+    for (const h of H) {
+      while (j < iv.length && iv[j][1] < h.t - 1e-6) j++;
+      if (j < iv.length && h.t >= iv[j][0] - 1e-6 && h.t <= iv[j][1] + 1e-6) h.bg = true;
+    }
+    let k = 0;
+    for (const r of T) {
+      const a = r.t - r.dur, b = r.t;
+      while (k < iv.length && iv[k][1] < a) k++;
+      let ov = 0;
+      for (let q = k; q < iv.length && iv[q][0] < b; q++) ov += Math.max(0, Math.min(b, iv[q][1]) - Math.max(a, iv[q][0]));
+      r.bgSec = ov;
+    }
+  } else {
+    for (const r of T) if (r.bgSec == null) r.bgSec = 0;
+    for (const h of H) h.bg = false;
+  }
+  for (const r of T) r.bg = r.dur > 0 && r.bgSec >= 0.5 * r.dur;
+  const skipped = H.filter(h => h.bg).length;
+  const seconds = T.reduce((a, r) => a + (r.bgSec || 0), 0);
+  const periods = hasField ? M.filter(m => m.type === "bg_start").length : iv.length;
+  return { inferred: !hasField, seconds, periods, skipped };
+}
+
+// ------------------------------------------------------------------ state
+const state = { sessions: [], cur: null, mode: "all", range: null, hitchSort: "ms", hSort: { k: "ms", asc: false }, oSort: { k: "ms", asc: false }, eSort: { k: "disp", asc: false }, bSort: { k: "t0", asc: true }, mSort: { k: "last", asc: false } };
+
+function wallClock(sess, t) {
+  const d = sess.S.date;
+  if (!d) return fmtDur(t);
+  const base = new Date(d.replace(" ", "T"));
+  if (isNaN(base)) return fmtDur(t);
+  const start = sess.T.length ? sess.T[0].t - sess.T[0].dur : 0;
+  const w = new Date(base.getTime() + (t - start) * 1000);
+  return w.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+function fmtDur(s) {
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  return h ? `${h}h${String(m).padStart(2, "0")}m${String(x).padStart(2, "0")}` : `${m}m${String(x).padStart(2, "0")}s`;
+}
+
+// ------------------------------------------------------------------ filters
+function inRange(t) { return !state.range || (t >= state.range[0] && t <= state.range[1]); }
+function modeOK(combat) { return state.mode === "all" || (state.mode === "combat" ? combat : !combat); }
+
+function filtered(sess) {
+  const T = sess.T.filter(r => !r.loading && !r.bg && inRange(r.t) && modeOK(r.combat));
+  const H = sess.H.filter(r => !r.bg && inRange(r.t) && modeOK(r.combat));
+  // profile windows: classify each window as combat / out of combat from its T seconds
+  const winMap = new Map();
+  for (const p of sess.P) if (!winMap.has(p.t)) winMap.set(p.t, p.win);
+  for (const e of sess.E) if (!winMap.has(e.t)) winMap.set(e.t, e.win);
+  for (const g of sess.G) if (!winMap.has(g.t)) winMap.set(g.t, g.win);
+  for (const b of sess.B) if (!winMap.has(b.t)) winMap.set(b.t, b.win);
+  for (const q of sess.Q) if (!winMap.has(q.t)) winMap.set(q.t, q.win);
+  const okWin = new Set(); let winDur = 0;
+  for (const [t, w] of winMap) {
+    if (w <= 0) continue;
+    const t0 = t - w;
+    if (state.range && (t < state.range[0] || t0 > state.range[1])) continue;
+    let c = 0, n = 0, ld = 0;
+    for (const r of sess.T) if (r.t > t0 && r.t <= t) { n++; if (r.combat) c++; if (r.loading) ld++; }
+    // windows that are mostly loading (or that end before the first second is logged,
+    // e.g. the first one, which holds every addon's loading work) are left out
+    if (!n || ld / n > 0.5) continue;
+    const combat = n ? c / n > 0.5 : false;
+    if (!modeOK(combat)) continue;
+    okWin.add(t); winDur += w;
+  }
+  const P = sess.P.filter(p => okWin.has(p.t));
+  const E = sess.E.filter(e => okWin.has(e.t));
+  const G = sess.G.filter(g => okWin.has(g.t));
+  const B = sess.B.filter(b => okWin.has(b.t));
+  const Q = sess.Q.filter(q => okWin.has(q.t));
+  const Z = sess.Z.filter(z => okWin.has(z.t));
+  return { T, H, P, E, G, B, Q, Z, winDur };
+}
+
+// ------------------------------------------------------------------ aggregation
+function aggregate(sess, f) {
+  const R = sess.R;
+  const owners = new Map(), handlers = new Map(), events = new Map();
+  const getO = (o) => { if (!owners.has(o)) owners.set(o, { owner: o, ms: 0, n: 0, kb: 0, gc: 0, max: 0, hitches: 0, hitchMax: 0, handlers: new Set(), xkb: 0, xn: 0 }); return owners.get(o); };
+  // exact allocations per addon (ducielperf)
+  for (const g of f.G) { const o = getO(g.owner); o.xkb += g.kb; o.xn += g.n; }
+  // handlers too cheap for a P line, summed per addon (PerfLog >= 1.9.0)
+  for (const q of f.Q) { const o = getO(q.owner); o.ms += q.ms; o.n += q.n; if (q.max > o.max) o.max = q.max; o.small = (o.small || 0) + q.ms; }
+  for (const p of f.P) {
+    const r0 = R[p.id] || { owner: "?", name: "#" + p.id, script: "?" };
+    const r = { owner: ownerOfHandler(r0, p.key), name: r0.name, script: r0.script };
+    const o = getO(r.owner);
+    o.ms += p.ms; o.n += p.n; o.kb += p.kb; o.gc += p.gc; if (p.max > o.max) o.max = p.max;
+    const hk = r.owner + "\u0001" + r.name + "\u0001" + p.key;
+    if (!handlers.has(hk)) handlers.set(hk, { owner: r.owner, name: r.name, script: r.script, key: p.key, ms: 0, n: 0, kb: 0, gc: 0, max: 0, ids: new Set() });
+    const h = handlers.get(hk);
+    h.ms += p.ms; h.n += p.n; h.kb += p.kb; h.gc += p.gc; if (p.max > h.max) h.max = p.max; h.ids.add(p.id);
+    o.handlers.add(hk);
+    if (r.script === "OnEvent") {
+      if (!events.has(p.key)) events.set(p.key, { ev: p.key, fires: 0, disp: 0, ms: 0, kb: 0, byOwner: new Map() });
+      const e = events.get(p.key);
+      e.ms += p.ms; e.kb += p.kb;
+      e.byOwner.set(r.owner, (e.byOwner.get(r.owner) || 0) + p.ms);
+    }
+  }
+  for (const x of f.E) {
+    if (!events.has(x.ev)) events.set(x.ev, { ev: x.ev, fires: 0, disp: 0, ms: 0, kb: 0, byOwner: new Map() });
+    const e = events.get(x.ev); e.fires += x.fires; e.disp += x.disp;
+  }
+  // involvement in hitches
+  for (const h of f.H) {
+    const seen = new Set();
+    for (const s of h.spikes) {
+      const r = R[s.id]; const o = ownerOfHandler(r, s.key);
+      if (!seen.has(o)) { seen.add(o); const oo = getO(o); oo.hitches++; }
+      const oo = getO(o); if (s.ms > oo.hitchMax) oo.hitchMax = s.ms;
+    }
+  }
+  return { owners: [...owners.values()], handlers: [...handlers.values()], events: [...events.values()] };
+}
+
+function classifyHitch(h, R) {
+  const top = h.spikes[0];
+  if (top && top.ms >= 0.4 * h.ms) {
+    const r = R[top.id];
+    return { cls: "lua1", label: "Lua: " + (r ? ownerLabel(ownerOfHandler(r, top.key)) : "?"), detail: r ? handlerName(r, top.key) : top.key };
+  }
+  if (h.gcMs != null) {
+    // exact GC time (ducielperf): a GC hitch only if the collection filled a good part of the frame
+    if (h.gcMs >= 0.3 * h.ms) return { cls: "gc", label: "GC Lua", detail: `${fmt(h.gcMs, 0)} ms collecting, ${fmtKB(h.freed)} freed` };
+  } else if (h.gc) return { cls: "gc", label: "GC Lua", detail: `${fmtKB(h.freed)} freed` };
+  if (h.lua >= 0.4 * h.ms) return { cls: "luaN", label: "Lua (many handlers)", detail: "" };
+  // ducielperf counters of the slow frame: name the engine work that filled it
+  // the packet counter includes a collection that ran while a packet was handled: take it out
+  let dpc = h.dp ? h.dp.c : null;
+  if (dpc && dpc.packet && dpc.gc) dpc = Object.assign({}, dpc, { packet: Object.assign({}, dpc.packet, { ms: Math.max(0, dpc.packet.ms - dpc.gc.ms) }) });
+  // the world (or a big part of it) reloaded without a loading screen: teleport, summon,
+  // same-continent portal... the same work as a loading screen, in one frame
+  if (dpc && dpc.fileRead && dpc.fileRead.kb >= 20 * 1024 && h.ms >= 500)
+    return { cls: "engine", label: "Not Lua: world load", detail: `${fmtKB(dpc.fileRead.kb)} read, no loading screen (teleport, summon…) · ` + dpText(dpc, 1), sub: "world load (no loading screen)" };
+  // most specific counter first: uiRender holds worldRender and uiDraw, worldRender holds
+  // worldUpdate and worldPlates (ducielperf >= 0.9.6); the parents count only when no inner
+  // counter explains the hitch. present (GPU wait) counts as engine time.
+  // PerfLog >= 1.15.0: the world render detail nests deeper (tier = height in the nesting)
+  const DP_TIER = { uiRender: 7, worldRender: 6, worldUpdate: 5, wrScene: 5, ftPass: 4, wuMap: 4,
+                    wmUpdate: 3, wrDoodads: 3, ftUpdate: 3,
+                    wmAreas: 2, wmWmoGroups: 2, wmPass3: 2, wmTail: 2, wrDoodadsWmo: 2, ftProject: 2 };
+  let eng = null;
+  for (let tier = 1; tier <= 7 && dpc; tier++) {
+    const e = dpTop(dpc, 0).filter(([k]) => k !== "gc" && k !== "uiUpdate" && k !== "uiOnUpdate" && k !== "uiResize" && (DP_TIER[k] || 1) === tier)[0];
+    if (e && e[1].ms >= 0.3 * h.ms) { eng = e; break; }
+  }
+  if (eng) return { cls: "engine", label: "Not Lua: " + (DP_LABEL[eng[0]] || eng[0]), detail: dpText(dpc, 1), sub: DP_LABEL[eng[0]] || eng[0] };
+  return { cls: "engine", label: "Not Lua", detail: h.dp ? "rendering or other engine work (no counted I/O dominates)" : "rendering / disk / network / engine", sub: h.dp ? "rendering / other" : null };
+}
+
+// ------------------------------------------------------------------ KPIs
+function computeKPIs(sess, f) {
+  const T = f.T;
+  const dur = T.reduce((a, r) => a + r.dur, 0);
+  const frames = T.reduce((a, r) => a + r.frames, 0);
+  const fpsSec = T.filter(r => r.dur > 0.5).map(r => r.frames / r.dur);
+  const lua = T.reduce((a, r) => a + r.lua, 0);
+  const self = T.reduce((a, r) => a + r.self, 0);
+  const gcN = T.reduce((a, r) => a + r.gc, 0);
+  const freed = T.reduce((a, r) => a + r.freed, 0);
+  const alloc = T.reduce((a, r) => a + r.alloc, 0);
+  const n50 = T.reduce((a, r) => a + r.n50, 0);
+  const lat = T.map(r => r.lat).filter(x => x > 0);
+  const mem = T.map(r => r.mem);
+  return {
+    dur, frames, fps: dur ? frames / dur : NaN, fpsLow: quantile(fpsSec, 0.01), fpsP5: quantile(fpsSec, 0.05),
+    luaFrac: dur ? lua / (dur * 1000) : NaN, selfFrac: dur ? self / (dur * 1000) : NaN,
+    gcN, gcFreedAvg: gcN ? freed / gcN : 0, allocRate: dur ? alloc / dur : NaN, n50,
+    hitches: f.H.length, hitchPerMin: dur ? f.H.length / (dur / 60) : NaN,
+    latMed: median(lat), latP95: quantile(lat, 0.95), latMax: lat.length ? Math.max(...lat) : NaN,
+    memAvg: mem.length ? mem.reduce((a, b) => a + b, 0) / mem.length : NaN, memMax: mem.length ? Math.max(...mem) : NaN,
+  };
+}
+
+function renderKPIs(k) {
+  const box = $("#kpis"); box.replaceChildren();
+  const tile = (v, l, d) => el("div", { class: "kpi" }, el("div", { class: "v" }, v), el("div", { class: "l" }, l), d ? el("div", { class: "d" }, d) : null);
+  box.append(
+    tile(fmtDur(k.dur), "Analyzed time", `${fmt(k.frames)} frames`),
+    tile(fmt(k.fps, 1), "Average FPS", `worst 1% of seconds: ${fmt(k.fpsLow, 0)} FPS`),
+    tile(fmt(k.hitches), "Hitches", `${fmt(k.hitchPerMin, 2)} / min · ${fmt(k.n50)} frames > 50 ms`),
+    tile(pct(k.luaFrac), "Lua CPU time (addons)", "share of real time spent in handlers"),
+    tile(fmt(k.memAvg / 1024, 1) + " MB", "Average Lua memory", `max ${fmt(k.memMax / 1024, 1)} MB`),
+    tile(fmt(k.allocRate, 0) + " KB/s", "Lua allocation", `${fmt(k.gcN)} GCs · ${fmtKB(k.gcFreedAvg)} freed on average`),
+    tile(fmt(k.latMed, 0) + " ms", "Median latency", `p95 ${fmt(k.latP95, 0)} ms · max ${fmt(k.latMax, 0)} ms`),
+    tile(pct(k.selfFrac, 2), "PerfLog overhead", "measuring + disk writes"),
+  );
+}
+
+// ------------------------------------------------------------------ diagnostic
+const SEV = {
+  critical: { c: "var(--critical)", l: "Critical" },
+  serious: { c: "var(--serious)", l: "Serious" },
+  warning: { c: "var(--warning)", l: "Watch" },
+  info: { c: "var(--info)", l: "Info" },
+  good: { c: "var(--good)", l: "OK" },
+};
+function diagnose(sess, f, k, agg) {
+  const out = [];
+  const add = (sev, title, ...body) => out.push({ sev, title, body });
+  const R = sess.R, C = sess.C, S = sess.S;
+  const dur = f.winDur || k.dur || 1;
+
+  // 1. hitches by cause
+  if (f.H.length) {
+    const cats = { lua1: [], gc: [], luaN: [], engine: [] };
+    // hitches inside a GPU-bound stretch are one problem: their own finding below
+    const inGpu = f.H.filter(h => h.gpu).length;
+    for (const h of f.H) if (!h.gpu) cats[classifyHitch(h, R).cls].push(h);
+    const n = f.H.length;
+    const nOut = n - inGpu, perMin = k.hitchPerMin * (n ? nOut / n : 1);
+    const sevH = perMin > 2 ? "serious" : perMin > 0.5 ? "warning" : "info";
+    const items = [];
+    if (inGpu) items.push(el("li", null, `${inGpu} (${pct(inGpu / n, 0)}) inside GPU-bound stretches, where the game waited for the graphics card (see that finding). The rest:`));
+    if (cats.lua1.length) {
+      const by = new Map();
+      for (const h of cats.lua1) {
+        const r = R[h.spikes[0].id]; const key = r ? `${ownerLabel(r.owner)} — ${handlerName(r, h.spikes[0].key)}` : h.spikes[0].key;
+        const x = by.get(key) || { n: 0, max: 0 }; x.n++; x.max = Math.max(x.max, h.spikes[0].ms); by.set(key, x);
+      }
+      const top = [...by.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 5);
+      items.push(el("li", null, `${cats.lua1.length} (${pct(cats.lua1.length / n, 0)}) caused by one specific Lua handler:`,
+        el("ul", null, top.map(([kk, v]) => el("li", null, `${kk}: ${v.n} hitch(es), peak ${fmt(v.max, 0)} ms`)))));
+    }
+    if (cats.gc.length) items.push(el("li", null, `${cats.gc.length} (${pct(cats.gc.length / n, 0)}) happened during a Lua garbage collection (GC).`));
+    if (cats.luaN.length) items.push(el("li", null, `${cats.luaN.length} (${pct(cats.luaN.length / n, 0)}) due to many small Lua handlers piling up in the same frame (event burst).`));
+    if (cats.engine.length) {
+      items.push(el("li", null, `${cats.engine.length} (${pct(cats.engine.length / n, 0)}) with no Lua cause: rendering, textures/models loaded from disk, network, or files written by a mod (chat log, combat log, addons using WriteCustomFile…).`));
+      // with ducielperf's counters: what the engine was doing in those frames
+      const by = new Map();
+      for (const h of cats.engine) { const s = classifyHitch(h, R).sub; if (s) by.set(s, (by.get(s) || 0) + 1); }
+      if (by.size) items.push(el("li", null, "Engine counters of those frames (ducielperf):", el("ul", null, [...by.entries()].sort((a, b) => b[1] - a[1]).map(([s, c]) => el("li", null, `${s}: ${c} hitch(es)`)))));
+    }
+    const freezes = sess.M.filter(m => m.type === "dp_freeze" && inRange(m.t));
+    if (freezes.length) items.push(el("li", null, `${freezes.length} freeze report(s) written by the ducielperf watchdog in Logs\\ducielperf_freezes.log (marked on the timeline): they show which code the game was running during the freeze.`));
+    add(sevH, `${n} hitches (${fmt(k.hitchPerMin, 2)} per minute) longer than ${S.hitchMs || 60} ms`, el("ul", null, items));
+  } else {
+    add("good", "No hitch recorded in this period", `Threshold: ${S.hitchMs || 60} ms per frame.`);
+  }
+
+  // GPU-bound stretches (present wait, ducielperf >= 0.9.6)
+  {
+    const G = (sess.gpu || []).filter(g => inRange(g.t0) || inRange(g.t1));
+    if (G.length) {
+      const total = G.reduce((a, g) => a + (g.t1 - g.t0), 0);
+      add(total >= 30 ? "serious" : "warning", `GPU-bound for ${fmtDur(total)}: the game waited for the graphics card`,
+        el("ul", null, G.map(g => {
+          const fms = g.dur * 1000 / g.frames, wait = g.present / g.frames;
+          const cb = g.combat === g.n ? "in combat" : g.combat === 0 ? "out of combat" : `in combat ${g.combat} of ${g.n} s`;
+          return el("li", null, `${wallClock(sess, g.t0)}–${wallClock(sess, g.t1)} (${fmtDur(g.t1 - g.t0)}, ${cb}): ${fmt(g.frames / g.dur, 1)} FPS, GPU wait ${fmt(wait, 0)} ms/frame, CPU work ${fmt(Math.max(0, fms - wait), 0)} ms/frame (world render ${fmt(g.world / g.frames, 1)}), ${fmt(g.hitches || 0)} hitches`);
+        })),
+        "The game's own work stayed normal and the frame waited in Present for the GPU. PerfLog can't see what kept the GPU busy: on-screen effects (heavy with high gxMultisample), another program or WoW client using the GPU, or the GPU slowing down (heat, power). Shown as purple bands on the timeline.");
+    }
+  }
+
+  // ducielperf >= 0.8.0: one-pass frame-level gap closing (run before Show raises a toplevel frame)
+  {
+    const fl = sess.M.filter(m => m.type === "framelevel");
+    const last = fl.length ? fl[fl.length - 1] : null;
+    const kv = {};
+    if (last) for (const [, k, v] of last.text.matchAll(/(\w+)=([\d.]+)/g)) kv[k] = +v;
+    if (last && kv.calls != null) {
+      add(kv.worstMs >= 50 ? "warning" : "good", `Frame raising (ducielperf one-pass): worst ${fmt(kv.worstMs, 1)} ms`,
+        `${fmt(kv.calls)} gap closings since the game started, ${fmt(kv.totalMs, 1)} ms in total, ${fmt(kv.moved)} frame levels moved, ${fmt(kv.framesInList)} frames in the list, ${fmt(kv.fallbacks)} fallback(s) to the client's code (figures at the last snapshot: ${last.text.replace(/:.*$/, "")}).`,
+        "With the client's own code, each Show of a toplevel frame (UI panels, popups, mirror timer...) walked every frame ever created once per frame level: 150-975 ms freezes.");
+    } else if (S.ducielperf && S.ducielperf !== "absent" && S.frameLevel === "client") {
+      add("info", "Frame raising uses the client's original code", "ducielperf 0.8.0+ replaces it with a one-pass version (framelevel=1 in ducielperf.cfg). With the original, showing a toplevel frame (UI panels, popups, mirror timer...) can freeze the game for 150-975 ms when many frames exist.");
+    }
+  }
+
+  // 3D world: where worldRender's time goes (PerfLog >= 1.15.0, ducielperf >= 0.9.17 with wr_counters 1)
+  if (sess.V && sess.V.length) {
+    const items = [];
+    for (const c of [true, false]) {
+      const Vs = sess.V.filter(v => v.combat === c && inRange(v.t));
+      const f = Vs.reduce((a, v) => a + v.frames, 0);
+      if (!f) continue;
+      const m = (nm) => Vs.reduce((a, v) => a + (v.c[nm] ? v.c[nm].ms : 0), 0) / f;
+      const wr = m("worldRender");
+      if (!wr) continue;
+      const wu = m("worldUpdate");
+      const parts = [["M2 animate", m("wrM2Animate")], ["M2 draw", m("wrModels")], ["doodads", m("wrDoodads")], ["terrain", m("wrTerrain")],
+        ["WMO", m("wrWmo")], ["liquid", m("wrLiquid")], ["effects", m("wrEffects") + m("wrParticulates") + m("wrWeather")],
+        ["scene setup", m("wrWorldPrep")], ["nameplates", m("wrNameplates")]];
+      const sum = parts.reduce((a, p) => a + p[1], 0);
+      const models = Vs.reduce((a, v) => a + (v.c.wrM2Animate ? v.c.wrM2Animate.n : 0), 0) / f;
+      const maxM = Math.max(0, ...Vs.map(v => v.maxModels || 0));
+      const upd = sess.V.some(v => v.c.wuUnits) ? `world update ${fmt(wu, 2)} (units ${fmt(m("wuUnits"), 2)}, map ${fmt(m("wuMap"), 2)})` : `world update ${fmt(wu, 2)}`;
+      const sc = sum > 0 ? " + " + parts.filter(p => p[1] >= 0.01).sort((a, b) => b[1] - a[1]).map(p => `${p[0]} ${fmt(p[1], 2)}`).join(", ") + `, rest ${fmt(Math.max(0, wr - wu - sum), 2)}` : " (no scene detail: wr_counters off or ducielperf < 0.9.17)";
+      items.push(el("li", null, `${c ? "In combat" : "Out of combat"}: ${fmt(wr, 2)} ms/frame = ${upd}${sc}` +
+        (models ? ` · ${fmt(models, 0)} M2 models per frame (busiest second ${fmt(maxM, 0)})` : "")));
+    }
+    if (items.length) add("info", "Where the 3D world's time goes (ms per frame)", el("ul", null, items),
+      "ducielperf world render counters (wr_counters 1). Per fight: the World, M2 animate, M2 draw, Map update and Models columns of the boss table.");
+  }
+
+  // group update coalescing (PerfLog >= 1.15.1, ducielperf >= 0.9.22 rostercoalesce)
+  if (S.rosterCoalesce && S.rosterCoalesce !== "absent") {
+    const Ns = (sess.N || []).filter(n => inRange(n.t));
+    const sum = (k) => Ns.reduce((a, n) => a + n[k], 0);
+    if (Ns.length) {
+      const worst = Ns.reduce((a, n) => n.dropped > a.dropped ? n : a, Ns[0]);
+      add("info", `Group updates: ${fmt(sum("dropped"))} repeated dispatches dropped (rostercoalesce ${S.rosterCoalesce})`,
+        `${fmt(sum("passed"))} dispatched the first time in a frame, ${fmt(sum("trailing"))} re-dispatched at the end of a frame, over ${fmt(Ns.length)} window(s). Busiest window: ${fmt(worst.dropped)} dropped in ${fmt(worst.win, 0)} s ending at ${wallClock(sess, worst.t)}.`,
+        "PARTY_MEMBERS_CHANGED, RAID_ROSTER_UPDATE, PARTY_LEADER_CHANGED and PARTY_LOOT_METHOD_CHANGED: the server can send dozens in one frame (big multibox pulls); each dropped repeat is one dispatch to every addon listening.");
+    } else {
+      add("good", `Group updates: no storm (rostercoalesce ${S.rosterCoalesce})`, "No group update was coalesced in this period.");
+    }
+  }
+
+  // 2. CPU-hungry addons
+  const owners = agg.owners.filter(o => o.ms > 0).sort((a, b) => b.ms - a.ms);
+  const heavy = owners.filter(o => o.ms / dur >= 10);
+  if (heavy.length) {
+    const worst = heavy[0].ms / dur;
+    add(worst >= 50 ? "critical" : worst >= 25 ? "serious" : "warning",
+      `${heavy.length} addon(s) use more than 1% of CPU time`,
+      el("ul", null, heavy.slice(0, 6).map(o => el("li", null, `${ownerLabel(o.owner)}: ${fmt(o.ms / dur, 1)} ms/s (${pct(o.ms / dur / 1000)} of the time), ${fmt(o.n / dur, 0)} calls/s`))),
+      "Click the addon in the cost table to filter the handlers table and see which script/event costs the most.");
+  } else if (owners.length) {
+    add("good", "No addon uses more than 1% of CPU time", `Most expensive: ${ownerLabel(owners[0].owner)} (${fmt(owners[0].ms / dur, 1)} ms/s).`);
+  }
+
+  // 3. GC / allocations
+  if (k.gcN > 0 || k.allocRate > 0) {
+    // exact per-addon figures (ducielperf) when the log has them, else the handler estimates
+    const exactAlloc = f.G.length > 0;
+    const akb = (o) => exactAlloc ? o.xkb : o.kb;
+    const allocOwners = agg.owners.filter(o => akb(o) > 0).sort((a, b) => akb(b) - akb(a));
+    const totalAttrib = allocOwners.reduce((a, o) => a + akb(o), 0);
+    const exactGC = (S.gcStats || "").startsWith("exact");
+    // exact (ducielperf): hitches where the collection itself took >= 30% of the frame, and its real duration
+    const gcHitches = exactGC ? f.H.filter(h => h.gcMs != null && h.gcMs >= 0.3 * h.ms) : f.H.filter(h => h.gc);
+    const pauses = gcHitches.map(h => exactGC ? h.gcMs : h.ms);
+    const sev = gcHitches.length >= 5 || k.allocRate > 400 ? "serious" : k.allocRate > 150 || gcHitches.length ? "warning" : "info";
+    const body = [
+      `Average allocation: ${fmt(k.allocRate, 0)} KB/s → one garbage collection roughly every ${k.gcN ? fmtDur(k.dur / k.gcN) : "–"}. A Lua 5.0 collection is “stop-the-world”: it walks the whole Lua memory (${fmt(k.memAvg / 1024, 1)} MB on average), so the bigger the memory, the longer the pause.`,
+    ];
+    if (gcHitches.length) body.push(` ${gcHitches.length} hitch(es) with a GC, median ${exactGC ? "collection time" : "duration"} ${fmt(median(pauses), 0)} ms${exactGC ? `, longest ${fmt(Math.max(...pauses), 0)} ms` : ""}.`);
+    if (exactGC) {
+      const gcMsTot = f.T.reduce((a, r) => a + (r.gcMs || 0), 0);
+      body.push(` Measured by ducielperf: ${fmt(k.gcN)} collection(s), ${fmt(gcMsTot, 0)} ms collecting in total (${fmt(k.dur ? gcMsTot / k.dur : 0, 2)} ms/s); allocation figures are exact.`);
+    }
+    if (f.Z.length) {
+      // PerfLog's own allocations by job (PerfLog >= 1.9.0)
+      const zs = (key) => f.Z.reduce((a, z) => a + z[key], 0);
+      const zdur = f.Z.reduce((a, z) => a + z.win, 0) || 1;
+      const out = zs("flush") + zs("dump") + zs("tick") + zs("hitch");
+      const own = zs("frame") + zs("scan") + zs("event") + zs("create");
+      const wrap = Math.max(0, zs("total") - out - own - zs("createApi"));
+      const r = (v) => fmt(v / zdur, 1) + " KB/s";
+      body.push(` PerfLog's own allocations: ${r(zs("total"))} — writing the log ${r(out)}, handler wrappers ${r(wrap)}, frame scanner ${r(zs("scan"))}, per-frame and event work ${r(zs("frame") + zs("event"))}, frame-creation hook ${r(zs("create"))}, frames created by other addons but charged to PerfLog ${r(zs("createApi"))}.`);
+    }
+    if (sess.K.length) {
+      // biggest memory holders at the last snapshot: every collection walks their memory
+      const lastT = Math.max(...sess.K.map(x => x.t));
+      const snap = sess.K.filter(x => x.t === lastT).sort((a, b) => b.kb - a.kb);
+      const sum = snap.reduce((a, x) => a + x.kb, 0);
+      body.push(` Memory held by addons (last snapshot): ${fmtKB(sum)}, biggest ${snap.slice(0, 3).map(x => `${ownerLabel(x.owner)} ${fmtKB(x.kb)}`).join(", ")}. Every collection walks all of it: see “Lua memory by addon”.`);
+    }
+    if ((S.strbuf || "").startsWith("on") && f.B.length) {
+      const large = f.B.reduce((a, b) => a + b.large, 0), largeKB = f.B.reduce((a, b) => a + b.largeKB, 0);
+      body.push(` Long strings (over 512 bytes, from table.concat, string.format, gsub…): ${fmt(large / dur, 1)}/s, ${fmt(largeKB / dur, 1)} KB/s, built without garbage by ducielperf (they used to create several times their size in garbage).`);
+    }
+    if (S.ducielperf && S.ducielperf !== "absent" && !(S.strbuf || "").startsWith("on")) body.push(" Garbage-free string building (ducielperf 0.5.0+) was not active in this session: allocation and GC figures are not comparable with sessions where it is.");
+    if (allocOwners.length) {
+      if (exactAlloc) body.push(" Allocations per addon, counted exactly by ducielperf:");
+      body.push(el("ul", null, allocOwners.slice(0, 5).map(o => el("li", null, `${ownerLabel(o.owner)}: ${fmt(akb(o) / dur, 1)} KB/s (${pct(totalAttrib ? akb(o) / totalAttrib : 0, 0)} of ${exactAlloc ? "all" : "measured"} allocations)`))));
+    }
+    add(sev, "Lua garbage collection (GC)", ...body);
+  }
+
+  // 4. event floods
+  const evs = agg.events.filter(e => e.fires > 0 || e.disp > 0).map(e => ({ ...e, rate: (e.fires || e.disp) / dur })).sort((a, b) => b.rate - a.rate);
+  const floods = evs.filter(e => e.rate >= 50);
+  if (floods.length) {
+    const guid = C.NP_EnableUnitEventsGuid === "1";
+    const unitFlood = floods.some(e => /^UNIT_/.test(e.ev));
+    add(floods[0].rate >= 300 ? "serious" : "warning", `${floods.length} very frequent event(s) (≥ 50/s)`,
+      el("ul", null, floods.slice(0, 6).map(e => el("li", null, scriptTime(sess) ? `${e.ev}: ${fmt(e.rate, 0)}/s` : `${e.ev}: ${fmt(e.rate, 0)}/s, ${fmt(e.disp / dur, 0)} handler calls/s, cost ${fmt(e.ms / dur, 1)} ms/s`))),
+      guid && unitFlood ? "NP_EnableUnitEventsGuid = 1: nampower fires UNIT_* events for every tracked GUID, which can flood older addons (pfUI…) in raids." + (C.NP_EnableUnitEventsGuidFiltering === "1" ? " Try /run SetCVar(\"NP_EnableUnitEventsGuid\",\"0\") if your addons do not use the *_GUID events." : " Enable the filtering with /run SetCVar(\"NP_EnableUnitEventsGuidFiltering\",\"1\"), or disable them with /run SetCVar(\"NP_EnableUnitEventsGuid\",\"0\") if your addons do not use the *_GUID events.") : "");
+  }
+
+  // 5. combat vs out of combat
+  const Tall = sess.T.filter(r => !r.loading && !r.bg && inRange(r.t));
+  const fps = (rows) => { const d = rows.reduce((a, r) => a + r.dur, 0); return d ? rows.reduce((a, r) => a + r.frames, 0) / d : NaN; };
+  const luaF = (rows) => { const d = rows.reduce((a, r) => a + r.dur, 0); return d ? rows.reduce((a, r) => a + r.lua, 0) / (d * 1000) : NaN; };
+  const tc = Tall.filter(r => r.combat), tn = Tall.filter(r => !r.combat);
+  if (tc.length >= 20 && tn.length >= 20) {
+    const fc = fps(tc), fn = fps(tn);
+    add(fc < fn * 0.6 ? "warning" : "info", `FPS: ${fmt(fc, 0)} in combat vs ${fmt(fn, 0)} out of combat`,
+      `Lua share: ${pct(luaF(tc))} in combat, ${pct(luaF(tn))} out of combat. ` +
+      (luaF(tc) - luaF(tn) > 0.05 ? "A good part of the extra cost in combat comes from addons (use the “In combat” filter)." : "The extra cost in combat does not come mainly from addons: spell effects, number of units/nameplates shown, rendering."));
+  }
+
+  // 6. rendering / engine
+  if (k.fps < 45 && k.luaFrac < 0.15) {
+    const cv = ["farclip", "spellEffectLevel", "groundEffectDensity", "groundEffectDist", "detailDoodadAlpha", "M2Faster", "gxMultisample", "maxfps"].filter(c => C[c] != null).map(c => `${c}=${C[c]}`);
+    add("warning", "Low FPS while addons only use " + pct(k.luaFrac, 0) + " of the time",
+      "The limit is mostly rendering or the engine (WoW's single-threaded CPU usage, GPU, view distance, effects). " + (cv.length ? "Recorded settings: " + cv.join(", ") + "." : ""));
+  }
+  const maxfps = parseFloat(C.maxfps);
+  if (maxfps > 0 && tn.length && Math.abs(fps(tn) - maxfps) / maxfps < 0.06) add("info", `Out-of-combat FPS is capped by maxfps = ${maxfps}`, "The cap is reached: out-of-combat values do not show the real headroom.")
+  const refresh = parseFloat(C.gxRefresh);
+  if (C.gxVSync === "1" && refresh > 0 && tn.length && fps(tn) <= refresh * 1.03) add("info", `VSync is on: FPS is capped at the refresh rate (${refresh} Hz)`, "With VSync, a frame that misses a refresh waits for the next one, so small slowdowns show as drops to half the refresh rate. Turning VSync off (gxVSync 0) shows the real headroom.");
+
+  // 7. memory drift
+  if (sess.T.length > 600) {
+    const buckets = [];
+    for (let i = 0; i < sess.T.length; i += 60) {
+      const sl = sess.T.slice(i, i + 60).filter(r => !r.loading);
+      if (sl.length) buckets.push({ t: sl[0].t, m: Math.min(...sl.map(r => r.mem)) });
+    }
+    if (buckets.length >= 10) {
+      const n = buckets.length, mx = buckets.reduce((a, b) => a + b.t, 0) / n, my = buckets.reduce((a, b) => a + b.m, 0) / n;
+      let num = 0, den = 0; for (const b of buckets) { num += (b.t - mx) * (b.m - my); den += (b.t - mx) ** 2; }
+      const slope = den ? num / den * 3600 / 1024 : 0; // MB/h
+      if (slope > 15) add(slope > 50 ? "serious" : "warning", `The Lua memory floor grows by ${fmt(slope, 0)} MB/hour`, "An addon keeps accumulating data (cache, history, logs) without releasing it: GCs get longer and longer over the session. Compare the addons' allocation column and check again after a /reload.");
+    }
+  }
+
+  // 8. latency
+  if (k.latP95 > 250) add(k.latP95 > 500 ? "serious" : "warning", `High latency: p95 ${fmt(k.latP95, 0)} ms (median ${fmt(k.latMed, 0)} ms)`, "Network latency does not lower FPS but makes the game feel sluggish (spells, movement). Check your connection, Wi-Fi, or background downloads.");
+
+  // 9. precision / attribution
+  const unknown = agg.owners.find(o => o.owner === "?");
+  const totalMs = agg.owners.reduce((a, o) => a + o.ms, 0);
+  if (unknown && totalMs && unknown.ms / totalMs > 0.15) add("info", `${pct(unknown.ms / totalMs, 0)} of Lua time could not be attributed to an addon`, "These are anonymous frames created outside of loading. Look at the frame names in the handlers table to identify them.");
+  const res = parseFloat(S.clockResMs);
+  if (S.clock === "GetTime" || res >= 1) add("info", `Timing clock: ${S.clock || "?"} (resolution ${fmt(res, 3)} ms)`, "Single-call durations are rounded, but totals over a session remain statistically reliable.");
+  if (k.selfFrac > 0.02) add("warning", `PerfLog itself uses ${pct(k.selfFrac, 1)} of the time`, "For lighter measuring: /perflog profile off (keeps FPS, hitches, memory, GC).");
+  if (S.profile === "0") add("info", "Handler profiling was off in this session", "The addon/handler tables are empty. Turn it back on with /perflog profile on.");
+
+  // 10. background window
+  if (sess.bg && sess.bg.seconds >= 1) {
+    add("info", `Game window in background for ${fmtDur(sess.bg.seconds)} (${fmt(sess.bg.periods)} time(s)) — ignored`,
+      `WoW throttles itself to ~4 FPS when it is not the active window. These periods are left out of FPS, hitches and frame-time figures` +
+      (sess.bg.skipped ? `; ${fmt(sess.bg.skipped)} throttled frame(s) were not counted as hitches` : "") +
+      (sess.bg.inferred ? ". This log predates PerfLog 1.3.0, so the periods were rebuilt from its hitch lines." : "."));
+  }
+
+  const order = { critical: 0, serious: 1, warning: 2, info: 3, good: 4 };
+  out.sort((a, b) => order[a.sev] - order[b.sev]);
+  return out;
+}
+function renderFindings(list) {
+  const ul = $("#findings"); ul.replaceChildren();
+  for (const f of list) {
+    const s = SEV[f.sev];
+    ul.append(el("li", null,
+      el("div", null, el("span", { class: "sev" }, el("i", { style: `background:${s.c}` }), s.l)),
+      el("div", null, el("div", { class: "t" }, f.title), el("div", { class: "x" }, ...f.body.filter(Boolean).map(b => typeof b === "string" ? el("span", null, b) : b)))));
+  }
+}
+
+// ------------------------------------------------------------------ charts
+const chartDefs = [
+  { key: "fps", title: "FPS (average per second)", color: "var(--s1)", get: r => r.dur ? r.frames / r.dur : 0, fmt: v => fmt(v, 0) + " FPS" },
+  { key: "max", title: "Worst frame of each second (ms)", color: "var(--s4)", get: r => r.max, fmt: v => fmt(v, 0) + " ms", log: false },
+  { key: "lua", title: "Handler Lua CPU time (ms per second)", color: "var(--s2)", get: r => r.dur ? r.lua / r.dur : 0, fmt: v => fmt(v, 1) + " ms/s" },
+  { key: "mem", title: "Lua memory (MB) — dots: garbage collection", color: "var(--s3)", get: r => r.mem / 1024, fmt: v => fmt(v, 1) + " MB" },
+  { key: "lat", title: "Latency (ms)", color: "var(--s1)", get: r => r.lat, fmt: v => fmt(v, 0) + " ms" },
+];
+// ducielperf engine counters (only for logs that have X lines)
+const dpMs = (r, nm) => r.x && r.dur ? r.x.c[nm].ms / r.dur : 0;
+const xChartDefs = [
+  { key: "disk", label: "disk reads", title: "Disk / MPQ reads (ms per second, ducielperf)", color: "var(--s4)", get: r => dpMs(r, "fileRead"), fmt: v => fmt(v, 1) + " ms/s" },
+  { key: "load", label: "models/textures", title: "Model & texture loading (ms per second, busiest counter, ducielperf)", color: "var(--s3)", get: r => Math.max(dpMs(r, "modelOpen"), dpMs(r, "modelProcess"), dpMs(r, "textureLoad"), dpMs(r, "textureDone")), fmt: v => fmt(v, 1) + " ms/s" },
+  { key: "net", label: "packets", title: "Server packet handling (ms per second, ducielperf)", color: "var(--s2)", get: r => dpMs(r, "packet"), fmt: v => fmt(v, 1) + " ms/s" },
+];
+// exact GC time (PerfLog >= 1.6.0 with ducielperf >= 0.4.1)
+const gcChartDef = { key: "gcms", label: "GC", title: "Lua garbage collection (ms per second, ducielperf)", color: "var(--s4)", get: r => r.dur && r.gcMs ? r.gcMs / r.dur : 0, fmt: v => fmt(v, 1) + " ms/s" };
+const charts = [];
+let dragging = null;
+
+function renderCharts(sess) {
+  const box = $("#charts"); box.replaceChildren(); charts.length = 0;
+  const T = sess.T;
+  if (!T.length) { box.append(el("p", { class: "muted" }, "No timeline data.")); return; }
+  const x0 = state.range ? state.range[0] : T[0].t - T[0].dur;
+  const x1 = state.range ? state.range[1] : T[T.length - 1].t;
+  const rows = T.filter(r => r.t >= x0 && r.t <= x1 && !r.bg);
+  // background bands
+  const bgBands = []; let gs = null, ge = null;
+  for (const r of T) {
+    if (r.t < x0 || r.t - r.dur > x1) continue;
+    if (r.bg) { if (gs == null) gs = r.t - r.dur; ge = r.t; }
+    else if (gs != null) { bgBands.push([gs, ge]); gs = null; }
+  }
+  if (gs != null) bgBands.push([gs, ge]);
+  if (!rows.length) { box.append(el("p", { class: "muted" }, "Only background-window time in this range.")); return; }
+  const W = Math.max(320, box.clientWidth || 900), padL = 52, padR = 12, padT = 6, padB = 18;
+  const X = (t) => padL + (t - x0) / Math.max(1e-9, x1 - x0) * (W - padL - padR);
+  // combat bands
+  const bands = []; let bs = null;
+  for (const r of rows) { if (r.combat && bs == null) bs = r.t - r.dur; if (!r.combat && bs != null) { bands.push([bs, r.t - r.dur]); bs = null; } }
+  if (bs != null) bands.push([bs, rows[rows.length - 1].t]);
+  const marks = sess.M.filter(m => m.t >= x0 && m.t <= x1 && ["zone", "user", "loading_start", "loading_end", "group", "logout", "profile", "user_gc", "bg_start", "bg_end", "dp_freeze", "boss_start", "boss_kill", "boss_wipe"].includes(m.type));
+  const hitches = sess.H.filter(h => !h.bg && h.t >= x0 && h.t <= x1);
+  let defs = sess.T.some(r => r.x) ? chartDefs.concat(xChartDefs) : chartDefs;
+  if ((sess.S.gcStats || "").startsWith("exact")) defs = defs.concat([gcChartDef]);
+
+  defs.forEach((def, ci) => {
+    const H = ci === 0 ? 150 : 96;
+    const vals = rows.map(def.get);
+    let vmax = Math.max(1, ...vals.filter(v => isFinite(v)));
+    if (def.key === "max") vmax = Math.min(vmax, Math.max(200, quantile(vals, 0.995) * 1.2));
+    vmax = niceMax(vmax);
+    const Y = (v) => padT + (1 - Math.min(v, vmax) / vmax) * (H - padT - padB);
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": def.title });
+    for (const [a, b] of bands) svg.append(sv("rect", { x: X(a), y: padT, width: Math.max(1, X(b) - X(a)), height: H - padT - padB, fill: "var(--band)" }));
+    for (const [a, b] of bgBands) svg.append(sv("rect", { x: X(a), y: padT, width: Math.max(1, X(b) - X(a)), height: H - padT - padB, fill: "var(--bgband)" }));
+    for (const g of (sess.gpu || [])) if (g.t1 >= x0 && g.t0 <= x1) svg.append(sv("rect", { x: X(Math.max(g.t0, x0)), y: padT, width: Math.max(1, X(Math.min(g.t1, x1)) - X(Math.max(g.t0, x0))), height: H - padT - padB, fill: "var(--gpuband)" }));
+    // grid
+    for (let i = 0; i <= 2; i++) {
+      const v = vmax * i / 2, y = Y(v);
+      svg.append(sv("line", { x1: padL, x2: W - padR, y1: y, y2: y, stroke: "var(--grid)", "stroke-width": 1 }));
+      const tx = sv("text", { x: padL - 6, y: y + 4, "text-anchor": "end", "font-size": 11, fill: "var(--muted)" }); tx.textContent = fmt(v, v < 10 && vmax < 10 ? 1 : 0); svg.append(tx);
+    }
+    // X axis (time) on the first and last charts
+    if (ci === defs.length - 1 || ci === 0) {
+      const nT = Math.max(2, Math.floor((W - padL) / 110));
+      for (let i = 0; i <= nT; i++) {
+        const t = x0 + (x1 - x0) * i / nT;
+        const tx = sv("text", { x: X(t), y: H - 4, "text-anchor": i === 0 ? "start" : i === nT ? "end" : "middle", "font-size": 11, fill: "var(--muted)" });
+        tx.textContent = wallClock(sess, t); svg.append(tx);
+      }
+    }
+    // markers
+    for (const m of marks) {
+      const x = X(m.t);
+      svg.append(sv("line", { x1: x, x2: x, y1: padT, y2: H - padB, stroke: "var(--muted)", "stroke-dasharray": "3 3", "stroke-width": 1 }));
+      if (ci === 0) {
+        const tx = sv("text", { x: x + 3, y: padT + 10, "font-size": 10.5, fill: "var(--ink-2)" });
+        tx.textContent = markLabel(m); svg.append(tx);
+      }
+    }
+    // series
+    let d = ""; let prevT = null;
+    rows.forEach((r, i) => { const v = def.get(r); const gap = prevT != null && r.t - r.dur - prevT > 0.5; d += (i === 0 || gap ? "M" : "L") + X(r.t).toFixed(1) + "," + Y(v).toFixed(1); prevT = r.t; });
+    svg.append(sv("path", { d, fill: "none", stroke: def.color, "stroke-width": 1.6, "stroke-linejoin": "round" }));
+    if (def.key === "mem") for (const r of rows) if (r.gc > 0) svg.append(sv("circle", { cx: X(r.t), cy: Y(def.get(r)), r: 2.5, fill: def.color, stroke: "var(--surface)", "stroke-width": 1 }));
+    if (ci === 0 || def.key === "max") for (const h of hitches) {
+      const x = X(h.t);
+      svg.append(sv("line", { x1: x, x2: x, y1: H - padB - 7, y2: H - padB, stroke: "var(--critical)", "stroke-width": 2 }));
+    }
+    // interactive layers
+    const sel = sv("rect", { x: 0, y: padT, width: 0, height: H - padT - padB, fill: "var(--sel)", visibility: "hidden" });
+    const cross = sv("line", { x1: 0, x2: 0, y1: padT, y2: H - padB, stroke: "var(--ink-2)", "stroke-width": 1, visibility: "hidden" });
+    const dot = sv("circle", { r: 3.5, fill: def.color, stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" });
+    svg.append(sel, cross, dot);
+    const hit = sv("rect", { x: padL, y: 0, width: W - padL - padR, height: H, fill: "transparent", style: "cursor:crosshair" });
+    svg.append(hit);
+    const wrap = el("div", { class: "chart" }, el("div", { class: "ttl" }, def.title));
+    wrap.append(svg); box.append(wrap);
+    const c = { svg, def, X, Y, W, H, padL, padR, sel, cross, dot, rows, x0, x1 };
+    charts.push(c);
+    const toT = (ev) => { const rc = svg.getBoundingClientRect(); const px = (ev.clientX - rc.left) * (W / rc.width); return x0 + (Math.min(Math.max(px, padL), W - padR) - padL) / (W - padL - padR) * (x1 - x0); };
+    hit.addEventListener("pointermove", (ev) => {
+      const t = toT(ev);
+      showCross(sess, t, ev);
+      if (dragging) { dragging.t1 = t; for (const cc of charts) { const a = cc.X(Math.min(dragging.t0, t)), b = cc.X(Math.max(dragging.t0, t)); cc.sel.setAttribute("x", a); cc.sel.setAttribute("width", Math.max(0, b - a)); cc.sel.setAttribute("visibility", "visible"); } }
+    });
+    hit.addEventListener("pointerleave", () => { if (!dragging) hideCross(); });
+    hit.addEventListener("pointerdown", (ev) => { hit.setPointerCapture(ev.pointerId); dragging = { t0: toT(ev), t1: toT(ev) }; });
+    hit.addEventListener("pointerup", () => {
+      const d = dragging; dragging = null;
+      for (const cc of charts) cc.sel.setAttribute("visibility", "hidden");
+      if (d && Math.abs(d.t1 - d.t0) > (x1 - x0) / 200 && Math.abs(d.t1 - d.t0) >= 3) { state.range = [Math.min(d.t0, d.t1), Math.max(d.t0, d.t1)]; renderAll(); }
+    });
+  });
+}
+function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return v; }
+function markLabel(m) {
+  switch (m.type) {
+    case "zone": return m.text; case "user": return "✎ " + m.text; case "loading_start": return "loading…";
+    case "loading_end": return "loaded (" + m.text + ")"; case "group": return "group: " + m.text; case "logout": return "logout";
+    case "bg_start": return "window in background"; case "bg_end": return "window active again";
+    case "dp_freeze": return "⚠ freeze report";
+    case "boss_start": return "⚔ " + m.text; case "boss_kill": return "✔ " + m.text; case "boss_wipe": return "✖ " + m.text;
+    default: return m.type + " " + m.text;
+  }
+}
+function nearestRow(rows, t) {
+  let lo = 0, hi = rows.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (rows[mid].t < t) lo = mid; else hi = mid; }
+  return Math.abs(rows[lo].t - t) <= Math.abs(rows[hi].t - t) ? rows[lo] : rows[hi];
+}
+function showCross(sess, t, ev) {
+  if (!charts.length || !charts[0].rows.length) return;
+  const r = nearestRow(charts[0].rows, t);
+  for (const c of charts) {
+    const x = c.X(r.t);
+    c.cross.setAttribute("x1", x); c.cross.setAttribute("x2", x); c.cross.setAttribute("visibility", "visible");
+    c.dot.setAttribute("cx", x); c.dot.setAttribute("cy", c.Y(c.def.get(r))); c.dot.setAttribute("visibility", "visible");
+  }
+  const tip = $("#tip"); tip.replaceChildren();
+  tip.append(el("div", { style: "margin-bottom:4px;color:var(--ink-2)" }, wallClock(sess, r.t) + (r.combat ? " · in combat" : "") + (r.group > 1 ? ` · group ${r.group}` : "")));
+  for (const c of charts) tip.append(el("div", { class: "row" }, el("i", { class: "key", style: `background:${c.def.color}` }), el("b", null, c.def.fmt(c.def.get(r))), el("span", { class: "muted" }, c.def.label ? c.def.label : c.def.key === "max" ? "worst frame" : c.def.key === "lua" ? "Lua" : c.def.key === "mem" ? "memory" : c.def.key === "lat" ? "latency" : "FPS")));
+  const hs = sess.H.filter(h => !h.bg && Math.abs(h.t - r.t) <= 0.6);
+  for (const h of hs.slice(0, 2)) { const c = classifyHitch(h, sess.R); tip.append(el("div", { style: "margin-top:4px;color:var(--critical)" }, `Hitch ${fmt(h.ms, 0)} ms — ${c.label}`)); }
+  tip.style.display = "block";
+  const w = tip.offsetWidth, hgt = tip.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + hgt > innerHeight - 8) y = ev.clientY - hgt - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideCross() { for (const c of charts) { c.cross.setAttribute("visibility", "hidden"); c.dot.setAttribute("visibility", "hidden"); } $("#tip").style.display = "none"; }
+
+// ------------------------------------------------------------------ tables
+function sortableTable(tbl, cols, rows, sortState, onSort) {
+  const k = sortState.k;
+  rows.sort((a, b) => { const va = cols.find(c => c.k === k).v(a), vb = cols.find(c => c.k === k).v(b); const r = typeof va === "string" ? va.localeCompare(vb) : va - vb; return sortState.asc ? r : -r; });
+  const thead = el("thead", null, el("tr", null, cols.map(c => {
+    const th = el("th", { class: (c.l ? "l " : "") + (c.k === k ? "sorted" + (sortState.asc ? " asc" : "") : ""), title: c.tip || "" }, c.h);
+    th.addEventListener("click", () => { if (sortState.k === c.k) sortState.asc = !sortState.asc; else { sortState.k = c.k; sortState.asc = !!c.l; } onSort(); });
+    return th;
+  })));
+  const tbody = el("tbody");
+  for (const r of rows) tbody.append(el("tr", null, cols.map(c => { const v = c.r ? c.r(r) : c.f ? c.f(c.v(r)) : c.v(r); return el("td", { class: c.l ? "l" : "" }, v); })));
+  tbl.replaceChildren(thead, tbody);
+}
+
+function renderOwners(sess, f, agg) {
+  const dur = f.winDur || 1;
+  const exact = sess.G.length > 0;
+  const rows = agg.owners.filter(o => o.ms > 0 || o.kb > 0 || o.hitches > 0 || o.xkb > 0);
+  const maxMs = Math.max(1e-9, ...rows.map(o => o.ms));
+  const exactCols = exact ? [
+    { k: "xkb", h: "Alloc exact (KB/s)", v: o => o.xkb / dur, f: v => fmt(v, 1), tip: "Every Lua allocation made by this addon's code, counted by ducielperf (includes allocations inside game API calls and handlers PerfLog does not wrap)" },
+    { k: "xn", h: "Allocs/s", v: o => o.xn / dur, f: v => fmt(v, 0), tip: "Number of Lua allocations per second (ducielperf)" },
+  ] : [];
+  const cols = [
+    { k: "owner", h: "Addon", l: true, v: o => ownerLabel(o.owner) },
+    { k: "ms", h: "CPU (ms/s)", v: o => o.ms / dur, r: o => el("span", null, el("span", { class: "bar", style: `width:${Math.max(1, 70 * o.ms / maxMs)}px;margin-right:8px` }), fmt(o.ms / dur, 2)), tip: "Milliseconds of Lua CPU per second of play" },
+    { k: "pct", h: "% of time", v: o => o.ms / dur / 1000, f: v => pct(v, 2) },
+    { k: "n", h: "Calls/s", v: o => o.n / dur, f: v => fmt(v, 0) },
+    { k: "avg", h: "µs/call", v: o => o.n ? o.ms * 1000 / o.n : 0, f: v => fmt(v, 0) },
+    { k: "max", h: "Worst call", v: o => o.max, f: v => fmt(v, 1) + " ms" },
+    ...exactCols,
+    { k: "kb", h: exact ? "Alloc est. (KB/s)" : "Alloc (KB/s)", v: o => o.kb / dur, f: v => fmt(v, 1), tip: "Lua memory allocated per second inside the handlers PerfLog wraps (gcinfo estimate, 1 KB resolution): this is what triggers the GC" },
+    { k: "gc", h: "GCs triggered", v: o => o.gc, f: v => fmt(v), tip: "Number of calls during which a collection happened" },
+    { k: "hitches", h: "Hitches involved", v: o => o.hitches, f: v => fmt(v) },
+    { k: "nh", h: "Handlers", v: o => o.handlers.size, f: v => fmt(v) },
+  ].filter(c => !scriptTime(sess) || (c.k !== "kb" && c.k !== "gc"));   // not measured per handler by the DLL
+  if (!cols.some(c => c.k === state.oSort.k)) state.oSort = { k: "ms", asc: false };
+  sortableTable($("#ownerTbl"), cols, rows, state.oSort, () => renderOwners(sess, f, agg));
+  $("#ownerTbl").querySelectorAll("tbody tr").forEach((tr, i) => {
+    tr.style.cursor = "pointer"; tr.title = "Filter the handlers table on this addon";
+    tr.addEventListener("click", () => { $("#hSearch").value = tr.firstChild.textContent; renderHandlers(sess, f, agg); $("#hSearch").scrollIntoView({ behavior: "smooth", block: "center" }); });
+  });
+}
+
+function renderHandlers(sess, f, agg) {
+  const dur = f.winDur || 1;
+  const q = $("#hSearch").value.trim().toLowerCase();
+  let rows = agg.handlers.filter(h => !q || (ownerLabel(h.owner) + " " + h.name + " " + h.key).toLowerCase().includes(q));
+  rows = rows.sort((a, b) => b.ms - a.ms).slice(0, q ? 2000 : 400);
+  const st = scriptTime(sess);
+  let cols = [
+    { k: "owner", h: "Addon", l: true, v: h => ownerLabel(h.owner) },
+    { k: "name", h: st ? "Function (file:line)" : "Frame", l: true, v: h => h.name },
+    { k: "key", h: "Script / event", l: true, v: h => h.key },
+    { k: "ms", h: "ms/s", v: h => h.ms / dur, f: v => fmt(v, 2) },
+    { k: "n", h: "Calls/s", v: h => h.n / dur, f: v => fmt(v, 1) },
+    { k: "avg", h: "µs/call", v: h => h.n ? h.ms * 1000 / h.n : 0, f: v => fmt(v, 0) },
+    { k: "max", h: "Worst", v: h => h.max, f: v => fmt(v, 1) + " ms" },
+    { k: "kb", h: "KB/s", v: h => h.kb / dur, f: v => fmt(v, 2) },
+    { k: "kbc", h: "Bytes/call", v: h => h.n ? h.kb * 1024 / h.n : 0, f: v => fmt(v, 0) },
+    { k: "gc", h: "GC", v: h => h.gc, f: v => fmt(v) },
+  ];
+  // DLL timing: one row per function, no Lua memory per handler
+  if (st) cols = cols.filter(c => !["key", "kb", "kbc", "gc"].includes(c.k));
+  if (!cols.some(c => c.k === state.hSort.k)) state.hSort = { k: "ms", asc: false };
+  sortableTable($("#handlerTbl"), cols, rows, state.hSort, () => renderHandlers(sess, f, agg));
+}
+
+function renderEvents(sess, f, agg) {
+  const dur = f.winDur || 1;
+  const rows = agg.events.filter(e => e.fires > 0 || e.disp > 0 || e.ms > 0);
+  const cols = [
+    { k: "ev", h: "Event", l: true, v: e => e.ev },
+    { k: "fires", h: "/s", v: e => e.fires / dur, f: v => fmt(v, 1), tip: "Occurrences per second" },
+    { k: "disp", h: "Dispatch/s", v: e => e.disp / dur, f: v => fmt(v, 1) },
+    { k: "ms", h: "Cost ms/s", v: e => e.ms / dur, f: v => fmt(v, 2) },
+    { k: "top", h: "Most expensive addon", l: true, v: e => { let b = "", m = -1; for (const [o, ms] of e.byOwner) if (ms > m) { m = ms; b = o; } return m > 0 ? ownerLabel(b) : ""; } },
+  ].filter(c => !scriptTime(sess) || c.k === "ev" || c.k === "fires");   // DLL timing: occurrences only
+  if (!cols.some(c => c.k === state.eSort.k)) state.eSort = { k: "fires", asc: false };
+  sortableTable($("#eventTbl"), cols, rows, state.eSort, () => renderEvents(sess, f, agg));
+}
+
+function renderHitches(sess, f) {
+  let rows = [...f.H];
+  if (state.hitchSort === "ms") rows.sort((a, b) => b.ms - a.ms); else rows.sort((a, b) => a.t - b.t);
+  rows = rows.slice(0, 500);
+  const tbl = $("#hitchTbl");
+  const thead = el("thead", null, el("tr", null, el("th", { class: "l" }, "Time"), el("th", null, "Frame"), el("th", null, "Lua"), el("th", { class: "l" }, "Likely cause"), el("th", { class: "l" }, "Events")));
+  const tbody = el("tbody");
+  for (const h of rows) {
+    const c = classifyHitch(h, sess.R);
+    const others = h.spikes.slice(c.cls === "lua1" ? 1 : 0, 3).map(s => { const r = sess.R[s.id]; return `${r ? ownerLabel(r.owner) : "?"} ${fmt(s.ms, 0)} ms`; });
+    const tr = el("tr", null,
+      el("td", { class: "l" }, wallClock(sess, h.t), h.combat ? el("span", { class: "muted" }, " ⚔") : null),
+      el("td", null, fmt(h.ms, 0) + " ms"),
+      el("td", null, fmt(h.lua, 0) + " ms"),
+      el("td", { class: "l" }, el("b", null, c.label), c.detail ? el("div", { class: "muted small" }, c.detail) : null, others.length ? el("div", { class: "muted small" }, "also: " + others.join(", ")) : null, h.gc && c.cls !== "gc" ? el("div", { class: "muted small" }, `+ GC (${h.gcMs != null ? fmt(h.gcMs, 0) + " ms, " : ""}${fmtKB(h.freed)})`) : null,
+        h.allocTop && h.allocTop.length ? el("div", { class: "muted small", title: "Biggest Lua allocators in the second before this frame (ducielperf)" }, "alloc: " + h.allocTop.map(a => `${ownerLabel(a.owner)} ${fmtKB(a.kb)}`).join(", ")) : null,
+        (() => { // engine counters of the slow frame, without the GC one when GC is already the cause
+          if (!h.dp || c.cls === "engine") return null;
+          const cc = Object.assign({}, h.dp.c); if (c.cls === "gc") delete cc.gc;
+          const txt = dpText(cc, 1);
+          return txt ? el("div", { class: "muted small", title: "Engine counters of the slow frame (ducielperf); they overlap" }, "engine: " + txt) : null;
+        })(),
+        sess.M.some(m => m.type === "dp_freeze" && Math.abs(m.t - h.t) <= 2) ? el("div", { class: "small", style: "color:var(--critical)" }, "ducielperf freeze report written (Logs\\ducielperf_freezes.log)") : null),
+      el("td", { class: "l small" }, h.events.slice(0, 3).map(e => `${e.ev}×${e.n}`).join(", ")));
+    tr.style.cursor = "pointer"; tr.title = "Zoom on this moment";
+    tr.addEventListener("click", () => { state.range = [h.t - 20, h.t + 20]; renderAll(); $("#charts").scrollIntoView({ behavior: "smooth", block: "start" }); });
+    tbody.append(tr);
+  }
+  if (!rows.length) tbody.append(el("tr", null, el("td", { class: "l muted", colspan: 5 }, "No hitch in this period.")));
+  tbl.replaceChildren(thead, tbody);
+}
+
+// one row per BigWigs fight; profile windows (P/G) end exactly at the boss markers
+function renderBosses(sess) {
+  const card = $("#bossCard");
+  card.classList.toggle("hide", !sess.fights.length);
+  if (!sess.fights.length) { $("#bossTbl").replaceChildren(); return; }
+  const eps = 0.002;
+  const rows = sess.fights.map((b, i) => {
+    const dur = Math.max(0.001, b.t1 - b.t0);
+    const T = sess.T.filter(r => r.t > b.t0 + eps && r.t <= b.t1 + eps);
+    const tdur = T.reduce((a, r) => a + r.dur, 0) || dur;
+    const H = sess.H.filter(h => !h.bg && h.t > b.t0 && h.t <= b.t1 + eps);
+    const gcMs = T.reduce((a, r) => a + (r.gcMs || 0), 0);
+    const byG = new Map(), byP = new Map();
+    for (const g of sess.G) if (g.t > b.t0 + eps && g.t <= b.t1 + eps) byG.set(g.owner, (byG.get(g.owner) || 0) + g.kb);
+    for (const p of sess.P) if (p.t > b.t0 + eps && p.t <= b.t1 + eps) { const o = ownerOfHandler(sess.R[p.id], p.key); byP.set(o, (byP.get(o) || 0) + p.ms); }
+    for (const q of sess.Q) if (q.t > b.t0 + eps && q.t <= b.t1 + eps) byP.set(q.owner, (byP.get(q.owner) || 0) + q.ms);
+    const top = (m, unit) => [...m.entries()].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([o, v]) => `${ownerLabel(o)} ${fmt(v / dur, 1)}${unit}`).join(", ");
+    // 3D world per frame: worldRender from the X lines (ducielperf >= 0.9.6), its parts from the V lines (PerfLog >= 1.15.0)
+    const TX = T.filter(r => r.x && r.x.c.worldRender);
+    const xf = TX.reduce((a, r) => a + r.frames, 0);
+    const world = xf ? TX.reduce((a, r) => a + r.x.c.worldRender.ms, 0) / xf : -1;
+    const Vb = (sess.V || []).filter(v => v.t > b.t0 + eps && v.t <= b.t1 + eps);
+    const vf = Vb.reduce((a, v) => a + v.frames, 0);
+    const vms = (nm) => vf && Vb.some(v => v.c[nm]) ? Vb.reduce((a, v) => a + (v.c[nm] ? v.c[nm].ms : 0), 0) / vf : -1;
+    const models = vf && Vb.some(v => v.c.wrM2Animate && v.c.wrM2Animate.n) ? Vb.reduce((a, v) => a + (v.c.wrM2Animate ? v.c.wrM2Animate.n : 0), 0) / vf : -1;
+    return {
+      world, m2a: vms("wrM2Animate"), m2d: vms("wrModels"), map: vms("wuMap"), models,
+      i, b, name: b.name, result: b.result, t0: b.t0, dur,
+      fps: tdur ? T.reduce((a, r) => a + r.frames, 0) / tdur : 0,
+      worst: T.reduce((a, r) => Math.max(a, r.max), 0),
+      hitches: H.length,
+      gcN: T.reduce((a, r) => a + r.gc, 0), gcMs,
+      deferred: b.deferred == null ? -1 : b.deferred, capHits: b.capHits == null ? -1 : b.capHits,
+      alloc: T.reduce((a, r) => a + r.alloc, 0) / tdur,
+      lua: T.reduce((a, r) => a + r.lua, 0) / tdur,
+      disk: T.reduce((a, r) => a + (r.x ? r.x.c.fileRead.ms : 0), 0),
+      topG: top(byG, " KB/s"), topP: top(byP, " ms/s"),
+    };
+  });
+  const cols = [
+    { k: "t0", h: "Pull", l: true, v: r => r.t0, f: v => wallClock(sess, v) },
+    { k: "name", h: "Boss", l: true, v: r => r.name },
+    { k: "result", h: "Result", l: true, v: r => r.result },
+    { k: "dur", h: "Duration", v: r => r.dur, f: v => fmtDur(v) },
+    { k: "fps", h: "FPS", v: r => r.fps, f: v => fmt(v, 0) },
+    { k: "worst", h: "Worst frame", v: r => r.worst, f: v => fmt(v, 0) + " ms" },
+    { k: "hitches", h: "Hitches", v: r => r.hitches, f: v => fmt(v) },
+    { k: "gcN", h: "GCs", v: r => r.gcN, f: v => fmt(v), tip: "Lua garbage collections during the fight" },
+    { k: "gcMs", h: "GC time", v: r => r.gcMs, f: v => fmt(v, 0) + " ms", tip: "Exact with ducielperf 0.4.1+, 0 otherwise" },
+    ...(sess.fights.some(x => x.deferred != null) ? [
+      { k: "deferred", h: "GC deferred", v: r => r.deferred, f: v => v < 0 ? "–" : fmt(v), tip: "Collections ducielperf (0.7.0+) held back during the fight; they run right after combat" },
+      { k: "capHits", h: "Cap hits", v: r => r.capHits, f: v => v < 0 ? "–" : fmt(v), tip: "Times memory grew past the deferral cap, so a collection ran during the fight anyway" },
+    ] : []),
+    { k: "alloc", h: "Garbage", v: r => r.alloc, f: v => fmt(v, 0) + " KB/s", tip: "Lua memory allocated per second" },
+    { k: "lua", h: "Lua", v: r => r.lua, f: v => fmt(v, 1) + " ms/s", tip: "Handler Lua CPU time per second" },
+    { k: "disk", h: "Disk reads", v: r => r.disk, f: v => fmt(v, 0) + " ms", tip: "Engine file/MPQ read time during the fight (ducielperf)" },
+    ...(rows.some(r => r.world >= 0) ? [
+      { k: "world", h: "World", v: r => r.world, f: v => v < 0 ? "–" : fmt(v, 1) + " ms/f", tip: "3D world render time per frame (ducielperf 0.9.6+): the scene, the world update, chat bubbles and damage numbers" },
+    ] : []),
+    ...(rows.some(r => r.m2a >= 0) ? [
+      { k: "m2a", h: "M2 animate", v: r => r.m2a, f: v => v < 0 ? "–" : fmt(v, 2) + " ms/f", tip: "Animating every M2 model in the scene (players, creatures, doodads, spell effects), per frame (ducielperf 0.9.17+, wr_counters 1)" },
+      { k: "m2d", h: "M2 draw", v: r => r.m2d, f: v => v < 0 ? "–" : fmt(v, 2) + " ms/f", tip: "Drawing the M2 models, per frame" },
+      { k: "map", h: "Map update", v: r => r.map, f: v => v < 0 ? "–" : fmt(v, 2) + " ms/f", tip: "World update: map chunks, area streaming, far clip pass, per frame (ducielperf 0.9.18+)" },
+      { k: "models", h: "Models", v: r => r.models, f: v => v < 0 ? "–" : fmt(v, 0), tip: "M2 models in the scene per frame, on average (ducielperf 0.9.18+)" },
+    ] : []),
+    { k: "topG", h: "Top garbage (addon)", l: true, v: r => r.topG, tip: "Exact allocations per addon (ducielperf)" },
+    { k: "topP", h: "Top CPU (addon)", l: true, v: r => r.topP },
+  ];
+  sortableTable($("#bossTbl"), cols, rows, state.bSort, () => renderBosses(sess));
+  $("#bossTbl").querySelectorAll("tbody tr").forEach((tr, j) => {
+    const r = rows[j]; if (!r) return;
+    tr.style.cursor = "pointer"; tr.title = "Zoom the timeline on this fight";
+    tr.addEventListener("click", () => { state.range = [r.b.t0 - 5, r.b.t1 + 5]; renderAll(); $("#charts").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  });
+}
+
+// Lua memory per addon: first and last snapshot (K lines grouped by t)
+function renderMemory(sess) {
+  const card = $("#memCard");
+  card.classList.toggle("hide", !sess.K.length);
+  if (!sess.K.length) { $("#memTbl").replaceChildren(); return; }
+  const times = [...new Set(sess.K.map(k => k.t))].sort((a, b) => a - b);
+  const first = times[0], last = times[times.length - 1];
+  const by = new Map();
+  for (const k of sess.K) {
+    const o = by.get(k.owner) || { owner: k.owner, first: null, last: null, max: 0 };
+    if (k.t === first) o.first = k.kb;
+    if (k.t === last) o.last = k.kb;
+    o.max = Math.max(o.max, k.kb);
+    by.set(k.owner, o);
+  }
+  const rows = [...by.values()];
+  const tot = (key) => rows.reduce((a, r) => a + (r[key] || 0), 0);
+  const cols = [
+    { k: "owner", h: "Addon", l: true, v: r => ownerLabel(r.owner) },
+    { k: "first", h: `First (${wallClock(sess, first)})`, v: r => r.first == null ? -1 : r.first, f: v => v < 0 ? "–" : fmtKB(v) },
+    { k: "last", h: `Last (${wallClock(sess, last)})`, v: r => r.last == null ? -1 : r.last, f: v => v < 0 ? "–" : fmtKB(v) },
+    { k: "chg", h: "Change", v: r => (r.last || 0) - (r.first || 0), f: v => (v >= 0.5 ? "+" : v <= -0.5 ? "−" : "") + fmtKB(Math.abs(v)) },
+    { k: "max", h: "Highest", v: r => r.max, f: v => fmtKB(v) },
+    { k: "share", h: "% of addons", v: r => (r.last || 0) / (tot("last") || 1), f: v => pct(v, 1) },
+  ];
+  sortableTable($("#memTbl"), cols, rows, state.mSort, () => renderMemory(sess));
+  $("#memTbl").append(el("caption", { class: "sub small", style: "caption-side:bottom;text-align:left;padding-top:6px" },
+    `${times.length} snapshot(s). Addons hold ${fmtKB(tot("last"))} at the last one (${fmtKB(tot("first"))} at the first).`));
+}
+
+function renderSessionInfo(sess) {
+  const S = sess.S;
+  const box = $("#sessionInfo"); box.replaceChildren();
+  const T = sess.T; const total = T.length ? T[T.length - 1].t : 0;
+  box.append(
+    el("div", { style: "display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px" },
+      el("div", null, el("b", null, (sess.S.char ? sess.S.char + " @ " + (sess.S.realm || "?") + " — " : "") + sess.name), el("div", { class: "sub small" }, `${S.date || "?"} · ${S.char || "?"} @ ${S.realm || "?"} · duration ${fmtDur(total)} · ${S.build || ""}`)),
+      el("div", { class: "small muted" }, `PerfLog ${S.addonVersion || "?"} · clock ${S.clock || "?"} · ${scriptTime(sess) ? "handlers timed by ducielperf (scripttime)" : (S.handlersWrapped || "?") + " handlers instrumented"}`)),
+    el("div", { style: "margin-top:8px" },
+      ["superwow", "nampower", "classicapi", "weirdutils", "unitxp", "ducielperf", "allocTracking", "frameStats", "gcStats", "gcDefer", "strbuf", "frameLevel", "rosterCoalesce", "watchdog", "bossMarkers", "memSnapshots"].filter(k => k in S || !["ducielperf", "allocTracking", "frameStats", "gcStats", "gcDefer", "strbuf", "frameLevel", "rosterCoalesce", "watchdog", "bossMarkers", "memSnapshots"].includes(k)).map(k => el("span", { class: "pill" }, `${k} : ${S[k] || "?"}`)),
+      el("span", { class: "pill" }, `${sess.A.filter(a => a.loaded).length} addons loaded`)));
+}
+
+function renderConfig(sess) {
+  const box = $("#configBox"); box.replaceChildren();
+  const cv = Object.entries(sess.C);
+  box.append(el("div", { class: "grid2" },
+    el("div", null, el("h2", null, "CVars"), el("table", null, el("tbody", null, cv.map(([k, v]) => el("tr", null, el("td", { class: "l" }, k), el("td", null, v)))))),
+    el("div", null, el("h2", null, "Addons"), el("div", null, sess.A.map(a => el("span", { class: "pill", style: a.loaded ? "" : "opacity:.5" }, a.name + (a.loaded ? "" : " (not loaded)")))),
+      el("h2", { style: "margin-top:14px" }, "Session"), el("table", null, el("tbody", null, Object.entries(sess.S).map(([k, v]) => el("tr", null, el("td", { class: "l" }, k), el("td", { class: "l" }, v))))))));
+}
+
+// ------------------------------------------------------------------ global render
+function renderAll() {
+  const sess = state.cur; if (!sess) return;
+  const f = filtered(sess);
+  const k = computeKPIs(sess, f);
+  const agg = aggregate(sess, f);
+  renderSessionInfo(sess);
+  renderKPIs(k);
+  renderFindings(diagnose(sess, f, k, agg));
+  renderCharts(sess);
+  renderBosses(sess);
+  renderOwners(sess, f, agg);
+  renderMemory(sess);
+  renderHandlers(sess, f, agg);
+  renderEvents(sess, f, agg);
+  renderHitches(sess, f);
+  renderConfig(sess);
+  $("#resetRange").classList.toggle("hide", !state.range);
+  $("#rangeLbl").textContent = state.range ? `Range: ${wallClock(sess, state.range[0])} → ${wallClock(sess, state.range[1])} (${fmtDur(state.range[1] - state.range[0])})` : "Tip: drag across a chart to zoom into a time range.";
+  state._f = f; state._agg = agg;
+}
+
+// ------------------------------------------------------------------ file loading
+async function loadFiles(files) {
+  for (const file of files) {
+    const text = await file.text();
+    const sess = parseLog(text, file.name);
+    if (!sess.T.length && !sess.P.length) { alert(`“${file.name}” does not contain PerfLog data.`); continue; }
+    state.sessions.push(sess);
+  }
+  if (!state.sessions.length) return;
+  const sel = $("#sessionSel"); sel.replaceChildren();
+  state.sessions.forEach((s, i) => sel.append(el("option", { value: i }, s.S.char ? `${s.S.char} @ ${s.S.realm || "?"} — ${s.S.date || ""}${s.S.clientId ? " (client " + s.S.clientId + ")" : ""}` : s.name)));
+  sel.classList.toggle("hide", state.sessions.length < 2);
+  sel.value = state.sessions.length - 1;
+  selectSession(state.sessions.length - 1);
+}
+function selectSession(i) {
+  state.cur = state.sessions[i]; state.range = null;
+  $("#drop").classList.add("hide"); $("#app").classList.remove("hide");
+  renderAll();
+}
+
+$("#openBtn").addEventListener("click", () => $("#file").click());
+$("#file").addEventListener("change", (e) => loadFiles([...e.target.files]));
+$("#sessionSel").addEventListener("change", (e) => selectSession(+e.target.value));
+const drop = $("#drop");
+for (const t of ["dragenter", "dragover"]) document.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("hover"); });
+for (const t of ["dragleave", "drop"]) document.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("hover"); });
+document.addEventListener("drop", (e) => { if (e.dataTransfer.files.length) loadFiles([...e.dataTransfer.files]); });
+$("#modeGrp").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; state.mode = b.dataset.mode; $("#modeGrp").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderAll(); });
+$("#resetRange").addEventListener("click", () => { state.range = null; renderAll(); });
+$("#hSearch").addEventListener("input", () => renderHandlers(state.cur, state._f, state._agg));
+$("#hSortMs").addEventListener("click", () => { state.hitchSort = "ms"; $("#hSortMs").classList.add("on"); $("#hSortT").classList.remove("on"); renderHitches(state.cur, state._f); });
+$("#hSortT").addEventListener("click", () => { state.hitchSort = "t"; $("#hSortT").classList.add("on"); $("#hSortMs").classList.remove("on"); renderHitches(state.cur, state._f); });
+$("#themeBtn").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("perflog-theme", next); } catch (e) {}
+});
+try { const th = localStorage.getItem("perflog-theme"); if (th) document.documentElement.setAttribute("data-theme", th); } catch (e) {}
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => state.cur && renderCharts(state.cur), 150); });
+</script>
+</body>
+</html>

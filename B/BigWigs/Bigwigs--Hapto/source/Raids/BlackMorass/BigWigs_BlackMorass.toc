@@ -1,0 +1,15 @@
+## Interface: 11200
+## Title: |cFFFF8080Pepopo|r Big Wigs |cff7fff7f-BlackMorass-|r
+## Notes: BigWigs boss modules for The Black Morass (loaded on demand)
+## Author: see BigWigs
+## Dependencies: BigWigs
+## LoadOnDemand: 1
+## X-BigWigs-LoadInZone: The Black Morass
+
+Chronar.lua
+Epidamu.lua
+DriftingAvatarOfSand.lua
+TimeLordEpochronos.lua
+Mossheart.lua
+Antnormi.lua
+Rotmaw.lua

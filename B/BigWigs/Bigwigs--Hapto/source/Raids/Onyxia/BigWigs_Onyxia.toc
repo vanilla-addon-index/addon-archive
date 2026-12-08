@@ -1,0 +1,10 @@
+## Interface: 11200
+## Title: |cFFFF8080Pepopo|r Big Wigs |cff7fff7f-Onyxia-|r
+## Notes: BigWigs boss modules for Onyxia's Lair (loaded on demand)
+## Author: see BigWigs
+## Dependencies: BigWigs
+## LoadOnDemand: 1
+## X-BigWigs-LoadInZone: Onyxia's Lair
+
+Onyxia.lua
+Axelus.lua

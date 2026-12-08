@@ -1,0 +1,17 @@
+## Interface: 11200
+## Title: |cFFFF8080Pepopo|r Big Wigs |cff7fff7f-AQ20-|r
+## Notes: BigWigs boss modules for Ruins of Ahn'Qiraj (loaded on demand)
+## Author: see BigWigs
+## Dependencies: BigWigs
+## LoadOnDemand: 1
+## X-BigWigs-LoadInZone: Ruins of Ahn'Qiraj
+
+Ayamiss.lua
+Buru.lua
+GeneralRajaxx.lua
+Guardians.lua
+Ossirian.lua
+Moam.lua
+Kurinaxx.lua
+FleshHunter.lua
+HiveZaraSoldier.lua

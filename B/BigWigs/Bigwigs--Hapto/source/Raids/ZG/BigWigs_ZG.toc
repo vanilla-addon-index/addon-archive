@@ -1,0 +1,24 @@
+## Interface: 11200
+## Title: |cFFFF8080Pepopo|r Big Wigs |cff7fff7f-ZG-|r
+## Notes: BigWigs boss modules for Zul'Gurub (loaded on demand)
+## Author: see BigWigs
+## Dependencies: BigWigs
+## LoadOnDemand: 1
+## X-BigWigs-LoadInZone: Zul'Gurub
+
+Arlokk.lua
+Jeklik.lua
+Marli.lua
+Venoxis.lua
+Hakkar.lua
+Mandokir.lua
+Jindo.lua
+Thekal.lua
+Grilek.lua
+Renataki.lua
+Hazzarah.lua
+Wushoolay.lua
+Gahzranka.lua
+GurubashiBerserker.lua
+GurubashiBatRider.lua
+MadServant.lua

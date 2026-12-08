@@ -1,0 +1,41 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/PerfLog",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "PerfLog",
+    "name": "PerfLog",
+    "url": "https://octowow.st/git/Hapto/PerfLog",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/PerfLog"
+  },
+  "commit": "aac3ca1c8a77a8669fd25ec50c676296b5cef1eb",
+  "sourceFiles": {
+    "!!PerfLog.toc": {
+      "sha256": "a8f491a00bc553fdceedaef25e4f7b0bacdece06f0ede7bffb304982c6e15784",
+      "bytes": 360
+    },
+    "PerfLog.lua": {
+      "sha256": "1faecb43884281e1ecd962bbd54d262019361c29f2bc7cad7b9779de5e536006",
+      "bytes": 109418
+    },
+    "PerfLogUI.lua": {
+      "sha256": "ff5856d09019b3b982b7f345a6607cb5c3ae58bf3799329d6cf437fa270323bc",
+      "bytes": 16959
+    },
+    "README.txt": {
+      "sha256": "4ffc9c7e96f7df0488551cbbbb4b1a980f15a9b9294eea325cdfd90e3f45a93a",
+      "bytes": 12448
+    },
+    "Tools/perflog_report.lua": {
+      "sha256": "9e75388c9a7daa1cb362cf5cf4118f2e2e5bca007186475adbe35bc7ccee48ab",
+      "bytes": 27914
+    },
+    "Viewer/PerfLogViewer.html": {
+      "sha256": "692861d139adbe25f1c69285268ada7828471653b251119b13040aa4b07381bd",
+      "bytes": 96470
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

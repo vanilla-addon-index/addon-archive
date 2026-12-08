@@ -1,0 +1,23 @@
+## Interface: 11200
+## Title: |cFFFF8080Pepopo|r Big Wigs |cff7fff7f-AQ40-|r
+## Notes: BigWigs boss modules for Ahn'Qiraj (loaded on demand)
+## Author: see BigWigs
+## Dependencies: BigWigs
+## LoadOnDemand: 1
+## X-BigWigs-LoadInZone: Ahn'Qiraj
+
+Skeram.lua
+BugFamily.lua
+Sartura.lua
+Fankriss.lua
+Huhuran.lua
+Ouro.lua
+Defenders.lua
+Twins.lua
+Cthun.lua
+Viscidus.lua
+Warder.lua
+Champion.lua
+Mindslayer.lua
+Sentinels.lua
+Brainwasher.lua

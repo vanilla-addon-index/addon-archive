@@ -1,0 +1,13 @@
+## Interface: 11200
+## Title: |cFFFF8080Pepopo|r Big Wigs |cff7fff7f-UBRS-|r
+## Notes: BigWigs boss modules for Blackrock Spire, Upper Blackrock Spire (loaded on demand)
+## Author: see BigWigs
+## Dependencies: BigWigs
+## LoadOnDemand: 1
+## X-BigWigs-LoadInZone: Blackrock Spire, Upper Blackrock Spire
+
+Beast.lua
+Drakkisath.lua
+Emberseer.lua
+Rend.lua
+Solakar.lua

@@ -1,0 +1,8 @@
+## Interface: 11200
+## Title: |cff33ffccpf|rUI |cffffffffConsume Manager
+## Author: Duciel
+## Notes: Raid consumables bar for pfUI: one button per stackable consumable, one hover list per exclusive group (flask, food, weapon oil...).
+## Version: 1.10.3
+## Dependencies: pfUI
+## SavedVariables: pfConsumeManagerDB
+consumemanager.lua

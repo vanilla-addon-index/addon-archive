@@ -35,3 +35,5 @@
 | [DiscordActionBars](DiscordActionBars/) | Action Bars | 2 | mirrored |
 | [DPSMate](DPSMate/) | Combat | 2 | mirrored |
 | [DoesItDie](DoesItDie/) | Class | 1 | mirrored |
+| [DucielAggro](DucielAggro/) | Miscellaneous | 1 | mirrored |
+| [DuSplit](DuSplit/) | Miscellaneous | 1 | mirrored |

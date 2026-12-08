@@ -15,7 +15,7 @@
 | [CerniesWonderfulFunctions](CerniesWonderfulFunctions/) | Macros | 1 | mirrored |
 | [CharacterProfiler](CharacterProfiler/) | Miscellaneous | 1 | mirrored |
 | [ChatMonitor](ChatMonitor/) | Chat & Social | 1 | mirrored |
-| [ChronicleCompanion](ChronicleCompanion/) | Miscellaneous | 1 | mirrored |
+| [ChronicleCompanion](ChronicleCompanion/) | Miscellaneous | 2 | mirrored |
 | [ClassIcons](ClassIcons/) | Unit Frames | 1 | mirrored |
 | [CleanChat](CleanChat/) | Chat & Social | 1 | mirrored |
 | [CleanPlayerFrame](CleanPlayerFrame/) | Unit Frames | 1 | mirrored |

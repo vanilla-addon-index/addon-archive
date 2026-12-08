@@ -1,0 +1,5 @@
+## Interface: 11200
+## Title: DucielAggro
+## Notes: Rings on the ground showing each hostile mob's aggro radius. Needs ducielperf (world models) and SuperWoW.
+## SavedVariables: DucielAggroDB
+DucielAggro.lua

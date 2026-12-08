@@ -1,0 +1,29 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/pfUI-ReadyCheck",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "pfUI-ReadyCheck",
+    "name": "pfUI-ReadyCheck",
+    "url": "https://octowow.st/git/Hapto/pfUI-ReadyCheck",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-ReadyCheck"
+  },
+  "commit": "6c3b2565944d0d645d8025ddeaff1e797864f16c",
+  "sourceFiles": {
+    "pfUI-ReadyCheck.lua": {
+      "sha256": "bab36138e358dc59b10285068cda16547614cca74a433e34c98e6aa4c62c4ea3",
+      "bytes": 6340
+    },
+    "pfUI-ReadyCheck.toc": {
+      "sha256": "46613996a91c37a3d4a5a90e65de16bd7aff2608643b0853847db7f7b4a8b876",
+      "bytes": 256
+    },
+    "README.md": {
+      "sha256": "b5b3fdcc4604f42052919e44ceea8f18d53a34ab560a2017330fd58ad5a4e333",
+      "bytes": 4319
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

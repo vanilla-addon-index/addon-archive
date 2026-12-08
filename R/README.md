@@ -23,7 +23,7 @@
 | [RogueTick](RogueTick/) | Class | 1 | mirrored |
 | [RogueTicker](RogueTicker/) | Class | 1 | mirrored |
 | [RoleplayingHelper](RoleplayingHelper/) | Roleplay | 2 | mirrored |
-| [RollFor](RollFor/) | Loot Distribution | 3 | mirrored |
+| [RollFor](RollFor/) | Loot Distribution | 4 | mirrored |
 | [RoundRobinhood](RoundRobinhood/) | Loot Distribution | 1 | mirrored |
 | [RageTracker](RageTracker/) | Class | 1 | mirrored |
 | [RaidOrganizer](RaidOrganizer/) | Raid & Party | 1 | mirrored |
@@ -54,5 +54,5 @@
 | [Recap](Recap/) | Combat | 1 | mirrored |
 | [ResurrectionAnnounce](ResurrectionAnnounce/) | Chat & Social | 1 | mirrored |
 | [RightClickModifier](RightClickModifier/) | Miscellaneous | 1 | mirrored |
-| [Rinse](Rinse/) | Buffs & Debuffs | 1 | mirrored |
+| [Rinse](Rinse/) | Buffs & Debuffs | 2 | mirrored |
 | [RangeMelee](RangeMelee/) | Action Bars | 1 | mirrored |

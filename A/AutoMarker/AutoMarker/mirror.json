@@ -1,0 +1,385 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/AutoMarker",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "AutoMarker",
+    "name": "AutoMarker",
+    "url": "https://octowow.st/git/Hapto/AutoMarker",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/AutoMarker"
+  },
+  "commit": "3d51c172f5fe7ae8be02b9e358a35ba366f42bea",
+  "sourceFiles": {
+    ".gitignore.upstream": {
+      "sha256": "758af68311437be79a4d8feb72e9ca7cd7a05af71fc2aa96f52ec1b6e4f7918b",
+      "bytes": 9
+    },
+    "AutoMarker.lua": {
+      "sha256": "751c4cb66d343113322cf78e13cf15d783ed2d53c8c9f771f5ac9bd5c7b71bed",
+      "bytes": 101265
+    },
+    "AutoMarker.toc": {
+      "sha256": "b889ea2bd61ce7c6e03988961f1ee5a0cf733a3f152bad54d6b867ce7ca5caca",
+      "bytes": 337
+    },
+    "AutoMarkerGUI.lua": {
+      "sha256": "cc151ce5c374d112da6ca0c4e20a076b3be9a5610935397618233448c90997d8",
+      "bytes": 43433
+    },
+    "Bindings.xml": {
+      "sha256": "b1374085f74b30a1892f1608e37df621e69b81dff82c634f1e88f2f830619af5",
+      "bytes": 436
+    },
+    "Locale/Localization_enUS.lua": {
+      "sha256": "b3949934c5519396de4fa64cf0851c674d32630f15d3743e4c710bf0d4d79887",
+      "bytes": 15674
+    },
+    "Locale/Localization_fallback.lua": {
+      "sha256": "5906d8592f0129982bf1fbd52296a8c4a154abee3cb389514386f57b29929a09",
+      "bytes": 269
+    },
+    "Locale/Localization_zhCN.lua": {
+      "sha256": "eb0e805b4faa6c012b893a815be54eaba01d6c7df884cb97e28a85ed40ecfd8b",
+      "bytes": 7568
+    },
+    "Locale/Localization.xml": {
+      "sha256": "16a5ce95e70d12ca478ba3ba078104c7519fd59a1b19090b41440369c9c32c37",
+      "bytes": 597
+    },
+    "NPCList.lua": {
+      "sha256": "0fd6ef2e7675c68e96866f5f46918d54f669e4baa1c08e59342843056e4a4cfe",
+      "bytes": 208443
+    },
+    "README.md": {
+      "sha256": "c2d294467e9c9be9e13e2eeaf87d6bac8573d10a5c3ae7a8bccc1c5a962c7f58",
+      "bytes": 8589
+    },
+    "Tools/AutoMarkerEditor.html": {
+      "sha256": "1abfecfa00e5121170d0d21b3cfffdfc0c23429f6c9a4ab546f0e94f89ccc2b8",
+      "bytes": 74796
+    },
+    "Tools/maps/Azuregos.png": {
+      "sha256": "4c0e9302649ec5c32f29afefc08aeb8cff03c72c7537e8fcb0b6d39db94adf5f",
+      "bytes": 337091
+    },
+    "Tools/maps/BGAlteracValleyNorth.png": {
+      "sha256": "763abf13a11e483d2258e5d47bfe6726e5ae24ee3f436a8706d4a7c68d2a43bb",
+      "bytes": 252755
+    },
+    "Tools/maps/BGAlteracValleySouth.png": {
+      "sha256": "cafb8c9ca3d717d1f35739392d635860b6b9ac1820080123f77b292544ab32e3",
+      "bytes": 239038
+    },
+    "Tools/maps/BGArathiBasin.png": {
+      "sha256": "5f7c2e01a425b3a5b02917406f8cba4ef4deac999cc046dd7dbf1377120be6ad",
+      "bytes": 248244
+    },
+    "Tools/maps/BGThornGorge.png": {
+      "sha256": "62cb4eefe385c599041ef7f71187a644aee325ae3fb539ebdc451bc52ab0acab",
+      "bytes": 453858
+    },
+    "Tools/maps/BGWarsongGulch.png": {
+      "sha256": "3ff1d0f13d4c35292dfdf0a9b64a724aee924ad2d265afc14f04621ca9f6c945",
+      "bytes": 245527
+    },
+    "Tools/maps/BlackfathomDeeps.png": {
+      "sha256": "b46d2f2c4705a67425a033b25996bb6f9c3c55fa81b9c14ff6bc9b436cceba70",
+      "bytes": 359402
+    },
+    "Tools/maps/BlackfathomDeepsEnt.png": {
+      "sha256": "32c768ba1bb98687616b55fde9409cf468aeb8c56961bda40d5f94efd870ddc3",
+      "bytes": 121799
+    },
+    "Tools/maps/BlackrockDepths.png": {
+      "sha256": "538e2f7d446db16c6b3ecb2d61eabd4b3c2c42c0a799672824e5a88d1dc975fd",
+      "bytes": 187306
+    },
+    "Tools/maps/BlackrockMountainEnt.png": {
+      "sha256": "053e555d0f3217c0db68147bf6c47798a79471b2a5f469e1d8e1092c56980845",
+      "bytes": 137853
+    },
+    "Tools/maps/BlackrockSpireLower.png": {
+      "sha256": "5a98af44a9bca8acde10c405f2190d0d6e22409feac59e73934b8c70e360ad57",
+      "bytes": 190917
+    },
+    "Tools/maps/BlackrockSpireUpper.png": {
+      "sha256": "25c854262f8008de38e81315c9450eac6e9f55c163dba8f38c8de42344b540bc",
+      "bytes": 189947
+    },
+    "Tools/maps/BlackwingLair.png": {
+      "sha256": "bcf13ee08e2040768d3babc357cd53746a73955603dc80d23e72fd7143466579",
+      "bytes": 289981
+    },
+    "Tools/maps/CavernsOfTimeBlackMorass.png": {
+      "sha256": "2f2d14e444ccbbfdd4e875285141ef002fc9b5b1611d850feb3d5d205cacdfc8",
+      "bytes": 387857
+    },
+    "Tools/maps/Clackora.png": {
+      "sha256": "0e1998434fbf920d0865c66454342e33f67d04f55f907cb0b01fd0e4ad0b4396",
+      "bytes": 335079
+    },
+    "Tools/maps/Concavius.png": {
+      "sha256": "b4851023e2f2e9c30d88fcd48dd5a2f4e02b4b23b9298e5bba36836e9201b2c4",
+      "bytes": 490158
+    },
+    "Tools/maps/CowKing.png": {
+      "sha256": "18cf6203cabbb54d36d6825a9bdebcdc7a6fc57f9225c3cde550ac6846e5894e",
+      "bytes": 345629
+    },
+    "Tools/maps/DireMaulEast.png": {
+      "sha256": "bd0bdc56974be4d563423244f8e3aa94a6bed7a0e3b95e00058d09fdb15ea2b0",
+      "bytes": 177977
+    },
+    "Tools/maps/DireMaulEnt.png": {
+      "sha256": "39dbdb7ae43d40e909fbd4f0e7a7bf89f59224fd58cb8bc4fd3c76d1f624d397",
+      "bytes": 164731
+    },
+    "Tools/maps/DireMaulNorth.png": {
+      "sha256": "5ea5978960df0b423aaa2c537b00dc5068b25c742bbe63c0bdffd876a287612d",
+      "bytes": 168105
+    },
+    "Tools/maps/DireMaulWest.png": {
+      "sha256": "c2784540c136497e580bffcd9c204b768cedd337e547ff09498b3f64cd966e16",
+      "bytes": 196780
+    },
+    "Tools/maps/DLEast.png": {
+      "sha256": "155f7199e1a08077c35dc9eadf40bd32ed01b1d7367ebc6c558054f538fdb675",
+      "bytes": 421378
+    },
+    "Tools/maps/DLWest.png": {
+      "sha256": "e220b5689f675aebfc3d31cd2f81a4ce12778ace7d44b387120e63e273f1b545",
+      "bytes": 307103
+    },
+    "Tools/maps/DragonmawRetreat.png": {
+      "sha256": "c67a2966896e7f39e6a0fd80e024081144ae9ad3f6289f1a81240b44027ecc8b",
+      "bytes": 405036
+    },
+    "Tools/maps/EmeraldSanctum.png": {
+      "sha256": "4fbc059f0f44dcfb23b63a133241da11aa3ee80edeac3c9a591fdeb5bf9a19ef",
+      "bytes": 372302
+    },
+    "Tools/maps/FourDragons.png": {
+      "sha256": "34d9ae41e5c9b4f4b02577e7cce87510aea8b3aedf97c6e45c2d5d09211af962",
+      "bytes": 340043
+    },
+    "Tools/maps/FPAllianceEast.png": {
+      "sha256": "935a1848eed3c1f19dc26b89761ec7a1f82bbc421afd31383cfb286279e87b30",
+      "bytes": 412432
+    },
+    "Tools/maps/FPAllianceWest.png": {
+      "sha256": "9369a7016e9851dac43012fb8b6ce8f3514a8d4310d1cc62b4e5c90396ed2959",
+      "bytes": 405713
+    },
+    "Tools/maps/FPHordeEast.png": {
+      "sha256": "04a05706b0f566f773f13e16f0b8c0ccdfa4965fc19bf8086fcb6348d07969c8",
+      "bytes": 412754
+    },
+    "Tools/maps/FPHordeWest.png": {
+      "sha256": "071476eaa14fd28ccbadf232e859e8c531ca438de219e265a49883109ee60749",
+      "bytes": 413018
+    },
+    "Tools/maps/FrostmaneHollow.png": {
+      "sha256": "8764c9b643ebf6cb7f49583bac39ecbc14136179984d7365548a4ffdf7ce496f",
+      "bytes": 311243
+    },
+    "Tools/maps/GilneasCity.png": {
+      "sha256": "9334c3f916b00ce70c077b39c5c6d0a2d69eb4979958096710c0e2cf13aaa610",
+      "bytes": 280256
+    },
+    "Tools/maps/Gnomeregan.png": {
+      "sha256": "077fb2a08a445fc61484a1aeb3e064f3dd4e03e3d14fb09c314dd56b91991498",
+      "bytes": 187408
+    },
+    "Tools/maps/GnomereganEnt.png": {
+      "sha256": "a29e87260b2dd6276c676ae2c71422b92220f5d500a69899cb6373c231e51ab9",
+      "bytes": 135695
+    },
+    "Tools/maps/HateforgeQuarry.png": {
+      "sha256": "065b549372d18051497149350da9ef970446f5431aff9d9bbe1ece2cf2aa6d06",
+      "bytes": 266380
+    },
+    "Tools/maps/index.js": {
+      "sha256": "7d033b467966e9f9b08419d53d9876506e1a3d64b6428a9a06a1f740128471e5",
+      "bytes": 2654
+    },
+    "Tools/maps/KarazhanCrypt.png": {
+      "sha256": "7d9b68c8b223036879bcda0af4b80ed4f5f15f0bfd6567368f3ddbb215fd087d",
+      "bytes": 217254
+    },
+    "Tools/maps/LordKazzak.png": {
+      "sha256": "0f44ec1fc005e16dcdb31db3bdfc82842f291280978ab62ba61b59488baeb657",
+      "bytes": 309068
+    },
+    "Tools/maps/LowerKarazhan.png": {
+      "sha256": "46f0d9cd83c73f7bc9640353122461a3b650b1bb870ea4741c0fb4e34dbe9e8e",
+      "bytes": 276371
+    },
+    "Tools/maps/Maraudon.png": {
+      "sha256": "2ad155f845c26aa6baacdf3266d75e81e0832502537de67ba8918ebd476d5eb3",
+      "bytes": 162921
+    },
+    "Tools/maps/MaraudonEnt.png": {
+      "sha256": "3f58fcb6d3f913dfa6b2810bb3d505af8aa86c7de03124d10dd8a3279d31fb49",
+      "bytes": 209387
+    },
+    "Tools/maps/MoltenCore.png": {
+      "sha256": "15345046a22ab8c0684a0c3e3fc4f66a41c0e3c6c65502b22d2f6f8492ec46b8",
+      "bytes": 354099
+    },
+    "Tools/maps/Naxxramas.png": {
+      "sha256": "8b55746c2d09cff49f6dc20de5ec1a3535eff6dfd0c5b5148b74b472c3fc0e0c",
+      "bytes": 218994
+    },
+    "Tools/maps/Nerubian.png": {
+      "sha256": "8e6f45badeb4a5d8edc66a46be70dff5b4b32fc1f9e0234143fd587d991f8eda",
+      "bytes": 310231
+    },
+    "Tools/maps/OnyxiasLair.png": {
+      "sha256": "3a10f2871452b8c8ebd9fe50b3fbd72a4851133cb4dc62ca9dffbe4ad2ffc913",
+      "bytes": 279829
+    },
+    "Tools/maps/Ostarius.png": {
+      "sha256": "6323136cf4e8de0942e25791fbcb8b39bf1e30347ce30c464fe98dbc6d0ede85",
+      "bytes": 386475
+    },
+    "Tools/maps/RagefireChasm.png": {
+      "sha256": "570694eb9a6a5071fc4b5b3faef68790c1905ba968a3bf014e2e1c2d52a3ce66",
+      "bytes": 386432
+    },
+    "Tools/maps/RareMobs.png": {
+      "sha256": "5beffa16d90d7f5bb0e02e1d8e69655a70f1dfb2bdb7920300fbe555bc8b916f",
+      "bytes": 339119
+    },
+    "Tools/maps/RazorfenDowns.png": {
+      "sha256": "bdef4b9e77ee0479d22fa3a77379dc201cc00056ba0b4362db23143847414808",
+      "bytes": 397653
+    },
+    "Tools/maps/RazorfenKraul.png": {
+      "sha256": "c1589624a4d80069858efd5ac10e59465bf1befc0db16e1e64dd51278fe4b659",
+      "bytes": 316948
+    },
+    "Tools/maps/README.txt": {
+      "sha256": "c5aabce98b6566eef9b3477b89733c8f8bb8808230f0767627940acbe7fc7d00",
+      "bytes": 1104
+    },
+    "Tools/maps/Reaver.png": {
+      "sha256": "701d8a9ad0e7197931ab0592bc906784e2d4d60714da7a6e6853c77217d5bac3",
+      "bytes": 442120
+    },
+    "Tools/maps/ScarletMonasteryArmory.png": {
+      "sha256": "a2862532e9aa4aea3e8fb5b882ce22fdf8fefbeaafecface670adeb8e7c59d72",
+      "bytes": 373072
+    },
+    "Tools/maps/ScarletMonasteryCathedral.png": {
+      "sha256": "028391822ebbdeb19b0996c71630e61f3784b791f791fd0b50475d0114db928a",
+      "bytes": 332757
+    },
+    "Tools/maps/ScarletMonasteryEnt.png": {
+      "sha256": "d0d2b3a3d8f79edd4470c09f294f153b896e7a3cbf7bbc947ee0eeab0d98e93e",
+      "bytes": 103219
+    },
+    "Tools/maps/ScarletMonasteryGraveyard.png": {
+      "sha256": "10cd300a4b511a2b784cbc03df636e1c60d23a542aabb9815bb180ff8db18872",
+      "bytes": 283761
+    },
+    "Tools/maps/ScarletMonasteryLibrary.png": {
+      "sha256": "1cdf5c15e4a14406d9c540f1db9ca26faa26633a72b54395e3503404f8fe4a01",
+      "bytes": 285626
+    },
+    "Tools/maps/Scholomance.png": {
+      "sha256": "59870d2135f2d9753d2a0faa3c481371129a292b907030f370b107f1b76aa285",
+      "bytes": 185489
+    },
+    "Tools/maps/ShadowfangKeep.png": {
+      "sha256": "623121bacdad5766ff9b07765aabefcc6c2518680fb2634d21705145c93d6d2c",
+      "bytes": 273041
+    },
+    "Tools/maps/StormwindVault.png": {
+      "sha256": "9ea00c1e179e52eb949898bb5ce8e61087c631700933bcac957823bb4d773000",
+      "bytes": 370472
+    },
+    "Tools/maps/StormwroughtRuins.png": {
+      "sha256": "ddc9d7d36bd96faaa8ee23b5d8dc65b992444ed752e4620ab5af607555575c28",
+      "bytes": 407119
+    },
+    "Tools/maps/Stratholme.png": {
+      "sha256": "1bc4eca101c741cad578728ed4cf2d26e04bd873c584fd9582571604bc2a40ab",
+      "bytes": 197109
+    },
+    "Tools/maps/TheCrescentGrove.png": {
+      "sha256": "d6f1a1c424c1785dc9b54852aa571a366938d855379fc6e236b673f909153d9e",
+      "bytes": 347024
+    },
+    "Tools/maps/TheDeadmines.png": {
+      "sha256": "2222fd0f56b0a33259bafb958409158b80228a1133fb1a489894fb7a396cd45e",
+      "bytes": 262127
+    },
+    "Tools/maps/TheDeadminesEnt.png": {
+      "sha256": "703dc79c889cda12131e433941fe2cdff365aa1826360978235d912264fa7c04",
+      "bytes": 145068
+    },
+    "Tools/maps/TheRuinsofAhnQiraj.png": {
+      "sha256": "349affe0b00d76266846547a47a100fc820e1c72235001694189c153552e9080",
+      "bytes": 295259
+    },
+    "Tools/maps/TheStockade.png": {
+      "sha256": "e26e778d7d4ab72f611c1b3d37b05b6e62b5adc618eebf99f7fb353a402903a3",
+      "bytes": 138876
+    },
+    "Tools/maps/TheSunkenTemple.png": {
+      "sha256": "540a04aab068f16a852afcc125c153d7b3d44cada20f13a36630b03aa9ee90d5",
+      "bytes": 143645
+    },
+    "Tools/maps/TheSunkenTempleEnt.png": {
+      "sha256": "3e87ed91d3261f61547690e176c798053d4806fc23720a2a974386d90f68e091",
+      "bytes": 173994
+    },
+    "Tools/maps/TheTempleofAhnQiraj.png": {
+      "sha256": "08cf8ad9a6cd01eea6e775f837ddba114da89933a0cadbb294ccaf9434833be4",
+      "bytes": 208586
+    },
+    "Tools/maps/TimbermawHold.png": {
+      "sha256": "1c15d46c33c30f1b20c32296ba393326ac0a0c7014a091f12cdef2d52aae90c0",
+      "bytes": 242386
+    },
+    "Tools/maps/TowerofKarazhan.png": {
+      "sha256": "443701d96eaae20187ce1dd3bb84c29a766c3b580e186d374389b51845c9f743",
+      "bytes": 426054
+    },
+    "Tools/maps/TransportRoutes.png": {
+      "sha256": "877ad57a27837e629315c759b9c63b68c80dd10a728c80e7aa7abdf03ec11454",
+      "bytes": 334000
+    },
+    "Tools/maps/Uldaman.png": {
+      "sha256": "4655073de3eb106cd841653a4c8b868335b3220c3dee0e5b369d66ec2b2f9b5e",
+      "bytes": 168246
+    },
+    "Tools/maps/UldamanEnt.png": {
+      "sha256": "1af28024cec83481a3b34c8585695d73143b902b38541ff00909a195d044b55c",
+      "bytes": 194143
+    },
+    "Tools/maps/WailingCaverns.png": {
+      "sha256": "41ac35d45635d81e3e7ab916fab060dbeda0a58c1b2097ac6c2e4f3c80b18e28",
+      "bytes": 309961
+    },
+    "Tools/maps/WailingCavernsEnt.png": {
+      "sha256": "8b913de6ad2556d74091d31c54ea69a7f95a0151c3804831633b0b888dd99c89",
+      "bytes": 196546
+    },
+    "Tools/maps/WindhornCanyon.png": {
+      "sha256": "30a51292eb723d33587b944fee304c1ace95254cade9f19a097972cc55870aea",
+      "bytes": 401027
+    },
+    "Tools/maps/ZulFarrak.png": {
+      "sha256": "d15a883d413d71f0db50e06a59930d344629c9e3d63fee2c7d416f24a06bbbcb",
+      "bytes": 462376
+    },
+    "Tools/maps/ZulGurub.png": {
+      "sha256": "56e82b7b74d44987c99760db9d45fb44a9a445a7d40e54e3faa91ffb765319a6",
+      "bytes": 328260
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

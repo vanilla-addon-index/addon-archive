@@ -1,0 +1,18 @@
+## Interface: 11200
+## Title: |cFFFF8080Pepopo|r Big Wigs |cff7fff7f-KarazhanUpper-|r
+## Notes: BigWigs boss modules for Tower of Karazhan, Karazhan, Outland, The Rock of Desolation (loaded on demand)
+## Author: see BigWigs
+## Dependencies: BigWigs
+## LoadOnDemand: 1
+## X-BigWigs-LoadInZone: Tower of Karazhan, Karazhan, Outland, The Rock of Desolation
+
+KeeperGnarlmoon.lua
+Incantagos.lua
+Anomalus.lua
+EchoOfMedivh.lua
+ChessFight.lua
+SanvTasdal.lua
+Rupturan.lua
+Kruul.lua
+Mephistroth.lua
+KaraTrash.lua

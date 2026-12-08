@@ -1,0 +1,29 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/AutoTradeSand",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "AutoTradeSand",
+    "name": "AutoTradeSand",
+    "url": "https://octowow.st/git/Hapto/AutoTradeSand",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/AutoTradeSand"
+  },
+  "commit": "fb964d47cf71db4a39c85d571b4365a693d8c8b1",
+  "sourceFiles": {
+    "AutoTradeSand.lua": {
+      "sha256": "0c7cc613b038a48e2220a07c51364c7ab1e797e10d595d5927ba41491b799f27",
+      "bytes": 37802
+    },
+    "AutoTradeSand.toc": {
+      "sha256": "1c4cd43b512ed0688078f7257d256a8502896dcbe72b5efd8b8c228f5992047d",
+      "bytes": 258
+    },
+    "README.md": {
+      "sha256": "60c3c018220e6e8a9e822db8796fbde8191c2c6a84f25cead1d41dde426ea126",
+      "bytes": 2299
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

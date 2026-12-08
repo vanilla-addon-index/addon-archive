@@ -70,14 +70,14 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [AutoLFM](A/AutoLFM/) | Chat & Social | 1 | mirrored |
 | [AutoLock](A/AutoLock/) | Class | 1 | mirrored |
 | [AutoMana](A/AutoMana/) | Combat | 1 | mirrored |
-| [AutoMarker](A/AutoMarker/) | Raid & Party | 1 | mirrored |
+| [AutoMarker](A/AutoMarker/) | Raid & Party | 2 | mirrored |
 | [AutoMasterLooter](A/AutoMasterLooter/) | Loot Distribution | 1 | mirrored |
 | [Automaton](A/Automaton/) | Miscellaneous | 1 | mirrored |
 | [AutoQuest](A/AutoQuest/) | Quests & Leveling | 1 | mirrored |
 | [AutoReputationBar](A/AutoReputationBar/) | Quests & Leveling | 1 | mirrored |
 | [AutoSpellRanker](A/AutoSpellRanker/) | Combat | 1 | mirrored |
 | [AutoTurnIn](A/AutoTurnIn/) | Quests & Leveling | 2 | mirrored |
-| [Aux](A/_Aux/) | Auction & Economy | 6 | error, mirrored |
+| [Aux](A/_Aux/) | Auction & Economy | 7 | error, mirrored |
 | [AuxMerchantPrices](A/AuxMerchantPrices/) | Auction & Economy | 1 | mirrored |
 | [Avbars](A/Avbars/) | PvP | 1 | mirrored |
 | [Bagnon](B/Bagnon/) | Bags & Inventory | 2 | mirrored |
@@ -136,7 +136,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [CerniesWonderfulFunctions](C/CerniesWonderfulFunctions/) | Macros | 1 | mirrored |
 | [CharacterProfiler](C/CharacterProfiler/) | Miscellaneous | 1 | mirrored |
 | [ChatMonitor](C/ChatMonitor/) | Chat & Social | 1 | mirrored |
-| [ChronicleCompanion](C/ChronicleCompanion/) | Miscellaneous | 1 | mirrored |
+| [ChronicleCompanion](C/ChronicleCompanion/) | Miscellaneous | 2 | mirrored |
 | [ClassIcons](C/ClassIcons/) | Unit Frames | 1 | mirrored |
 | [CleanChat](C/CleanChat/) | Chat & Social | 1 | mirrored |
 | [CleanPlayerFrame](C/CleanPlayerFrame/) | Unit Frames | 1 | mirrored |
@@ -249,8 +249,8 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Outfitter](O/Outfitter/) | Bags & Inventory | 4 | mirrored, error |
 | [Overhead](O/Overhead/) | Unit Frames | 1 | mirrored |
 | [PaladinSalvaRemover](P/PaladinSalvaRemover/) | Class | 1 | mirrored |
-| [pfQuest](P/pfQuest/) | Quests & Leveling | 3 | mirrored |
-| [pfUI](P/pfUI/) | UI & Appearance | 4 | mirrored |
+| [pfQuest](P/pfQuest/) | Quests & Leveling | 4 | mirrored |
+| [pfUI](P/pfUI/) | UI & Appearance | 5 | mirrored |
 | [PizzaWorldBuffs](P/PizzaWorldBuffs/) | Buffs & Debuffs | 2 | mirrored |
 | [PriestBiS](P/PriestBiS/) | Class | 1 | mirrored |
 | [ProcDoc](P/ProcDoc/) | Combat | 1 | mirrored |
@@ -288,7 +288,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [RogueTick](R/RogueTick/) | Class | 1 | mirrored |
 | [RogueTicker](R/RogueTicker/) | Class | 1 | mirrored |
 | [RoleplayingHelper](R/RoleplayingHelper/) | Roleplay | 2 | mirrored |
-| [RollFor](R/RollFor/) | Loot Distribution | 3 | mirrored |
+| [RollFor](R/RollFor/) | Loot Distribution | 4 | mirrored |
 | [RoundRobinhood](R/RoundRobinhood/) | Loot Distribution | 1 | mirrored |
 | [SafeShift](S/SafeShift/) | Class | 2 | mirrored |
 | [Samuel](S/Samuel/) | Class | 1 | mirrored |
@@ -465,7 +465,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [PartyPlus](P/PartyPlus/) | Raid & Party | 1 | mirrored |
 | [PerfectShot](P/PerfectShot/) | Miscellaneous | 1 | mirrored |
 | [PetXPBar](P/PetXPBar/) | Unit Frames | 1 | mirrored |
-| [pfExtend](P/pfExtend/) | Quests & Leveling | 2 | mirrored |
+| [pfExtend](P/pfExtend/) | Quests & Leveling | 3 | mirrored |
 | [pfStudio](P/pfStudio/) | Miscellaneous | 1 | mirrored |
 | [PicoPoisons](P/PicoPoisons/) | Class | 1 | mirrored |
 | [Pitty](P/Pitty/) | Miscellaneous | 1 | mirrored |
@@ -602,7 +602,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [TurtleEnchant](T/TurtleEnchant/) | Professions | 1 | mirrored |
 | [TurtleHardcoreChatTamer](T/TurtleHardcoreChatTamer/) | Hardcore | 1 | mirrored |
 | [TurtleHonorSpyEnhanced](T/TurtleHonorSpyEnhanced/) | PvP | 1 | mirrored |
-| [TurtleMail](T/TurtleMail/) | Auction & Economy | 2 | mirrored |
+| [TurtleMail](T/TurtleMail/) | Auction & Economy | 3 | mirrored |
 | [TurtleMenagerie](T/TurtleMenagerie/) | Miscellaneous | 1 | mirrored |
 | [TurtlePetSearch](T/TurtlePetSearch/) | Miscellaneous | 1 | mirrored |
 | [TurtlePvp](T/TurtlePvp/) | PvP | 1 | mirrored |
@@ -817,7 +817,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [MCP-TW](M/MCP-TW/) | Miscellaneous | 1 | mirrored |
 | [Meeting](M/Meeting/) | Chat & Social | 1 | mirrored |
 | [MeleeStats](M/MeleeStats/) | UI & Appearance | 1 | mirrored |
-| [MessageBox](M/MessageBox/) | Chat & Social | 1 | mirrored |
+| [MessageBox](M/MessageBox/) | Chat & Social | 2 | mirrored |
 | [MetaHunt](M/MetaHunt/) | Class | 2 | mirrored |
 | [Metamap](M/Metamap/) | Map & Minimap | 1 | mirrored |
 | [MiniMage_TWOW](M/MiniMage_TWOW/) | Class | 1 | mirrored |
@@ -862,7 +862,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Recap](R/Recap/) | Combat | 1 | mirrored |
 | [ResurrectionAnnounce](R/ResurrectionAnnounce/) | Chat & Social | 1 | mirrored |
 | [RightClickModifier](R/RightClickModifier/) | Miscellaneous | 1 | mirrored |
-| [Rinse](R/Rinse/) | Buffs & Debuffs | 1 | mirrored |
+| [Rinse](R/Rinse/) | Buffs & Debuffs | 2 | mirrored |
 | [ScreenResolutionDropdownFix](S/ScreenResolutionDropdownFix/) | Miscellaneous | 1 | mirrored |
 | [SealTracker](S/SealTracker/) | Class | 1 | mirrored |
 | [ShaguBam](S/ShaguBam/) | Miscellaneous | 1 | mirrored |
@@ -951,10 +951,10 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [ZonesLevel](Z/ZonesLevel/) | Map & Minimap | 1 | mirrored |
 | [_Nameplates](#/_Nameplates/) | Unit Frames | 1 | mirrored |
 | [AddOnOrganizer](A/AddOnOrganizer/) | Miscellaneous | 1 | mirrored |
-| [Atlas](A/Atlas/) | Raid & Party | 3 | mirrored |
+| [Atlas](A/Atlas/) | Raid & Party | 4 | mirrored |
 | [AtlasLoot](A/AtlasLoot/) | Raid & Party | 3 | mirrored |
 | [AtlasQuest](A/AtlasQuest/) | Raid & Party | 1 | mirrored |
-| [BigWigs](B/BigWigs/) | Boss Mods | 4 | mirrored |
+| [BigWigs](B/BigWigs/) | Boss Mods | 5 | mirrored |
 | [CallOfElements](C/CallOfElements/) | Class | 4 | mirrored |
 | [Chronometer](C/Chronometer/) | Combat | 2 | mirrored |
 | [DiscordActionBars](D/DiscordActionBars/) | Action Bars | 2 | mirrored |
@@ -1076,5 +1076,16 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Octo-Details](O/Octo-Details/) | Combat | 1 | mirrored |
 | [Goblinomics](G/Goblinomics/) | Auction & Economy | 1 | mirrored |
 | [Postie-1.12](P/Postie-1.12/) | Auction & Economy | 1 | mirrored |
+| [AutoTradeSand](A/AutoTradeSand/) | Loot Distribution | 1 | mirrored |
+| [DucielAggro](D/DucielAggro/) | Miscellaneous | 1 | mirrored |
+| [DuSplit](D/DuSplit/) | Miscellaneous | 1 | mirrored |
+| [PerfLog](P/PerfLog/) | Miscellaneous | 1 | mirrored |
+| [pfUI-ConsumeManager](P/pfUI-ConsumeManager/) | Buffs & Debuffs | 1 | mirrored |
+| [pfUI-PaladinBar](P/pfUI-PaladinBar/) | Class | 1 | mirrored |
+| [pfUI-PetFeed](P/pfUI-PetFeed/) | Class | 1 | mirrored |
+| [pfUI-RaidProfile](P/pfUI-RaidProfile/) | Miscellaneous | 1 | mirrored |
+| [pfUI-ReadyCheck](P/pfUI-ReadyCheck/) | Raid & Party | 1 | mirrored |
+| [pfUI-ThreatPlates](P/pfUI-ThreatPlates--1145/) | Unit Frames | 1 | mirrored |
+| [pfUI-TotemBar](P/pfUI-TotemBar/) | Class | 1 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.

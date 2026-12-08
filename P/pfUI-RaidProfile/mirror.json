@@ -1,0 +1,29 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/pfUI-RaidProfile",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "pfUI-RaidProfile",
+    "name": "pfUI-RaidProfile",
+    "url": "https://octowow.st/git/Hapto/pfUI-RaidProfile",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-RaidProfile"
+  },
+  "commit": "b6ba9a0a01f835de1312325728603ec631d900bc",
+  "sourceFiles": {
+    "pfUI-RaidProfile.lua": {
+      "sha256": "4aaa41b6082874c44e98ecd9a8dfad7f07ba6295a5c59320cbde62b82c3bdc18",
+      "bytes": 8016
+    },
+    "pfUI-RaidProfile.toc": {
+      "sha256": "ade586b4ff0f405d6dea956676b4b1e01e69c4b5e6c35b8b53aa34377aa8e7ba",
+      "bytes": 362
+    },
+    "README.md": {
+      "sha256": "612447f3ce611beb5bcaaf6710cc8e1505c6a9aaf987fe681a05eea16b45dab6",
+      "bytes": 1573
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

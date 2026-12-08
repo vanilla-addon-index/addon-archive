@@ -1,0 +1,141 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/ChronicleCompanion",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "ChronicleCompanion",
+    "name": "ChronicleCompanion",
+    "url": "https://octowow.st/git/Hapto/ChronicleCompanion",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/ChronicleCompanion"
+  },
+  "commit": "ba1de604c58e8addd89d3bb36bd47f6fe4b46667",
+  "sourceFiles": {
+    ".gitignore.upstream": {
+      "sha256": "8a48f2901b87016dc46518097ea371955ce1d55ce5054b3d35f3549c7a03d921",
+      "bytes": 21
+    },
+    "advancedlogging/combatant.lua": {
+      "sha256": "0357cf839426539cd54bfe0452005845888559d56dc474e5f27d7bce63b35131",
+      "bytes": 6923
+    },
+    "advancedlogging/config.lua": {
+      "sha256": "031a754d2b5d61862f86e473c1157959425fad107aca970a59e3b2657ba9ae25",
+      "bytes": 30902
+    },
+    "advancedlogging/core.lua": {
+      "sha256": "71428b36598e08a4c1ab9a400f0cf9f1af479ce81b2a9b216f4b7e3c31197c90",
+      "bytes": 86510
+    },
+    "advancedlogging/reference.md": {
+      "sha256": "f1304910c041503aa89f8a91c10b7074ae39690216cf9c86e9fa686099c7809d",
+      "bytes": 46961
+    },
+    "advancedlogging/sidekick_ui.lua": {
+      "sha256": "85d958e431001588679e64fa7eccc7657387707cd646e005845bb0e70e3fc58c",
+      "bytes": 16749
+    },
+    "advancedlogging/talents_format.md": {
+      "sha256": "4210852f2d615f108f1e5227f4b268c59a03e1aad413b5813556dc9fbb41c542",
+      "bytes": 2871
+    },
+    "advancedlogging/talents.lua": {
+      "sha256": "6f2b2663083ea7fd0ea4ecf1343e67977e6cee85900ce35caf3d7cff2528fd05",
+      "bytes": 13727
+    },
+    "advancedlogging/units.lua": {
+      "sha256": "66b41a8130317b5721ce32b8aebcf9fbb1b42f96e858c70d4b8fb798ad922db8",
+      "bytes": 13751
+    },
+    "advancedlogging/ursol.lua": {
+      "sha256": "b0c684d0ef4da0bdda6d5360a13ee0be357fe4497e6fbb2b96aa7b54704b5d85",
+      "bytes": 49309
+    },
+    "assets/ChronicleLogoCenter.svg": {
+      "sha256": "0240e417d827d8b88b14c7fe0dc81272dd342a878ce1c20a625bc00d0cc757ba",
+      "bytes": 254213
+    },
+    "ChronicleCompanion.toc": {
+      "sha256": "ce8d480649912afd151746df3247cfd29f8f71d306f03eb57c868c10d7b46b3c",
+      "bytes": 571
+    },
+    "core.lua": {
+      "sha256": "cf796ac16c449ff1def333c70a8f59342f29af818863e84bfe5fd2c14e1ae826",
+      "bytes": 2758
+    },
+    "debug.lua": {
+      "sha256": "663836ce11eef58619b702952f3f5172628095555de0118fbcf66ed576ed22ff",
+      "bytes": 3866
+    },
+    "file.lua": {
+      "sha256": "018b94d0ac9d43ecbf00a2aed17b1db318fb686f2c5a1c00e64dd00d9c842afe",
+      "bytes": 2974
+    },
+    "globaldefs.lua": {
+      "sha256": "fe550f2084d5c98203c0f8bcc59b21347b0fea7c9b7abb70e0b271ab7ef9233a",
+      "bytes": 472
+    },
+    "init.lua": {
+      "sha256": "668ad500c2903e74622db46f21e26f425ba1fe51917e176affba67ea761f2429",
+      "bytes": 274
+    },
+    "minimap.lua": {
+      "sha256": "6595b3f68827748025322d0fdc5ed6ac6a2d6db3c00d97083434e6653d8a2258",
+      "bytes": 5615
+    },
+    "README.md": {
+      "sha256": "823350f1c4b11c2a8726de8d94bf1bf2b83ad1f0e6c2664f88cc92e6f870b450",
+      "bytes": 5631
+    },
+    "SIDEKICK_PROTOCOL.md": {
+      "sha256": "babe4bf1243c39b346a97c8344f46af6104d54b83d2636bab435812f0e256935",
+      "bytes": 17963
+    },
+    "sidekick.lua": {
+      "sha256": "a130273a1a78c89759f154ca54f7b46b5529dcabafe3150c046cc8b82c749044",
+      "bytes": 12471
+    },
+    "slash.lua": {
+      "sha256": "d255de9d0cc62fbd64afb2adc2391275c121113274e0695d9af8585b3a87c972",
+      "bytes": 5929
+    },
+    "tests/output_harness.lua": {
+      "sha256": "8470b5427ef8fd352bbf16e39c15b0b30d98f2a8c7ae5d631950906b474c808a",
+      "bytes": 18762
+    },
+    "textures/Off.tga": {
+      "sha256": "9b01a08a87257bc49fa68281ca9c400fd6c90bca1c2ab295d7d54597e4eb1838",
+      "bytes": 16402
+    },
+    "textures/On.tga": {
+      "sha256": "d525537e15801ebb430e3d96772027a54cf9bd122af783fb4acf9bc055d8701a",
+      "bytes": 16402
+    },
+    "TODO.md": {
+      "sha256": "e6699250ff9d739fbdb5972b79a0931593940b1094dae95a674a6894162b35dc",
+      "bytes": 212
+    },
+    "tools/threat-rebuild/.gitignore.upstream": {
+      "sha256": "542c82e7abca9b41d7ebbaf2493f0b18078c76e0d42aa67e5071c4dd3542e3df",
+      "bytes": 15
+    },
+    "tools/threat-rebuild/README.md": {
+      "sha256": "c28c70d6e81426af4e423de0d8d73a53f2f7ac437ac2282a3315bba859da1f29",
+      "bytes": 5815
+    },
+    "tools/threat-rebuild/ThreatRebuild.cs": {
+      "sha256": "f1e961d3e163a5f6418081451b5cba97bdedc9ac69ed71b48906bc372102158f",
+      "bytes": 42560
+    },
+    "URSOL_EVENTS.md": {
+      "sha256": "d7b92f003cad3a2b717d9284bd113333f3f09ee83e65d0a1b17b9c666a73a571",
+      "bytes": 10130
+    },
+    "util.lua": {
+      "sha256": "86f577a9a0cf3de4af33bd0e051cc3400615eace38f1aceb8131e0f4737097e3",
+      "bytes": 2780
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

@@ -53,7 +53,7 @@
 | [BuffHook](BuffHook/) | Buffs & Debuffs | 1 | mirrored |
 | [BuffReminder](BuffReminder/) | Buffs & Debuffs | 1 | mirrored |
 | [BlizzMo](BlizzMo/) | Miscellaneous | 1 | mirrored |
-| [BigWigs](BigWigs/) | Boss Mods | 4 | mirrored |
+| [BigWigs](BigWigs/) | Boss Mods | 5 | mirrored |
 | [BigTimer](BigTimer/) | Boss Mods | 1 | mirrored |
 | [BoarChallengePlus](BoarChallengePlus/) | Quests & Leveling | 1 | mirrored |
 | [BananaBank](BananaBank/) | Bags & Inventory | 1 | mirrored |

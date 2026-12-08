@@ -1,0 +1,29 @@
+## Interface: 11200
+## Title: |cFFFF8080Pepopo|r Big Wigs |cff7fff7f-Naxxramas-|r
+## Notes: BigWigs boss modules for Naxxramas (loaded on demand)
+## Author: see BigWigs
+## Dependencies: BigWigs
+## LoadOnDemand: 1
+## X-BigWigs-LoadInZone: Naxxramas
+
+Gargoyle.lua
+Anubrekhan.lua
+Gluth.lua
+Razuvious.lua
+Noth.lua
+Faerlina.lua
+Maexxna.lua
+Patchwerk.lua
+Grobbulus.lua
+Thaddius.lua
+Heigan.lua
+Gothik.lua
+Loatheb.lua
+Horsemen.lua
+Sapphiron.lua
+Kelthuzad.lua
+DeathknightCaptain.lua
+LivingMonstrosity.lua
+SpiderTrash.lua
+ConstructTrash.lua
+DeathknightCavalier.lua

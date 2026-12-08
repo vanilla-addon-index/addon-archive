@@ -1,0 +1,17 @@
+## Interface: 11200
+## Title: |cff33ffccpf|cffffffffQuest
+## Author: Shagu, txtsd
+## Notes: A Questhelper and Database
+## Notes-ruRU: Облегченный помощник заданий и база данных
+## Version: 8.0.0
+## OptionalDeps: pfUI
+## SavedVariables: pfQuest_questcache
+## SavedVariablesPerCharacter: pfQuest_config, pfBrowser_fav, pfQuest_history, pfQuest_colors, pfQuest_server, pfQuest_track
+
+init\data.xml
+init\enUS.xml
+# Other languages disabled to speed up loading (English client only).
+# If you switch the game language, restore the matching line, e.g. init\frFR.xml
+# Available: koKR frFR deDE zhCN zhTW esES ruRU ptBR
+
+init\addon.xml

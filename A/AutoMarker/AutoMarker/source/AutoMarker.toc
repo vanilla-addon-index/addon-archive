@@ -1,0 +1,11 @@
+## Interface: 11200
+## Title: [SuperWoW] AutoMarker 1.30.2 |cff7fff7fSuper-WoW|r
+## Notes: Automatically mark raid mobs - pack editor (/am ui) and global config (Imports\AutoMarker_Config.txt)
+## Author: Weird Vibes
+## SavedVariables: AutoMarkerDB
+## Version: 1.30.2
+
+Locale\Localization.xml
+NPCList.lua
+AutoMarker.lua
+AutoMarkerGUI.lua

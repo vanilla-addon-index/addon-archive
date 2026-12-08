@@ -1,0 +1,10 @@
+## Interface: 11200
+## Title: |cff33ffccpf|cffffffffUI|cffaaaaaa [Raid Profile]
+## Author: Duciel
+## Notes: External module for |cff33ffccpf|cffffffffUI that automatically switches the pfUI Addon Profile when you join or leave a raid.
+## Version: 2.1
+## Dependencies: pfUI
+## SavedVariables: pfUI_RaidProfileDB
+## X-LocalName: Raid Profile
+
+pfUI-RaidProfile.lua

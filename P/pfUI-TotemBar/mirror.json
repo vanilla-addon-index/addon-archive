@@ -1,0 +1,33 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/pfUI-TotemBar",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "pfUI-TotemBar",
+    "name": "pfUI-TotemBar",
+    "url": "https://octowow.st/git/Hapto/pfUI-TotemBar",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-TotemBar"
+  },
+  "commit": "275d4a551b71ed302548e0ca5b1667604780d50f",
+  "sourceFiles": {
+    "Bindings.xml": {
+      "sha256": "da798583ed4abcd316279b451ec49561c1ede67e2c190e3a05ff506df10317f4",
+      "bytes": 660
+    },
+    "pfUI-TotemBar.toc": {
+      "sha256": "b994636b5fb745469a2f28cf1047a944574d04923f41efbed4e3bd67199eafa1",
+      "bytes": 311
+    },
+    "README.md": {
+      "sha256": "950c54be249bb3e4210447b8961a24533ab408d276f5e7527fba399458cb5c41",
+      "bytes": 5556
+    },
+    "totembar.lua": {
+      "sha256": "b69e2962b30340e4396817456b9a546f3cd2ed7a345fb693a7756cf6f8aeb924",
+      "bytes": 72052
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

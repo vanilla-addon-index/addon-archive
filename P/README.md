@@ -3,8 +3,8 @@
 | Addon | Kind | Components | Status |
 |---|---|---:|---|
 | [PaladinSalvaRemover](PaladinSalvaRemover/) | Class | 1 | mirrored |
-| [pfQuest](pfQuest/) | Quests & Leveling | 3 | mirrored |
-| [pfUI](pfUI/) | UI & Appearance | 4 | mirrored |
+| [pfQuest](pfQuest/) | Quests & Leveling | 4 | mirrored |
+| [pfUI](pfUI/) | UI & Appearance | 5 | mirrored |
 | [PizzaWorldBuffs](PizzaWorldBuffs/) | Buffs & Debuffs | 2 | mirrored |
 | [PriestBiS](PriestBiS/) | Class | 1 | mirrored |
 | [ProcDoc](ProcDoc/) | Combat | 1 | mirrored |
@@ -14,7 +14,7 @@
 | [PartyPlus](PartyPlus/) | Raid & Party | 1 | mirrored |
 | [PerfectShot](PerfectShot/) | Miscellaneous | 1 | mirrored |
 | [PetXPBar](PetXPBar/) | Unit Frames | 1 | mirrored |
-| [pfExtend](pfExtend/) | Quests & Leveling | 2 | mirrored |
+| [pfExtend](pfExtend/) | Quests & Leveling | 3 | mirrored |
 | [pfStudio](pfStudio/) | Miscellaneous | 1 | mirrored |
 | [PicoPoisons](PicoPoisons/) | Class | 1 | mirrored |
 | [Pitty](Pitty/) | Miscellaneous | 1 | mirrored |
@@ -77,3 +77,11 @@
 | [pfUI-Octo](pfUI-Octo/) | UI & Appearance | 1 | mirrored |
 | [pfUI-Clique](pfUI-Clique/) | Unit Frames | 1 | mirrored |
 | [Postie-1.12](Postie-1.12/) | Auction & Economy | 1 | mirrored |
+| [PerfLog](PerfLog/) | Miscellaneous | 1 | mirrored |
+| [pfUI-ConsumeManager](pfUI-ConsumeManager/) | Buffs & Debuffs | 1 | mirrored |
+| [pfUI-PaladinBar](pfUI-PaladinBar/) | Class | 1 | mirrored |
+| [pfUI-PetFeed](pfUI-PetFeed/) | Class | 1 | mirrored |
+| [pfUI-RaidProfile](pfUI-RaidProfile/) | Miscellaneous | 1 | mirrored |
+| [pfUI-ReadyCheck](pfUI-ReadyCheck/) | Raid & Party | 1 | mirrored |
+| [pfUI-ThreatPlates](pfUI-ThreatPlates--1145/) | Unit Frames | 1 | mirrored |
+| [pfUI-TotemBar](pfUI-TotemBar/) | Class | 1 | mirrored |
