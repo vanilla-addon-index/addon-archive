@@ -1,0 +1,7 @@
+## Interface: 11200
+## Title: Timflake
+## Notes: Hands in "Winterveil Magic" at Tiny Timflake in one go and stops when a world buff appears; fills up Snowballs at the vendor (needs ClassicAPI for the loop).
+## Author: ShempError
+## Version: 0.1.0
+
+Timflake.lua

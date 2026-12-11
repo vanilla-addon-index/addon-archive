@@ -138,3 +138,4 @@
 | [ShikiUI](ShikiUI/) | UI & Appearance | 1 | mirrored |
 | [SkullEPGP_Officer](SkullEPGP_Officer/) | Loot Distribution | 1 | mirrored |
 | [SkullEPGP_Player](SkullEPGP_Player/) | Loot Distribution | 1 | mirrored |
+| [SHAttendance](SHAttendance/) | Raid & Party | 1 | mirrored |

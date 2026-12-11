@@ -31714,6 +31714,60 @@
       "active": true,
       "kind": "Class",
       "site": "https://vanilla-addon-index.github.io/addon/pfui-totembar"
+    },
+    {
+      "id": 1147,
+      "name": "SHAttendance",
+      "folder": "S/SHAttendance",
+      "components": [
+        {
+          "originalUrl": "https://github.com/TheRealFayz/SHAttendance",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "TheRealFayz",
+            "repo": "SHAttendance",
+            "name": "SHAttendance",
+            "url": "https://github.com/TheRealFayz/SHAttendance",
+            "api": "https://api.github.com/repos/TheRealFayz/SHAttendance"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Raid & Party",
+      "site": "https://vanilla-addon-index.github.io/addon/shattendance"
+    },
+    {
+      "id": 1148,
+      "name": "Timflake",
+      "folder": "T/Timflake",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/ShempError/Timflake",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "ShempError",
+            "repo": "Timflake",
+            "name": "Timflake",
+            "url": "https://octowow.st/git/ShempError/Timflake",
+            "api": "https://octowow.st/git/api/v1/repos/ShempError/Timflake"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "MIT"
+        }
+      ],
+      "active": true,
+      "kind": "Miscellaneous",
+      "site": "https://vanilla-addon-index.github.io/addon/timflake"
     }
   ],
   "archiveTitle": "Addon archive",

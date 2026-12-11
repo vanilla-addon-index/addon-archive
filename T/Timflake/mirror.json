@@ -1,0 +1,49 @@
+{
+  "upstream": "https://octowow.st/git/ShempError/Timflake",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "ShempError",
+    "repo": "Timflake",
+    "name": "Timflake",
+    "url": "https://octowow.st/git/ShempError/Timflake",
+    "api": "https://octowow.st/git/api/v1/repos/ShempError/Timflake"
+  },
+  "commit": "fb498762f2f9f77cd56fe937c175a48049dd9548",
+  "sourceFiles": {
+    "CHANGELOG.md": {
+      "sha256": "ca003639695aa61a196afedcc9710a168cdce51195c73288ebafe26e52bb162b",
+      "bytes": 870
+    },
+    "LICENSE": {
+      "sha256": "a59df5624d5f7b8fee2165941f94928f7aff96a8a40feb059e236e26f9b1ea79",
+      "bytes": 1067
+    },
+    "README.md": {
+      "sha256": "c9e50ff8d0e313789790ad2f7ca12e46907fbb3690c39596d897db4ec861b3ef",
+      "bytes": 3315
+    },
+    "screenshots/quark.png": {
+      "sha256": "59667abddc56697a894a6dd530b91e41598325bf92518c9933bf43d1bfa0c517",
+      "bytes": 104221
+    },
+    "screenshots/refill-popup.png": {
+      "sha256": "1c712fee5213bbcaabac3b509a316b9e18afe97ec465f66864af1334a13ae508",
+      "bytes": 42483
+    },
+    "screenshots/timflake.png": {
+      "sha256": "7c5d7595ab4f34f274f36d8deb445d1bd5756824e7001ab1bb7ba14190d11133",
+      "bytes": 317520
+    },
+    "Timflake.lua": {
+      "sha256": "6678fc9619678f5950295dfdab18a5760b386651f24359dbe461de6a2d7444e3",
+      "bytes": 15640
+    },
+    "Timflake.toc": {
+      "sha256": "acb8bb2fe3376a5f206cf036aa586a3a3dc3e46884a2f3345df3183b121cab5d",
+      "bytes": 261
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

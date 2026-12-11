@@ -1087,5 +1087,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [pfUI-ReadyCheck](P/pfUI-ReadyCheck/) | Raid & Party | 1 | mirrored |
 | [pfUI-ThreatPlates](P/pfUI-ThreatPlates--1145/) | Unit Frames | 1 | mirrored |
 | [pfUI-TotemBar](P/pfUI-TotemBar/) | Class | 1 | mirrored |
+| [SHAttendance](S/SHAttendance/) | Raid & Party | 1 | mirrored |
+| [Timflake](T/Timflake/) | Miscellaneous | 1 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.

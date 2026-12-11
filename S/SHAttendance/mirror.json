@@ -1,0 +1,77 @@
+{
+  "upstream": "https://github.com/TheRealFayz/SHAttendance",
+  "source": {
+    "kind": "repository",
+    "host": "github.com",
+    "owner": "TheRealFayz",
+    "repo": "SHAttendance",
+    "name": "SHAttendance",
+    "url": "https://github.com/TheRealFayz/SHAttendance",
+    "api": "https://api.github.com/repos/TheRealFayz/SHAttendance"
+  },
+  "commit": "2fdc0a4acdde0bd39659044a4a25f2ba3132925a",
+  "sourceFiles": {
+    ".github/workflows/mirror-sync.yml": {
+      "sha256": "d0f487f185a13e360f8f020fdc40ba6b5b7a0c78d24a2e3f5c2d7161baf37f0f",
+      "bytes": 356
+    },
+    "Accounts.lua": {
+      "sha256": "4746467e17526845e3cc81145908581722abae39b8a4d57a00d3dcaae21ac25d",
+      "bytes": 8262
+    },
+    "Attendance.lua": {
+      "sha256": "e5d7db26f0fc3ad98b15c85e12d52933488f4630d94b943ac541f032f10224aa",
+      "bytes": 17133
+    },
+    "Core.lua": {
+      "sha256": "de7b73c6c440a949f75e3049fb011c1759905c3def8161924ca6bfa839ef0fd1",
+      "bytes": 9469
+    },
+    "Minimap.lua": {
+      "sha256": "985aea7d7eb0b8503351680b3a5be4dd46dc0a1ec0c15166086655f9f76cdad1",
+      "bytes": 3074
+    },
+    "README.md": {
+      "sha256": "8b69c16acbed4e39bbaf69ad3e9b3aa1f959fcc0384ab1b5fdfdba3fc54ffd20",
+      "bytes": 8199
+    },
+    "SHAttendance.toc": {
+      "sha256": "07f4723f2da6d73d4df11858371a3890e005cdbbb5b3cf1a382fd782e920fc04",
+      "bytes": 326
+    },
+    "Sync.lua": {
+      "sha256": "252fd6bb7c2ccb41a1a006348a20b7018240a6597a134c20a81be2772ee19e3f",
+      "bytes": 22568
+    },
+    "Textures/Logo.tga": {
+      "sha256": "21f62518b9803901dbe544adfbcb6536c24a1665bbb8263e9a0093e9aeca399b",
+      "bytes": 65580
+    },
+    "Textures/LogoRing.tga": {
+      "sha256": "5f7d49f883166ecf63c4e12d689c38157f91861d092a9d847a709dd9498cefa5",
+      "bytes": 65580
+    },
+    "Textures/SizeGrabber-Down.tga": {
+      "sha256": "8ad47ceb56ded219ac3d013efe8ed7f6f2550fde84314cbe78eba0a02dfca43e",
+      "bytes": 1042
+    },
+    "Textures/SizeGrabber-Highlight.tga": {
+      "sha256": "7f7a4f115a5fcb087ae976d76237d865a81cb25c86b43436220bd4a00daa84ca",
+      "bytes": 1042
+    },
+    "Textures/SizeGrabber-Up.tga": {
+      "sha256": "2b24dc4cf9fc841cc492a9dc20d713495c92edc5ee5103dcb318065f9d2e557c",
+      "bytes": 1042
+    },
+    "Tracker.lua": {
+      "sha256": "5bf79798dca278b1978e8c3fce973063a387b405b33dfc180a1de24085c3a090",
+      "bytes": 11887
+    },
+    "UI.lua": {
+      "sha256": "6ea307c7cdcd1f6b6a334446700c158af0a5f27517f46b784b7ca12951979ed8",
+      "bytes": 53411
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}
