@@ -1,0 +1,29 @@
+SPAMURAI PUBLIC BETA - FOCUSED OWNER CHECKS
+Version 0.2.3-beta.1 / 11 December 2026
+
+Already reported by the owner: no duplicate whisper messages in personal testing.
+This is recorded as OWNER-REPORTED PASS. The exact test matrix was not specified;
+it is not treated as proof for every chat addon or reload combination.
+
+Remaining whisper checks (not yet reported as passed):
+1. Have two players whisper you. Each gets the correct separate conversation.
+   Previous saved history belongs to that player and the current character.
+2. Switch between player A, player B, General and World while replying. Each
+   message reaches the intended recipient/channel. Explicit /w and /g still work.
+3. Receive a whisper while already typing. Your draft, selected tab and typing
+   focus stay as you left them.
+4. Close one conversation with right-click > Close or middle-click. Other tabs
+   and drafts stay intact. History remains; a new whisper reopens only as allowed
+   by that player's automatic-tab preference.
+5. Reload or log out/in. Existing user chat windows/routing and stored history
+   survive. Closed tabs do not reappear merely from restoring ownership.
+6. Disable player tabs: only Spamurai-owned player tabs close. Normal whispers,
+   other chat windows and saved history remain available.
+
+Release wording check: status says "filtered messages". Filters > Filtered
+messages opens review. Allow sender changes future filtering; Remove only clears
+the selected review entry. The game's Ignore list is not changed.
+
+Record client/build, standard chat or pfUI or Prat, steps and complete Lua error.
+The full historical test plan remains in the developer kit's MANUAL-TESTS.txt.
+Avoid including private message contents in public bug reports.

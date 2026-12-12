@@ -1,0 +1,15 @@
+## Interface: 11200
+## Title: |cff33ffccpf|cffffffffQuest
+## Author: Shagu, txtsd
+## Notes: A Questhelper and Database
+## Notes-ruRU: Облегченный помощник заданий и база данных
+## Version: 2026-12-10
+## OptionalDeps: pfUI
+## SavedVariablesPerCharacter: pfQuest_config, pfBrowser_fav, pfQuest_history, pfQuest_colors, pfQuest_server, pfQuest_track
+
+# ClassicAPI-less fallback. ClassicAPI redirects this read to
+# pfQuest_ClassicAPI.toc, so the client only ever reaches THIS file when the
+# DLL is missing. pfQuest's core calls C_Item and EventUtil directly, so
+# without the DLL it cannot run -- load the notice and nothing else.
+
+API_Check.lua

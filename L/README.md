@@ -19,7 +19,7 @@
 | [Lager](Lager/) | Miscellaneous | 1 | mirrored |
 | [LanguageFilter](LanguageFilter/) | Chat & Social | 1 | mirrored |
 | [LazyScript](LazyScript/) | Macros | 1 | mirrored |
-| [LevelRange-Octo](LevelRange-Octo/) | Map & Minimap | 2 | mirrored |
+| [LevelRange-Octo](LevelRange-Octo/) | Map & Minimap | 3 | mirrored |
 | [LFGHelper](LFGHelper/) | Chat & Social | 1 | mirrored |
 | [LHCP](LHCP/) | Chat & Social | 1 | mirrored |
 | [LifeSafer_LowHealthWarning](LifeSafer_LowHealthWarning/) | Combat | 3 | mirrored |

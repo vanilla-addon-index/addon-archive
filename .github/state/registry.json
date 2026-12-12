@@ -7184,6 +7184,23 @@
           "error": null,
           "active": true,
           "license": "MIT"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/OEVG/pfQuest-Octo",
+          "folder": "pfQuest-Octo",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "OEVG",
+            "repo": "pfQuest-Octo",
+            "name": "pfQuest-Octo",
+            "url": "https://octowow.st/git/OEVG/pfQuest-Octo",
+            "api": "https://octowow.st/git/api/v1/repos/OEVG/pfQuest-Octo"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -12384,6 +12401,23 @@
             "name": "LevelRange-Octo",
             "url": "https://octowow.st/git/EduanGaming/LevelRange-Octo",
             "api": "https://octowow.st/git/api/v1/repos/EduanGaming/LevelRange-Octo"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Timeless/LevelRange-Octo",
+          "folder": "LevelRange-Octo--Timeless",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Timeless",
+            "repo": "LevelRange-Octo",
+            "name": "LevelRange-Octo",
+            "url": "https://octowow.st/git/Timeless/LevelRange-Octo",
+            "api": "https://octowow.st/git/api/v1/repos/Timeless/LevelRange-Octo"
           },
           "status": "mirrored",
           "error": null,
@@ -31768,6 +31802,60 @@
       "active": true,
       "kind": "Miscellaneous",
       "site": "https://vanilla-addon-index.github.io/addon/timflake"
+    },
+    {
+      "id": 1149,
+      "name": "BrainwasherPro",
+      "folder": "B/BrainwasherPro",
+      "components": [
+        {
+          "originalUrl": "https://github.com/thetimel3ss/BrainwasherPro",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "thetimel3ss",
+            "repo": "BrainwasherPro",
+            "name": "BrainwasherPro",
+            "url": "https://github.com/thetimel3ss/BrainwasherPro",
+            "api": "https://api.github.com/repos/thetimel3ss/BrainwasherPro"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "UI & Appearance",
+      "site": "https://vanilla-addon-index.github.io/addon/brainwasherpro"
+    },
+    {
+      "id": 1150,
+      "name": "Spamurai",
+      "folder": "S/Spamurai",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/vibraloop/Spamurai",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "vibraloop",
+            "repo": "Spamurai",
+            "name": "Spamurai",
+            "url": "https://octowow.st/git/vibraloop/Spamurai",
+            "api": "https://octowow.st/git/api/v1/repos/vibraloop/Spamurai"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Chat & Social",
+      "site": "https://vanilla-addon-index.github.io/addon/spamurai"
     }
   ],
   "archiveTitle": "Addon archive",

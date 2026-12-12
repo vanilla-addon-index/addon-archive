@@ -1,0 +1,250 @@
+{
+  "upstream": "https://octowow.st/git/vibraloop/Spamurai",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "vibraloop",
+    "repo": "Spamurai",
+    "name": "Spamurai",
+    "url": "https://octowow.st/git/vibraloop/Spamurai",
+    "api": "https://octowow.st/git/api/v1/repos/vibraloop/Spamurai"
+  },
+  "commit": "baf04f07880434584f8da4721deee8782ef553c6",
+  "sourceFiles": {
+    ".gitignore.upstream": {
+      "sha256": "b0dc656aef0df907bb3bf4eb8d9c19084f9d22b9ebddf01c497adeab814747f6",
+      "bytes": 35
+    },
+    "addon/Spamurai/Adapter/ChatHook.lua": {
+      "sha256": "c69328101e45196361949fdb11b6dea8ffc143c0532923e4d83c0a3d0c8c2a29",
+      "bytes": 1849
+    },
+    "addon/Spamurai/Adapter/Init.lua": {
+      "sha256": "05f29312b09816c28e4e9b3e6318faf167060ca93559ea6b1438ca16fbeba7f8",
+      "bytes": 5286
+    },
+    "addon/Spamurai/Adapter/Live.lua": {
+      "sha256": "0771cbad01878f7e6cda129521b487a026825a038769897a34dc592fc6dacd34",
+      "bytes": 6469
+    },
+    "addon/Spamurai/Adapter/Slash.lua": {
+      "sha256": "9771a4d7e7cac1abb167ea449a69f4cb9e4b292d1d634c4ba8b286b6fcba6103",
+      "bytes": 5299
+    },
+    "addon/Spamurai/Adapter/Social.lua": {
+      "sha256": "e43bcfcce52717fce45980257304033a2f2fc25ccf458c42d4e57013dc19e7cc",
+      "bytes": 2323
+    },
+    "addon/Spamurai/Adapter/UnitPopup.lua": {
+      "sha256": "dfdd7d571dffbcd44726b8dc6a484ad398449fef5a5c899aac5d28bdf6ed4476",
+      "bytes": 3312
+    },
+    "addon/Spamurai/Adapter/WhisperTabs.lua": {
+      "sha256": "bf61faacb1f781a794436ceb0e1227ce52fb5d574898eac463b17ce98e10e0fd",
+      "bytes": 12039
+    },
+    "addon/Spamurai/BETA-TESTS.txt": {
+      "sha256": "cd0997659339f1fb910abb7a027400f5b2ea773c363d99b5c780eb04694acbb4",
+      "bytes": 1746
+    },
+    "addon/Spamurai/Core/Channels.lua": {
+      "sha256": "d05fe00e0fbafaf0327f5f9a390dc49dfd15823376a4f4b1d552cb22135aa484",
+      "bytes": 3779
+    },
+    "addon/Spamurai/Core/Config.lua": {
+      "sha256": "406fd142fef751419fc543f6c0288a9417b827e12c19f87a1c2bd7379849a56d",
+      "bytes": 9525
+    },
+    "addon/Spamurai/Core/Dedupe.lua": {
+      "sha256": "105fbbce501938808bb828bc931881e45743b5358fa8980592377ff82f40ecb9",
+      "bytes": 981
+    },
+    "addon/Spamurai/Core/Export.lua": {
+      "sha256": "2ea2cf628bfeff7343d7b313ba537f88517d39588734b74e812dc22926598708",
+      "bytes": 4130
+    },
+    "addon/Spamurai/Core/Filter.lua": {
+      "sha256": "327b22a5ca5137fb3ae2e5674b895837d95bf3e668c6ee0d4fd86665c95c75c4",
+      "bytes": 10917
+    },
+    "addon/Spamurai/Core/Fixture.lua": {
+      "sha256": "d102f9e6e785ef12c740837abb05244d5777a01edabd992d62024cfa3c2ad236",
+      "bytes": 5716
+    },
+    "addon/Spamurai/Core/Pipeline.lua": {
+      "sha256": "99ca4d29e0c9e6f2c28669008d468966e071fd95fe8c22fe143ee7dd9dbf5009",
+      "bytes": 2655
+    },
+    "addon/Spamurai/Core/Review.lua": {
+      "sha256": "b14ab59235381f6259ce325623a0723cdbc5216cc79b7882fa12b5c9a8cdae32",
+      "bytes": 1143
+    },
+    "addon/Spamurai/Core/Store.lua": {
+      "sha256": "71daa0fd2b318da264931b19e94d2d225d96f03114d55a294caea8ad65037192",
+      "bytes": 15789
+    },
+    "addon/Spamurai/Core/Util.lua": {
+      "sha256": "2742c86db1d31f95a05d917c8551aa524c2501875a2b6922f995ccc3730e6e96",
+      "bytes": 6819
+    },
+    "addon/Spamurai/Locales/enUS.lua": {
+      "sha256": "5341c9443d1712acc3794d80e0cba719e36f9cc82c449186be07b9f91547e1cc",
+      "bytes": 17533
+    },
+    "addon/Spamurai/Media/Logo.tga": {
+      "sha256": "7237408140e1be712fd49685a8b5149114d0cce9d0a902d7bb0241325e27076f",
+      "bytes": 2097170
+    },
+    "addon/Spamurai/README.txt": {
+      "sha256": "b37b1fedf18f435a52eb8dcea25c442458ff08bedff5530505f636b9c485b2ce",
+      "bytes": 8168
+    },
+    "addon/Spamurai/RELEASE-NOTES.txt": {
+      "sha256": "d6221c00d9f5e00a895b0ed6c85eb34ae08e3f42c74a10917d3ee2b41a4df7d7",
+      "bytes": 1738
+    },
+    "addon/Spamurai/Spamurai.lua": {
+      "sha256": "ee5ca564fa985dd5cbf4cec039c6bb497140970532a3f8085f744a8c2070c6a5",
+      "bytes": 2401
+    },
+    "addon/Spamurai/Spamurai.toc": {
+      "sha256": "15d307c6772410ccbf3699a7209021acbb8a53c1f6b61b41b3f94fc2984b7c2b",
+      "bytes": 801
+    },
+    "addon/Spamurai/UI/About.lua": {
+      "sha256": "29d24bec9c81e6b751e3e6d2a36b25f25733d483d9956d774754474e8511ff6e",
+      "bytes": 6007
+    },
+    "addon/Spamurai/UI/Builders.lua": {
+      "sha256": "3dbdc849c461b0e5445664fa7510c8b62ba2ca32da994e67aa49482cb3af6d16",
+      "bytes": 16717
+    },
+    "addon/Spamurai/UI/ExportDialog.lua": {
+      "sha256": "f7f1885ddbf1ef1e319b97a5f8ea6a8f49c7540f46d50c2ca1202030c8f4364d",
+      "bytes": 6311
+    },
+    "addon/Spamurai/UI/Filters.lua": {
+      "sha256": "a0393b0481933a252406a6f60c83b1dfea7965519d22db5b8f31db02cad6ae7d",
+      "bytes": 9244
+    },
+    "addon/Spamurai/UI/History.lua": {
+      "sha256": "ebfc1f23af9f7c8dee6dd8a1bcdd1f439e7ea22cf55eb5fbd5ee41fd20205dd8",
+      "bytes": 23623
+    },
+    "addon/Spamurai/UI/Main.lua": {
+      "sha256": "18a53b8ea39480a20540f1d38e1940de0a76df80b3597b75b84ef230b11704ee",
+      "bytes": 8889
+    },
+    "addon/Spamurai/UI/Minimap.lua": {
+      "sha256": "4be16d2d4b053fe253ede748a96d420cab6e4e875783093d81cf220da3e2a4ac",
+      "bytes": 3528
+    },
+    "addon/Spamurai/UI/SettingsTab.lua": {
+      "sha256": "7067baf1e5c364eb0f8827c8fa586d695b3fdc57838863be8858f59bbe2a2ab4",
+      "bytes": 12801
+    },
+    "addon/Spamurai/UI/Skin.lua": {
+      "sha256": "0e856652c1d8e469a2ba860d5537a45a8b38a92698a40c1132f03922df80c777",
+      "bytes": 5691
+    },
+    "addon/Spamurai/UI/Whispers.lua": {
+      "sha256": "ae4e7408639da3092f1859ec72b5bec2aee9b86af291818e7ecc73e124cc0056",
+      "bytes": 8609
+    },
+    "docs/images/advanced-filtering.png": {
+      "sha256": "394912565b334b75a563ecdd8dd540a7a6efded369c94f075ed772d4018f8d08",
+      "bytes": 139019
+    },
+    "docs/images/filters.png": {
+      "sha256": "71766c499b6c370c0a66a6f972ac06c7b1ad075f71ac41786559bd59db378261",
+      "bytes": 167028
+    },
+    "docs/images/history.png": {
+      "sha256": "221b9f200949f1b4fc3af8e3401642b7b1ae04c66a75894683cb4152aa9146ab",
+      "bytes": 270651
+    },
+    "docs/images/spamurai.png": {
+      "sha256": "9fd9ce778317f15539633bb20e5f14ce6d052ea7ed5055ecaa1ee51c80aec7b7",
+      "bytes": 2030338
+    },
+    "docs/images/storage.png": {
+      "sha256": "e38c075661a2049e3a651d3546553221e039600761ffa614e64ea52126146cff",
+      "bytes": 224360
+    },
+    "README.md": {
+      "sha256": "94c54f70efe94de71c6a303a47f95741d1688dad27145931a5776fa4f4acc494",
+      "bytes": 4742
+    },
+    "tests/mock.lua": {
+      "sha256": "f88f7859e824b1030931349b7f6b9d7d22109f0c0f1421bfe23fc379c3807b92",
+      "bytes": 13290
+    },
+    "tests/run_ui.lua": {
+      "sha256": "21e38032d461bde52af6bec64607e3f1a4aca1ab4e0629f363a1f67568a77f66",
+      "bytes": 63783
+    },
+    "tests/run.lua": {
+      "sha256": "70bfabebfbf820e9402156757d270f6017b810f7ef9b7a3bfd7ee720315e9060",
+      "bytes": 5852
+    },
+    "tests/test_bootstrap.lua": {
+      "sha256": "38ab12b9fd37944fabcc255d6f6da11cd544b3813755c8e5f47dc8d1786367fd",
+      "bytes": 1908
+    },
+    "tests/test_channels.lua": {
+      "sha256": "1991619858a9d2abb22a32497aca9a3aa8cdcbd132129b2f145600a1c814eb59",
+      "bytes": 7461
+    },
+    "tests/test_export.lua": {
+      "sha256": "7ac855706400ee43f3a709a366878751efdbb3ca4f403cc8cf362322ce414851",
+      "bytes": 9709
+    },
+    "tests/test_filter.lua": {
+      "sha256": "d8d2a478d27dc657bf39421590874490dba12949725729d883694cb416370a25",
+      "bytes": 9934
+    },
+    "tests/test_locales.lua": {
+      "sha256": "9d57e20963978fcaa99d0dfa2832d0f2de18ebaa57024ce5da8f95eebf1dccb4",
+      "bytes": 9486
+    },
+    "tests/test_pipeline.lua": {
+      "sha256": "0efb58f1aac5393ad8e03328c7a0686a84af12e92552938ff61769614a179ed4",
+      "bytes": 13140
+    },
+    "tests/test_store.lua": {
+      "sha256": "d85bef4f1ffcddd560462385e101b055ad57bc73f5ec110f7d900579f9108ca6",
+      "bytes": 18519
+    },
+    "tests/test_whisperprefs_core.lua": {
+      "sha256": "3d7d5573c2d1329d11313919e04faf8085ae3e4113c82cd94a940b1e108e0f92",
+      "bytes": 2833
+    },
+    "tests/test_whispertabs.lua": {
+      "sha256": "928ed572b93f591fe92fb6a413193c51a3c734a3ad3a189b6ebf499008532152",
+      "bytes": 17868
+    }
+  },
+  "symlinks": {},
+  "releases": {
+    "1439": {
+      "tag": "v0.2.3-beta.1",
+      "folder": "v0.2.3-beta.1--1439",
+      "assets": {
+        "200": {
+          "sha256": "57bdbd3912369201a33c051c8e6c7310bb9ee516ef46e2c25bccd1c9f778a789",
+          "bytes": 702374,
+          "id": "200",
+          "name": "Spamurai-0.2.3-beta.1.zip",
+          "url": "https://octowow.st/git/vibraloop/Spamurai/releases/download/v0.2.3-beta.1/Spamurai-0.2.3-beta.1.zip",
+          "path": "releases/v0.2.3-beta.1--1439/assets/Spamurai-0.2.3-beta.1.zip"
+        }
+      },
+      "source": {
+        "sha256": "6380128dea04a2258f57eb9135ba810b62eee0a42037fb6642562e8019bfdfdc",
+        "bytes": 3504083,
+        "path": "releases/v0.2.3-beta.1--1439/upstream-source.tar.gz",
+        "url": "https://octowow.st/git/api/v1/repos/vibraloop/Spamurai/archive/v0.2.3-beta.1.tar.gz"
+      }
+    }
+  }
+}

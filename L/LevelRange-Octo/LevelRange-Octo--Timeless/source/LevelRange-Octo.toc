@@ -1,0 +1,21 @@
+## Interface: 11200
+## Title: LevelRange [|cffa050ffOcto|r]
+## Version: 2.4.0
+## Author: Bull3t, Tenyar97, rado-boy, blehz, rafacc87, Diginfotek, Spartelfant.
+## Notes: Shows zone levels, dungeons, raids, and minimum Fishing and Survival skill on the World Map.
+## Notes-esES: Muestra los niveles de zona, las mazmorras, las bandas y los requisitos mínimos de Pesca y Supervivencia en el mapa mundial.
+## Notes-ptBR: Mostra as faixas de nível, masmorras, raids e os requisitos mínimos de Pesca e Survival no mapa-múndi.
+## Notes-deDE: Zeigt Gebietsstufen, Dungeons, Schlachtzüge und Mindestanforderungen fürs Angeln und Überleben auf der Weltkarte.
+## Notes-zhCN: 在世界地图上显示区域等级、地下城、团队副本以及钓鱼和生存技能的最低要求。
+## Notes-ruRU: Показывает на карте мира уровни зон, подземелья, рейды и минимальные требования к навыкам рыбалки и выживания.
+## Notes-frFR: Affiche les niveaux des zones, les donjons, les raids et les compétences minimales de pêche et de survie sur la carte du monde.
+## URL: https://github.com/Dusk-92/LevelRange-Octo
+## SavedVariables: LevelRangeSettings
+Locale\LevelRange-enUS.lua
+Locale\LevelRange-esES.lua
+Locale\LevelRange-ptBR.lua
+Locale\LevelRange-deDE.lua
+Locale\LevelRange-frFR.lua
+Locale\LevelRange-chZN.lua
+LevelRange.lua
+LevelRange.xml

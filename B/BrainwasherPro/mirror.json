@@ -1,0 +1,50 @@
+{
+  "upstream": "https://github.com/thetimel3ss/BrainwasherPro",
+  "source": {
+    "kind": "repository",
+    "host": "github.com",
+    "owner": "thetimel3ss",
+    "repo": "BrainwasherPro",
+    "name": "BrainwasherPro",
+    "url": "https://github.com/thetimel3ss/BrainwasherPro",
+    "api": "https://api.github.com/repos/thetimel3ss/BrainwasherPro"
+  },
+  "commit": "71f5d87ce3a8bca8a4f95791a1c8c281280691cc",
+  "sourceFiles": {
+    "BrainwasherPro.lua": {
+      "sha256": "009c1d21f009d02eb7e988d8bedc7507f34473f5bda9fca9f3ca0352034a7944",
+      "bytes": 31037
+    },
+    "BrainwasherPro.toc": {
+      "sha256": "9f672f55124fe4f80c02eb6a5755a1b8769d6052601b7b9e1f75b0a13b6bde71",
+      "bytes": 267
+    },
+    "README.md": {
+      "sha256": "7c58fa0c28395993160ec17bc62d7d032399ed9930e11ca42d42b8296b81c6bc",
+      "bytes": 2439
+    }
+  },
+  "symlinks": {},
+  "releases": {
+    "478256844": {
+      "tag": "v1.5.1",
+      "folder": "v1.5.1--478256844",
+      "assets": {
+        "865578568": {
+          "sha256": "5bb0c5ae6c24906478bd4cc3320dfa11b02be81826f85d21ddbf8c6ce3df1761",
+          "bytes": 8050,
+          "id": "865578568",
+          "name": "BrainwasherPro-v1.5.1.zip",
+          "url": "https://github.com/thetimel3ss/BrainwasherPro/releases/download/v1.5.1/BrainwasherPro-v1.5.1.zip",
+          "path": "releases/v1.5.1--478256844/assets/BrainwasherPro-v1.5.1.zip"
+        }
+      },
+      "source": {
+        "sha256": "8327ea2d466f77f3ac49d757ab568448b9e037cec5f8559ae6663a21bed64110",
+        "bytes": 7578,
+        "path": "releases/v1.5.1--478256844/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/thetimel3ss/BrainwasherPro/tarball/v1.5.1"
+      }
+    }
+  }
+}

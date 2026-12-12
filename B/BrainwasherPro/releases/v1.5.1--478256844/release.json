@@ -1,0 +1,9 @@
+{
+  "id": "478256844",
+  "tag": "v1.5.1",
+  "name": "BrainwasherPro 1.5.1",
+  "body": "BrainwasherPro lets you save, switch, and customize talent specializations at the Goblin Brainwashing Device. Originally created by Horyoshi for Turtle WoW, this release includes fixes tested on OctoWoW.\n\n- The reset button and confirmation display the price listed by the device, when available.\n- Save and load confirmations stay tied to the selected slot and close when the conversation ends.\n- The addon skips menu entries with missing text and queries only valid talent entries.\n\n### Installation\n\nDownload `BrainwasherPro-v1.5.1.zip` and extract it into `Interface/AddOns` in your OctoWoW installation. Start or restart the game and enable **Brainwasher Pro** from the character selection screen.\n",
+  "published": "2026-12-11T13:43:44Z",
+  "prerelease": false,
+  "url": "https://github.com/thetimel3ss/BrainwasherPro/releases/tag/v1.5.1"
+}

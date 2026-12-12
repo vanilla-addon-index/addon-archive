@@ -8,5 +8,6 @@
 | pfQuest--The-Kludge-Bureau | https://github.com/The-Kludge-Bureau/pfQuest | mirrored |
 | pfQuest | https://octowow.st/git/praxis/pfQuest | mirrored |
 | pfQuest--Hapto | https://octowow.st/git/Hapto/pfQuest | mirrored |
+| pfQuest-Octo | https://octowow.st/git/OEVG/pfQuest-Octo | mirrored |
 
 Original READMEs and license files live inside each `source/` directory. `mirror.json` records commits, releases and SHA-256 digests. Downloaded programs are upstream originals; this archive does not build or execute them.

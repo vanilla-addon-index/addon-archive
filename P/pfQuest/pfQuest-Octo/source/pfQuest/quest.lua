@@ -1,0 +1,1067 @@
+-- multi api compat
+local compat = pfQuestCompat
+local _G = getfenv(0)
+
+-- Performance: cache frequently-used globals
+local pairs, ipairs, next = pairs, ipairs, next
+local strfind = strfind
+local format = string.format
+local getn, insert, concat = table.getn, table.insert, table.concat
+local tostring, tonumber, type = tostring, tonumber, type
+local GetTime = GetTime
+local UnitLevel = UnitLevel
+
+pfQuest = CreateFrame("Frame")
+pfQuest.icons = {}
+
+-- Track which quests should be hidden because their zone header is collapsed.
+-- collapsedQuestIDs[questid] = zoneName
+--
+-- Questid-keyed rather than zone-name-keyed because some quests appear under
+-- a different zone header when their real zone header is collapsed (vanilla API
+-- quirk). CollapseQuestHeader scans visible quests before the collapse takes
+-- effect so the true membership is recorded before the API hides them.
+pfQuest.collapsedQuestIDs = {}
+
+local function questInPlayerZone(questid)
+  -- assign outside an `and` chain: a short-circuit expression truncates the
+  -- function's second return value (currentZoneName) to nil.
+  local currentZone, currentZoneName
+  if pfMap and pfMap.GetCurrentZone then
+    currentZone, currentZoneName = pfMap:GetCurrentZone()
+  end
+
+  -- header-based membership first: a quest counts as current-zone when its
+  -- quest-log zone header matches the current zone. This catches quests pfQuest
+  -- has no node for (e.g. custom-server zones missing from the shipped
+  -- database), which the node scan below can never match.
+  local data = pfQuest.questlog and pfQuest.questlog[questid]
+  if data and data.zone and currentZoneName and data.zone == currentZoneName then
+    return true
+  end
+
+  if not currentZone or not pfMap.nodes or not pfMap.nodes["PFQUEST"] or not pfMap.nodes["PFQUEST"][currentZone] then
+    return nil
+  end
+
+  for _, coordNode in pairs(pfMap.nodes["PFQUEST"][currentZone]) do
+    for _, node in pairs(coordNode) do
+      if (node.questid or node.title) == questid then
+        return true
+      end
+    end
+  end
+
+  return nil
+end
+
+-- Resolve the quest-log zone header (a zone name) that a quest belongs to.
+-- Prefer ClassicAPI's authoritative header lookup, which stays correct even
+-- when the real zone header is collapsed (vanilla otherwise lists the quest
+-- under a neighbouring visible header). Falls back to the last header seen
+-- during the linear quest-log scan -- the path custom-server quests take,
+-- since they are absent from the database and keyed by title, not a number.
+local function GetQuestZoneHeader(questid, fallbackHeader)
+  if type(questid) == "number" then
+    local hindex = C_QuestLog.GetHeaderIndexForQuest(questid)
+    if hindex and hindex > 0 then
+      local htitle, _, _, hisheader = compat.GetQuestLogTitle(hindex)
+      if hisheader and htitle then
+        return htitle
+      end
+    end
+  end
+  return fallbackHeader
+end
+
+local function questAffectsCurrentZoneTracker(questid)
+  local data = pfQuest.questlog and pfQuest.questlog[questid]
+  -- Current Zone mode still shows watched off-zone quests at the top, so a
+  -- collapse/expand on those quests must refresh the tracker too.
+  if data and data.qlogid and IsQuestWatched(data.qlogid) then
+    return true
+  end
+
+  return questInPlayerZone(questid)
+end
+
+local _CollapseQuestHeader = CollapseQuestHeader
+CollapseQuestHeader = function(index)
+  local title, _, _, header = compat.GetQuestLogTitle(index)
+  if header and title then
+    local affectsCurrentZoneTracker = nil
+    -- Scan quests under this header and mark them collapsed by questid.
+    -- Must be done before calling the real CollapseQuestHeader because
+    -- after the collapse the quests disappear from GetQuestLogTitle.
+    for qi = index + 1, 40 do
+      local qtitle, _, _, qheader = compat.GetQuestLogTitle(qi)
+      if qheader or not qtitle then break end
+      for questid, data in pairs(pfQuest.questlog) do
+        if data.title == qtitle then
+          pfQuest.collapsedQuestIDs[questid] = title
+          data.collapsed = true
+          if not affectsCurrentZoneTracker and pfQuest_config["trackingmethod"] == 5
+             and questAffectsCurrentZoneTracker(questid) then
+            affectsCurrentZoneTracker = true
+          end
+          break
+        end
+      end
+    end
+    if pfQuest_config["trackingmethod"] == 5 then
+      if affectsCurrentZoneTracker and pfQuest.tracker and pfQuest.tracker.RefreshZoneTracker then
+        pfQuest.tracker.RefreshZoneTracker()
+      end
+    else
+      pfMap.queue_update = GetTime()
+    end
+  end
+  return _CollapseQuestHeader(index)
+end
+
+local _ExpandQuestHeader = ExpandQuestHeader
+ExpandQuestHeader = function(index)
+  local title, _, _, header = compat.GetQuestLogTitle(index)
+  if header and title then
+    if pfQuest.userClickingHeader then
+      -- User explicitly expanded this zone: clear our collapsed tracking for it.
+      -- Collect keys first to avoid modifying the table mid-iteration.
+      local toRemove = {}
+      local affectsCurrentZoneTracker = nil
+      for questid, zone in pairs(pfQuest.collapsedQuestIDs) do
+        if zone == title then
+          toRemove[questid] = true
+          if not affectsCurrentZoneTracker and pfQuest_config["trackingmethod"] == 5
+             and questAffectsCurrentZoneTracker(questid) then
+            affectsCurrentZoneTracker = true
+          end
+        end
+      end
+      for questid in pairs(toRemove) do
+        pfQuest.collapsedQuestIDs[questid] = nil
+        if pfQuest.questlog[questid] then
+          pfQuest.questlog[questid].collapsed = false
+        end
+      end
+      if pfQuest_config["trackingmethod"] == 5 then
+        if affectsCurrentZoneTracker and pfQuest.tracker and pfQuest.tracker.RefreshZoneTracker then
+          pfQuest.tracker.RefreshZoneTracker()
+        end
+      else
+        pfMap.queue_update = GetTime()
+      end
+    end
+    -- If not user-initiated (e.g. vanilla expanding a zone on quest accept/turn-in),
+    -- leave collapsedQuestIDs intact. The QLU sync will re-apply data.collapsed from
+    -- it after the subsequent QUEST_LOG_UPDATE, keeping collapsed quests off the tracker.
+  end
+  return _ExpandQuestHeader(index)
+end
+
+pfQuest.dburl = "https://www.wowhead.com/classic/quest="
+
+function pfQuest:GetDatabaseURL()
+  local url = pfQuest_global and pfQuest_global.dburl
+  if not url or url == "" then return self.dburl end
+  if not string.find(url, "?", 1, true) and not string.find(url, "=", 1, true) then
+    if string.sub(url, -1) ~= "/" then url = url .. "/" end
+    url = url .. "?quest="
+  end
+  return url
+end
+
+function pfQuest:Debug(msg)
+  -- only show debug output if enabled
+  if not pfQuest_config.debug and pfQuest.debugwin then
+    pfQuest.debugwin:Hide()
+    return
+  elseif not pfQuest_config.debug then
+    return
+  end
+
+  if not pfQuest.debugwin then
+    pfQuest.debugwin = CreateFrame("ScrollingMessageFrame", nil, UIParent)
+    pfQuest.debugwin:SetSize(320, 320)
+    pfQuest.debugwin:SetPoint("RIGHT", -42, 0)
+    local font = pfUI and pfUI.font_default or STANDARD_TEXT_FONT
+    local size = tonumber(pfQuest_config["trackerfontsize"]) or 12
+    pfQuest.debugwin:SetFont(font, size, "OUTLINE")
+    pfQuest.debugwin:SetFading(false)
+    pfQuest.debugwin:SetMaxLines(150)
+    pfQuest.debugwin:SetJustifyH("RIGHT")
+    pfQuest.debugwin:SetJustifyV("CENTER")
+  end
+
+  local font = pfUI and pfUI.font_default or STANDARD_TEXT_FONT
+  local size = tonumber(pfQuest_config["trackerfontsize"]) or 12
+  pfQuest.debugwin:SetFont(font, size, "OUTLINE")
+  pfQuest.debugwin:AddMessage(msg)
+  pfQuest.debugwin:Show()
+end
+
+function pfQuest:SortedPairs(t, index, reverse)
+  -- collect the keys
+  local keys = {}
+  for k, v in pairs(t) do
+    if v then
+      keys[table.getn(keys) + 1] = k
+    end
+  end
+
+  local order
+  if reverse then
+    order = function(t, a, b)
+      return t[a][index] < t[b][index]
+    end
+  else
+    order = function(t, a, b)
+      return t[a][index] > t[b][index]
+    end
+  end
+  table.sort(keys, function(a, b)
+    return order(t, a, b)
+  end)
+
+  -- return the iterator function
+  local i = 0
+  return function()
+    i = i + 1
+    if keys[i] then
+      return keys[i], t[keys[i]]
+    end
+  end
+end
+
+pfQuest.queue = {}
+pfQuest.queueCount = 0 -- Track queue size to avoid O(n) tsize() calls
+pfQuest.questlog = {}
+pfQuest.questlog_tmp = {}
+
+-- Helper to add to queue with count tracking
+local function queueAdd(entry)
+  insert(pfQuest.queue, entry)
+  pfQuest.queueCount = pfQuest.queueCount + 1
+end
+
+pfQuest:RegisterEvent("QUEST_WATCH_UPDATE")
+pfQuest:RegisterEvent("QUEST_LOG_UPDATE")
+pfQuest:RegisterEvent("QUEST_FINISHED")
+pfQuest:RegisterEvent("QUEST_TURNED_IN")
+pfQuest:RegisterEvent("PLAYER_LEVEL_UP")
+pfQuest:RegisterEvent("PLAYER_ENTERING_WORLD")
+pfQuest:RegisterEvent("SKILL_LINES_CHANGED")
+pfQuest:RegisterEvent("ADDON_LOADED")
+pfQuest:SetScript("OnEvent", function()
+  if event == "ADDON_LOADED" then
+    if arg1 == "pfQuest" then
+      -- Clean up legacy SavedVariable from an earlier version of this fix that
+      -- accidentally stored collapsedZones in pfQuest_track, causing database.lua
+      -- to crash when iterating that table as {query, meta} tracking pairs.
+      if pfQuest_track and pfQuest_track.collapsedZones then
+        pfQuest_track.collapsedZones = nil
+      end
+
+      -- Link collapsedQuestIDs to pfQuest_config so collapse state survives reload.
+      -- The wrappers write to pfQuest.collapsedQuestIDs directly; since it is the
+      -- same table as pfQuest_config.collapsedQuestIDs, the SavedVar stays in sync.
+      if pfQuest_config then
+        pfQuest_config.collapsedQuestIDs = pfQuest_config.collapsedQuestIDs or {}
+        pfQuest.collapsedQuestIDs = pfQuest_config.collapsedQuestIDs
+      end
+
+      pfQuest:AddQuestLogIntegration()
+      pfQuest:AddWorldMapIntegration()
+      this.lock = GetTime() + 10
+    else
+      return
+    end
+  elseif event == "SKILL_LINES_CHANGED" then
+    -- A rank increase can unlock an offer without changing the skill names.
+    pfQuest.updateQuestGivers = true
+  elseif event == "PLAYER_LEVEL_UP" or event == "PLAYER_ENTERING_WORLD" then
+    pfQuest.updateQuestGivers = true
+  elseif event == "QUEST_TURNED_IN" then
+    -- authoritative completion signal from the engine; the questlog REMOVE
+    -- path no longer has to guess turn-in vs. abandon by name
+    if arg1 then
+      pfQuest_history[arg1] = { time(), UnitLevel("player") }
+    end
+    pfQuest.updateQuestLog = true
+  else
+    pfQuest.updateQuestLog = true
+  end
+
+  if event == "QUEST_LOG_UPDATE" then
+    -- Keep data.collapsed in sync with collapsedQuestIDs. The wrappers update
+    -- it directly on user action; this handles any edge cases where data.collapsed
+    -- drifts (e.g. quest log rebuilt after a zone change).
+    if pfQuest.questlog then
+      local affectsCurrentZoneTracker = nil
+      for questid, data in pairs(pfQuest.questlog) do
+        local isCollapsed = pfQuest.collapsedQuestIDs[questid] and true or false
+        if isCollapsed ~= (data.collapsed and true or false) then
+          data.collapsed = isCollapsed
+          if pfQuest_config["trackingmethod"] == 5 then
+            if not affectsCurrentZoneTracker and questAffectsCurrentZoneTracker(questid) then
+              affectsCurrentZoneTracker = true
+            end
+          else
+            pfMap.queue_update = GetTime()
+          end
+        end
+      end
+      if pfQuest_config["trackingmethod"] == 5 and affectsCurrentZoneTracker
+         and pfQuest.tracker and pfQuest.tracker.RefreshZoneTracker then
+        pfQuest.tracker.RefreshZoneTracker()
+      end
+    end
+    -- lock initial scan during incoming events
+    if this.lock and this.lock > GetTime() then
+      this.lock = GetTime() + 1.5
+    end
+  end
+end)
+
+pfQuest:SetScript("OnUpdate", function()
+  if this.lock and this.lock > GetTime() then
+    return
+  end
+  if not pfDatabase.localized then
+    return
+  end
+
+  if (this.tick or 0.05) > GetTime() then
+    return
+  else
+    this.tick = GetTime() + 0.05
+  end
+
+  -- check questlog each second
+  if (this.qlogtick or 1) < GetTime() then
+    local t0 = GetTime()
+    if pfQuest:UpdateQuestlog() then
+      pfQuest:Debug(format("Update Quest|cff33ffccLog|r [|cffff3333Tick|r] %.4fs", GetTime() - t0))
+    end
+    this.qlogtick = GetTime() + 1
+  end
+
+  if this.updateQuestLog == true and pfQuest.queueCount == 0 then
+    local t0 = GetTime()
+    pfQuest:UpdateQuestlog()
+    pfQuest:Debug(format("Update Quest|cff33ffccLog %.4fs", GetTime() - t0))
+    this.updateQuestLog = false
+  end
+
+  if this.updateQuestGivers == true then
+    pfQuest:Debug("Update Quest|cff33ffcc Givers")
+    if pfQuest_config["trackingmethod"] ~= 4 and pfQuest_config["allquestgivers"] == "1" then
+      local meta = { ["addon"] = "PFQUEST" }
+      local t0 = GetTime()
+      pfDatabase:SearchQuests(meta)
+      pfQuest:Debug(format("|cffff3333TIMER SearchQuests: %.4fs", GetTime() - t0))
+    end
+    this.updateQuestGivers = false
+  end
+
+  if pfQuest.queueCount == 0 then
+    return
+  end
+
+  -- process queue
+  for id, entry in pairs(this.queue) do
+    -- questgivers only need refreshing when quests are added or removed,
+    -- not when objectives change (RELOAD). track this before clearing the entry.
+    if entry[4] == "NEW" or entry[4] == "REMOVE" then
+      this.needsQuestGiverUpdate = true
+    end
+
+    -- remove quest
+    if entry[4] == "REMOVE" then
+      pfQuest:Debug("|cffff5555Remove Quest: " .. entry[1] .. " (" .. entry[2] .. ")")
+
+      -- pfQuest_history is now written exclusively by QUEST_TURNED_IN, so this
+      -- branch just tears down the map nodes for the missing quest
+
+      -- remove from collapsed tracking so the SavedVar doesn't accumulate
+      -- stale questids from quests that were turned in or abandoned
+      pfQuest.collapsedQuestIDs[entry[2]] = nil
+      -- Mark journal dirty when history changes
+      if pfJournal then
+        pfJournal.dirty = true
+      end
+
+      if pfQuest_config["trackingmethod"] ~= 4 then
+        -- delete nodes by title
+        local t0 = GetTime()
+        pfMap:DeleteNode("PFQUEST", entry[1])
+
+        -- also delete nodes by quest ids for servers with different names
+        if entry[2] and pfDB["quests"]["loc"][entry[2]] and pfDB["quests"]["loc"][entry[2]].T then
+          pfMap:DeleteNode("PFQUEST", pfDB["quests"]["loc"][entry[2]].T)
+        end
+        pfQuest:Debug(format("|cffffff00TIMER DeleteNode(REMOVE): %.4fs", GetTime() - t0))
+      end
+    else
+      if entry[4] == "NEW" then
+        pfQuest:Debug("|cff55ff55New Quest: " .. entry[1] .. " (" .. entry[2] .. ")")
+      else
+        pfQuest:Debug("|cffffff55Update Quest: " .. entry[1] .. " (" .. entry[2] .. ")")
+      end
+
+      -- update quest nodes
+      if pfQuest_config["trackingmethod"] ~= 4 then
+        -- delete node by title
+        local t0 = GetTime()
+        pfMap:DeleteNode("PFQUEST", entry[1])
+
+        -- delete nodes by quest ids for servers with different names
+        if entry[2] and pfDB["quests"]["loc"][entry[2]] and pfDB["quests"]["loc"][entry[2]].T then
+          pfMap:DeleteNode("PFQUEST", pfDB["quests"]["loc"][entry[2]].T)
+        end
+        pfQuest:Debug(format("|cffffff00TIMER DeleteNode(NEW/RELOAD): %.4fs", GetTime() - t0))
+
+        -- skip quest objective detection on manual and tracked mode
+        if
+          pfQuest_config["trackingmethod"] ~= 3
+          and (pfQuest_config["trackingmethod"] ~= 2 or IsQuestWatched(entry[3]))
+        then
+          -- Verify the quest is still at the expected log position. If the
+          -- slot is empty or holds a different quest (e.g. turned in while
+          -- this entry was queued), skip SearchQuestID to avoid adding a
+          -- spurious complete_c node.
+          local verifyTitle = entry[3] and compat.GetQuestLogTitle(entry[3])
+          if verifyTitle == entry[1] then
+            local meta = { ["addon"] = "PFQUEST", ["qlogid"] = entry[3] }
+            local t1 = GetTime()
+            pfDatabase:SearchQuestID(entry[2], meta)
+            pfQuest:Debug(format("|cffff8800TIMER SearchQuestID: %.4fs", GetTime() - t1))
+          end
+        end
+      end
+    end
+
+    -- remove entry from queue and decrement counter
+    pfQuest.queue[id] = nil
+    pfQuest.queueCount = pfQuest.queueCount - 1
+
+    -- Force map update so tracker refreshes (even for quests with no objectives)
+    pfMap.queue_update = GetTime()
+
+    -- only return when other entries exist
+    -- otherwise, continue and update questgivers
+    if pfQuest.queueCount > 0 then
+      return
+    end
+  end
+
+  -- trigger questgiver update only when needed
+  if pfQuest.queueCount == 0 then
+    this.updateQuestLog = true
+    if this.needsQuestGiverUpdate then
+      this.updateQuestGivers = true
+      this.needsQuestGiverUpdate = false
+    end
+  end
+end)
+
+local questlog_flip, questlog_flop = {}, {}
+local stateParts = {}
+function pfQuest:UpdateQuestlog()
+  -- initialize flip flop if not yet defined
+  pfQuest.questlog_tmp = pfQuest.questlog_tmp or questlog_flip
+
+  local _, numQuests = GetNumQuestLogEntries()
+  local found = 0
+  local change = nil
+  local underCollapsedHeader = false
+  local currentHeader = nil
+
+  -- iterate over all quests
+  for qlogid = 1, 40 do
+    local title, _, _, header, collapsed, complete = compat.GetQuestLogTitle(qlogid)
+    local objectives = GetNumQuestLeaderBoards(qlogid)
+    local watched, questid, state, progress
+
+    if header then
+      -- track the collapsed state and name for subsequent quests
+      underCollapsedHeader = collapsed and true or false
+      currentHeader = title
+    elseif title then
+      local id = C_QuestLog.GetQuestIDForLogIndex(qlogid)
+      questid = id and id > 0 and id or title
+      watched = IsQuestWatched(qlogid)
+
+      -- build state string using table.concat (avoid string concat garbage)
+      local n = 1
+      stateParts[1] = watched and "track" or ""
+      local progressParts = { tostring(objectives or 0) }
+      if objectives then
+        for i = 1, objectives, 1 do
+          local text, _, done = GetQuestLogLeaderBoard(i, qlogid)
+          stateParts[n + 1] = i
+          stateParts[n + 2] = done and "done" or "todo"
+          n = n + 2
+          progressParts[getn(progressParts) + 1] = text or ""
+        end
+      end
+      state = concat(stateParts, "", 1, n)
+      progress = concat(progressParts, "\001")
+
+      -- Some WoW clients (e.g. group/dungeon/raid quests) set collapsed=true on the
+      -- individual quest entry itself rather than (or in addition to) the zone header.
+      local effectiveCollapsed = underCollapsedHeader or (collapsed and true or false)
+
+      -- add new quest to the questlog
+      if not pfQuest.questlog[questid] then
+        queueAdd({ title, questid, qlogid, "NEW" })
+        -- Use collapsedQuestIDs (questid-keyed SavedVar) as the authoritative
+        -- collapsed state. Zone-name lookup is unreliable because vanilla
+        -- reassigns some quests to a different zone header when their real
+        -- zone header is collapsed (e.g. DM quests appear under SoS).
+        local initCollapsed = pfQuest.collapsedQuestIDs[questid] and true or effectiveCollapsed
+        pfQuest.questlog_tmp[questid] = {
+          title = title,
+          qlogid = qlogid,
+          state = state,
+          progress = progress,
+          collapsed = initCollapsed,
+        }
+        change = true
+      elseif pfQuest.questlog[questid].qlogid ~= qlogid then
+        queueAdd({ title, questid, qlogid, "RELOAD" })
+        pfQuest.questlog_tmp[questid] = pfQuest.questlog[questid]
+        pfQuest.questlog_tmp[questid].qlogid = qlogid
+        pfQuest.questlog_tmp[questid].state = state
+        change = true
+      elseif pfQuest.questlog[questid].state ~= state then
+        queueAdd({ title, questid, qlogid, "RELOAD" })
+        pfQuest.questlog_tmp[questid] = pfQuest.questlog[questid]
+        pfQuest.questlog_tmp[questid].qlogid = qlogid
+        pfQuest.questlog_tmp[questid].state = state
+        change = true
+      else
+        local progressChanged = pfQuest.questlog[questid].progress ~= progress
+        pfQuest.questlog_tmp[questid] = pfQuest.questlog[questid]
+
+        -- A count-only change (for example 1/12 -> 2/12) does not require a
+        -- map/database rebuild. Ask the tracker to refresh only this quest,
+        -- outside the event handler and at most once per frame.
+        if progressChanged and pfQuest.tracker and pfQuest.tracker.QueueQuestRefresh then
+          pfQuest.tracker.QueueQuestRefresh(questid)
+        end
+      end
+
+      -- RELOAD/slot-change paths reuse the old table, so keep their progress
+      -- fingerprint current as well. Their normal queue entry refreshes UI.
+      pfQuest.questlog_tmp[questid].progress = progress
+
+      -- record the quest's zone header so Current Zone mode can match quests
+      -- by their log grouping -- works for custom zones with no database nodes
+      pfQuest.questlog_tmp[questid].zone = GetQuestZoneHeader(questid, currentHeader)
+
+      found = found + 1
+      if found >= numQuests then
+        break
+      end
+    end
+  end
+
+  -- quest removal events
+  for questid, data in pairs(pfQuest.questlog) do
+    if not pfQuest.questlog_tmp[questid] then
+      -- Vanilla hides quests below collapsed headers from both
+      -- GetQuestLogTitle and numQuests, so the scan alone cannot tell a still
+      -- collapsed quest from an abandoned one. Ask the quest log directly.
+      -- Without this the collapsed marker blocks the REMOVE path that is the
+      -- only thing clearing it, pinning dead map nodes for good.
+      -- Title-keyed custom quests have no id to query and stay conservative.
+      local preserveCollapsed = pfQuest.collapsedQuestIDs[questid] and true or false
+      if preserveCollapsed and type(questid) == "number" then
+        preserveCollapsed = C_QuestLog.IsOnQuest(questid)
+      end
+
+      if found >= numQuests and not preserveCollapsed then
+        -- We found all expected quests; this one is truly gone (turned in,
+        -- abandoned, etc.).
+        queueAdd({ data.title, questid, nil, "REMOVE" })
+        change = true
+      else
+        -- found < numQuests: some quests are inaccessible (API hasn't reverted
+        -- yet), OR the quest is hidden under a collapsed zone header. Preserve
+        -- to avoid a spurious REMOVE+NEW flicker and to keep the collapsed state.
+        -- Do NOT override collapsed state; OnEvent has already set it correctly.
+        pfQuest.questlog_tmp[questid] = pfQuest.questlog[questid]
+      end
+    end
+  end
+
+  -- set questlog to current flip flop
+  pfQuest.questlog = pfQuest.questlog_tmp
+
+  -- switch tmp to the other flip flop
+  if pfQuest.questlog_tmp == questlog_flip then
+    pfQuest.questlog_tmp = questlog_flop
+  else
+    pfQuest.questlog_tmp = questlog_flip
+  end
+
+  -- clear next temporary questlog entries
+  for k, v in pairs(pfQuest.questlog_tmp) do
+    pfQuest.questlog_tmp[k] = nil
+  end
+
+  return change
+end
+
+function pfQuest:ResetAll()
+  -- force reload all quests
+  pfMap:DeleteNode("PFQUEST")
+  pfQuest.questlog = {}
+  pfQuest.updateQuestLog = true
+  pfQuest.updateQuestGivers = true
+  -- pfMap.nodes["PFQUEST"] is now empty; tell SearchQuests to start fresh
+  if pfDatabase then
+    for id in pairs(pfDatabase.lastQuestGiversSet) do
+      pfDatabase.lastQuestGiversSet[id] = nil
+    end
+  end
+end
+
+function pfQuest:AddQuestLogIntegration()
+  if pfQuest_config["questlogbuttons"] == "0" then
+    return
+  end
+
+  local dockFrame = EQL3_QuestLogDetailScrollChildFrame
+    or ShaguQuest_QuestLogDetailScrollChildFrame
+    or QuestLogDetailScrollChildFrame
+  local dockTitle = EQL3_QuestLogDescriptionTitle
+    or ShaguQuest_QuestLogDescriptionTitle
+    or pfQuestCompat.QuestLogDescriptionTitle
+
+  dockTitle:SetHeight(dockTitle:GetHeight() + 30)
+  dockTitle:SetJustifyV("BOTTOM")
+
+  pfQuest.buttonOnline = pfQuest.buttonOnline or CreateFrame("Button", "pfQuestOnline", dockFrame)
+  pfQuest.buttonOnline:SetSize(18, 15)
+  pfQuest.buttonOnline:SetPoint("TOPRIGHT", dockFrame, "TOPRIGHT", -12, -10)
+  pfQuest.buttonOnline:SetScript("OnClick", function()
+    CopyToClipboard(pfQuest:GetDatabaseURL() .. (this:GetID() or 0))
+    UIErrorsFrame:AddMessage(pfQuest_Loc["Copied to clipboard"], 1, 1, 0, 1)
+  end)
+
+  pfQuest.buttonOnline.txt = pfQuest.buttonOnline:CreateFontString("pfQuestIDButton", "HIGH", "GameFontWhite")
+  pfQuest.buttonOnline.txt:SetAllPoints(pfQuest.buttonOnline)
+  pfQuest.buttonOnline.txt:SetJustifyH("RIGHT")
+  pfQuest.buttonOnline.txt:SetText("|cff000000[|cffaa2222?|cff000000]")
+
+  pfQuest.buttonShow = pfQuest.buttonShow or CreateFrame("Button", "pfQuestShow", dockFrame, "UIPanelButtonTemplate")
+  pfQuest.buttonShow:SetSize(70, 20)
+  pfQuest.buttonShow:SetText(pfQuest_Loc["Show"])
+  pfQuest.buttonShow:SetPoint("TOP", dockTitle, "TOP", -110, 0)
+  pfQuest.buttonShow:SetScript("OnClick", function()
+    local questIndex = GetQuestLogSelection()
+    local questids = pfDatabase:GetQuestIDs(questIndex)
+    local title, _, _, header, _, complete = compat.GetQuestLogTitle(questIndex)
+    local id = questids and tonumber(questids[1])
+    if header or not id then
+      return
+    end
+
+    local maps, meta = {}, { ["addon"] = "PFQUEST", ["qlogid"] = questIndex }
+    maps = pfDatabase:SearchQuestID(id, meta, maps)
+    pfMap:ShowMapID(pfDatabase:GetBestMap(maps))
+  end)
+
+  pfQuest.buttonHide = pfQuest.buttonHide or CreateFrame("Button", "pfQuestHide", dockFrame, "UIPanelButtonTemplate")
+  pfQuest.buttonHide:SetSize(70, 20)
+  pfQuest.buttonHide:SetText(pfQuest_Loc["Hide"])
+  pfQuest.buttonHide:SetPoint("TOP", dockTitle, "TOP", -37, 0)
+  pfQuest.buttonHide:SetScript("OnClick", function()
+    local questIndex = GetQuestLogSelection()
+    local title, _, _, header, _, complete = compat.GetQuestLogTitle(questIndex)
+    if header then
+      return
+    end
+
+    pfMap:DeleteNode("PFQUEST", title)
+  end)
+
+  pfQuest.buttonClean = pfQuest.buttonClean or CreateFrame("Button", "pfQuestClean", dockFrame, "UIPanelButtonTemplate")
+  pfQuest.buttonClean:SetSize(70, 20)
+  pfQuest.buttonClean:SetText(pfQuest_Loc["Clean"])
+  pfQuest.buttonClean:SetPoint("TOP", dockTitle, "TOP", 37, 0)
+  pfQuest.buttonClean:SetScript("OnClick", function()
+    pfMap:DeleteNode("PFQUEST")
+  end)
+
+  pfQuest.buttonReset = pfQuest.buttonReset or CreateFrame("Button", "pfQuestReset", dockFrame, "UIPanelButtonTemplate")
+  pfQuest.buttonReset:SetSize(70, 20)
+  pfQuest.buttonReset:SetText(pfQuest_Loc["Reset"])
+  pfQuest.buttonReset:SetPoint("TOP", dockTitle, "TOP", 110, 0)
+  pfQuest.buttonReset:SetScript("OnClick", function()
+    pfQuest:ResetAll()
+  end)
+
+  -- use pfUI buttons in native mode
+  if not pfUI.api.emulated then
+    pfUI.api.SkinButton(pfQuest.buttonShow)
+    pfUI.api.SkinButton(pfQuest.buttonHide)
+    pfUI.api.SkinButton(pfQuest.buttonClean)
+    pfUI.api.SkinButton(pfQuest.buttonReset)
+  end
+end
+
+function pfQuest:AddWorldMapIntegration()
+  if pfQuest_config["worldmapmenu"] == "0" then
+    return
+  end
+
+  -- Quest Display Selection
+  pfQuest.mapButton = CreateFrame("Frame", "pfQuestMapDropdown", WorldMapButton, "UIDropDownMenuTemplate")
+  pfQuest.mapButton:ClearAllPoints()
+  pfQuest.mapButton:SetPoint("TOPRIGHT", 0, -10)
+  pfQuest.mapButton:SetScript("OnShow", function()
+    pfQuest.mapButton.current = tonumber(pfQuest_config["trackingmethod"])
+    pfQuest.mapButton:UpdateMenu()
+  end)
+
+  pfQuest.mapButton.point = "TOPLEFT"
+  pfQuest.mapButton.relativePoint = "BOTTOMLEFT"
+
+  function pfQuest.mapButton:UpdateMenu()
+    local function CreateEntries()
+      local info = {}
+      info.text = pfQuest_Loc["All Quests"]
+      info.checked = false
+      info.func = function()
+        UIDropDownMenu_SetSelectedID(pfQuest.mapButton, this:GetID(), 0)
+        pfQuest_config["trackingmethod"] = this:GetID()
+        pfQuest:ResetAll()
+      end
+      UIDropDownMenu_AddButton(info)
+
+      local info = {}
+      info.text = pfQuest_Loc["Tracked Quests"]
+      info.checked = false
+      info.func = function()
+        UIDropDownMenu_SetSelectedID(pfQuest.mapButton, this:GetID(), 0)
+        pfQuest_config["trackingmethod"] = this:GetID()
+        pfQuest:ResetAll()
+      end
+      UIDropDownMenu_AddButton(info)
+
+      local info = {}
+      info.text = pfQuest_Loc["Manual Selection"]
+      info.checked = false
+      info.func = function()
+        UIDropDownMenu_SetSelectedID(pfQuest.mapButton, this:GetID(), 0)
+        pfQuest_config["trackingmethod"] = this:GetID()
+        pfQuest:ResetAll()
+      end
+      UIDropDownMenu_AddButton(info)
+
+      local info = {}
+      info.text = pfQuest_Loc["Hide Quests"]
+      info.checked = false
+      info.func = function()
+        UIDropDownMenu_SetSelectedID(pfQuest.mapButton, this:GetID(), 0)
+        pfQuest_config["trackingmethod"] = this:GetID()
+        pfQuest:ResetAll()
+      end
+      UIDropDownMenu_AddButton(info)
+
+      local info = {}
+      info.text = pfQuest_Loc["Current Zone"]
+      info.checked = false
+      info.func = function()
+        UIDropDownMenu_SetSelectedID(pfQuest.mapButton, this:GetID(), 0)
+        pfQuest_config["trackingmethod"] = this:GetID()
+        pfQuest:ResetAll()
+      end
+      UIDropDownMenu_AddButton(info)
+    end
+
+    UIDropDownMenu_Initialize(pfQuest.mapButton, CreateEntries)
+    UIDropDownMenu_SetWidth(120, pfQuest.mapButton)
+    UIDropDownMenu_SetButtonWidth(125, pfQuest.mapButton)
+    UIDropDownMenu_JustifyText("RIGHT", pfQuest.mapButton)
+    UIDropDownMenu_SetSelectedID(pfQuest.mapButton, pfQuest.mapButton.current)
+  end
+end
+
+-- [[ Hook UI Functions ]] --
+-- Set certain events on quest watch
+local pfHookRemoveQuestWatch = RemoveQuestWatch
+RemoveQuestWatch = function(questIndex)
+  local ret = pfHookRemoveQuestWatch(questIndex)
+
+  if questIndex then
+    local title, _, _, header, _, complete = compat.GetQuestLogTitle(questIndex)
+    pfMap:DeleteNode("PFQUEST", title)
+  end
+
+  pfQuest.updateQuestLog = true
+  pfQuest.updateQuestGivers = true
+
+  return ret
+end
+
+-- Set certain events on quest unwatch
+local pfHookAddQuestWatch = AddQuestWatch
+AddQuestWatch = function(questIndex)
+  local ret = pfHookAddQuestWatch(questIndex)
+  pfQuest.updateQuestLog = true
+  pfQuest.updateQuestGivers = true
+  return ret
+end
+
+local function UpdateQuestLevel(button, id)
+  local title, level, tag, header = compat.GetQuestLogTitle(id)
+  if header or not title then
+    return
+  end
+  button:SetText(" [" .. (level or "??") .. (tag and "+" or "") .. "] " .. title)
+  if not QuestLogTitleButton_Resize then
+    return
+  end
+  QuestLogTitleButton_Resize(button)
+end
+
+-- Update quest id button
+local pfHookQuestLog_Update = QuestLog_Update
+QuestLog_Update = function()
+  pfHookQuestLog_Update()
+
+  if not pfQuest_config or not QuestLogFrame:IsVisible() then
+    if pfQuest.buttonOnline then pfQuest.buttonOnline:Hide() end
+    return
+  end
+
+  if pfQuest_config["questloglevel"] == "1" then
+    for i = 1, QUESTS_DISPLAYED, 1 do
+      UpdateQuestLevel(_G["QuestLogTitle" .. i], i + FauxScrollFrame_GetOffset(QuestLogListScrollFrame))
+    end
+  end
+
+  if not pfQuest.buttonOnline then return end
+  if pfQuest_config["questlogbuttons"] == "1" then
+    local questids = pfDatabase:GetQuestIDs(GetQuestLogSelection())
+    if questids and questids[1] and tonumber(questids[1]) and pfQuest.questlog[questids[1]] then
+      pfQuest.buttonOnline:SetID(questids[1])
+      pfQuest.buttonOnline:Show()
+      -- enable buttons
+      pfQuest.buttonShow:Enable()
+      pfQuest.buttonHide:Enable()
+
+      if pfQuest_config.showids == "1" then
+        pfQuest.buttonOnline.txt:SetText("|cff000000[|cffaa2222id: " .. questids[1] .. "|cff000000]")
+        pfQuest.buttonOnline:SetWidth(pfQuest.buttonOnline.txt:GetStringWidth())
+      end
+    else
+      pfQuest.buttonOnline:Hide()
+      -- disable buttons
+      pfQuest.buttonShow:Disable()
+      pfQuest.buttonHide:Disable()
+    end
+  else
+    pfQuest.buttonOnline:Hide()
+  end
+end
+
+-- attach the new function to the scroll frame
+if QuestLogScrollFrame then
+  QuestLogScrollFrame.update = QuestLog_Update
+end
+
+-- refresh language and url on quest selection
+local pfHookQuestLogTitleButton_OnClick = QuestLogTitleButton_OnClick
+QuestLogTitleButton_OnClick = function(self, button)
+  -- Signal that ExpandQuestHeader/CollapseQuestHeader is being triggered by the
+  -- user clicking a zone header, not by vanilla internally (e.g. on quest accept).
+  pfQuest.userClickingHeader = true
+  pfHookQuestLogTitleButton_OnClick(self, button)
+  pfQuest.userClickingHeader = false
+  QuestLog_Update()
+end
+
+if not GetQuestLink then -- Allow to send questlinks from questlog
+  local pfHookQuestLogTitleButton_OnClick = QuestLogTitleButton_OnClick
+  QuestLogTitleButton_OnClick = function(button)
+    local scrollFrame = EQL3_QuestLogListScrollFrame or ShaguQuest_QuestLogListScrollFrame or QuestLogListScrollFrame
+    local questIndex = this:GetID() + FauxScrollFrame_GetOffset(scrollFrame)
+    local questName, questLevel = compat.GetQuestLogTitle(questIndex)
+    local questids = pfDatabase:GetQuestIDs(questIndex)
+    local questid = questids and tonumber(questids[1]) or 0
+
+    if IsShiftKeyDown() and not this.isHeader and ChatFrameEditBox:IsVisible() then
+      pfQuestCompat.InsertQuestLink(questid, questName)
+      QuestLog_SetSelection(questIndex)
+      QuestLog_Update()
+      return
+    end
+
+    pfHookQuestLogTitleButton_OnClick(button)
+  end
+
+  -- Patch ItemRef to display Questlinks
+  local pfQuestHookSetItemRef = SetItemRef
+  SetItemRef = function(link, text, button)
+    local isQuest, _, id = string.find(link, "quest:(%d+):.*")
+    local isQuest2, _, _ = string.find(link, "quest2:.*")
+
+    if isQuest or isQuest2 then
+      if IsShiftKeyDown() and ChatFrameEditBox:IsVisible() then
+        ChatFrameEditBox:Insert(text)
+        return
+      end
+
+      if ItemRefTooltip:IsShown() and ItemRefTooltip.pfQtext == text then
+        HideUIPanel(ItemRefTooltip)
+        return
+      end
+
+      ShowUIPanel(ItemRefTooltip)
+      ItemRefTooltip:SetOwner(UIParent, "ANCHOR_PRESERVE")
+
+      local hasTitle, _, questTitle = string.find(text, ".*|h%[(.*)%]|h.*")
+
+      id = tonumber(id)
+
+      if not id or id == 0 then
+        for scanID, data in pairs(pfDB["quests"]["loc"]) do
+          if data.T == questTitle then
+            id = scanID
+            break
+          end
+        end
+      end
+
+      -- read and set title
+      local questtitle = id and id > 0 and pfDatabase:GetQuestText(id, "T") or nil
+      if questtitle then
+        local data = pfDB["quests"]["data"][id]
+        local questlevel = data and tonumber(data["lvl"]) or 0
+        local color = pfQuestCompat.GetDifficultyColor(questlevel)
+        ItemRefTooltip:AddLine(questtitle, color.r, color.g, color.b)
+      elseif hasTitle then
+        ItemRefTooltip:AddLine(questTitle, 1, 1, 0)
+      end
+
+      -- scan for active quests
+      local queststate = pfQuest_history[id] and 2 or 0
+      queststate = pfQuest.questlog[id] and 1 or queststate
+
+      if queststate == 0 then
+        ItemRefTooltip:AddLine(pfQuest_Loc["You don't have this quest."] .. "\n\n", 1, 0.5, 0.5)
+      elseif queststate == 1 then
+        ItemRefTooltip:AddLine(pfQuest_Loc["You are on this quest."] .. "\n\n", 1, 1, 0.5)
+      elseif queststate == 2 then
+        ItemRefTooltip:AddLine(pfQuest_Loc["You already did this quest."] .. "\n\n", 0.5, 1, 0.5)
+      end
+
+      -- add database entries if existing
+      local objtext = id and pfDatabase:GetQuestText(id, "O") or nil
+      local desctext = id and pfDatabase:GetQuestText(id, "D") or nil
+
+      if objtext then
+        ItemRefTooltip:AddLine(pfDatabase:FormatQuestText(objtext), 1,1,1,true)
+      end
+
+      if objtext and desctext then
+        ItemRefTooltip:AddLine(" ", 0,0,0)
+      end
+
+      if desctext then
+        ItemRefTooltip:AddLine(pfDatabase:FormatQuestText(desctext), .8,.8,.8,true)
+      end
+
+      local data = id and pfDB["quests"]["data"][id] or nil
+      if data then
+        if data["lvl"] or data["min"] then
+          ItemRefTooltip:AddLine(" ", 0,0,0)
+        end
+
+        if data["min"] then
+          local questlevel = tonumber(data["min"])
+          local color = pfQuestCompat.GetDifficultyColor(questlevel)
+          ItemRefTooltip:AddLine(
+            "|cffffffff" .. pfQuest_Loc["Required Level"] .. ": |r" .. questlevel,
+            color.r,
+            color.g,
+            color.b
+          )
+        end
+
+        if data["lvl"] then
+          local questlevel = tonumber(data["lvl"])
+          local color = pfQuestCompat.GetDifficultyColor(questlevel)
+          ItemRefTooltip:AddLine(
+            "|cffffffff" .. pfQuest_Loc["Quest Level"] .. ": |r" .. questlevel,
+            color.r,
+            color.g,
+            color.b
+          )
+        end
+      end
+
+      ItemRefTooltip:Show()
+    else
+      pfQuestHookSetItemRef(link, text, button)
+    end
+    ItemRefTooltip.pfQtext = text
+  end
+else
+  -- patch itemref to show known quest levels on tbc
+  local pfQuestHookSetItemRef = SetItemRef
+  SetItemRef = function(link, text, button)
+    pfQuestHookSetItemRef(link, text, button)
+
+    -- skip modifier clicks
+    if IsModifierKeyDown() then
+      return
+    end
+
+    local quest, _, id = string.find(link, "quest:(%d+):.*")
+    if not quest then
+      return
+    end
+    id = tonumber(id)
+
+    -- adjust text color to level color
+    if id and id > 0 and pfDB["quests"]["loc"][id] then
+      local questlevel = tonumber(pfDB["quests"]["data"][id]["lvl"])
+      local color = pfQuestCompat.GetDifficultyColor(questlevel)
+      ItemRefTooltipTextLeft1:SetTextColor(color.r, color.g, color.b)
+    end
+
+    -- add quest levels to tooltip
+    if pfDB["quests"]["loc"][id] then
+      ItemRefTooltip:AddLine(" ")
+
+      if pfDB["quests"]["data"][id]["min"] then
+        local questlevel = tonumber(pfDB["quests"]["data"][id]["min"])
+        local color = pfQuestCompat.GetDifficultyColor(questlevel)
+        ItemRefTooltip:AddLine(
+          "|cffffffff" .. pfQuest_Loc["Required Level"] .. ": |r" .. questlevel,
+          color.r,
+          color.g,
+          color.b
+        )
+      end
+
+      if pfDB["quests"]["data"][id]["lvl"] then
+        local questlevel = tonumber(pfDB["quests"]["data"][id]["lvl"])
+        local color = pfQuestCompat.GetDifficultyColor(questlevel)
+        ItemRefTooltip:AddLine(
+          "|cffffffff" .. pfQuest_Loc["Quest Level"] .. ": |r" .. questlevel,
+          color.r,
+          color.g,
+          color.b
+        )
+      end
+    end
+
+    ItemRefTooltip:Show()
+  end
+end

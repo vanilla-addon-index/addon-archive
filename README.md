@@ -249,7 +249,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Outfitter](O/Outfitter/) | Bags & Inventory | 4 | mirrored, error |
 | [Overhead](O/Overhead/) | Unit Frames | 1 | mirrored |
 | [PaladinSalvaRemover](P/PaladinSalvaRemover/) | Class | 1 | mirrored |
-| [pfQuest](P/pfQuest/) | Quests & Leveling | 4 | mirrored |
+| [pfQuest](P/pfQuest/) | Quests & Leveling | 5 | mirrored |
 | [pfUI](P/pfUI/) | UI & Appearance | 5 | mirrored |
 | [PizzaWorldBuffs](P/PizzaWorldBuffs/) | Buffs & Debuffs | 2 | mirrored |
 | [PriestBiS](P/PriestBiS/) | Class | 1 | mirrored |
@@ -427,7 +427,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Lager](L/Lager/) | Miscellaneous | 1 | mirrored |
 | [LanguageFilter](L/LanguageFilter/) | Chat & Social | 1 | mirrored |
 | [LazyScript](L/LazyScript/) | Macros | 1 | mirrored |
-| [LevelRange-Octo](L/LevelRange-Octo/) | Map & Minimap | 2 | mirrored |
+| [LevelRange-Octo](L/LevelRange-Octo/) | Map & Minimap | 3 | mirrored |
 | [LFGHelper](L/LFGHelper/) | Chat & Social | 1 | mirrored |
 | [LHCP](L/LHCP/) | Chat & Social | 1 | mirrored |
 | [LifeSafer_LowHealthWarning](L/LifeSafer_LowHealthWarning/) | Combat | 3 | mirrored |
@@ -1089,5 +1089,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [pfUI-TotemBar](P/pfUI-TotemBar/) | Class | 1 | mirrored |
 | [SHAttendance](S/SHAttendance/) | Raid & Party | 1 | mirrored |
 | [Timflake](T/Timflake/) | Miscellaneous | 1 | mirrored |
+| [BrainwasherPro](B/BrainwasherPro/) | UI & Appearance | 1 | mirrored |
+| [Spamurai](S/Spamurai/) | Chat & Social | 1 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.

@@ -1,0 +1,34 @@
+SPAMURAI 0.2.3-beta.1 - PUBLIC BETA
+Just chat. No BS.
+11 December 2026 - Developed by Apollyx
+
+Filter the noise and keep your conversations.
+
+ - Configurable filtering for guild recruitment, raid ads, LFG/LFM and repeats.
+ - Per-person history with search, copying, plain-text/CSV export and retention.
+ - Saved two-way whisper conversations and optional docked player chat tabs.
+ - Per-player recording, retention and automatic-tab preferences.
+ - Dark sidebar interface, optional pfUI styling and a gold S minimap button.
+
+THIS RELEASE
+ - "Filtered messages" replaces "blocked" in the status counter, filter summary
+   and review button. These are message counts, not players added to WoW Ignore.
+ - Review guidance explains Allow sender, Turn off this rule and Remove.
+ - The addon list and About clearly identify this as Public Beta.
+ - README now describes the current interface, controls and copy/export behavior.
+ - Focused remaining whisper tests ship in BETA-TESTS.txt.
+
+OWNER TEST REPORT
+The owner reported no duplicate whisper messages in personal testing on
+11 December 2026. Other whisper lifecycle/routing checks remain for owner testing.
+
+TARGET / COMPATIBILITY
+Ordinary OctoWoW / Vanilla, Interface 11200, Lua 5.0.3. No special DLL required.
+Standard chat, pfUI, or standard chat with Prat are the intended configurations.
+Full in-game verification across them is pending; pfUI + Prat together is not
+supported. This is a Public Beta, not a universal compatibility guarantee.
+
+UPDATING
+Replace the Spamurai addon folder and keep your SavedVariables. Message storage,
+saved-data schema, filter rules, capture and whisper routing are unchanged.
+Please report version, exact steps and error text; do not attach private chat.

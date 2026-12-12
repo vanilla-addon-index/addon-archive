@@ -1,0 +1,37 @@
+## Interface: 11200
+## Title: Spamurai - Public Beta
+## Notes: Just chat. No BS. Chat filtering, conversation history and optional player whisper tabs. Public Beta.
+## Version: 0.2.3-beta.1
+## Author: Apollyx
+## SavedVariables: SpamuraiDB
+## SavedVariablesPerCharacter: SpamuraiWhisperTabs
+## OptionalDeps: pfUI, Prat
+Spamurai.lua
+Locales\enUS.lua
+Core\Util.lua
+Core\Config.lua
+Core\Channels.lua
+Core\Filter.lua
+Core\Dedupe.lua
+Core\Store.lua
+Core\Export.lua
+Core\Review.lua
+Core\Pipeline.lua
+Core\Fixture.lua
+Adapter\Live.lua
+Adapter\WhisperTabs.lua
+Adapter\Social.lua
+Adapter\ChatHook.lua
+Adapter\UnitPopup.lua
+Adapter\Slash.lua
+UI\Skin.lua
+UI\Builders.lua
+UI\Main.lua
+UI\History.lua
+UI\Whispers.lua
+UI\ExportDialog.lua
+UI\Filters.lua
+UI\SettingsTab.lua
+UI\About.lua
+UI\Minimap.lua
+Adapter\Init.lua

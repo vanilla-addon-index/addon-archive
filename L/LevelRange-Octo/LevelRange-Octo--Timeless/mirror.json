@@ -1,0 +1,89 @@
+{
+  "upstream": "https://octowow.st/git/Timeless/LevelRange-Octo",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Timeless",
+    "repo": "LevelRange-Octo",
+    "name": "LevelRange-Octo",
+    "url": "https://octowow.st/git/Timeless/LevelRange-Octo",
+    "api": "https://octowow.st/git/api/v1/repos/Timeless/LevelRange-Octo"
+  },
+  "commit": "2cd5709da4e753a0bcc10cacf77d377d8409fa7b",
+  "sourceFiles": {
+    "Docs/CODE_PROVENANCE.md": {
+      "sha256": "1d05a9b8d13dcbd6a16841bf8028b97f7734f5ccd58aacbd50a2de6d265fe149",
+      "bytes": 2454
+    },
+    "Installation.txt": {
+      "sha256": "67e05376b3f030ada3be329a66ae3e1000a9b0e2b837e86bb673911eec3288a9",
+      "bytes": 801
+    },
+    "LevelRange-Octo.toc": {
+      "sha256": "2d32cd145bd44d38c3cfa099bfad4b9b359282d7e144b27254eb5d71d7031b05",
+      "bytes": 1424
+    },
+    "LevelRange.lua": {
+      "sha256": "441f31d9038086100f24ac5a8e726ee281cff4a430d58da28c5b0a204c2fc51c",
+      "bytes": 32954
+    },
+    "LevelRange.xml": {
+      "sha256": "3937c6127fd52b75368bc835f181f9bc5013f90953032c375e09ef021acb63c0",
+      "bytes": 6215
+    },
+    "LICENSE": {
+      "sha256": "86696216502c4de7f3fcec89b2de3053f98bf9cc304c14f3327d0c9f51500151",
+      "bytes": 1514
+    },
+    "LICENSES/LevelRange-Original-License.txt": {
+      "sha256": "3576325d7e945559fc5082ba984c2401f04d609e9f235aa84b540010bd33805f",
+      "bytes": 339
+    },
+    "LICENSES/README.md": {
+      "sha256": "64a13eb2318672623b1da5c8902b5f56499e84cb3071a50f0151526f05babe8e",
+      "bytes": 429
+    },
+    "Locale/LevelRange-chZN.lua": {
+      "sha256": "45aeed4eebd0101265b2d57b6703a4a0f403a7368df3c1e33c62597781f5fc7c",
+      "bytes": 11666
+    },
+    "Locale/LevelRange-deDE.lua": {
+      "sha256": "1e1e5db1625e946e49e5be2449959c66a85b235a44285f329c1adc9369f69342",
+      "bytes": 11735
+    },
+    "Locale/LevelRange-enUS.lua": {
+      "sha256": "ce5a2d3b37c2146f9b5595f5a164e6e2406cbb2efa5759e3659851a62e2979e0",
+      "bytes": 11309
+    },
+    "Locale/LevelRange-esES.lua": {
+      "sha256": "9ee9fa15b4390b0759ed615971dd3638c6582d156dd24e8f04c84e7d02bf03af",
+      "bytes": 12128
+    },
+    "Locale/LevelRange-frFR.lua": {
+      "sha256": "758d8d6111c1422b2cc83cb6c906ec5eb2e79687ecc74a5031b7fc2df6a79c35",
+      "bytes": 12060
+    },
+    "Locale/LevelRange-ptBR.lua": {
+      "sha256": "607e870e5a0bd7b9d9b9f6c28b0afe92bf08aa37ae9050f18e7345765fb53e05",
+      "bytes": 11854
+    },
+    "PROJECT_IDENTITY.md": {
+      "sha256": "86eb15f094104be8110ffe3ba924054d7e82128fee1c30c7db0e46536f31eac3",
+      "bytes": 1577
+    },
+    "README.md": {
+      "sha256": "51ce51d7248e2b5113445e26f63616b61ae21527cf415707ce5ecab19c1ec2c5",
+      "bytes": 5027
+    },
+    "Readme.txt": {
+      "sha256": "7c4e5e39d2135cfbbd3aeab34ad90b2b046bb24f74afae059ec361593581941a",
+      "bytes": 5222
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "sha256": "7168ea5131a9d346ae6f40741fe1f6ede617c2b59faa5f610a1766009d2aa394",
+      "bytes": 3150
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

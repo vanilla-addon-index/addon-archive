@@ -60,3 +60,4 @@
 | [BananaCraft](BananaCraft/) | Professions | 1 | mirrored |
 | [BananaLootline](BananaLootline/) | Miscellaneous | 1 | mirrored |
 | [Brewmasters-Buddy](Brewmasters-Buddy/) | Professions | 1 | mirrored |
+| [BrainwasherPro](BrainwasherPro/) | UI & Appearance | 1 | mirrored |

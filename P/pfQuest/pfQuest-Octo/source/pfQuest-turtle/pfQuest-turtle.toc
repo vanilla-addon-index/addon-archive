@@ -1,0 +1,29 @@
+## Interface: 11200
+## Title: |cff33ffccpf|cffffffffQuest |cffcccccc[OctoWoW DB Companion]
+## Author: Shagu, Rivi
+## Contributors: Gurky, Antealis, HumbleKagu, KasVital, Haaxor1689, IcemanHHW, fatpowaranga, Bennylavaa
+## Notes: Rivi data and item-source pins for OctoWoW pfQuest with ClassicAPI
+## Version: 2026-12-11
+## Dependencies: pfQuest
+## SavedVariables: pfQuest_turtlecount
+
+init\data-turtle.xml
+init\enUS-turtle.xml
+
+overwrites.lua
+
+patchtable.lua
+pfQuest-trees.lua
+
+pfQuest-lootpanel.lua
+pfQuest-announce.lua
+pfquest-questlog.lua
+pfQuest-nameplates.lua
+pfQuest-worldmap.lua
+pfQuest-partyprogress.lua
+pfQuest-config-resize.lua
+pfQuest-quest-tint.lua
+quest-rewards\Core.lua
+quest-rewards\VanillaXP.lua
+quest-rewards\UI.lua
+changelog-data.lua

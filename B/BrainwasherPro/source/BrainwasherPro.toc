@@ -1,0 +1,8 @@
+## Interface: 11200
+## Title: |cff00ff00Brainwasher Pro|r |cff808080[Horyoshi]|r
+## Notes: Modern Brainwasher interface with custom icons and naming for OctoWoW
+## Author: Horyoshi
+## Version: 1.5.1
+## SavedVariablesPerCharacter: BrainwasherProDB
+
+BrainwasherPro.lua
