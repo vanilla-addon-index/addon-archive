@@ -1,3 +1,4 @@
+67fa9cbb032432566b34a7d3f6c6dab677322c6e77fc9ada3e0ff838dfac9bbc  source/.forgejo/workflows/copy-release.yml
 1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b  source/.gitattributes.upstream
 7e071eaef2200c442131e452f0c11acc339402f0ec5226c730559f2d53702d77  source/.github/workflows/release.yml
 741dc6326f5f178851af76d0d606dfb82bf300692e580474093e27d48de7f798  source/.gitignore.upstream

@@ -9,19 +9,19 @@
     "url": "https://github.com/i2ichardt/HealersMate",
     "api": "https://api.github.com/repos/i2ichardt/HealersMate"
   },
-  "commit": "8d4801947edaf07fa8f8dd0145f046c45cb5493b",
+  "commit": "87ab12ef7720d0ae9113bbf47b4564781f1573d6",
   "sourceFiles": {
     "HealersMate.lua": {
-      "sha256": "5d35f4e7d3038494a2d78b0ce22ea701adfed1ea1e9d2fa53bb1e725ad0a9a13",
-      "bytes": 147622
+      "sha256": "846e88113f10761a5275d028902b5b3f2816c46ab38dadce65c32414383ea2c4",
+      "bytes": 185678
     },
     "HealersMate.toc": {
-      "sha256": "0d3f6d242d32f7304d4ecbd0999b2a067ee20718b0ef4ec7c5cd136df71296d7",
-      "bytes": 559
+      "sha256": "1f58b0e17a45fac2a10beb726e883815d0fb9e7e3a3e3d75da638bcb5249505a",
+      "bytes": 882
     },
     "README.md": {
-      "sha256": "db9167a47b960ef08f1903a60e80a2082ac7bec3166c5ee48f73bd56ea425172",
-      "bytes": 4367
+      "sha256": "a13588393a93d164946f8e26a3dea7184509710c87b2f0de113ced367eaf59b9",
+      "bytes": 4665
     },
     "screenshots/appearance-settings.png": {
       "sha256": "c527a390d49eaf4e0c416085318c6f1c1778365a9ddcbe706c3749f5d8ee81f7",

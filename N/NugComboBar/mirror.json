@@ -52,32 +52,32 @@
   },
   "symlinks": {},
   "releases": {
-    "433602441": {
-      "tag": "12.1.2",
-      "folder": "12.1.2--433602441",
+    "441227786": {
+      "tag": "12.1.3",
+      "folder": "12.1.3--441227786",
       "assets": {
-        "708567002": {
-          "sha256": "f8d155e1bb4feddcd66e563dbdf51fee4aaee9f2ed0bf3c1c2cb692fd253c569",
-          "bytes": 267404,
-          "id": "708567002",
-          "name": "NugComboBar-12.1.2.zip",
-          "url": "https://github.com/rgd87/NugComboBar/releases/download/12.1.2/NugComboBar-12.1.2.zip",
-          "path": "releases/12.1.2--433602441/assets/NugComboBar-12.1.2.zip"
+        "734074479": {
+          "sha256": "760b4ec3b64ad5dedd1379f195dd42c89f01dd148ea41b57ce6635ae6a3cc4e9",
+          "bytes": 267393,
+          "id": "734074479",
+          "name": "NugComboBar-12.1.3.zip",
+          "url": "https://github.com/rgd87/NugComboBar/releases/download/12.1.3/NugComboBar-12.1.3.zip",
+          "path": "releases/12.1.3--441227786/assets/NugComboBar-12.1.3.zip"
         },
-        "708567031": {
-          "sha256": "44c25f13480ae72f2d6fcef078d44cad10e2d251f52b0c711d2fb9e77095a8ba",
+        "734074511": {
+          "sha256": "5c79154c089a5962719b26ad77e722790d341627382ce23a40828cd5ae155dd7",
           "bytes": 241,
-          "id": "708567031",
+          "id": "734074511",
           "name": "release.json",
-          "url": "https://github.com/rgd87/NugComboBar/releases/download/12.1.2/release.json",
-          "path": "releases/12.1.2--433602441/assets/release.json"
+          "url": "https://github.com/rgd87/NugComboBar/releases/download/12.1.3/release.json",
+          "path": "releases/12.1.3--441227786/assets/release.json"
         }
       },
       "source": {
-        "sha256": "dac0d28ab86dc145d3ad71ff8801d841728568b4bf1b289756838a5c0576b64b",
-        "bytes": 164998,
-        "path": "releases/12.1.2--433602441/upstream-source.tar.gz",
-        "url": "https://api.github.com/repos/rgd87/NugComboBar/tarball/12.1.2"
+        "sha256": "a7a241ae400e7ac084c6974f623b7217dc386a4df363aab56ea23a115006aaf6",
+        "bytes": 164942,
+        "path": "releases/12.1.3--441227786/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/rgd87/NugComboBar/tarball/12.1.3"
       }
     }
   }

@@ -1,0 +1,9 @@
+{
+  "id": "441227786",
+  "tag": "12.1.3",
+  "name": "12.1.3",
+  "body": "# NugComboBar\r\n\r\n## [12.1.3](https://github.com/rgd87/NugComboBar/tree/12.1.3) (2026-11-11)\r\n[Full Changelog](https://github.com/rgd87/NugComboBar/compare/12.1.2...12.1.3) [Previous Releases](https://github.com/rgd87/NugComboBar/releases)\r\n\r\n- Fixed error with last point not showing in dungeons with sounds enabled  \r\n",
+  "published": "2026-11-11T04:08:04Z",
+  "prerelease": false,
+  "url": "https://github.com/rgd87/NugComboBar/releases/tag/12.1.3"
+}
