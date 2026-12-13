@@ -1,0 +1,37 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/ShotTimer",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "ShotTimer",
+    "name": "ShotTimer",
+    "url": "https://octowow.st/git/Hapto/ShotTimer",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/ShotTimer"
+  },
+  "commit": "500a7745ac821f1b803029c979b562a851ff5e47",
+  "sourceFiles": {
+    "DELIVERY.md": {
+      "sha256": "7a5230ad656fa1134be6b8dced3500b18c2865c42f3f3d4fc728b36d839f1387",
+      "bytes": 12718
+    },
+    "dev/bench.lua": {
+      "sha256": "1cc78bac58cc787174d6c3db2f5f58c6503a5b3aaca9e8c376d0b13ea7faba03",
+      "bytes": 10743
+    },
+    "readme.md": {
+      "sha256": "f1d8f0b97c73e679489d954b2c31fad3341d31e858394bdadd52a782d0417e6a",
+      "bytes": 2092
+    },
+    "ShotTimer.lua": {
+      "sha256": "f5379d57cf549fb2ada27817ca65e7d128cb88d8292c94e8049a77d91bed8deb",
+      "bytes": 25234
+    },
+    "ShotTimer.toc": {
+      "sha256": "290c2bc1e9afe5f2dc22780c74fb24b97a0e3000d34274b4cb84de51e2c7ec7f",
+      "bytes": 196
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

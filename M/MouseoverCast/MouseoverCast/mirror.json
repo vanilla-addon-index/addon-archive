@@ -1,0 +1,33 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/MouseoverCast",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "MouseoverCast",
+    "name": "MouseoverCast",
+    "url": "https://octowow.st/git/Hapto/MouseoverCast",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/MouseoverCast"
+  },
+  "commit": "325f1f619c6b895a22249c669446fe864af12328",
+  "sourceFiles": {
+    "CHANGELOG.md": {
+      "sha256": "33ef7ad5d838d0a5179c742a6b3b3a32aeb74b580a8e1fd8fd4b1a60593b2207",
+      "bytes": 4623
+    },
+    "MouseoverCast.lua": {
+      "sha256": "15dfa2319ed256ab3228ddc6c31ce61993128deea4c537f2b7fc2fddcd37686e",
+      "bytes": 72778
+    },
+    "MouseoverCast.toc": {
+      "sha256": "590d0d2e4b8269ba7127d07c65ac5cc9aca7e9ff083242aba85148d23d5fb92b",
+      "bytes": 272
+    },
+    "README.md": {
+      "sha256": "38a8c2b05cbdc5d01bc52b9d73fee076a9d350c092f3fefbfcef5d760b94e5a2",
+      "bytes": 1023
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

@@ -1,0 +1,43 @@
+## Interface: 11200
+## Title: Titan Panel
+## Notes: Adds a control panel/info bar on the top and bottom of the screen. Allows users to control time/volume/panel scale/transparency, also displays important information such as money/bag/latency/FPS/Location/XP in real time. 
+## Author: Adsertor + Bluewhale1337
+## SavedVariables: TitanSettings, TITAN_HONORPLUS, TITAN_HONORPLUS_CHATINFO, ServerTimeOffsets, StanceSets, StanceSetsOptions
+## OptionalDeps: myAddOns, ImprovedErrorFrame, TipBuddy, Opium, BonusScanner, WeaponQuickSwap
+## Dependencies:
+## Version: 2.22T
+Localization.xml
+TitanUtils.xml
+TitanVariables.xml
+TitanMenu.xml
+TitanPanelTemplate.xml
+TitanMovable.xml
+TitanTooltip.xml
+TitanPanel.xml
+TitanAutoHide.xml
+TitanAuxAutoHide.xml
+TitanTrans.xml
+TitanUIScale.xml
+TitanVolume.xml
+TitanAmmo\TitanAmmo.xml
+TitanBag\TitanBag.xml
+TitanBuffs\TitanBuffs.xml
+TitanClock\TitanClock.xml
+TitanCoords\TitanCoords.xml
+TitanHonorPlus\TitanHonorPlus.xml
+TitanItemBonuses\TitanItemBonuses.xml
+TitanLootType\TitanLootType.xml
+TitanMoney\TitanMoney.xml
+TitanPerformance\TitanPerformance.xml
+TitanRegen\TitanRegen.xml
+TitanRepair\TitanRepair.xml
+TitanReputation\TitanReputation.xml
+TitanRider\TitanRider.xml
+TitanStanceSets\WeaponQuickSwap.xml
+TitanStanceSets\TitanStanceSets.xml
+TitanXP\TitanXP.xml
+TitanZoneSpeed\TitanZoneSpeed.xml
+
+
+
+

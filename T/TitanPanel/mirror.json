@@ -1,0 +1,733 @@
+{
+  "upstream": "https://github.com/Bluewhale1337/TitanPanel",
+  "source": {
+    "kind": "repository",
+    "host": "github.com",
+    "owner": "Bluewhale1337",
+    "repo": "TitanPanel",
+    "name": "TitanPanel",
+    "url": "https://github.com/Bluewhale1337/TitanPanel",
+    "api": "https://api.github.com/repos/Bluewhale1337/TitanPanel"
+  },
+  "commit": "819f4d1852dccbf011798f39feb142800d42ca3a",
+  "sourceFiles": {
+    "Artwork/Custom/Charcoal Metal/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "acb2f11973b78488fc67bd8d87594b0c473ba71e5299d1ea7aede459fc025acc",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Charcoal Metal/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "41502a6aa5cc9940162f4541f0715788bd9a24197324a964528ed314d39532cf",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Charcoal Metal/TitanPanelBackgroundTop0.blp": {
+      "sha256": "9c96db385bb10798d64682f3f6dbcbcc8b6ab58410468a14d3839843cf3d86ae",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Charcoal Metal/TitanPanelBackgroundTop1.blp": {
+      "sha256": "9c96db385bb10798d64682f3f6dbcbcc8b6ab58410468a14d3839843cf3d86ae",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Christmas Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "63e8741533b91bcf22cef43838aa75678a394fe8ff78859481b05d8e30eb0c08",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Christmas Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "6abda5ffe5e2cc2738245ad6b3396efd43e67591e52385a15bbab8353cdba02d",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Christmas Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "d5764b159b369e9690b41bf90be08bfffb72e7459423e2a4a6e43bce093a42d0",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Christmas Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "6b153fef45b0cfd6e0c7b3d8f062398a6918b545ebb7bb750063d0e2f5d15782",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Crusader Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "3ebec868fdad696f553562410b5da2d4575fb10b264cc21aa70d71bcbe6b4f95",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Crusader Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "ba04c0434d5d802b7ac8580a5f13a881121e1d8fcd3e833d00932f694b7dd550",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Crusader Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "ea1c882d43dcead2fa5238d794fb6397b1cb0e6d0ccbc22f3a5e2b604a76e56d",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Crusader Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "ba8de3091b857a6fd70b6545c99b1e442367ec3cfd2467a88988facc5d6700f7",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Cursed Orange Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "68783d9c8c01926e0076fd13bec1d5e7400686c124c79df637eaf4d07b9acb70",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Cursed Orange Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "67989f75cd8f074ca85ed517aa5755ba38b90c54fcd7897170bf48f7a3533858",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Cursed Orange Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "afa034fbbaa2962975d562124a2f0bd5bc3ebb6c0a6fa59b42ec7b7a4cc5a321",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Cursed Orange Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "cd7c756aa9ef3381e4949f5cf4e633b10486d4bef745038b878fdae9f9b2336f",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Dark Wood Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "3e2fa49c209fc2fc08cd3bbfed92076ee30f38055e9856f278e16f0dfc49de94",
+      "bytes": 6684
+    },
+    "Artwork/Custom/Dark Wood Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "479e0815ec6e3fb22fece5f9102522c17cdf46d20941fb3c60b63ea66419e319",
+      "bytes": 6684
+    },
+    "Artwork/Custom/Dark Wood Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "2562d32cb595f23767eded5b1d6f35f7ae473e5de1ff3007d8da099078a1b81f",
+      "bytes": 6684
+    },
+    "Artwork/Custom/Dark Wood Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "05e10bd4bc13f43719475ad74063f418b5fb7a12cafbd77ddf1bf0d14b165c9b",
+      "bytes": 6684
+    },
+    "Artwork/Custom/Deep Cave Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "69f4661408f09827fe545a4c5098fc457b327792f82810e4e9bc8503117c9bae",
+      "bytes": 6684
+    },
+    "Artwork/Custom/Deep Cave Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "671922c7204cf0c2a26b87f7a969f601a4b81e8f76e83082f6a10b6233c0f4e8",
+      "bytes": 6684
+    },
+    "Artwork/Custom/Deep Cave Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "f7c65baa1e281b54bf7c6f6bf3ce0bd97a724564b797649be434bd4079c4a02c",
+      "bytes": 6684
+    },
+    "Artwork/Custom/Deep Cave Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "68d972cd40b0050666fb1e33b6913e8315bafe0f307d93ff0d48ebff63384604",
+      "bytes": 6684
+    },
+    "Artwork/Custom/Elfwood Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "21f262f4df244f0c07e22b5c38d1ea2d22b83f40712a7af20ca5082c20e0788e",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Elfwood Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "be0bb85f746624007dab0f2ef36852f5d41b1b44d0f63c2fee3e8a7e6e8da348",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Elfwood Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "c47b30faa0ccce2d6ea8ff4c784c48a5d1f023321f8891b9a40ca2ac2be08d00",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Elfwood Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "b6744ac36580bf8e7bda2e6e3955c9164879f7ef96ad8e410d93ac768774c174",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Engineer Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "ab90b22e7ed9fd7852c361ad789e3ab3a22bd05cab52e81cefed36f2c99a1c81",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Engineer Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "e5d888a8e5d41f3ba1f9a50db24fba856ffdcc0bfef4a2d287a5925e648f9df7",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Engineer Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "211d602cf9f617872d8be100456da5cf5a918798d72143bde5da33bfd9fb9173",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Engineer Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "d3dfd0d54b54235a05256109d96ceba2e8fe4cb63f00c599fb6225b30180cea1",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Frozen Metal Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "b1974f1160a9fca799162f06a0f3c4c4ab7b26d1841e58f0b6c907abca7687a2",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Frozen Metal Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "b1974f1160a9fca799162f06a0f3c4c4ab7b26d1841e58f0b6c907abca7687a2",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Frozen Metal Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "688d986c954844beef23ed4bb3f9cad806a5567b5cc10e9c3b900bca2d0a2a8b",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Frozen Metal Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "688d986c954844beef23ed4bb3f9cad806a5567b5cc10e9c3b900bca2d0a2a8b",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Graphic Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "1d3064b1dc6ecebfa9ad0eb2487d5ee49d1ce5eeec39d02a8c79f4876b734d8d",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Graphic Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "919e8e35fbd305762b941ebb88cbc45a322f50ce27657e057273be41e6280c06",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Graphic Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "04d65c21a2d3ee12913a2be307ba9321edf6fac15b49baf3563107c71db16f43",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Graphic Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "04d65c21a2d3ee12913a2be307ba9321edf6fac15b49baf3563107c71db16f43",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Graveyard Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "184304cbeaa66c1932a6435a51a3b516eac2f755cac9f72e7b744d81faf545a9",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Graveyard Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "4831c505e7b61c59094ee6db38baf51bd4bc09e61957d4a8332fe02d9051ccff",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Graveyard Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "11724d747c76afad0fa9119fcc7b747c6a600d953ce026455e92086a51ea485a",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Graveyard Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "8991ba023c1fadf1ad6de10d72f423902762a6fce1aa8da371bb854436db0e25",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Hidden Leaf Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "bc3f9d4a28033d15243aaf278735fb6b8851ee10d97e5ee415be031908692fc7",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Hidden Leaf Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "d65d772312e3afde3ab0dddc49da95ed9103c9caa483151802b46ee59289aee8",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Hidden Leaf Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "eb1ab0e2e635795e2e35d05ba2f6f7884e8ebf5b8094d18c40cba2ada73fe887",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Hidden Leaf Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "eac6257411021b7b32347873a0815d701fdd61d1ab9454e5a2388338730d1457",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Holy Warrior Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "2623fcbafa8ac5ed4ae3cbe307e6b148b662bc0abb3cd914efbc3b7b761a61ef",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Holy Warrior Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "b4ce6985caa9b56b9f6e9a10e91cbc989891c54e5939f6aac111a961d1799461",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Holy Warrior Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "3f9a3b4fb44a55729737bd5eca089c6e73fe5de8b4ffc85fd6c7f0ebb713b6e4",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Holy Warrior Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "9ed39e7c6b1fcde174edd3bea2084f3379b156b5ed6be11215c18e02f9c236ba",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Nightlife Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "eefb08c194ea00930531f8a8d75b3568f1780b1e6b2dd231652c2ea7c5a37b5e",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Nightlife Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "eefb08c194ea00930531f8a8d75b3568f1780b1e6b2dd231652c2ea7c5a37b5e",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Nightlife Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "045acc5e7ed6640c75ab7d4203ec735311dcfc6e146370007cd0ab1354431a55",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Nightlife Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "045acc5e7ed6640c75ab7d4203ec735311dcfc6e146370007cd0ab1354431a55",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Orgrimmar Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "9fad5d6ca0c927a15147aee138ef9c636462419172e31eb180ab8191f6daebbb",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Orgrimmar Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "279df848e3daf97a638b3dc8e63da7f684bfbd8eca9e9e8ff2b7aa7011a6bdc8",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Orgrimmar Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "610f564ca45fd5e3bd7a5c747289884193d730b14b4bf706a77cc836d9e6d8a2",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Orgrimmar Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "25aa90c796f59bbdb3ebe8f2b694cb412aae07c46a59b46300309e3a57e12f0f",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Plate Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "953f0be57d01d1dc0ea06097efb1fa5410ebfd8b12b75effedbcfb9f9b44f5a3",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Plate Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "b62aed70a4225442fef2ba38e3236a4a1627918af06a7bdd3cd0020a6f52fe05",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Plate Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "a1c72fc3728dd86963d86a6641838a55a2937a9e44e9178a91598b7177651a64",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Plate Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "65d1299606968db522584c875bf5ecf996f1cdc7c6373ad60b721268fb1bec61",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Tribal Skin/TitanPanelBackgroundBottom0.blp": {
+      "sha256": "ef6c27676a75c0a48ad9deebab1efb782d11b440730715dd82fdeaa066c898ce",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Tribal Skin/TitanPanelBackgroundBottom1.blp": {
+      "sha256": "ef6c27676a75c0a48ad9deebab1efb782d11b440730715dd82fdeaa066c898ce",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Tribal Skin/TitanPanelBackgroundTop0.blp": {
+      "sha256": "0b0c671cb59a019cc1a12aa9ecf4be669ed20ade462599d2e7e3d420b1e286bd",
+      "bytes": 12196
+    },
+    "Artwork/Custom/Tribal Skin/TitanPanelBackgroundTop1.blp": {
+      "sha256": "281c8f6e96d29eb6b68bb6843d55408aa77b53bf5653f0d0ca6ebcf8c3cd080a",
+      "bytes": 12196
+    },
+    "Artwork/Custom/X-Perl/TitanPanelBackgroundBottom0.tga": {
+      "sha256": "5f5f3bf17e5d7365738880a769efd318b5a34f17044ca27f5fd9a7ad0aa5ee98",
+      "bytes": 2623
+    },
+    "Artwork/Custom/X-Perl/TitanPanelBackgroundBottom1.tga": {
+      "sha256": "5f5f3bf17e5d7365738880a769efd318b5a34f17044ca27f5fd9a7ad0aa5ee98",
+      "bytes": 2623
+    },
+    "Artwork/Custom/X-Perl/TitanPanelBackgroundTop0.tga": {
+      "sha256": "3b00a08801dbee52d557d0f3f425ffefe0078d2cafc59f4ea540cbb554418a8b",
+      "bytes": 2623
+    },
+    "Artwork/Custom/X-Perl/TitanPanelBackgroundTop1.tga": {
+      "sha256": "3b00a08801dbee52d557d0f3f425ffefe0078d2cafc59f4ea540cbb554418a8b",
+      "bytes": 2623
+    },
+    "Artwork/TitanBag.tga": {
+      "sha256": "d09e50ff06e7dc164235e17a0cbf817c544f4adcaf6dcce6efef0913be18db45",
+      "bytes": 16428
+    },
+    "Artwork/TitanCoords.tga": {
+      "sha256": "fd1767faaa2358b9cefb35d0a38881c0b9433e840f2d063e3c7d37f73d6cbdaa",
+      "bytes": 1068
+    },
+    "Artwork/TitanDura.tga": {
+      "sha256": "74d36ccce126adee1755b0ff11f64faa32f215487b1b046dae76de4f60dde408",
+      "bytes": 10650
+    },
+    "Artwork/TitanLootType.tga": {
+      "sha256": "75d537ac4e47b5565c00205d52f2eca4ade454883a54957833900573cf02b798",
+      "bytes": 4140
+    },
+    "Artwork/TitanPanelBackgroundBigBottom0.tga": {
+      "sha256": "44404a9c13e753e436f72dee1146b46255cceec9108e745d78a982cbdb67b489",
+      "bytes": 65580
+    },
+    "Artwork/TitanPanelBackgroundBigBottom00.tga": {
+      "sha256": "e827023d1251513843dd0f024b79e5badccb867f1bdf0a6c402a9ff52501c52a",
+      "bytes": 66597
+    },
+    "Artwork/TitanPanelBackgroundBigBottom1.tga": {
+      "sha256": "c8283aabdedfe06c212b2371c9ccd4ff2142d4122d0299b8506188f39d5d9e2b",
+      "bytes": 65580
+    },
+    "Artwork/TitanPanelBackgroundBigBottom11.tga": {
+      "sha256": "cd329174bc984dfcf246f0139850fd2d3291ea68b18530686296c32f9775f0b8",
+      "bytes": 66597
+    },
+    "Artwork/TitanPanelBackgroundBigTop0.tga": {
+      "sha256": "9b67e519e253842c4f76ea90da3a97af0d1a234e8ef18d4e7335f210df0e4097",
+      "bytes": 65580
+    },
+    "Artwork/TitanPanelBackgroundBigTop1.tga": {
+      "sha256": "58cb29424aca60f612b9139429f583dda9b3c386c1849bbadc25c97e76bc9010",
+      "bytes": 65580
+    },
+    "Artwork/TitanPanelBackgroundBottom0.tga": {
+      "sha256": "842a03136e8cab2ce750d3eb8967a64650770cd2622453590affd5a9f06a5088",
+      "bytes": 32812
+    },
+    "Artwork/TitanPanelBackgroundBottom1.tga": {
+      "sha256": "309d3919ee318f05ee9b54a40c3756fcb8170d28965d782d9483e90ce7f6f4fd",
+      "bytes": 32812
+    },
+    "Artwork/TitanPanelBackgroundTop0.tga": {
+      "sha256": "1204f75f1681e8469bd0ef2c3d4372382a45c523f4891a2c2529fcd6b8cd6d76",
+      "bytes": 32812
+    },
+    "Artwork/TitanPanelBackgroundTop1.tga": {
+      "sha256": "a06a2106a5d184846c981f3dc94f238b6ace0ce74292473f4c4ddfa0d9cedf80",
+      "bytes": 32812
+    },
+    "Artwork/TitanPanelPushpinIn.tga": {
+      "sha256": "20e7ca1924fce983629a5bf194264e4c616b489050c1be5f6f2bd16e02723559",
+      "bytes": 1068
+    },
+    "Artwork/TitanPanelPushpinOut.tga": {
+      "sha256": "7fc3baddc09d9637f9cff89ee8fe1a5093d19b27a525837327778083e55d51b4",
+      "bytes": 1068
+    },
+    "Artwork/TitanPanelTrans.tga": {
+      "sha256": "fa352c0f0ac90e2bcf42ed08f3bcf2cd63116759dedba7fafdb58ef1463a679c",
+      "bytes": 1068
+    },
+    "Artwork/TitanPerformance.tga": {
+      "sha256": "91c5ac628dc03c88329d90222d70ba3ebe05bd2bb17f74d2c8d20ee850117971",
+      "bytes": 1068
+    },
+    "Artwork/TitanPerformance1.tga": {
+      "sha256": "13de4646961380b0aa5156c635b298e43f4e3bbcdfd03e8b190a30210de50353",
+      "bytes": 1068
+    },
+    "Artwork/TitanRepair.blp": {
+      "sha256": "24a4c894adb8977d1d239c6a4b003fb1193895b0693a84ab0d2827f803f1a500",
+      "bytes": 3220
+    },
+    "Artwork/TitanRider.blp": {
+      "sha256": "c6fdf666854215297f3e0febe848a17faa3b922c2b586d0bfe192f62ab45a1f1",
+      "bytes": 6660
+    },
+    "Artwork/TitanRider.tga": {
+      "sha256": "640fd89533379e764a75605d8aec520f081fc8a0bd1bbbdbb61d955b4568ef13",
+      "bytes": 10192
+    },
+    "Artwork/TitanSoundVolume.tga": {
+      "sha256": "06f7e1bb07c820bad6a6a43ac3cbcdd7a9db06c621a6f5ebba1037627e05abcd",
+      "bytes": 1068
+    },
+    "Artwork/TitanThrown.tga": {
+      "sha256": "1ba14f2a5976a39b4fba01073300e3665960965e1936af33b4e2ae8b6d8b6ccf",
+      "bytes": 16428
+    },
+    "Artwork/TitanUIScale.tga": {
+      "sha256": "1718b7db0cce7c2a9b789b95f7ca94aeef9c416882794d1836eea92103e85282",
+      "bytes": 1068
+    },
+    "Artwork/TitanVolumeHigh.tga": {
+      "sha256": "ba34c010b73cb038ef482aca3d11d7a565c875429f2581b1819c4ef31104f4d4",
+      "bytes": 2092
+    },
+    "Artwork/TitanVolumeLow.tga": {
+      "sha256": "2c88418650e51e911193f1472eceb657eb34e566a746847671da54f84cb49829",
+      "bytes": 2092
+    },
+    "Artwork/TitanVolumeMedium.tga": {
+      "sha256": "19868285e1984c3a0c7a03fcc9d0ff36f83d93eec0b1e466ebc40b8897cb1018",
+      "bytes": 2092
+    },
+    "Artwork/TitanVolumeMute.tga": {
+      "sha256": "59347fe345fdc639702ab332beddc5c701cbd270fb22bb78d84856faf74177f8",
+      "bytes": 2092
+    },
+    "Artwork/TitanXP.tga": {
+      "sha256": "3b09366d1a878642f70ac3d05ae600f546144f1c8e841469aa01fdd11c068c42",
+      "bytes": 4140
+    },
+    "Bindings.xml": {
+      "sha256": "d3240261d493e0eb3c5fad7bcee08bb586a3be3631d8831056ceb1fe91576368",
+      "bytes": 181
+    },
+    "Localization.DE.lua": {
+      "sha256": "d1f32fcbb2f1f9c356fafaecec7ae5f9c869d2081656e9fe2e3505a691b312cb",
+      "bytes": 17800
+    },
+    "Localization.FR.lua": {
+      "sha256": "cc242967d574f19c178f8418fda823820e1d9d1bb919b4bad8ae8a0daa1bbb4a",
+      "bytes": 17915
+    },
+    "Localization.lua": {
+      "sha256": "45593c7efee1fa708136cdedfd5d6c418629ac3239e68d1cb4af320e589d4897",
+      "bytes": 16774
+    },
+    "Localization.SP.lua": {
+      "sha256": "249df0214ac44c9c588eab2f3734f9c2b14089dc7200df9a6721b77313fd8e4d",
+      "bytes": 16550
+    },
+    "Localization.xml": {
+      "sha256": "fac032ec324c7e57941d607014643e918e28adf8d107c52a74b87e2759000525",
+      "bytes": 331
+    },
+    "README.md": {
+      "sha256": "399ba0b575fa7ab7c276335ee13369e387794bc45c7c200ffed2b5ce6bbd020a",
+      "bytes": 1804
+    },
+    "TitanAmmo/TitanAmmo.lua": {
+      "sha256": "9d0435b5fc0cd04f94bc9268ba384d610b68123435b4ffee3fb9eb7b545d00d1",
+      "bytes": 3135
+    },
+    "TitanAmmo/TitanAmmo.xml": {
+      "sha256": "25c9a9b36c72f05a4f8e63f4c909e810f0dbef27f3220e5c6897320526a3fe80",
+      "bytes": 596
+    },
+    "TitanAutoHide.lua": {
+      "sha256": "cbd619840481e4caf4922524b3458dc1f80b99fd83ddd92354e525f8b7966c0b",
+      "bytes": 989
+    },
+    "TitanAutoHide.xml": {
+      "sha256": "4a2c18431301084a88d447c6b70f1375c53db6a0315097240dc253ed29fbf354",
+      "bytes": 722
+    },
+    "TitanAuxAutoHide.lua": {
+      "sha256": "53fb9ed7013cd11b286daf2558e690e1486fa46eaf722526e9855afd146fb006",
+      "bytes": 1031
+    },
+    "TitanAuxAutoHide.xml": {
+      "sha256": "34759ce9167586f1ceea62049267ac05de73758e52be48c1a21148bfbe5935be",
+      "bytes": 737
+    },
+    "TitanBag/TitanBag.lua": {
+      "sha256": "a1810f415330411de8d2ac2c1dfc7816889fd8469f780de42975922bad59d9a7",
+      "bytes": 6459
+    },
+    "TitanBag/TitanBag.xml": {
+      "sha256": "002cae125983aeb43b8a1a70acfc45ce4ddc6b21ddd714ea52f8a615351c3d09",
+      "bytes": 702
+    },
+    "TitanBuffs/Localization.lua": {
+      "sha256": "daa02ecaf439c10030476a47107c9ff830b2c3128b457850a133b47d1d5e83d9",
+      "bytes": 511
+    },
+    "TitanBuffs/TitanBuffs.lua": {
+      "sha256": "88cb541256d813c9075d8472b72ccafb1f2ed77e75b929ba0579c411c1fe48a2",
+      "bytes": 12451
+    },
+    "TitanBuffs/TitanBuffs.xml": {
+      "sha256": "0e9de93251156a32b4a7f8ef34763d9fd05d604aceb859a97dbb6718ff8534eb",
+      "bytes": 2999
+    },
+    "TitanClock/TitanClock.lua": {
+      "sha256": "1d05545cf8b2eebf1ffc33a415fb4fa8a3e39d7b4622dc3029e223207ba30687",
+      "bytes": 7498
+    },
+    "TitanClock/TitanClock.xml": {
+      "sha256": "ee4aed1caf7681119de2a4fb8d777b69047ee235b25b625f354725db8b640008",
+      "bytes": 3111
+    },
+    "TitanCoords/TitanCoords.lua": {
+      "sha256": "4fb357476771d6db765a5086f66c1b3c53165384ee12d32b6b175dce4c26a57d",
+      "bytes": 7264
+    },
+    "TitanCoords/TitanCoords.xml": {
+      "sha256": "f82f5886952a1644123d3750b663599ab2d0ca249283b54d6b3613c1054147ad",
+      "bytes": 1535
+    },
+    "TitanHonorPlus/TitanHonorPlus.lua": {
+      "sha256": "eb875aa39e77aceece704febaf0f2501f692e2a843c7d579e1e9abecb354acac",
+      "bytes": 46619
+    },
+    "TitanHonorPlus/TitanHonorPlus.xml": {
+      "sha256": "cf0d4694c4ea80b6484ee1bd131d841681f2fbbe6bf8b4debb515a1204c3218e",
+      "bytes": 1245
+    },
+    "TitanItemBonuses/Preferences.lua": {
+      "sha256": "a9b0f0969f9c8d164cf6f9f8f083fee8490014e540dafecacb237e0244c6e0a7",
+      "bytes": 4924
+    },
+    "TitanItemBonuses/TitanItemBonuses.lua": {
+      "sha256": "4e7fef6bf5bcabd6d43bf29c0e3d95f8582228443f19a9e0b077e8ef2f9b37db",
+      "bytes": 10559
+    },
+    "TitanItemBonuses/TitanItemBonuses.xml": {
+      "sha256": "009c3b38df74002cee1f4e384fd7a02afc1f897b84f26371fd0df5791379d256",
+      "bytes": 809
+    },
+    "TitanLootType/TitanLootType.lua": {
+      "sha256": "23bb93354da605778341becbb6cc16e142824dd4778fb6ccd3cf6b3232df03e6",
+      "bytes": 2723
+    },
+    "TitanLootType/TitanLootType.xml": {
+      "sha256": "43afd705bef8308dfa74949af3039cff0ef0742e277c588ef84b95666f2e3657",
+      "bytes": 611
+    },
+    "TitanMenu.lua": {
+      "sha256": "ac30a61a834041a5cfed67c26871b4684a24ddd5a09e3dc526b6105505f9d6c8",
+      "bytes": 4747
+    },
+    "TitanMenu.xml": {
+      "sha256": "9fb281216fc1e39c74d4528e1e9c09475b2d7ecb8a9d9edb73049912f91885cf",
+      "bytes": 208
+    },
+    "TitanMoney/TitanMoney.lua": {
+      "sha256": "583fa2ab76e88d56cc5f1593ab06ea2b2de71e3dd77676b757790e032b1d6005",
+      "bytes": 7081
+    },
+    "TitanMoney/TitanMoney.xml": {
+      "sha256": "863e31706c868e8979133c8af77c16e6933b92bec70b09409cb76bddf95f3949",
+      "bytes": 4333
+    },
+    "TitanMovable.lua": {
+      "sha256": "cfd9a16fef1f0818f5b97e200ba8860f27dc38feffb02fe30a16e1bd6f6a413e",
+      "bytes": 14574
+    },
+    "TitanMovable.xml": {
+      "sha256": "c8cb32169eeb84878ca3c1a5bb451168882bfb1fd5106cb199166ffce371c4ae",
+      "bytes": 356
+    },
+    "TitanPanel.lua": {
+      "sha256": "af0d5d358a297ba5b47dcadb74779a0ac47bff888f9f0e30b5c7e6260bbb7e22",
+      "bytes": 55804
+    },
+    "TitanPanel.toc": {
+      "sha256": "46d83e7f24ce7f31dd5fa113f0e21e72e0b92b0bd51de594559341d6c95c46fc",
+      "bytes": 1329
+    },
+    "TitanPanel.xml": {
+      "sha256": "4024083cedbf4d62148665d83ed11265f3f9e64c57bfdb3344fdf348d8886fb7",
+      "bytes": 15331
+    },
+    "TitanPanelTemplate.lua": {
+      "sha256": "cc642be88c9e412e1bed4c2186cf002d845f326de0b5e5f4ca5d5ae9af8ecaca",
+      "bytes": 13522
+    },
+    "TitanPanelTemplate.xml": {
+      "sha256": "40486fb22f40599e681ba93332317bbf576d81fe992cda4da3b4ced2296a8b3e",
+      "bytes": 4808
+    },
+    "TitanPerformance/TitanPerformance.lua": {
+      "sha256": "86d326066c6b673744fb26085860ebc9f7de66b11f7563a59f9c233f381aabc6",
+      "bytes": 9936
+    },
+    "TitanPerformance/TitanPerformance.xml": {
+      "sha256": "cf1d54c1b0977297225e12900d99026af0817291435c2667a6a0effa4201b4d9",
+      "bytes": 548
+    },
+    "TitanRegen/TitanRegen.lua": {
+      "sha256": "d92c103310457bde4cd4e6fb4170f6e1dde1ee578d04152adc53c49442b88ffb",
+      "bytes": 8604
+    },
+    "TitanRegen/TitanRegen.xml": {
+      "sha256": "c7df5f1ca375a362ac28fe8c8bde01df2a28703fe35b18d5b88471732eec8b39",
+      "bytes": 614
+    },
+    "TitanRepair/TitanRepair.lua": {
+      "sha256": "93337f8435a37d2191d539ff77b5ccdca4a7e12ebd051e88c67038918f2921e8",
+      "bytes": 25813
+    },
+    "TitanRepair/TitanRepair.xml": {
+      "sha256": "2a07d84ebaa7ea902eafec1ceb736087e6bd7302058b4e5e3c41ba2afabdde09",
+      "bytes": 790
+    },
+    "TitanReputation/TitanReputation.lua": {
+      "sha256": "0ddce6ebf51418d9f5700d618e87222599e42c0d54c6df67dfad8e84c1946a0c",
+      "bytes": 7726
+    },
+    "TitanReputation/TitanReputation.xml": {
+      "sha256": "00ca6cbbe4c5f3e44fb3d63266b19d19dee188c17e76cba25ef517ac439aaf2d",
+      "bytes": 736
+    },
+    "TitanRider/TitanRider.lua": {
+      "sha256": "b60ae2d72372f6bd28216008c2814b2f13524d9916d14a4c1d5851656bfdddc4",
+      "bytes": 10301
+    },
+    "TitanRider/TitanRider.xml": {
+      "sha256": "cde630f9a9eecedb557f1d264b726d3f186773a130e909d6b7865dd8fbef4f77",
+      "bytes": 705
+    },
+    "TitanStanceSets/Images/LockButton-Locked-Down.blp": {
+      "sha256": "6e96d3e9572170d784b9686bd2d0d8a843ca1d0d2243ef941324935b325808d7",
+      "bytes": 2564
+    },
+    "TitanStanceSets/Images/LockButton-Locked-Up.blp": {
+      "sha256": "ce20bccd510f5e77fa3065c50e0e933881c1924fda45662cb2f9dfd6a67160b8",
+      "bytes": 2564
+    },
+    "TitanStanceSets/Images/LockButton-Unlocked-Down.blp": {
+      "sha256": "a60f474b3d418f592a838966a5ee080fd68141d1c8111d6bd7c1f06a643e03d5",
+      "bytes": 2564
+    },
+    "TitanStanceSets/Images/LockButton-Unlocked-Up.blp": {
+      "sha256": "4a51373edc1deee19c97496f417ad7b6283d781cecd089d3fdec1da26add19e6",
+      "bytes": 2564
+    },
+    "TitanStanceSets/Images/TitanStanceSets.blp": {
+      "sha256": "f3973d2470f6e82178104584090897d72f62ec8a21fb8500fb2cd8ff670c6cab",
+      "bytes": 6660
+    },
+    "TitanStanceSets/Images/UI-Character-General-TopLeft.blp": {
+      "sha256": "5f0d9aac36c751e628d229e6a17439ce2cf7bf420430083cede97f41bf6a5e48",
+      "bytes": 88580
+    },
+    "TitanStanceSets/localization.lua": {
+      "sha256": "a9d04ca8f71847709315fdda17eb4a09a8a01dcf3cfb9d25a8a3e8665a4b25b3",
+      "bytes": 499
+    },
+    "TitanStanceSets/TitanStanceSets.lua": {
+      "sha256": "80881428accc0309ddc0f59b239bace8b33163e2ae3b2a606de45d1424a29d12",
+      "bytes": 14693
+    },
+    "TitanStanceSets/TitanStanceSets.xml": {
+      "sha256": "03b04d8f6bf26cd547c3077056358a7ab5578f3da37a436686ceef4f8bb5f862",
+      "bytes": 9848
+    },
+    "TitanStanceSets/WeaponQuickSwap.lua": {
+      "sha256": "c0e490c6e298c48f4cb8289617e3cecba5f17e735c833f0e9b04b8d356832e4a",
+      "bytes": 14036
+    },
+    "TitanStanceSets/WeaponQuickSwap.xml": {
+      "sha256": "cd0017e991c3776cedda655a523248fbbe05e8144fe5ad0badca1afeb898baeb",
+      "bytes": 492
+    },
+    "TitanTooltip.lua": {
+      "sha256": "699e60ca1d4a706c7cf495a3c9cc884a3ba9fabbabd8303e25df8532c81869d1",
+      "bytes": 3711
+    },
+    "TitanTooltip.xml": {
+      "sha256": "113cb52f388b748fd637d91ff3cadb30c3757c58dfe2502e4b7e6586a4101d21",
+      "bytes": 212
+    },
+    "TitanTrans.lua": {
+      "sha256": "a439a649f59addb07c3b53854984409bc6c2d59a11066e5bc8d2ab632d9c3115",
+      "bytes": 3721
+    },
+    "TitanTrans.xml": {
+      "sha256": "2d82dbbd167e121255d454f1acf3865c36c4005cf640ff99ffe1985df5f13697",
+      "bytes": 2378
+    },
+    "TitanUIScale.lua": {
+      "sha256": "399b889aef4abb4343d3d4a255ec327a00bd1e05c1fdd38f954783635033ec58",
+      "bytes": 10038
+    },
+    "TitanUIScale.xml": {
+      "sha256": "657b2d49cc99a5cc6ad842903285be03f1b0fee9fa4d02f4a711b79c1cbf147d",
+      "bytes": 4209
+    },
+    "TitanUtils.lua": {
+      "sha256": "9bc54edceea50fdd12c36584b42166ba00ffae402c47ecdf9d46eb1f6d5a3d0f",
+      "bytes": 25837
+    },
+    "TitanUtils.xml": {
+      "sha256": "e02996232ae8443cac69df4f53f6e5178aa9b295ab13ac04fd6c9fecd6bb4a9c",
+      "bytes": 211
+    },
+    "TitanVariables.lua": {
+      "sha256": "52179408f75ac5d3f0e82e0856465d504d6b3da24e0d9347e47b74a06fdab9b2",
+      "bytes": 11073
+    },
+    "TitanVariables.xml": {
+      "sha256": "183076518c5db1114f0a644afac14fd385c27d8d1c4e12fdad3e50e9620af55a",
+      "bytes": 215
+    },
+    "TitanVolume.lua": {
+      "sha256": "7a2a5c01d54c45a0eee384ad3bf4316a3fc437daff6f4bc1bbbe84eda09fb427",
+      "bytes": 4344
+    },
+    "TitanVolume.xml": {
+      "sha256": "51f6a8476fbf07ba5f106905385e39b0e911bdd1a9f213f839c3cb9440635bd1",
+      "bytes": 2672
+    },
+    "TitanXP/TitanXP.lua": {
+      "sha256": "4d3632454852d45edeeb54650439678567ecdcbf62c3a1303a7d78f966ea7cff",
+      "bytes": 7176
+    },
+    "TitanXP/TitanXP.xml": {
+      "sha256": "e35e831e54aa373dd22f4751e66d9e76b3134b22813a9a2dc0aaeb2f81d424c6",
+      "bytes": 695
+    },
+    "TitanZoneSpeed/TitanZoneSpeed.lua": {
+      "sha256": "5fc3c2318bd72a2f2428a8c3d66d81956ef73efa89843ec3f6a87d2806a3e6a1",
+      "bytes": 3836
+    },
+    "TitanZoneSpeed/TitanZoneSpeed.xml": {
+      "sha256": "d857c50020d1128dc73df40f93fb2c0acfcb0d019f41bb7b7133a51d9eae73dc",
+      "bytes": 616
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

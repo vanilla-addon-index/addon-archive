@@ -89,3 +89,4 @@
 | [TankSuite](TankSuite/) | Class | 1 | mirrored |
 | [TurtleGuides](TurtleGuides/) | Professions | 1 | mirrored |
 | [Timflake](Timflake/) | Miscellaneous | 1 | mirrored |
+| [TitanPanel](TitanPanel/) | UI & Appearance | 1 | mirrored |

@@ -140,3 +140,4 @@
 | [SkullEPGP_Player](SkullEPGP_Player/) | Loot Distribution | 1 | mirrored |
 | [SHAttendance](SHAttendance/) | Raid & Party | 1 | mirrored |
 | [Spamurai](Spamurai/) | Chat & Social | 1 | mirrored |
+| [ShotTimer](ShotTimer/) | Class | 1 | mirrored |

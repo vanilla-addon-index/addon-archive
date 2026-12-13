@@ -17,7 +17,7 @@
 | [ModernSpellBook](ModernSpellBook/) | UI & Appearance | 1 | mirrored |
 | [ModifiedPowerAuras(MPowA)](ModifiedPowerAuras(MPowA)/) | Buffs & Debuffs | 1 | mirrored |
 | [MoPGearTooltips](MoPGearTooltips/) | Tooltip | 1 | mirrored |
-| [MouseoverCast](MouseoverCast/) | Combat | 1 | mirrored |
+| [MouseoverCast](MouseoverCast/) | Combat | 2 | mirrored |
 | [MacroTextStop](MacroTextStop/) | Macros | 1 | mirrored |
 | [MacroTT-V](MacroTT-V/) | Macros | 1 | mirrored |
 | [ManyQTItemTooltips](ManyQTItemTooltips/) | Tooltip | 1 | mirrored |

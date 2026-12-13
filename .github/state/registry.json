@@ -6865,6 +6865,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/MouseoverCast",
+          "folder": "MouseoverCast",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "MouseoverCast",
+            "name": "MouseoverCast",
+            "url": "https://octowow.st/git/Hapto/MouseoverCast",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/MouseoverCast"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -31856,6 +31873,60 @@
       "active": true,
       "kind": "Chat & Social",
       "site": "https://vanilla-addon-index.github.io/addon/spamurai"
+    },
+    {
+      "id": 1151,
+      "name": "ShotTimer",
+      "folder": "S/ShotTimer",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/ShotTimer",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "ShotTimer",
+            "name": "ShotTimer",
+            "url": "https://octowow.st/git/Hapto/ShotTimer",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/ShotTimer"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Class",
+      "site": "https://vanilla-addon-index.github.io/addon/shottimer"
+    },
+    {
+      "id": 1152,
+      "name": "TitanPanel",
+      "folder": "T/TitanPanel",
+      "components": [
+        {
+          "originalUrl": "https://github.com/Bluewhale1337/TitanPanel",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Bluewhale1337",
+            "repo": "TitanPanel",
+            "name": "TitanPanel",
+            "url": "https://github.com/Bluewhale1337/TitanPanel",
+            "api": "https://api.github.com/repos/Bluewhale1337/TitanPanel"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "UI & Appearance",
+      "site": "https://vanilla-addon-index.github.io/addon/titanpanel"
     }
   ],
   "archiveTitle": "Addon archive",

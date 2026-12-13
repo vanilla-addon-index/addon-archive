@@ -241,7 +241,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [ModernSpellBook](M/ModernSpellBook/) | UI & Appearance | 1 | mirrored |
 | [ModifiedPowerAuras(MPowA)](M/ModifiedPowerAuras(MPowA)/) | Buffs & Debuffs | 1 | mirrored |
 | [MoPGearTooltips](M/MoPGearTooltips/) | Tooltip | 1 | mirrored |
-| [MouseoverCast](M/MouseoverCast/) | Combat | 1 | mirrored |
+| [MouseoverCast](M/MouseoverCast/) | Combat | 2 | mirrored |
 | [NugEnergy](N/NugEnergy/) | Class | 1 | mirrored |
 | [OctoQuestRewards](O/OctoQuestRewards/) | Quests & Leveling | 1 | mirrored |
 | [OG-RaidHelper](O/OG-RaidHelper/) | Raid & Party | 1 | mirrored |
@@ -1091,5 +1091,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Timflake](T/Timflake/) | Miscellaneous | 1 | mirrored |
 | [BrainwasherPro](B/BrainwasherPro/) | UI & Appearance | 1 | mirrored |
 | [Spamurai](S/Spamurai/) | Chat & Social | 1 | mirrored |
+| [ShotTimer](S/ShotTimer/) | Class | 1 | mirrored |
+| [TitanPanel](T/TitanPanel/) | UI & Appearance | 1 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.

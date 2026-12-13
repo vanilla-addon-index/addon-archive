@@ -1,0 +1,8 @@
+## Interface: 11200
+## Title: ShotTimer
+## Author: Weird Vibes
+## Version: 1.4.2
+## Notes: Simple timer for hunter auto shots + macro api
+## SavedVariablesPerCharacter: ShotTimerDB
+
+ShotTimer.lua
