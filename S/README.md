@@ -60,7 +60,7 @@
 | [SpellPowerMulti](SpellPowerMulti/) | Combat | 1 | mirrored |
 | [sQMinimapFix](sQMinimapFix/) | Map & Minimap | 1 | mirrored |
 | [sRaidFramesImproved](sRaidFramesImproved/) | Unit Frames | 1 | mirrored |
-| [StatCompare](StatCompare/) | UI & Appearance | 1 | mirrored |
+| [StatCompare](StatCompare/) | UI & Appearance | 2 | mirrored |
 | [StopDuelBuffer](StopDuelBuffer/) | Buffs & Debuffs | 1 | mirrored |
 | [StopWatch](StopWatch/) | Miscellaneous | 1 | mirrored |
 | [StrategosBattleground](StrategosBattleground/) | PvP | 1 | mirrored |

@@ -1,0 +1,241 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/pfQuest-turtle",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "pfQuest-turtle",
+    "name": "pfQuest-turtle",
+    "url": "https://octowow.st/git/Hapto/pfQuest-turtle",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/pfQuest-turtle"
+  },
+  "commit": "e373a82e09c2d6265d70d2cbaccc9b2a7d628094",
+  "sourceFiles": {
+    ".gitignore.upstream": {
+      "sha256": "a5109a3310bf683a1de1770bdf1515a0a77db83490b522b48b3f58a9f5f1ea34",
+      "bytes": 37
+    },
+    "db/areatrigger-turtle.lua": {
+      "sha256": "968cfdc08f2e4c953f5f340e361b8755e22544f5f3fc316509f3b60299d53e21",
+      "bytes": 23069
+    },
+    "db/deDE/items-turtle.lua": {
+      "sha256": "6e5efdeebf3ae72d04c2cd0a99ce77a98507798df4b19c9e757ad55bcaae6dec",
+      "bytes": 439118
+    },
+    "db/deDE/objects-turtle.lua": {
+      "sha256": "0259b90c0d441131366928a053262a6b3c3a53a87f6b8dabd4f5d2e1f2d1ea69",
+      "bytes": 912455
+    },
+    "db/deDE/professions-turtle.lua": {
+      "sha256": "6a53d4ecf16f11c3bc172735d379f20600847b4bcb4e04568357b36f84dac771",
+      "bytes": 3590
+    },
+    "db/deDE/quests-turtle.lua": {
+      "sha256": "4002ddca4a1e3f4a927c33581c2362c43e2ffbd43d904db2f3b42bf60fff37ab",
+      "bytes": 3300937
+    },
+    "db/deDE/units-turtle.lua": {
+      "sha256": "72b44e54386b5fac28ef05f81485c31f2fc61e28c38d200f460e17dcf1c7a31e",
+      "bytes": 269597
+    },
+    "db/deDE/zones-turtle.lua": {
+      "sha256": "454796560d6c6705619b1f3a3ded6b29e0f8a9bd8e8e77faec00b996f0a98214",
+      "bytes": 24233
+    },
+    "db/enUS/items-turtle.lua": {
+      "sha256": "6f5e04cdf4bbbbe29a86202dd2a3bd6909143e92d798c30163f719523c3fac68",
+      "bytes": 337601
+    },
+    "db/enUS/objects-turtle.lua": {
+      "sha256": "77c09eda4480d6580533cd49dea27f4cbd8ae51fc1317597c74990e507b4587c",
+      "bytes": 922224
+    },
+    "db/enUS/professions-turtle.lua": {
+      "sha256": "0b9fb1613a3f47fd14f75e7b3bf0ee317fedac1f52e6a0e39d2620d8108ea69e",
+      "bytes": 3546
+    },
+    "db/enUS/quests-turtle.lua": {
+      "sha256": "3e08a17188b0520263d822e5e6fd460f06a64e3501e47eb4c107135f7a843e7a",
+      "bytes": 3984950
+    },
+    "db/enUS/units-turtle.lua": {
+      "sha256": "b39083cc9b0ce936d409bff214291ccdfe767f14857c15c025c9b2a773b51bb4",
+      "bytes": 185480
+    },
+    "db/enUS/zones-turtle.lua": {
+      "sha256": "7c3b1d40f50f6a6912dd298391d58d1f0674a73f8c9bec6c279734488d66e51a",
+      "bytes": 15271
+    },
+    "db/esES/items-turtle.lua": {
+      "sha256": "afacba4463e0d3f739ad40608a89dfcd4b66d29fc7c11f3d0983a5eabc839364",
+      "bytes": 903327
+    },
+    "db/esES/objects-turtle.lua": {
+      "sha256": "1b3256c73c5a30e0cbf80305ebebf920ed02bfd76a578100e018c98feb59f1ab",
+      "bytes": 1136250
+    },
+    "db/esES/professions-turtle.lua": {
+      "sha256": "2e717137af00b126f4955c6bc47ee80846058000ff2a26382c92696bd3ba7c23",
+      "bytes": 3711
+    },
+    "db/esES/quests-turtle.lua": {
+      "sha256": "829506691550d88493a69ce4da98cefd05adcd1c2ceca9621034a4cd31fc56da",
+      "bytes": 4075452
+    },
+    "db/esES/units-turtle.lua": {
+      "sha256": "da6b098047f31413a0c311ead93502315ed2d1f7a4e5e99c5e728e32c3a770b7",
+      "bytes": 300638
+    },
+    "db/esES/zones-turtle.lua": {
+      "sha256": "cabe0dc724f0d6a52e67d2a65613f33b5f501f667a1ef53796720b274c674472",
+      "bytes": 39165
+    },
+    "db/items-turtle.lua": {
+      "sha256": "de0ebf7b05fc0faf8fbecf1843904d225bbdd48d3b5a74cbcad1cfa815d9b945",
+      "bytes": 3617604
+    },
+    "db/meta-turtle.lua": {
+      "sha256": "fa45f8074bce6625b72a4d05a02feb66efc3146ec3d5d6298e43b4f7fb0c19ba",
+      "bytes": 54675
+    },
+    "db/minimap-turtle.lua": {
+      "sha256": "6b4fd9f8e7760a2895ccbee3dda5b05cfd337678277bc6e46209d9a2d63f500d",
+      "bytes": 3119
+    },
+    "db/objects-turtle.lua": {
+      "sha256": "faeb8087f39d755dd04ad5706ea2dc67eeb50bed24ad8af389dea2c1fc6c1e81",
+      "bytes": 1863507
+    },
+    "db/patches-turtle.lua": {
+      "sha256": "cc403af7611e615811527a43a23a4e28b46a6c724b8d79d43ce8f142e5048002",
+      "bytes": 11890
+    },
+    "db/ptBR/items-turtle.lua": {
+      "sha256": "b17bd60e2eff374bb9110643419561d5993c2dbd874247f013945602cac9a76e",
+      "bytes": 777615
+    },
+    "db/ptBR/objects-turtle.lua": {
+      "sha256": "6e046257f11ce6587ed1d57eb175cb4717c32d8e9cd23790ddf136c8d8531338",
+      "bytes": 1152944
+    },
+    "db/ptBR/professions-turtle.lua": {
+      "sha256": "c52843ee3852c4bb5725d6f3cc2ff4547cbff4ccc38bff44348f1f10a2decb35",
+      "bytes": 3657
+    },
+    "db/ptBR/quests-turtle.lua": {
+      "sha256": "7255baccdc9922308bf9d0cf451a703ff886e208c92b50d43d61197a09908059",
+      "bytes": 4021491
+    },
+    "db/ptBR/units-turtle.lua": {
+      "sha256": "74228bfd4bc6325917f7561e200be86a46c12f4f3f782145b463209c00cf0b11",
+      "bytes": 191168
+    },
+    "db/ptBR/zones-turtle.lua": {
+      "sha256": "7d7e1903cd3c3212c5bc92e8b130d74f7e2d45f3bf051e0a22d4d1981f4b8360",
+      "bytes": 41009
+    },
+    "db/quests-itemreq-turtle.lua": {
+      "sha256": "00be0a6d788f6f7226579e2d796f04b7ac9fed72cd182f7f97aae21e00c8020c",
+      "bytes": 2951
+    },
+    "db/quests-turtle.lua": {
+      "sha256": "1b43ed916dc255048bc13b27f68919b4835cfa2bc56d1f098c20fcf5da2c40fd",
+      "bytes": 1321964
+    },
+    "db/refloot-turtle.lua": {
+      "sha256": "d4ea1c607c9a1fc5af2a8c0da65ff9b1f1db5a8f841f185d7441ae25c48bac06",
+      "bytes": 265055
+    },
+    "db/ruRU/quests-turtle.lua": {
+      "sha256": "14e5067ef930893b837e69da75ea175acbfc1f551441dded42946dd1cde5de4f",
+      "bytes": 1515100
+    },
+    "db/units-turtle.lua": {
+      "sha256": "cf292fad69828b4ee69a315d957d2c54e5c6bd89485b447a70002ada091b95f2",
+      "bytes": 2558276
+    },
+    "db/zhCN/items-turtle.lua": {
+      "sha256": "39f44b7d4e137f8c92209c3862ac346b048cc3984e4c1f6942bfacd73f42b43a",
+      "bytes": 296569
+    },
+    "db/zhCN/objects-turtle.lua": {
+      "sha256": "d066de90adf083a6c3c534620eb4f486541ee5e6a637e383517f77533a0894db",
+      "bytes": 919353
+    },
+    "db/zhCN/professions-turtle.lua": {
+      "sha256": "04dc35f218d67fa47359c4f4aec88e3dfd2f205be12c7c5b68ace7861abaa0d8",
+      "bytes": 3482
+    },
+    "db/zhCN/quests-turtle.lua": {
+      "sha256": "129a3e6abdfb8218692c387b3b66b56c1b7b81e33885bf252d86e4ce194acb5e",
+      "bytes": 2238452
+    },
+    "db/zhCN/units-turtle.lua": {
+      "sha256": "873ae1cfbf119e8aed12232e1a9d436ed2c57450fce29599ebc38098363a0920",
+      "bytes": 205322
+    },
+    "db/zhCN/zones-turtle.lua": {
+      "sha256": "26707cc5a575817ce5936b3679f7f7703bb1ef14283e4df5b81d20eea8f03d95",
+      "bytes": 14799
+    },
+    "db/zones-turtle.lua": {
+      "sha256": "019a49b39f0fa87352f2fb0dcdb3adbe8c8b28c155786b1e2152bf1e47760b61",
+      "bytes": 7087
+    },
+    "init/data-turtle.xml": {
+      "sha256": "ef149f768f1b5c325cac8c978cc5c22feb632229a134c170d08baf41e7a05eb1",
+      "bytes": 547
+    },
+    "init/deDE-turtle.xml": {
+      "sha256": "9037cbde43cf51faa6d116959b2595feaa622ec4d9a29d1c5fa44ad5278eddc9",
+      "bytes": 348
+    },
+    "init/enUS-turtle.xml": {
+      "sha256": "394186dda82308b0a921294260f915998e8af85fb382c5865e3f5e19b43c577d",
+      "bytes": 348
+    },
+    "init/esES-turtle.xml": {
+      "sha256": "c168e73274df04ac228a66354c9b8568d78ff331dc04f517f808464a5c50dc29",
+      "bytes": 348
+    },
+    "init/ptBR-turtle.xml": {
+      "sha256": "ee406fb2c6064cb0c6f9373c630b9a8a1045bc57ccf92a8125e463872027ee23",
+      "bytes": 348
+    },
+    "init/ruRU-turtle.xml": {
+      "sha256": "badcbc733b0fe531077f6316a2014cccbe51c116d04a9126e9ab9060fc998bd4",
+      "bytes": 100
+    },
+    "init/zhCN-turtle.xml": {
+      "sha256": "ed24542b7c11ece4a565226a917de661065c0bb14284c39877bac5eb7d0673c3",
+      "bytes": 348
+    },
+    "LICENSE": {
+      "sha256": "abbeec2d8248c4da9784dfa8828bf522949edff11853573186e6f391a1c17ff8",
+      "bytes": 1076
+    },
+    "overwrites.lua": {
+      "sha256": "ef3dac3ad50925f25a09a7a003cae8f8a89eb90570409ff1ce2505df09b4c0fb",
+      "bytes": 3329
+    },
+    "patchtable.lua": {
+      "sha256": "2b38551799bc23656fd8f886e44892e1b4fff9838151315bcf7da21ff070e014",
+      "bytes": 11087
+    },
+    "pfQuest-turtle.toc": {
+      "sha256": "2cdb9efcc26ae4f03ea93a2f86d3c343372c98f430d2cb0a5a7db4813a023772",
+      "bytes": 590
+    },
+    "README.md": {
+      "sha256": "2e19c806ad9dc92b05ddacd01a8040e3fbc6160c54db24485001dfa431e4dfec",
+      "bytes": 1899
+    },
+    "toolbox/load.lua": {
+      "sha256": "5d71cf27db186b5cedda94e250251154a1ea8ef5ff9536dcf690724ae2b1ed01",
+      "bytes": 9086
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

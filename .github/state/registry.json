@@ -2122,6 +2122,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/aux_merchant_prices",
+          "folder": "aux_merchant_prices",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "aux_merchant_prices",
+            "name": "aux_merchant_prices",
+            "url": "https://octowow.st/git/Hapto/aux_merchant_prices",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/aux_merchant_prices"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -3605,6 +3622,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/AutoMessage",
+          "folder": "AutoMessage",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "AutoMessage",
+            "name": "AutoMessage",
+            "url": "https://octowow.st/git/Hapto/AutoMessage",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/AutoMessage"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -4390,6 +4424,23 @@
             "name": "DifficultBulletinBoard",
             "url": "https://github.com/thezephyrsong/DifficultBulletinBoard",
             "api": "https://api.github.com/repos/thezephyrsong/DifficultBulletinBoard"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/DifficultBulletinBoard",
+          "folder": "DifficultBulletinBoard--Hapto",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "DifficultBulletinBoard",
+            "name": "DifficultBulletinBoard",
+            "url": "https://octowow.st/git/Hapto/DifficultBulletinBoard",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/DifficultBulletinBoard"
           },
           "status": "mirrored",
           "error": null,
@@ -16067,6 +16118,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/StatCompare",
+          "folder": "StatCompare",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "StatCompare",
+            "name": "StatCompare",
+            "url": "https://octowow.st/git/Hapto/StatCompare",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/StatCompare"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -23230,6 +23298,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Timeless/LazyWeirdo",
+          "folder": "LazyWeirdo",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Timeless",
+            "repo": "LazyWeirdo",
+            "name": "LazyWeirdo",
+            "url": "https://octowow.st/git/Timeless/LazyWeirdo",
+            "api": "https://octowow.st/git/api/v1/repos/Timeless/LazyWeirdo"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -27080,6 +27165,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Microchip/WIM",
+          "folder": "WIM",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Microchip",
+            "repo": "WIM",
+            "name": "WIM",
+            "url": "https://octowow.st/git/Microchip/WIM",
+            "api": "https://octowow.st/git/api/v1/repos/Microchip/WIM"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -29744,6 +29846,23 @@
           "status": "mirrored",
           "error": null,
           "active": false,
+          "license": "MIT"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/pfQuest-turtle",
+          "folder": "pfQuest-turtle--Hapto",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "pfQuest-turtle",
+            "name": "pfQuest-turtle",
+            "url": "https://octowow.st/git/Hapto/pfQuest-turtle",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/pfQuest-turtle"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
           "license": "MIT"
         }
       ],

@@ -78,7 +78,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [AutoSpellRanker](A/AutoSpellRanker/) | Combat | 1 | mirrored |
 | [AutoTurnIn](A/AutoTurnIn/) | Quests & Leveling | 2 | mirrored |
 | [Aux](A/_Aux/) | Auction & Economy | 7 | error, mirrored |
-| [AuxMerchantPrices](A/AuxMerchantPrices/) | Auction & Economy | 1 | mirrored |
+| [AuxMerchantPrices](A/AuxMerchantPrices/) | Auction & Economy | 2 | mirrored |
 | [Avbars](A/Avbars/) | PvP | 1 | mirrored |
 | [Bagnon](B/Bagnon/) | Bags & Inventory | 2 | mirrored |
 | [Bagshui](B/Bagshui/) | Bags & Inventory | 3 | mirrored |
@@ -128,7 +128,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [CCWatch](C/CCWatch/) | Combat | 1 | mirrored |
 | [CDFrames](C/CDFrames/) | Combat | 1 | mirrored |
 | [CensusPlusTurtle](C/CensusPlusTurtle/) | Miscellaneous | 1 | mirrored |
-| [AutoMessage](A/AutoMessage/) | Chat & Social | 1 | mirrored |
+| [AutoMessage](A/AutoMessage/) | Chat & Social | 2 | mirrored |
 | [AutoProfit](A/AutoProfit/) | Auction & Economy | 1 | mirrored |
 | [AutoShot](A/AutoShot/) | Miscellaneous | 1 | mirrored |
 | [BetterBabelFish](B/BetterBabelFish/) | Miscellaneous | 1 | mirrored |
@@ -156,7 +156,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [DamageMeters](D/DamageMeters/) | Combat | 1 | mirrored |
 | [DevilsHunters](D/DevilsHunters/) | Boss Mods | 1 | mirrored |
 | [DialogUI](D/DialogUI/) | UI & Appearance | 1 | mirrored |
-| [DifficultBulletinBoard](D/DifficultBulletinBoard/) | Chat & Social | 2 | mirrored |
+| [DifficultBulletinBoard](D/DifficultBulletinBoard/) | Chat & Social | 3 | mirrored |
 | [DKPList](D/DKPList/) | Loot Distribution | 1 | mirrored |
 | [DoiteAuras](D/DoiteAuras/) | Buffs & Debuffs | 2 | error, mirrored |
 | [DragonflightUI-Reforged](D/DragonflightUI-Reforged/) | UI & Appearance | 4 | mirrored |
@@ -553,7 +553,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [SpellPowerMulti](S/SpellPowerMulti/) | Combat | 1 | mirrored |
 | [sQMinimapFix](S/sQMinimapFix/) | Map & Minimap | 1 | mirrored |
 | [sRaidFramesImproved](S/sRaidFramesImproved/) | Unit Frames | 1 | mirrored |
-| [StatCompare](S/StatCompare/) | UI & Appearance | 1 | mirrored |
+| [StatCompare](S/StatCompare/) | UI & Appearance | 2 | mirrored |
 | [StopDuelBuffer](S/StopDuelBuffer/) | Buffs & Debuffs | 1 | mirrored |
 | [StopWatch](S/StopWatch/) | Miscellaneous | 1 | mirrored |
 | [StrategosBattleground](S/StrategosBattleground/) | PvP | 1 | mirrored |
@@ -805,7 +805,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [KeyringOpener](K/KeyringOpener/) | Bags & Inventory | 1 | mirrored |
 | [KTP3ShackleCounter](K/KTP3ShackleCounter/) | Boss Mods | 1 | mirrored |
 | [LazyRes](L/LazyRes/) | Raid & Party | 2 | mirrored |
-| [LazyWeirdo](L/LazyWeirdo/) | Miscellaneous | 1 | mirrored |
+| [LazyWeirdo](L/LazyWeirdo/) | Miscellaneous | 2 | mirrored |
 | [LilSparkysWorkshop](L/LilSparkysWorkshop/) | Auction & Economy | 1 | mirrored |
 | [Linkmend](L/Linkmend/) | Chat & Social | 1 | mirrored |
 | [LoadIT](L/LoadIT/) | Miscellaneous | 1 | mirrored |
@@ -941,7 +941,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [WhoFavorites](W/WhoFavorites/) | Miscellaneous | 1 | mirrored |
 | [WhoKicksNow](W/WhoKicksNow/) | Class | 1 | mirrored |
 | [WhoList_Fix](W/WhoList_Fix/) | Miscellaneous | 1 | mirrored |
-| [WIM](W/WIM/) | Chat & Social | 1 | mirrored |
+| [WIM](W/WIM/) | Chat & Social | 2 | mirrored |
 | [WowLuaVanilla](W/WowLuaVanilla/) | Libraries | 1 | mirrored |
 | [XiaoMount](X/XiaoMount/) | Miscellaneous | 1 | mirrored |
 | [XToLevel-Classic](X/XToLevel-Classic/) | Quests & Leveling | 1 | mirrored |
@@ -1012,7 +1012,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [VimWowSettings](V/VimWowSettings/) | Professions | 1 | mirrored |
 | [Misspelled](M/Misspelled/) | Chat & Social | 1 | mirrored |
 | [OctoArmoryLink](O/OctoArmoryLink/) | Miscellaneous | 1 | mirrored |
-| [pfQuest-turtle](P/pfQuest-turtle/) | Quests & Leveling | 3 | mirrored |
+| [pfQuest-turtle](P/pfQuest-turtle/) | Quests & Leveling | 4 | mirrored |
 | [unitscan-turtle-hc](U/unitscan-turtle-hc/) | Hardcore | 1 | mirrored |
 | [UnitXP_SP3_Addon](U/UnitXP_SP3_Addon/) | Miscellaneous | 1 | mirrored |
 | [Freewood-OctoWoW-Codex](F/Freewood-OctoWoW-Codex/) | Miscellaneous | 1 | mirrored |

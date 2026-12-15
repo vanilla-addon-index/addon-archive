@@ -26,7 +26,7 @@
 | [WhoFavorites](WhoFavorites/) | Miscellaneous | 1 | mirrored |
 | [WhoKicksNow](WhoKicksNow/) | Class | 1 | mirrored |
 | [WhoList_Fix](WhoList_Fix/) | Miscellaneous | 1 | mirrored |
-| [WIM](WIM/) | Chat & Social | 1 | mirrored |
+| [WIM](WIM/) | Chat & Social | 2 | mirrored |
 | [WowLuaVanilla](WowLuaVanilla/) | Libraries | 1 | mirrored |
 | [WorldChatFilter](WorldChatFilter/) | Chat & Social | 1 | mirrored |
 | [WoodAndSeedsGather](WoodAndSeedsGather/) | Professions | 1 | mirrored |

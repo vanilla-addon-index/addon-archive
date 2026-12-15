@@ -67,9 +67,9 @@
 | [AutoSpellRanker](AutoSpellRanker/) | Combat | 1 | mirrored |
 | [AutoTurnIn](AutoTurnIn/) | Quests & Leveling | 2 | mirrored |
 | [Aux](_Aux/) | Auction & Economy | 7 | error, mirrored |
-| [AuxMerchantPrices](AuxMerchantPrices/) | Auction & Economy | 1 | mirrored |
+| [AuxMerchantPrices](AuxMerchantPrices/) | Auction & Economy | 2 | mirrored |
 | [Avbars](Avbars/) | PvP | 1 | mirrored |
-| [AutoMessage](AutoMessage/) | Chat & Social | 1 | mirrored |
+| [AutoMessage](AutoMessage/) | Chat & Social | 2 | mirrored |
 | [AutoProfit](AutoProfit/) | Auction & Economy | 1 | mirrored |
 | [AutoShot](AutoShot/) | Miscellaneous | 1 | mirrored |
 | [AddOnOrganizer](AddOnOrganizer/) | Miscellaneous | 1 | mirrored |

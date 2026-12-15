@@ -5,7 +5,7 @@
 | [DamageMeters](DamageMeters/) | Combat | 1 | mirrored |
 | [DevilsHunters](DevilsHunters/) | Boss Mods | 1 | mirrored |
 | [DialogUI](DialogUI/) | UI & Appearance | 1 | mirrored |
-| [DifficultBulletinBoard](DifficultBulletinBoard/) | Chat & Social | 2 | mirrored |
+| [DifficultBulletinBoard](DifficultBulletinBoard/) | Chat & Social | 3 | mirrored |
 | [DKPList](DKPList/) | Loot Distribution | 1 | mirrored |
 | [DoiteAuras](DoiteAuras/) | Buffs & Debuffs | 2 | error, mirrored |
 | [DragonflightUI-Reforged](DragonflightUI-Reforged/) | UI & Appearance | 4 | mirrored |

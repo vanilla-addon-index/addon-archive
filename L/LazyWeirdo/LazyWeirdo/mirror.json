@@ -1,0 +1,61 @@
+{
+  "upstream": "https://octowow.st/git/Timeless/LazyWeirdo",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Timeless",
+    "repo": "LazyWeirdo",
+    "name": "LazyWeirdo",
+    "url": "https://octowow.st/git/Timeless/LazyWeirdo",
+    "api": "https://octowow.st/git/api/v1/repos/Timeless/LazyWeirdo"
+  },
+  "commit": "d1c3fadeb00c5e5cfbf2e34a76e1a4874943295c",
+  "sourceFiles": {
+    ".gitignore.upstream": {
+      "sha256": "7ada9ee9674dca61f043e9ac1f2c986e847e29b4022cbc532beeb9d9139baad1",
+      "bytes": 24
+    },
+    "Bindings.xml": {
+      "sha256": "f08e3c4b525829ce16602c689afe28973dcdfe725c402a3014e4ff9682ef79b3",
+      "bytes": 731
+    },
+    "LazyWeirdo.lua": {
+      "sha256": "8ac0475bc7fac55a1b23bc05c3a060a2a5770beab9670dcf2328d970fc820ffd",
+      "bytes": 89603
+    },
+    "LazyWeirdo.toc": {
+      "sha256": "65b200c2c9e3c19507e0d0120a70a43d9bd1019ffc3a5e5f509472d843825d22",
+      "bytes": 370
+    },
+    "Modules/Automation.lua": {
+      "sha256": "3d69f934a99c396ff201d461e840a22efa7be14cc7636989faf701dbb7ed213c",
+      "bytes": 4003
+    },
+    "Modules/Battlegrounds.lua": {
+      "sha256": "e2ce00121a72b2fb4e349b91a607cc927639fbd696a43a3749c6fa6e141730ee",
+      "bytes": 3788
+    },
+    "Modules/Chat.lua": {
+      "sha256": "a48804739244a7b6b4d3bd4bc3e28b2572c9c07fd7e059d30029f444b4348fcb",
+      "bytes": 3904
+    },
+    "Modules/Controller.lua": {
+      "sha256": "188c0cc22b620fb6f5e1e19a6f0bd363d87ecc575c64b66d8d905e22d32e892a",
+      "bytes": 1885
+    },
+    "Modules/Keybindings.lua": {
+      "sha256": "48e6858f27e282610d4d86878fbe0de28565ceac381c4d2a924897c384871829",
+      "bytes": 3975
+    },
+    "Modules/Quests.lua": {
+      "sha256": "e77b6409b78100fef83e3cf3fe37743e06fe15963f1f82640b2bb765dd5685d7",
+      "bytes": 9115
+    },
+    "README.md": {
+      "sha256": "15eb594d828c97aaed38ce14832a09613730f2bdc209c1375970fc84492e1dd2",
+      "bytes": 4441
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

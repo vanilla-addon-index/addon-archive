@@ -26,7 +26,7 @@
 | [LootAtMouse](LootAtMouse/) | Miscellaneous | 1 | mirrored |
 | [LootTracker](LootTracker/) | Raid & Party | 1 | mirrored |
 | [LazyRes](LazyRes/) | Raid & Party | 2 | mirrored |
-| [LazyWeirdo](LazyWeirdo/) | Miscellaneous | 1 | mirrored |
+| [LazyWeirdo](LazyWeirdo/) | Miscellaneous | 2 | mirrored |
 | [LilSparkysWorkshop](LilSparkysWorkshop/) | Auction & Economy | 1 | mirrored |
 | [Linkmend](Linkmend/) | Chat & Social | 1 | mirrored |
 | [LoadIT](LoadIT/) | Miscellaneous | 1 | mirrored |
