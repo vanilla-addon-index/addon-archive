@@ -32046,6 +32046,33 @@
       "active": true,
       "kind": "UI & Appearance",
       "site": "https://vanilla-addon-index.github.io/addon/titanpanel"
+    },
+    {
+      "id": 1153,
+      "name": "TickSpark",
+      "folder": "T/TickSpark",
+      "components": [
+        {
+          "originalUrl": "https://github.com/NickW16/ResourceTick-Turtle",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "NickW16",
+            "repo": "ResourceTick-Turtle",
+            "name": "ResourceTick-Turtle",
+            "url": "https://github.com/NickW16/ResourceTick-Turtle",
+            "api": "https://api.github.com/repos/NickW16/ResourceTick-Turtle"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "MIT"
+        }
+      ],
+      "active": true,
+      "kind": "Class",
+      "site": "https://vanilla-addon-index.github.io/addon/tickspark"
     }
   ],
   "archiveTitle": "Addon archive",

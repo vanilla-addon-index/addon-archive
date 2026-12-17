@@ -1093,5 +1093,6 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Spamurai](S/Spamurai/) | Chat & Social | 1 | mirrored |
 | [ShotTimer](S/ShotTimer/) | Class | 1 | mirrored |
 | [TitanPanel](T/TitanPanel/) | UI & Appearance | 1 | mirrored |
+| [TickSpark](T/TickSpark/) | Class | 1 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.

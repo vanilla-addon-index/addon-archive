@@ -1,0 +1,37 @@
+{
+  "upstream": "https://github.com/NickW16/ResourceTick-Turtle",
+  "source": {
+    "kind": "repository",
+    "host": "github.com",
+    "owner": "NickW16",
+    "repo": "ResourceTick-Turtle",
+    "name": "ResourceTick-Turtle",
+    "url": "https://github.com/NickW16/ResourceTick-Turtle",
+    "api": "https://api.github.com/repos/NickW16/ResourceTick-Turtle"
+  },
+  "commit": "1a5ea387cbc0461984e509090a799831ba4a645d",
+  "sourceFiles": {
+    "LICENSE": {
+      "sha256": "db92dc843c078b9363bfa6a6717073d52becf087cc3ab7c344f60180e2994943",
+      "bytes": 1073
+    },
+    "README.md": {
+      "sha256": "14c53c5d028675e590d5f0ff968e07376cf5183cd5f10b3aad2ac59e6a80158b",
+      "bytes": 1081
+    },
+    "ResourceTick.lua": {
+      "sha256": "c50c4f39fb483ebbcc839749bd6f6abf6d7fb702dc1d8dfd020bf142768b93fd",
+      "bytes": 3105
+    },
+    "ResourceTick.toc": {
+      "sha256": "80a23a3a3940635191c5f16563de8aea9b4f71dc8d57cfbe6a515e9ab1380502",
+      "bytes": 60
+    },
+    "screenshots/tick.png": {
+      "sha256": "a06b612b3ed90ed022a886317dfc532fd884f7506e6b30636c5d4e2cd8004e0e",
+      "bytes": 36042
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}
