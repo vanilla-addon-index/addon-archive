@@ -1,0 +1,105 @@
+{
+  "upstream": "https://github.com/TheRealFayz/SHRaidOrganizer",
+  "source": {
+    "kind": "repository",
+    "host": "github.com",
+    "owner": "TheRealFayz",
+    "repo": "SHRaidOrganizer",
+    "name": "SHRaidOrganizer",
+    "url": "https://github.com/TheRealFayz/SHRaidOrganizer",
+    "api": "https://api.github.com/repos/TheRealFayz/SHRaidOrganizer"
+  },
+  "commit": "b2810ae3ff9f1485ebe68a43094656fedf314def",
+  "sourceFiles": {
+    ".github/workflows/mirror-sync.yml": {
+      "sha256": "27f31852b0f3f434ef2207e1d30a69df77771f2f6cbcfa75581c86adb26100d7",
+      "bytes": 359
+    },
+    "AttAccounts.lua": {
+      "sha256": "73cd22ce11e89a5516bc8e1a07b4fd68e49e014486feb8ff24ce5620d0d7cfd9",
+      "bytes": 8261
+    },
+    "AttCore.lua": {
+      "sha256": "a5fff102af899440c4b9a6240d217fff15d105cdd823c45e224fe9168237ae81",
+      "bytes": 10008
+    },
+    "AttData.lua": {
+      "sha256": "9d0e36b0439fc15397c88b60d74fb76d996ebc72f6ea85a502932dbaa752a45a",
+      "bytes": 17126
+    },
+    "AttSync.lua": {
+      "sha256": "9aba8ed2909cc6b9d087cbafebc2fef7f581128cbd22c34a26dc7b9bc65035f4",
+      "bytes": 22567
+    },
+    "AttTracker.lua": {
+      "sha256": "a52aba0f8ea0aabd604c3cd1e95bfee9a20663e6a92b731d8548e99edb291764",
+      "bytes": 13728
+    },
+    "AttUI.lua": {
+      "sha256": "41b93fcf8be31d9118bc783067ff3af3136324d9470d9c431e4a6db497ce7c4e",
+      "bytes": 45875
+    },
+    "Bar.lua": {
+      "sha256": "d35ad522fdc060aa0b746bc1a5329ff5cd48d1b1e8e0c259e2d888185e63bb38",
+      "bytes": 20332
+    },
+    "Core.lua": {
+      "sha256": "6a3125194fc4bb7fcb5f047f0e9e1a5a3acd251f52c63df9b22c3de2bc166700",
+      "bytes": 6437
+    },
+    "Data.lua": {
+      "sha256": "8c5e12d9b02e36272699b8d042f006ac676b835a2c0ad2b9db24c0ecdcaa8aa4",
+      "bytes": 12032
+    },
+    "Minimap.lua": {
+      "sha256": "37455c87f7deabff30d5759a37942c3a6c246c8cc7dd7cd3c9286425aec22bff",
+      "bytes": 2894
+    },
+    "Post.lua": {
+      "sha256": "8c65744ea2b3c62df9e38b615413b197e02cd22fed2099af6f398d174ead95c9",
+      "bytes": 4260
+    },
+    "README.md": {
+      "sha256": "2df739a58f7eff98d6559c692be838da55df9cb649fbd77e1ebed6db21b38832",
+      "bytes": 15336
+    },
+    "Roster.lua": {
+      "sha256": "254ef7c67812bd8e27576441ddf13ae1a647c395d5989ca61a7528948b868336",
+      "bytes": 17934
+    },
+    "Share.lua": {
+      "sha256": "a8db16cc9d3c537aeed999ce05858468f87e7b4e89cc5585cbb10034b7247225",
+      "bytes": 12751
+    },
+    "SHRaidOrganizer.toc": {
+      "sha256": "e23651847e355e1a2f50fc2157be9dff6a999b75a373ccf4f07ad8f5f5902a4e",
+      "bytes": 415
+    },
+    "Textures/Logo.tga": {
+      "sha256": "21f62518b9803901dbe544adfbcb6536c24a1665bbb8263e9a0093e9aeca399b",
+      "bytes": 65580
+    },
+    "Textures/LogoRing.tga": {
+      "sha256": "5f7d49f883166ecf63c4e12d689c38157f91861d092a9d847a709dd9498cefa5",
+      "bytes": 65580
+    },
+    "Textures/SizeGrabber-Down.tga": {
+      "sha256": "8ad47ceb56ded219ac3d013efe8ed7f6f2550fde84314cbe78eba0a02dfca43e",
+      "bytes": 1042
+    },
+    "Textures/SizeGrabber-Highlight.tga": {
+      "sha256": "7f7a4f115a5fcb087ae976d76237d865a81cb25c86b43436220bd4a00daa84ca",
+      "bytes": 1042
+    },
+    "Textures/SizeGrabber-Up.tga": {
+      "sha256": "2b24dc4cf9fc841cc492a9dc20d713495c92edc5ee5103dcb318065f9d2e557c",
+      "bytes": 1042
+    },
+    "UI.lua": {
+      "sha256": "fe8317f1461eb66af1d62565d62d92e0fe7ddbfdbe3f470cce4c21af7c384722",
+      "bytes": 67567
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

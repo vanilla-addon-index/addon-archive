@@ -32073,6 +32073,33 @@
       "active": true,
       "kind": "Class",
       "site": "https://vanilla-addon-index.github.io/addon/tickspark"
+    },
+    {
+      "id": 1154,
+      "name": "SHRaidOrganizer",
+      "folder": "S/SHRaidOrganizer",
+      "components": [
+        {
+          "originalUrl": "https://github.com/TheRealFayz/SHRaidOrganizer",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "TheRealFayz",
+            "repo": "SHRaidOrganizer",
+            "name": "SHRaidOrganizer",
+            "url": "https://github.com/TheRealFayz/SHRaidOrganizer",
+            "api": "https://api.github.com/repos/TheRealFayz/SHRaidOrganizer"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Raid & Party",
+      "site": "https://vanilla-addon-index.github.io/addon/shraidorganizer"
     }
   ],
   "archiveTitle": "Addon archive",
