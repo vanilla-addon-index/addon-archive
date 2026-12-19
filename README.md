@@ -249,7 +249,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Outfitter](O/Outfitter/) | Bags & Inventory | 4 | mirrored, error |
 | [Overhead](O/Overhead/) | Unit Frames | 1 | mirrored |
 | [PaladinSalvaRemover](P/PaladinSalvaRemover/) | Class | 1 | mirrored |
-| [pfQuest](P/pfQuest/) | Quests & Leveling | 5 | mirrored |
+| [pfQuest](P/pfQuest/) | Quests & Leveling | 6 | mirrored |
 | [pfUI](P/pfUI/) | UI & Appearance | 5 | mirrored |
 | [PizzaWorldBuffs](P/PizzaWorldBuffs/) | Buffs & Debuffs | 2 | mirrored |
 | [PriestBiS](P/PriestBiS/) | Class | 1 | mirrored |

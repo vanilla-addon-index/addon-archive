@@ -3,7 +3,7 @@
 | Addon | Kind | Components | Status |
 |---|---|---:|---|
 | [PaladinSalvaRemover](PaladinSalvaRemover/) | Class | 1 | mirrored |
-| [pfQuest](pfQuest/) | Quests & Leveling | 5 | mirrored |
+| [pfQuest](pfQuest/) | Quests & Leveling | 6 | mirrored |
 | [pfUI](pfUI/) | UI & Appearance | 5 | mirrored |
 | [PizzaWorldBuffs](PizzaWorldBuffs/) | Buffs & Debuffs | 2 | mirrored |
 | [PriestBiS](PriestBiS/) | Class | 1 | mirrored |
