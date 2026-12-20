@@ -671,7 +671,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [CombatLedger](C/CombatLedger/) | Combat | 2 | mirrored |
 | [CombatLoggingReminder](C/CombatLoggingReminder/) | Combat | 1 | mirrored |
 | [CombatPlates](C/CombatPlates/) | Unit Frames | 1 | mirrored |
-| [Cursive](C/Cursive/) | UI & Appearance | 3 | mirrored |
+| [Cursive](C/Cursive/) | UI & Appearance | 4 | mirrored |
 | [GryllsBongos](G/GryllsBongos/) | Action Bars | 1 | mirrored |
 | [GudaPlates-Capycraft](G/GudaPlates-Capycraft/) | Unit Frames | 1 | mirrored |
 | [ImmersiveDialogUI](I/ImmersiveDialogUI/) | UI & Appearance | 1 | mirrored |

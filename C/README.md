@@ -65,7 +65,7 @@
 | [CombatLedger](CombatLedger/) | Combat | 2 | mirrored |
 | [CombatLoggingReminder](CombatLoggingReminder/) | Combat | 1 | mirrored |
 | [CombatPlates](CombatPlates/) | Unit Frames | 1 | mirrored |
-| [Cursive](Cursive/) | UI & Appearance | 3 | mirrored |
+| [Cursive](Cursive/) | UI & Appearance | 4 | mirrored |
 | [CallToArms](CallToArms/) | Chat & Social | 1 | mirrored |
 | [Capslock](Capslock/) | Class | 1 | mirrored |
 | [ChickenJockey](ChickenJockey/) | Chat & Social | 1 | mirrored |

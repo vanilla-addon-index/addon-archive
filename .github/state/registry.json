@@ -19633,6 +19633,23 @@
           "error": null,
           "active": true,
           "license": "MIT"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/Cursive",
+          "folder": "Cursive--Hapto",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "Cursive",
+            "name": "Cursive",
+            "url": "https://octowow.st/git/Hapto/Cursive",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/Cursive"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "MIT"
         }
       ],
       "active": true,
