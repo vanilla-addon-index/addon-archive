@@ -1,0 +1,9 @@
+{
+  "id": "461907980",
+  "tag": "v0.18.2",
+  "name": "v0.18.2",
+  "body": "Import works again on ClassicAPI 1.23\n\nFixes\n- Importing an aura no longer fails with \"not a WeakestAuras export string\" on\n  ClassicAPI 1.23.0 or newer.\n- Aura strings and chat links are the same on every ClassicAPI version again, so\n  one made on 1.23 imports on an older ClassicAPI and the other way round.\n- Strings exported by 0.18.1 or older on ClassicAPI 1.23 still import.\n- 0.18.1 and older cannot import strings from this version while on ClassicAPI\n  1.23.0 or newer. Update the addon on both sides.\n\nTriggers\n- Character Stats has Melee Crit and Ranged Crit.\n\nImport\n- The import review lists an aura's custom anchor code.\n",
+  "published": "2026-11-28T22:36:25Z",
+  "prerelease": false,
+  "url": "https://github.com/fuffc/WeakestAuras/releases/tag/v0.18.2"
+}

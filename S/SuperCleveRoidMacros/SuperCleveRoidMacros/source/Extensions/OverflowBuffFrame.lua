@@ -200,12 +200,10 @@ local function CreateBuffFrame(name, savedPosKey, defaultY, labelColor, iconTabl
     frame:SetScript("OnMouseUp", function()
         frame:StopMovingOrSizing()
         local _, _, _, x, y = frame:GetPoint(1)
-        CleveRoidMacros = CleveRoidMacros or {}
         CleveRoidMacros[savedPosKey] = { x = x, y = y }
     end)
 
     -- Restore saved position
-    CleveRoidMacros = CleveRoidMacros or {}
     if CleveRoidMacros[savedPosKey] then
         frame:ClearAllPoints()
         frame:SetPoint("TOP", UIParent, "TOP",
@@ -320,6 +318,8 @@ local function GetPlayerOverflowBuffs()
     return results
 end
 
+local AURA_FILTERS = { "HELPFUL", "HARMFUL" }
+
 local function GetTargetOverflowBuffs()
     local results = {}
 
@@ -329,7 +329,7 @@ local function GetTargetOverflowBuffs()
     local targetGuid = CleveRoids.GetGUID("target")
     if not targetGuid then return results end
 
-    local trackingData, isPfUI = CleveRoids.GetAuraTrackingData(targetGuid)
+    local trackingData = CleveRoids.GetAuraTrackingData(targetGuid)
     if not trackingData then return results end
 
     -- Only show overflow for targets that are buff-capped (all 32 buff slots occupied).
@@ -359,18 +359,13 @@ local function GetTargetOverflowBuffs()
     -- texture matching fails when icon isn't cached (false positive) or when
     -- two different buffs share the same icon (false negative).
     local visibleSpellIds = {}
-    for i = 1, 32 do
-        local texture, _, spellId = UnitBuff("target", i)
-        if not texture then break end
-        if spellId then
+    for _, filter in ipairs(AURA_FILTERS) do
+        local i = 1
+        while true do
+            local name, _, _, _, _, _, _, _, _, spellId = C_UnitAuras.UnitAura("target", i, filter)
+            if not name then break end
             visibleSpellIds[spellId] = true
-        end
-    end
-    for i = 1, 16 do
-        local texture, _, _, spellId = UnitDebuff("target", i)
-        if not texture then break end
-        if spellId then
-            visibleSpellIds[spellId] = true
+            i = i + 1
         end
     end
 
@@ -381,7 +376,7 @@ local function GetTargetOverflowBuffs()
         local bestEntry = nil
         local bestRemaining = 0
         for casterGuid, auraData in pairs(casters) do
-            local startTime = isPfUI and auraData.startTime or auraData.start
+            local startTime = auraData.start
             if startTime and auraData.duration then
                 local remaining = auraData.duration + startTime - now
                 if remaining > bestRemaining then
@@ -470,7 +465,7 @@ end
 RebuildFrame = function()
     if not playerFrame then return end
 
-    local enabled = testMode or (CleveRoidMacros and CleveRoidMacros.overflowPlayerEnabled)
+    local enabled = testMode or CleveRoidMacros.overflowPlayerEnabled
 
     if enabled then
         local pBuffs = GetPlayerOverflowBuffs()
@@ -717,7 +712,6 @@ CleveRoids.ToggleOverflowTest = ToggleTestMode
 CleveRoids.RebuildOverflowFrame = function() RebuildFrame() end
 CleveRoids.ResetOverflowFramePositions = function()
     if not playerFrame or not targetFrame then return end
-    CleveRoidMacros = CleveRoidMacros or {}
     CleveRoidMacros.overflowPlayerPos = nil
     CleveRoidMacros.overflowTargetPos = nil
     playerFrame:ClearAllPoints()
@@ -799,9 +793,7 @@ ext.OnLoad = function()
     ext.RegisterEvent("RAID_ROSTER_UPDATE", "OnGroupChanged")
     ext.RegisterEvent("PLAYER_DEAD", "OnPlayerDead")
 
-    if CleveRoids.hasNampower then
-        ext.RegisterEvent("AURA_CAST_ON_SELF", "OnAuraCast")
-    end
+    ext.RegisterEvent("AURA_CAST_ON_SELF", "OnAuraCast")
 
     -- Shared OnUpdate frame
     updateFrame = CreateFrame("Frame")

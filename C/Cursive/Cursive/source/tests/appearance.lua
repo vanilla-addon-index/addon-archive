@@ -53,7 +53,7 @@ assert(next(ui.unitFrames)==nil)
 assert(next(ui.flashingCurseIcons)==nil)
 print("Menu style and resize refresh tests passed")
 local start = assert(string.find(source,"local function UpdateEliteDragon",1,true))
-local finish = assert(string.find(source,"ui.BarUpdate = function()",start,true))
+local finish = assert(string.find(source,"local infoRevision",start,true))
 local updateDragon = assert(loadstring(string.sub(source,start,finish-1).." return UpdateEliteDragon"))()
 local dragon = frame()
 function dragon:SetTexture(path) self.texture=path end

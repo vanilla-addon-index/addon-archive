@@ -24,7 +24,8 @@ local curses = {
 	darkHarvestData = {},
 	guids = {},
 	isChanneling = false,
-	pendingCast = {},
+	inFlight = {},
+	failures = {},
 	resistSoundGuids = {},
 	expiringSoundGuids = {},
 	requestedExpiringSoundGuids = {}, -- guid added on spellcast, moved to expiringSoundGuids once rendered by ui
@@ -80,7 +81,58 @@ local curses = {
 -- combat events for curses
 local fades_test = L["(.+) fades from (.+)"]
 
-local lastGuid = nil
+-- A cast in progress is separate from projectiles already in flight.
+local casting
+local function landed(guid, id)
+	if casting and casting.targetGuid == guid and casting.spellID == id then casting = nil end
+	local flights = curses.inFlight[guid]
+	if flights then
+		flights[id] = nil
+		if not next(flights) then curses.inFlight[guid] = nil end
+	end
+end
+
+local function pending(guid, name)
+	local now = GetTime()
+	if casting and casting.untilTime > now and casting.targetGuid == guid and casting.name == name then return true end
+	local flights = curses.inFlight[guid]
+	if flights then
+		for id, deadline in pairs(flights) do
+			if deadline <= now then flights[id] = nil
+			elseif curses.trackedCurseIds[id] and curses.trackedCurseIds[id].name == name then return true end
+		end
+	end
+end
+curses.IsPending = pending
+
+local outcomes = {"MISS","RESIST","DODGE","PARRY","BLOCK","EVADE","IMMUNE","IMMUNE","DEFLECT","ABSORB","REFLECT"}
+local function missed(casterGuid, guid, id, code)
+	local spell = curses.trackedCurseIds[id]
+	if not guid or not spell or not outcomes[code] then return end
+	landed(guid, id)
+	local now = GetTime()
+	local entries = curses.guids[guid]
+	local data = entries and entries[spell.name]
+	-- A delayed miss may follow a predicted hit. Never erase a confirmed aura.
+	if data and data.spellID == id and data.predictedAt and now - data.predictedAt <= .75 and not data.classicConfirmed then
+		entries[spell.name] = data.previous
+	end
+	Cursive.InvalidateAuras(guid)
+	local cfg = Cursive.db.profile
+	local requested = curses:ShouldPlayResistSound(guid)
+	local old = curses.failures[guid]
+	if old and old.id == id and old.code == code and now - old.start < .15 then return end
+	if requested or (cfg.failuresound and code == 2) then
+		PlaySoundFile("Interface\\AddOns\\Cursive\\Sounds\\resist.mp3")
+	end
+	if cfg.showfailures or cfg.failuresound or requested then
+		local f = old or {}
+		f.id, f.code, f.label, f.start = id, code, outcomes[code], now
+		curses.failures[guid] = f
+		curses.lastFailureGuid = guid
+		if cfg.showfailures then Cursive.core.addGuid(guid) end
+	end
+end
 
 -- I think depending on ping the combo point used event can fire either before or after your ability cast
 function curses:GetComboPointsUsed()
@@ -139,7 +191,7 @@ function curses:LoadCurses()
   if next(curses.travelTimeSpellIds) and not Cursive:IsEventRegistered("SPELL_DAMAGE_EVENT_SELF") then
     Cursive:RegisterEvent("SPELL_DAMAGE_EVENT_SELF", function(targetGuid, casterGuid, spellID, amount, mitigationStr, hitInfo, spellSchool, effectAuraStr)
       if curses.travelTimeSpellIds[spellID] and curses.trackedCurseIds[spellID] then
-        lastGuid = targetGuid
+        landed(targetGuid, spellID)
         local duration = curses:GetCurseDuration(spellID)
         curses:ApplyCurse(spellID, targetGuid, GetTime(), duration)
       end
@@ -249,14 +301,15 @@ function curses:GetCurseDuration(curseSpellID)
 end
 
 function curses:ScanGuidForCurse(guid, curseSpellID)
-  local auras = GetUnitField(guid, "aura") or {}
+  local auras = Cursive.AuraFields(guid, true)
+  if not auras then return nil end
   for i, spellID in pairs(auras) do
     if spellID == curseSpellID then
       return true
 		end
 	end
 
-	return nil
+	return false
 end
 
 function curses:GetLowercaseSpellName(spellName)
@@ -343,11 +396,11 @@ Cursive:RegisterEvent("SPELL_GO_SELF", function(itemId, spellID, casterGuid, tar
     end
   end
 
-  if curses.travelTimeSpellIds[spellID] and numTargetsMissed == 0 then
-			curses.pendingCast = {
-				spellID = spellID,
-				targetGuid = targetGuid,
-			}
+  if casting and casting.spellID == spellID then casting = nil end
+  if targetGuid and curses.travelTimeSpellIds[spellID] and numTargetsMissed == 0 then
+    local flights = curses.inFlight[targetGuid] or {}
+    flights[spellID] = GetTime() + 5
+    curses.inFlight[targetGuid] = flights
   end
 
   if curses.isDruid then
@@ -377,7 +430,6 @@ Cursive:RegisterEvent("SPELL_GO_SELF", function(itemId, spellID, casterGuid, tar
 
   if numTargetsHit > 0 then
     if curses.trackedCurseIds[spellID] and not curses.travelTimeSpellIds[spellID] then
-			lastGuid = targetGuid
       local curseData = curses.trackedCurseIds[spellID]
       if curseData.meleeBleed then
         if numTargetsMissed > 0 then
@@ -406,7 +458,10 @@ end)
 -- player spell start (cast time spells)
 Cursive:RegisterEvent("SPELL_START_SELF", function(itemId, spellID, casterGuid, targetGuid, castFlags, castTime)
   if curses.trackedCurseIds[spellID] then
-    curses.pendingCast = {
+    if targetGuid then Cursive.InvalidateAuras(targetGuid) end
+    casting = {
+      name = curses.trackedCurseIds[spellID].name,
+      untilTime = GetTime() + (castTime or 0) / 1000 + 1,
       spellID = spellID,
       targetGuid = targetGuid,
     }
@@ -415,8 +470,9 @@ end)
 
 -- player spell failure
 Cursive:RegisterEvent("SPELL_FAILED_SELF", function(spellID, spellResult, failedByServer)
-  if curses.trackedCurseIds[spellID] then
-    curses.pendingCast = {}
+  if casting and casting.spellID == spellID then
+    if casting.targetGuid then Cursive.InvalidateAuras(casting.targetGuid) end
+    casting = nil
   end
 end)
 
@@ -432,15 +488,7 @@ Cursive:RegisterEvent("SPELL_CHANNEL_START", function(spellID, targetGuid, durat
 	end
 end)
 
-Cursive:RegisterEvent("SPELL_MISS_SELF", function(casterGuid, targetGuid, spellID, missInfo)
-  curses.pendingCast = {}
-
-  if curses.trackedCurseIds[spellID] and lastGuid then
-    if curses:ShouldPlayResistSound(lastGuid) then
-      PlaySoundFile("Interface\\AddOns\\Cursive\\Sounds\\resist.mp3")
-    end
-  end
-end)
+Cursive:RegisterEvent("SPELL_MISS_SELF", missed)
 
 Cursive:RegisterEvent("CHAT_MSG_SPELL_AURA_GONE_OTHER", function(message)
 	-- check if spell that faded is relevant
@@ -453,7 +501,7 @@ Cursive:RegisterEvent("CHAT_MSG_SPELL_AURA_GONE_OTHER", function(message)
 				for curseName, curseData in pairs(data) do
 					if curseName == spellName then
 						-- see if target still has that curse
-						if not curses:ScanGuidForCurse(guid, curseData.appliedSpellID or curseData.spellID) then
+						if curses:ScanGuidForCurse(guid, curseData.appliedSpellID or curseData.spellID) == false then
 							-- remove curse
 							curses:RemoveCurse(guid, curseName)
 						end
@@ -531,7 +579,7 @@ function curses:TimeRemaining(curseData)
 end
 
 function curses:EnableResistSound(guid)
-	curses.resistSoundGuids[guid] = true
+	curses.resistSoundGuids[guid] = GetTime() + 8
 end
 
 function curses:EnableExpiringSound(lowercaseSpellNameNoRank, guid)
@@ -566,9 +614,10 @@ function curses:ShouldPlayExpiringSound(lowercaseSpellNameNoRank, guid)
 end
 
 function curses:ShouldPlayResistSound(guid)
-	if curses.resistSoundGuids[guid] then
+	local deadline = curses.resistSoundGuids[guid]
+	if deadline then
 		curses.resistSoundGuids[guid] = nil -- remove entry to avoid playing sound multiple times
-		return true
+		return deadline >= GetTime()
 	end
 
 	return false
@@ -627,15 +676,7 @@ function curses:HasCurse(lowercaseSpellNameNoRank, targetGuid, minRemaining, mal
 	end
 
 	-- check pending cast
-	if curses.pendingCast and
-			curses.pendingCast.targetGuid == targetGuid and
-			curses.pendingCast.spellID and
-			curses.trackedCurseIds[curses.pendingCast.spellID] and
-			curses.trackedCurseIds[curses.pendingCast.spellID].name == lowercaseSpellNameNoRank then
-		return true
-	end
-
-	return nil
+	return pending(targetGuid, lowercaseSpellNameNoRank)
 end
 
 -- Apply shared curse from another player
@@ -659,9 +700,8 @@ function curses:ApplySharedCurse(sharedDebuffKey, spellID, targetGuid, startTime
 end
 
 -- Apply curse from player
-function curses:ApplyCurse(spellID, targetGuid, startTime, duration)
-	-- clear pending cast
-	curses.pendingCast = {}
+function curses:ApplyCurse(spellID, targetGuid, startTime, duration, confirmed)
+	Cursive.InvalidateAuras(targetGuid)
 
   local curseData = curses.trackedCurseIds[spellID]
   local name = curseData.name
@@ -671,7 +711,13 @@ function curses:ApplyCurse(spellID, targetGuid, startTime, duration)
 		curses.guids[targetGuid] = {}
 	end
 
+	local previous = curses.guids[targetGuid][name]
+	if previous then previous.previous = nil end
+	local failure = curses.failures[targetGuid]
+	if failure and failure.id == spellID and not confirmed then curses.failures[targetGuid] = nil end
 	curses.guids[targetGuid][name] = {
+		predictedAt = not confirmed and GetTime() or nil,
+		previous = not confirmed and previous or nil,
 		rank = rank,
 		duration = duration,
 		start = startTime,
@@ -683,8 +729,6 @@ function curses:ApplyCurse(spellID, targetGuid, startTime, duration)
 end
 
 function curses:UpdateCurse(spellID, targetGuid, startTime)
-	-- clear pending cast
-	curses.pendingCast = {}
 
 	if curses.conflagrateSpellIds[spellID] then
 		-- check if target has immolate
@@ -695,7 +739,12 @@ function curses:UpdateCurse(spellID, targetGuid, startTime)
 	end
 end
 
+curses.banishWatch = {}
 function curses:RemoveCurse(guid, curseName)
+	local own = curses.banishWatch[guid]
+	if own and curseName == L["banish"] and GetTime() < own.start + own.duration - 0.25 then
+		curses.banishWatch[guid] = nil
+	end
 	if curses.guids[guid] and curses.guids[guid][curseName] then
 		curses.guids[guid][curseName] = nil
 	end
@@ -705,6 +754,8 @@ function curses:RemoveCurse(guid, curseName)
 end
 
 function curses:RemoveGuid(guid)
+	curses.inFlight[guid], curses.failures[guid] = nil, nil
+	curses.banishWatch[guid] = nil
 	curses.guids[guid] = nil
 	curses.resistSoundGuids[guid] = nil
 	curses.expiringSoundGuids[guid] = nil

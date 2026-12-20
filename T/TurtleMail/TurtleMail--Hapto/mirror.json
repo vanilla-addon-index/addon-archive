@@ -9,11 +9,15 @@
     "url": "https://octowow.st/git/Hapto/TurtleMail",
     "api": "https://octowow.st/git/api/v1/repos/Hapto/TurtleMail"
   },
-  "commit": "74e6add2ca42a100ce1ef670b13b623421adaf8e",
+  "commit": "407a6457b55b20542b6a149527c8b4822eaebc70",
   "sourceFiles": {
     ".editorconfig": {
       "sha256": "a98a76a732e0f5cc7782088d61411abb8bf9fb1a3e947ac2155c1025464b0bd7",
       "bytes": 177
+    },
+    ".forgejo/workflows/copy-release.yml": {
+      "sha256": "67fa9cbb032432566b34a7d3f6c6dab677322c6e77fc9ada3e0ff838dfac9bbc",
+      "bytes": 3510
     },
     ".github/FUNDING.yml": {
       "sha256": "c5d5779da5a54a27ed737b93c835f371c3164f3a2c143025473c06aadaf831e8",

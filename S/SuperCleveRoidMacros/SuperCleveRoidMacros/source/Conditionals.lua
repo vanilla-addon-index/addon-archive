@@ -42,50 +42,6 @@ local function GetLowercaseString(str)
     return c
 end
 
--- Direct passthrough functions (no caching overhead for normal usage)
-function CleveRoids.GetCachedTime()
-    return GetTime()
-end
-
-function CleveRoids.GetCachedPlayerHealthPercent()
-    local API = CleveRoids.NampowerAPI
-    local hp = API and API.GetUnitHealth and API.GetUnitHealth("player") or UnitHealth("player")
-    local max = API and API.GetUnitMaxHealth and API.GetUnitMaxHealth("player") or UnitHealthMax("player")
-    return max > 0 and (100 * hp / max) or 0
-end
-
-function CleveRoids.GetCachedPlayerPowerPercent()
-    local API = CleveRoids.ClassicAPI
-    local power = API.UnitPower("player")
-    local max = API.UnitPowerMax("player")
-    return max > 0 and (100 * power / max) or 0
-end
-
-function CleveRoids.GetCachedPlayerPower()
-    return CleveRoids.ClassicAPI.UnitPower("player")
-end
-
-function CleveRoids.GetCachedTargetHealthPercent()
-    if not UnitExists("target") then return 0 end
-    local API = CleveRoids.NampowerAPI
-    local hp = API and API.GetUnitHealth and API.GetUnitHealth("target") or UnitHealth("target")
-    local max = API and API.GetUnitMaxHealth and API.GetUnitMaxHealth("target") or UnitHealthMax("target")
-    return max > 0 and (100 * hp / max) or 0
-end
-
--- Cooldown uses original function directly
-function CleveRoids.GetCachedCooldown(name, ignoreGCD)
-    return CleveRoids._GetCooldownUncached(name, ignoreGCD)
-end
-
--- No-ops for compatibility
-function CleveRoids.ClearFrameCache() end
-function CleveRoids.TrackButtonPress() end
-function CleveRoids.GetCacheStats() return nil end
-function CleveRoids.SetCacheTTL(ms) end
-function CleveRoids.SetMacroThrottle(ms) end
-function CleveRoids.GetMacroThrottle() return 0 end
-
 -- ============================================================================
 -- PERFORMANCE: Unified item location lookup using CleveRoids.Items cache
 -- Returns: { type="inventory"|"bag", inventoryID=N } or { type="bag", bag=N, slot=N }
@@ -201,20 +157,29 @@ local function NormalizeCooldown(start, duration, enable)
     return remaining, duration, enable
 end
 
--- Item cooldown lookup. Equipment-slot numbers (1-19) query the inventory slot;
--- everything else resolves through ClassicAPI's GetItemCooldown, which takes an
--- item id/name directly (the item's ON_USE cooldown) with no bag/slot lookup.
+-- Item cooldown lookup. Equipment-slot numbers (1-19) query the inventory slot,
+-- and an item ID goes to ClassicAPI's GetItemCooldown (the item's ON_USE
+-- cooldown). That function returns 0, 0, 0 for a name, so a name is read from the
+-- slot the carried item is in.
 -- @param item: item ID (number), item name (string), or equipment slot (1-19)
 -- @return remainingSeconds, totalDuration, enabled
 function CleveRoids.GetItemCooldownCached(item)
     if not item then return 0, 0, 0 end
 
     local numericItem = tonumber(item)
-    if numericItem and numericItem >= 1 and numericItem <= 19 then
-        return NormalizeCooldown(GetInventoryItemCooldown("player", numericItem))
+    if numericItem then
+        if numericItem >= 1 and numericItem <= 19 then
+            return NormalizeCooldown(GetInventoryItemCooldown("player", numericItem))
+        end
+        return NormalizeCooldown(GetItemCooldown(numericItem))
     end
 
-    return NormalizeCooldown(GetItemCooldown(item))
+    local location = CleveRoids.FindItemLocation(item)
+    if not location then return 0, 0, 0 end
+    if location.type == "inventory" then
+        return NormalizeCooldown(GetInventoryItemCooldown("player", location.inventoryID))
+    end
+    return NormalizeCooldown(GetContainerItemCooldown(location.bag, location.slot))
 end
 
 --This table maps stat keys to the functions that retrieve their values.
@@ -236,23 +201,22 @@ local stat_checks = {
     attackpower = function() local base, pos, neg = UnitAttackPower("player"); return base + pos + neg end,
     rap = function() local base, pos, neg = UnitRangedAttackPower("player"); return base + pos + neg end,
     rangedattackpower = function() local base, pos, neg = UnitRangedAttackPower("player"); return base + pos + neg end,
-    healing = function() return CleveRoids.ClassicAPI.GetSpellBonusHealing() or 0 end,
-    healingpower = function() return CleveRoids.ClassicAPI.GetSpellBonusHealing() or 0 end,
+    healing = function() return GetSpellBonusHealing() or 0 end,
+    healingpower = function() return GetSpellBonusHealing() or 0 end,
 
     -- Bonus Spell Damage by School (ClassicAPI GetSpellBonusDamage)
     -- school: 1=Physical, 2=Holy, 3=Fire, 4=Nature, 5=Frost, 6=Shadow, 7=Arcane
-    arcane_power = function() return CleveRoids.ClassicAPI.GetSpellBonusDamage(7) or 0 end,
-    fire_power = function() return CleveRoids.ClassicAPI.GetSpellBonusDamage(3) or 0 end,
-    frost_power = function() return CleveRoids.ClassicAPI.GetSpellBonusDamage(5) or 0 end,
-    nature_power = function() return CleveRoids.ClassicAPI.GetSpellBonusDamage(4) or 0 end,
-    shadow_power = function() return CleveRoids.ClassicAPI.GetSpellBonusDamage(6) or 0 end,
+    arcane_power = function() return GetSpellBonusDamage(7) or 0 end,
+    fire_power = function() return GetSpellBonusDamage(3) or 0 end,
+    frost_power = function() return GetSpellBonusDamage(5) or 0 end,
+    nature_power = function() return GetSpellBonusDamage(4) or 0 end,
+    shadow_power = function() return GetSpellBonusDamage(6) or 0 end,
 
     -- Highest spell power across all schools
     spell_power = function()
-        local API = CleveRoids.ClassicAPI
         local best = 0
         for s = 1, 7 do
-            local v = API.GetSpellBonusDamage(s) or 0
+            local v = GetSpellBonusDamage(s) or 0
             if v > best then best = v end
         end
         return best
@@ -600,7 +564,7 @@ end)
 --   [incominghit:crit/crushing/dodge/parry/blocked]
 -- from COMBAT_LOG_EVENT_UNFILTERED, and aura cap state for
 --   [buffcapped] / [debuffcapped]
--- from nampower's AURA_CAST events (requires NP_EnableAuraCastEvents=1).
+-- from nampower's AURA_CAST events.
 
 -- The result of one melee attack. missType is the combat log's ("DODGE",
 -- "PARRY", "MISS", ...) or nil for a hit; blocked is what a hit lost to a block.
@@ -648,9 +612,6 @@ CleveRoids.OverflowBuffs = {}
 -- All-caster aura duration tracking (from AURA_CAST events)
 -- Tracks buff/debuff durations from ANY caster, not just player
 -- Structure: [targetGuid][spellName][casterGuid] = { start, duration, spellId }
--- Aligned with pfUI's allAuraCasts multi-caster architecture
--- When pfUI 7.6+ is active, this table is unused — GetAuraTrackingData() reads
--- from pfUI.libdebuff_all_auras instead (which has full downrank protection).
 CleveRoids.AllCasterAuraTracking = {}
 
 -- Tracks spells that libdebuff has identified as downrank-blocked for the current target.
@@ -658,23 +619,9 @@ CleveRoids.AllCasterAuraTracking = {}
 -- Structure: [targetGuid][spellName] = { castRank, activeRank, time }
 CleveRoids.DownrankBlocked = CleveRoids.DownrankBlocked or {}
 
--- Unified accessor: returns per-spell caster table for a target GUID.
--- When pfUI 7.6+ is active, reads from pfUI.libdebuff_all_auras (field: .startTime)
--- and translates to our field names (.start). Falls back to AllCasterAuraTracking.
--- Returns: targetData table [spellName][casterGuid] = {...}, or nil
--- usePfUI: true if the returned data uses pfUI field names (.startTime instead of .start)
+-- Per-spell caster table for a target GUID: [spellName][casterGuid] = {...}, or nil
 function CleveRoids.GetAuraTrackingData(targetGuid)
-    if not targetGuid then return nil, false end
-
-    local data = CleveRoids.AllCasterAuraTracking[targetGuid]
-    if data then return data, false end
-    return nil, false
-end
-
--- Read start time from an aura entry (handles pfUI .startTime vs our .start)
-local function AuraStart(auraData, isPfUI)
-    if isPfUI then return auraData.startTime end
-    return auraData.start
+    return targetGuid and CleveRoids.AllCasterAuraTracking[targetGuid]
 end
 
 -- Helper to get time remaining from all-caster tracking (by spellId)
@@ -682,7 +629,7 @@ end
 -- Reads from pfUI.libdebuff_all_auras when pfUI 7.6+ is active.
 function CleveRoids.GetAllCasterAuraTimeRemaining(targetGuid, spellId)
     if not targetGuid or not spellId then return nil end
-    local targetData, isPfUI = CleveRoids.GetAuraTrackingData(targetGuid)
+    local targetData = CleveRoids.GetAuraTrackingData(targetGuid)
     if not targetData then return nil end
 
     local spellName = C_Spell.GetSpellName(spellId)
@@ -692,12 +639,12 @@ function CleveRoids.GetAllCasterAuraTimeRemaining(targetGuid, spellId)
     if not casters then return nil end
 
     local now = GetTime()
-    local playerGuid = CleveRoids.GetGUID("player")
+    local playerGuid = CleveRoids.playerGuid
 
     -- Always check player's own entry first
     if playerGuid and casters[playerGuid] then
         local auraData = casters[playerGuid]
-        local startTime = AuraStart(auraData, isPfUI)
+        local startTime = auraData.start
         if startTime and auraData.duration then
             local remaining = auraData.duration + startTime - now
             if remaining > 0 then return remaining end
@@ -709,7 +656,7 @@ function CleveRoids.GetAllCasterAuraTimeRemaining(targetGuid, spellId)
 
     -- Shared aura: return any active caster's entry
     for _, auraData in pairs(casters) do
-        local startTime = AuraStart(auraData, isPfUI)
+        local startTime = auraData.start
         if startTime and auraData.duration then
             local remaining = auraData.duration + startTime - now
             if remaining > 0 then return remaining end
@@ -748,24 +695,31 @@ end
 
 -- Record melee results from the combat log: the player's swings, attacks on the
 -- player, and the player's physical abilities that missed (a dodged Mortal
--- Strike counts for [lastswing:dodge] the same as a dodged swing).
+-- Strike counts for [lastswing:dodge] the same as a dodged swing). An
+-- on-next-swing ability (Heroic Strike, Cleave, Maul, Raptor Strike) takes the
+-- place of a white swing, so its hit counts as one: it arrives as SPELL_DAMAGE.
 local meleeResultFrame = CreateFrame("Frame", "CleveRoidsMeleeResultFrame")
 meleeResultFrame:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+-- The values arrive as the arg1..argN globals; the subevent's own values start
+-- at arg12 (a1 below).
 meleeResultFrame:SetScript("OnEvent", function()
-    local _, subevent, _, sourceGUID, _, _, _, destGUID, _, _, _,
-          a1, a2, a3, a4, a5, a6, a7, a8, a9, a10 = CombatLogGetCurrentEventInfo()
-    if subevent ~= "SWING_DAMAGE" and subevent ~= "SWING_MISSED" and subevent ~= "SPELL_MISSED" then
+    local subevent, sourceGUID, destGUID = arg2, arg4, arg8
+    local a1, a2, a3, a4, a5, a6, a7, a8, a9, a10 =
+        arg12, arg13, arg14, arg15, arg16, arg17, arg18, arg19, arg20, arg21
+    if subevent ~= "SWING_DAMAGE" and subevent ~= "SWING_MISSED" and subevent ~= "SPELL_MISSED"
+        and subevent ~= "SPELL_DAMAGE" then
         return
     end
 
-    local playerGuid = CleveRoids.GetGUID("player")
+    local playerGuid = CleveRoids.playerGuid
     local result
     if sourceGUID == playerGuid then
         -- Only a physical ability counts as a swing (spellSchool 1)
         if subevent == "SPELL_MISSED" and a3 ~= 1 then return end
+        if subevent == "SPELL_DAMAGE" and not C_Spell.IsNextMeleeSpell(a1) then return end
         result = CleveRoids.LastSwing
         result.targetGuid = destGUID
-    elseif destGUID == playerGuid and subevent ~= "SPELL_MISSED" then
+    elseif destGUID == playerGuid and subevent ~= "SPELL_MISSED" and subevent ~= "SPELL_DAMAGE" then
         result = CleveRoids.LastIncomingHit
         result.attackerGuid = sourceGUID
     else
@@ -779,6 +733,10 @@ meleeResultFrame:SetScript("OnEvent", function()
         -- missType, isOffHand, amountMissed
         RecordMeleeResult(result, a1, 0, nil, a1 == "BLOCK" and a3, a1 == "ABSORB" and a3,
             nil, nil, nil, a2)
+    elseif subevent == "SPELL_DAMAGE" then
+        -- spellId, spellName, spellSchool, amount, overkill, school, resisted, blocked,
+        -- absorbed, critical, glancing, crushing, isOffHand
+        RecordMeleeResult(result, nil, a4, a7, a8, a9, a10, arg22, arg23, arg24)
     else
         -- spellId, spellName, spellSchool, missType, isOffHand, amountMissed
         RecordMeleeResult(result, a4, 0, nil, a4 == "BLOCK" and a6, a4 == "ABSORB" and a6,
@@ -912,8 +870,6 @@ local function OnAuraCastOther(spellId, casterGuid, targetGuid, effect, effectAu
     local now = GetTime()
 
     -- Store aura duration for all-caster tracking (even without auraCapStatus)
-    -- When pfUI enhanced is active, pfUI writes to pfUI.libdebuff_all_auras with
-    -- full downrank protection — we read from that table via GetAuraTrackingData().
     if spellId and durationMs and durationMs > 0 then
         local spellName = C_Spell.GetSpellName(spellId)
         if spellName then
@@ -1056,23 +1012,16 @@ local auraCastFrame = CreateFrame("Frame", "CleveRoidsAuraCastFrame")
 -- Register for events on PLAYER_ENTERING_WORLD (after CVars are applied)
 auraCastFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 auraCastFrame:SetScript("OnEvent", function()
-    local API = CleveRoids.NampowerAPI
     if event == "PLAYER_ENTERING_WORLD" then
-        -- Check for aura cast events (v2.20+, requires NP_EnableAuraCastEvents=1)
-        if API and API.features and API.features.hasAuraCastEvents then
-            this:RegisterEvent("AURA_CAST_ON_SELF")
-            this:RegisterEvent("AURA_CAST_ON_OTHER")
+        this:RegisterEvent("AURA_CAST_ON_SELF")
+        this:RegisterEvent("AURA_CAST_ON_OTHER")
 
-            -- Register removal events for instant AllCasterAuraTracking cleanup
-            this:RegisterEvent("BUFF_REMOVED_OTHER")
-            this:RegisterEvent("DEBUFF_REMOVED_OTHER")
-        end
+        -- Register removal events for instant AllCasterAuraTracking cleanup
+        this:RegisterEvent("BUFF_REMOVED_OTHER")
+        this:RegisterEvent("DEBUFF_REMOVED_OTHER")
 
-        -- Check for aura duration update events (v2.30+)
-        if API and API.features and API.features.hasAuraDurationEvents then
-            this:RegisterEvent("BUFF_UPDATE_DURATION_SELF")
-            this:RegisterEvent("DEBUFF_UPDATE_DURATION_SELF")
-        end
+        this:RegisterEvent("BUFF_UPDATE_DURATION_SELF")
+        this:RegisterEvent("DEBUFF_UPDATE_DURATION_SELF")
 
     elseif event == "BUFF_UPDATE_DURATION_SELF" or event == "DEBUFF_UPDATE_DURATION_SELF" then
         -- v2.30+: Player aura duration was refreshed
@@ -1092,7 +1041,7 @@ auraCastFrame:SetScript("OnEvent", function()
         end
 
         if spellId and spellId > 0 and durationMs and durationMs > 0 then
-            local playerGUID = CleveRoids.GetGUID("player")
+            local playerGUID = CleveRoids.playerGuid
             local durSpellName = C_Spell.GetSpellName(spellId)
             if playerGUID and durSpellName then
                 CleveRoids._allCasterAuraDirty = true
@@ -1256,23 +1205,8 @@ function CleveRoids.IsPlayerBuffCapped()
         return CleveRoids.AuraCapStatus.playerBuffCapped
     end
 
-    -- v2.30+ fast path: use raw slot counting via GetPlayerAuraDuration
-    local API = CleveRoids.NampowerAPI
-    if API then
-        local count = API.CountPlayerBuffSlots()
-        if count then
-            return count >= 32
-        end
-    end
-
-    -- Fallback: count player buffs manually
-    local count = 0
-    for i = 0, 31 do
-        if GetPlayerBuffTexture(GetPlayerBuff(i, "HELPFUL")) then
-            count = count + 1
-        end
-    end
-    return count >= 32
+    -- Raw slot count, hidden auras included: they hold slots too
+    return CleveRoids.NampowerAPI.CountPlayerBuffSlots() >= 32
 end
 
 -- Check if player's debuff bar is capped (16 slots)
@@ -1281,23 +1215,7 @@ function CleveRoids.IsPlayerDebuffCapped()
         return CleveRoids.AuraCapStatus.playerDebuffCapped
     end
 
-    -- v2.30+ fast path: use raw slot counting via GetPlayerAuraDuration
-    local API = CleveRoids.NampowerAPI
-    if API then
-        local count = API.CountPlayerDebuffSlots()
-        if count then
-            return count >= 16
-        end
-    end
-
-    -- Fallback: count player debuffs
-    local count = 0
-    for i = 0, 15 do
-        if GetPlayerBuffTexture(GetPlayerBuff(i, "HARMFUL")) then
-            count = count + 1
-        end
-    end
-    return count >= 16
+    return CleveRoids.NampowerAPI.CountPlayerDebuffSlots() >= 16
 end
 
 -- Check if target's debuff bar is capped
@@ -1363,15 +1281,6 @@ end
 
 -- ============================================================================
 
--- pfUI debuff time helper (Vanilla 1.12.1 / Lua 5.0 safe)
-local function PFUI_HasLibDebuff()
-  return type(pfUI) == "table"
-     and type(pfUI.api) == "table"
-     and type(pfUI.api.libdebuff) == "table"
-     and type(pfUI.api.libdebuff.UnitDebuff) == "function"
-end
-
--- ============================================================================
 -- PENDING DEBUFF CAST DETECTION
 -- ============================================================================
 -- Prevents double-application when spamming [nodebuff] macros with spell queue.
@@ -1512,37 +1421,16 @@ end
 function CleveRoids.CancelAura(auraName)
     auraName = string.lower(string.gsub(auraName, "_", " "))
 
-    -- Find the matching player buff's spell ID, then cancel it via ClassicAPI's
-    -- C_Spell.CancelSpellByID. SuperWoW exposes buff spell IDs directly;
-    -- otherwise use Nampower's raw aura-slot read (sees slots the UI filters out).
-    if CleveRoids.hasSuperwow then
-        local ix = 0
-        while true do
-            local aura_ix = GetPlayerBuff(ix, "HELPFUL")
-            ix = ix + 1
-            if aura_ix == -1 then break end
-            local bid = GetPlayerBuffID(aura_ix)
-            bid = (bid < -1) and (bid + 65536) or bid
-            if string.lower(C_Spell.GetSpellName(bid) or "") == auraName then
-                C_Spell.CancelSpellByID(bid)
-                return true
-            end
+    -- Find the player buff by name and cancel it by spell ID
+    local i = 1
+    while true do
+        local name, _, _, _, _, _, _, _, _, spellId = C_UnitAuras.UnitAura("player", i, "HELPFUL")
+        if not name then break end
+        if string.lower(name) == auraName then
+            C_Spell.CancelSpellByID(spellId)
+            return true
         end
-    end
-
-    -- Nampower raw aura-slot read (sees slots the UI filters out; also the
-    -- non-SuperWoW path). Runs after the SuperWoW visible scan above.
-    if _G.GetPlayerAuraDuration then
-        for slot = 0, 31 do
-            local spellId = _G.GetPlayerAuraDuration(slot)
-            if spellId and spellId > 0 then
-                local name = C_Spell.GetSpellName(spellId)
-                if name and string.lower(name) == auraName then
-                    C_Spell.CancelSpellByID(spellId)
-                    return true
-                end
-            end
-        end
+        i = i + 1
     end
 
     -- Overflow buffs: applied while buff-capped, no client aura slot - tracked
@@ -1583,7 +1471,7 @@ function CleveRoids.HasWeaponEquipped(weaponType)
     end
 
     local slotId = GetInventorySlotInfo(def.slot)
-    local itemId = CleveRoids.ClassicAPI.GetInventoryItemID("player", slotId)
+    local itemId = GetInventoryItemID("player", slotId)
     if not itemId then
         return false
     end
@@ -1802,11 +1690,18 @@ function CleveRoids.ValidateNoRangedClip(conditionals)
     return remaining >= castTime
 end
 
+-- Seconds a Slam started NOW would push back the main-hand swing: the part of
+-- its cast that runs past the swing. 0 when the cast fits. Idle, the swing is
+-- already ready and waits out the whole cast.
+function CleveRoids.GetSlamDelay()
+    local remaining = CleveRoids.GetSwingTimer(Enum.PlayerSwingType.MainHand) or 0
+    return math.max(0, CleveRoids.GetSlamCastTime() - remaining)
+end
+
 -- True if casting Slam NOW will not clip the main-hand swing: the cast finishes
 -- before the swing lands. Idle (no swing running) is false.
 function CleveRoids.ValidateNoSlamClip()
-    local remaining = CleveRoids.GetSwingTimer(Enum.PlayerSwingType.MainHand)
-    return remaining ~= nil and remaining >= CleveRoids.GetSlamCastTime()
+    return CleveRoids.GetSlamDelay() == 0
 end
 
 -- True if casting an instant NOW will not cause the NEXT Slam to clip.
@@ -1853,107 +1748,6 @@ end
 
 -- ============================================================================
 
-function CleveRoids.ValidateLevel(unit, operator, amount)
-    if not unit or not operator or not amount then return false end
-    local level = UnitLevel(unit)
-
-    -- Treat skull/boss mobs (??) as level 63
-    if level == -1 then
-        level = 63
-    end
-
-    if level and CleveRoids.operators[operator] then
-        return CleveRoids.comparators[operator](level, amount)
-    end
-
-    return false
-end
-
---- Validates a threat percentage conditional using server threat data.
---- Usage: [threat:>80] [threat:<50] [threat:=100]
---- operator: Comparison operator (>, <, =, >=, <=, ~=)
---- amount: Threat percentage (0-100+, where 100 = will pull aggro)
---- returns: True if playerThreat [operator] amount
---- Note: Requires TWThreat addon to be running (sends threat requests to server)
-function CleveRoids.ValidateThreat(operator, amount)
-    if not operator or not amount then return false end
-
-    -- Get threat percentage from parsed server data
-    local threatpct = CleveRoids.GetPlayerThreatPercent()
-
-    -- No threat data available
-    if threatpct == nil then
-        return false
-    end
-
-    -- Compare threat percentage against threshold
-    if CleveRoids.operators[operator] then
-        return CleveRoids.comparators[operator](threatpct, amount)
-    end
-
-    return false
-end
-
---- Validates a Time-To-Kill conditional using TimeToKill addon.
---- Usage: [ttk:<10] [ttk:>30] [ttk:=5]
---- operator: Comparison operator (>, <, =, >=, <=, ~=)
---- amount: Time in seconds until target death
---- returns: True if TTK [operator] amount
-function CleveRoids.ValidateTTK(operator, amount)
-    if not operator or not amount then return false end
-
-    -- Check if TimeToKill is loaded
-    if type(TimeToKill) ~= "table" or type(TimeToKill.GetTTK) ~= "function" then
-        -- Only show error once per session
-        if not CleveRoids._ttkErrorShown then
-            DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [ttk] conditional requires the TimeToKill addon.", 1, 0.5, 0.5)
-            CleveRoids._ttkErrorShown = true
-        end
-        return false
-    end
-
-    local ttk = TimeToKill.GetTTK()
-    if ttk == nil then
-        return false -- Not tracking TTK
-    end
-
-    -- Compare TTK against threshold
-    if CleveRoids.operators[operator] then
-        return CleveRoids.comparators[operator](ttk, amount)
-    end
-
-    return false
-end
-
---- Validates a Time-To-Execute conditional using TimeToKill addon.
---- Usage: [tte:<5] [tte:>10]
---- operator: Comparison operator (>, <, =, >=, <=, ~=)
---- amount: Time in seconds until target reaches 20% HP
---- returns: True if TTE [operator] amount
-function CleveRoids.ValidateTTE(operator, amount)
-    if not operator or not amount then return false end
-
-    -- Check if TimeToKill is loaded
-    if type(TimeToKill) ~= "table" or type(TimeToKill.GetTTE) ~= "function" then
-        if not CleveRoids._ttkErrorShown then
-            DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [tte] conditional requires the TimeToKill addon.", 1, 0.5, 0.5)
-            CleveRoids._ttkErrorShown = true
-        end
-        return false
-    end
-
-    local tte = TimeToKill.GetTTE()
-    if tte == nil then
-        return false -- Not tracking or already in execute phase
-    end
-
-    if CleveRoids.operators[operator] then
-        return CleveRoids.comparators[operator](tte, amount)
-    end
-
-    return false
-end
-
 -- ============================================================================
 -- MOVEMENT SPEED DETECTION
 -- ============================================================================
@@ -1970,26 +1764,8 @@ end
 --- jumping/falling is also treated as moving via IsFalling.
 --- @return boolean True if player is moving
 function CleveRoids.IsPlayerMoving()
-    local cur = CleveRoids.ClassicAPI.GetUnitCurrentSpeed("player") or 0
-    return cur > 0 or CleveRoids.ClassicAPI.IsPlayerFalling()
-end
-
---- Validates a movement speed conditional.
---- Usage: [moving:>100] [moving:<50] [moving:=0]
---- operator: Comparison operator (>, <, =, >=, <=, ~=)
---- amount: Speed percentage (100 = normal run speed)
---- returns: True if speed [operator] amount
-function CleveRoids.ValidateMovingSpeed(operator, amount)
-    if not operator or not amount then return false end
-
-    local speed = CleveRoids.GetPlayerSpeed()
-
-    -- Compare speed against threshold
-    if CleveRoids.operators[operator] then
-        return CleveRoids.comparators[operator](speed, amount)
-    end
-
-    return false
+    local cur = GetUnitSpeed("player") or 0
+    return cur > 0 or IsFalling()
 end
 
 -- ============================================================================
@@ -2197,101 +1973,6 @@ function CleveRoids.IsTargetingAnyTank(unit)
     return CleveRoids.IsPlayerTank(targetName)
 end
 
--- ============================================================================
--- CURSIVE ADDON INTEGRATION
--- ============================================================================
--- Integrates with Cursive addon for accurate debuff time tracking
--- Cursive tracks debuffs by GUID with precise timing (accounts for Dark Harvest, etc.)
-
---- Check if Cursive addon is available and enabled
---- @return boolean True if Cursive is available
-function CleveRoids.HasCursive()
-    return type(Cursive) == "table" and
-           type(Cursive.curses) == "table" and
-           type(Cursive.curses.HasCurse) == "function"
-end
-
---- Require Cursive for a feature, warn once if missing
---- @param feature string Feature name for warning message
---- @return boolean True if Cursive is available
-function CleveRoids.RequireCursive(feature)
-    if CleveRoids.HasCursive() then
-        return true
-    end
-    if not CleveRoids._cursiveErrorShown then
-        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [cursive] conditional requires the Cursive addon.", 1, 0.5, 0.5)
-        CleveRoids._cursiveErrorShown = true
-    end
-    return false
-end
-
---- Get time remaining on a Cursive-tracked debuff
---- @param unit string Unit to check (will be converted to GUID)
---- @param spellName string Spell name to check (will be lowercased and rank-stripped)
---- @return number|nil Time remaining in seconds, or nil if not found
-function CleveRoids.GetCursiveTimeRemaining(unit, spellName)
-    if not CleveRoids.HasCursive() then return nil end
-    if not unit or not UnitExists(unit) then return nil end
-
-    local guid = CleveRoids.GetGUID(unit)
-    if not guid then return nil end
-
-    -- Normalize spell name (lowercase, no rank) to match Cursive's format
-    local lowercaseName = Cursive.utils.GetLowercaseSpellNameNoRank(spellName)
-
-    local curseData = Cursive.curses:GetCurseData(lowercaseName, guid)
-    if not curseData then return nil end
-
-    return Cursive.curses:TimeRemaining(curseData)
-end
-
---- Check if unit has a Cursive-tracked debuff with optional time comparison
---- @param unit string Unit to check
---- @param spellName string Spell name to check
---- @param operator string|nil Comparison operator (>, <, =, >=, <=, ~=)
---- @param amount number|nil Time threshold in seconds
---- @return boolean True if debuff exists and passes time check
-function CleveRoids.ValidateCursiveDebuff(unit, spellName, operator, amount)
-    if not CleveRoids.HasCursive() then return false end
-    if not unit or not UnitExists(unit) then return false end
-
-    local guid = CleveRoids.GetGUID(unit)
-    if not guid then return false end
-
-    -- Normalize spell name for Cursive lookup
-    local lowercaseName = Cursive.utils.GetLowercaseSpellNameNoRank(spellName)
-
-    -- If no operator, just check if debuff exists with any time remaining
-    if not operator then
-        return Cursive.curses:HasCurse(lowercaseName, guid, 0) == true
-    end
-
-    -- With operator, check time remaining
-    local timeRemaining = CleveRoids.GetCursiveTimeRemaining(unit, spellName)
-    -- If debuff not found, treat as 0 seconds remaining (matches [debuff] behavior)
-    -- This makes [cursive:Rake<5] true when Rake is missing (0 < 5 = true)
-    if not timeRemaining then timeRemaining = 0 end
-
-    if CleveRoids.operators[operator] and amount then
-        return CleveRoids.comparators[operator](timeRemaining, amount)
-    end
-
-    return false
-end
-
---- Check if ANY Cursive-tracked debuff exists on unit
---- @param unit string Unit to check
---- @return boolean True if unit has any tracked debuffs
-function CleveRoids.HasAnyCursiveDebuff(unit)
-    if not CleveRoids.HasCursive() then return false end
-    if not unit or not UnitExists(unit) then return false end
-
-    local guid = CleveRoids.GetGUID(unit)
-    if not guid then return false end
-
-    return Cursive.curses:HasAnyCurse(guid) == true
-end
-
 function CleveRoids.ValidateKnown(args)
     if not args then
         return false
@@ -2365,61 +2046,6 @@ end
 
 -- TODO: refactor numeric comparisons...
 
--- Checks whether or not the given unit has power in percent vs the given amount
--- unit: The unit we're checking
--- operator: valid comparitive operator symbol
--- amount: The required amount
--- returns: True or false
-function CleveRoids.ValidatePower(unit, operator, amount)
-    if not unit or not operator or not amount then return false end
-    local API = CleveRoids.ClassicAPI
-    local power = API.UnitPower(unit)
-    local maxPower = API.UnitPowerMax(unit)
-    local powerPercent = maxPower > 0 and (100 * power / maxPower) or 0
-
-    if CleveRoids.operators[operator] then
-        return CleveRoids.comparators[operator](powerPercent, amount)
-    end
-
-    return false
-end
-
--- Validates a SPECIFIC power slot (Enum.PowerType: 0=Mana, 1=Rage, 3=Energy) as a
--- percentage, regardless of the unit's primary power -- so [mana]/[energy]/[rage]
--- read the right pool cross-form (druid mana in cat) and cross-unit (@target mana).
--- A unit with no such pool (max <= 0) fails rather than reading as 0% (avoids a
--- rageless caster satisfying [rage:<10]).
-function CleveRoids.ValidateTypedPower(unit, powerType, operator, amount)
-    if not unit or not operator or not amount then return false end
-    if not UnitExists(unit) then return false end
-    local API = CleveRoids.ClassicAPI
-    local maxPower = API.UnitPowerMax(unit, powerType)
-    if not maxPower or maxPower <= 0 then return false end
-    local powerPercent = 100 * API.UnitPower(unit, powerType) / maxPower
-
-    if CleveRoids.operators[operator] then
-        return CleveRoids.comparators[operator](powerPercent, amount)
-    end
-
-    return false
-end
-
--- Checks whether or not the given unit has current power vs the given amount
--- unit: The unit we're checking
--- operator: valid comparitive operator symbol
--- amount: The required amount
--- returns: True or false
-function CleveRoids.ValidateRawPower(unit, operator, amount)
-    if not unit or not operator or not amount then return false end
-    local power = CleveRoids.ClassicAPI.UnitPower(unit)
-
-    if power and CleveRoids.operators[operator] then
-        return CleveRoids.comparators[operator](power, amount)
-    end
-
-    return false
-end
-
 -- Raw caster-form mana for druids. Read the mana power slot directly
 -- (0 = Enum.PowerType.Mana) so it works while shapeshifted, when the druid's
 -- primary power is rage/energy -- no SuperWoW 2nd-return-of-UnitMana needed.
@@ -2428,104 +2054,24 @@ function CleveRoids.ValidateDruidRawMana(unit, operator, amount)
     if not operator or amount == nil then return false end
     if (CleveRoids.playerClass ~= "DRUID") then return false end
 
-    local casterMana = CleveRoids.ClassicAPI.UnitPower(unit, 0)
+    local casterMana = UnitPower(unit, 0)
 
     local cmp = CleveRoids.comparators and CleveRoids.comparators[operator]
     return cmp and cmp(casterMana, amount) or false
 end
 
--- Checks whether or not the given unit has a power deficit vs the amount specified
--- unit: The unit we're checking
--- operator: valid comparitive operator symbol
--- amount: The required amount
--- returns: True or false
-function CleveRoids.ValidatePowerLost(unit, operator, amount)
-    if not unit or not operator or not amount then return false end
-    local powerLost = CleveRoids.ClassicAPI.UnitPowerMissing(unit)
-
-    if CleveRoids.operators[operator] then
-        return CleveRoids.comparators[operator](powerLost, amount)
-    end
-
-    return false
-end
-
--- Checks the given unit's spell haste percentage vs the given amount
--- unit: The unit we're checking
--- operator: valid comparitive operator symbol
--- amount: The required amount, in percent (0 = unhasted, negative = slowed)
--- returns: True or false
--- NOTE: the shared arg parser doesn't accept a sign on the amount, so a
--- specific negative threshold ([myspellhaste:<-10]) can't be written; use
--- [myspellhaste:<0] to test for being slowed at all.
-function CleveRoids.ValidateSpellHaste(unit, operator, amount)
-    if not unit or not operator or not amount then return false end
-    local haste = CleveRoids.ClassicAPI.UnitSpellHaste(unit)
-
-    if CleveRoids.operators[operator] then
-        return CleveRoids.comparators[operator](haste, amount)
-    end
-
-    return false
-end
-
--- Checks whether or not the given unit has hp in percent vs the given amount
--- unit: The unit we're checking
--- operator: valid comparitive operator symbol
--- amount: The required amount
--- returns: True or false
-function CleveRoids.ValidateHp(unit, operator, amount)
-    if not unit or not operator or not amount then return false end
-    local API = CleveRoids.NampowerAPI
-    local hp = API and API.GetUnitHealth and API.GetUnitHealth(unit) or UnitHealth(unit)
-    local maxHp = API and API.GetUnitMaxHealth and API.GetUnitMaxHealth(unit) or UnitHealthMax(unit)
-    local hpPercent = maxHp > 0 and (100 * hp / maxHp) or 0
-
-    if CleveRoids.operators[operator] then
-        return CleveRoids.comparators[operator](hpPercent, amount)
-    end
-
-    return false
-end
-
--- Checks whether or not the given unit has hp vs the given amount
--- unit: The unit we're checking
--- operator: valid comparitive operator symbol
--- amount: The required amount
--- returns: True or false
-function CleveRoids.ValidateRawHp(unit, operator, amount)
-    if not unit or not operator or not amount then return false end
-    local API = CleveRoids.NampowerAPI
-    local rawhp = API and API.GetUnitHealth and API.GetUnitHealth(unit) or UnitHealth(unit)
-
-    if CleveRoids.operators[operator] then
-        return CleveRoids.comparators[operator](rawhp, amount)
-    end
-
-    return false
-end
-
--- Checks whether or not the given unit has an hp deficit vs the amount specified
--- unit: The unit we're checking
--- operator: valid comparitive operator symbol
--- amount: The required amount
--- returns: True or false
-function CleveRoids.ValidateHpLost(unit, operator, amount)
-    if not unit or not operator or not amount then return false end
-    local hpLost = CleveRoids.ClassicAPI.UnitHealthMissing(unit)
-
-    if CleveRoids.operators[operator] then
-        return CleveRoids.comparators[operator](hpLost, amount)
-    end
-
-    return false
-end
+-- CreatureType.dbc ids by English name, so [type:Beast] matches on any client
+local CREATURE_TYPE_IDS = {
+    beast = 1, dragonkin = 2, demon = 3, elemental = 4, giant = 5, undead = 6,
+    humanoid = 7, critter = 8, mechanical = 9, ["not specified"] = 10, totem = 11,
+}
 
 -- Checks whether the given creatureType is the same as the target's creature type
 -- creatureType: The type to check
 -- target: The target's unitID
 -- returns: True or false
 -- remarks: Allows for both localized and unlocalized type names
+
 function CleveRoids.ValidateCreatureType(creatureType, target)
     if not target then return false end
     local targetType = UnitCreatureType(target)
@@ -2540,9 +2086,7 @@ function CleveRoids.ValidateCreatureType(creatureType, target)
     elseif ct == cl then
         return true
     end
-    if ct == "boss" then creatureType = "worldboss" end
-    local englishType = CleveRoids.Localized.CreatureTypes[targetType]
-    return ct == string.lower(targetType) or creatureType == englishType
+    return ct == string.lower(targetType) or CREATURE_TYPE_IDS[ct] == UnitCreatureTypeID(target)
 end
 
 -- TODO: Look into https://github.com/Stanzilla/WoWUIBugs/issues/47 if needed
@@ -2578,9 +2122,8 @@ function CleveRoids.ValidateCooldown(args, ignoreGCD)
         end
     end
 
-    -- PERFORMANCE: GetCooldown is now cached per-frame
     local expires = CleveRoids.GetCooldown(args.name, ignoreGCD)
-    local now = CleveRoids.GetCachedTime()
+    local now = GetTime()
 
     if not args.operator and not args.amount then
         return expires > now
@@ -2591,41 +2134,6 @@ end
 
 -- PERFORMANCE: Local function refs and reusable pattern for buff checking
 local _string_lower = string.lower
-local _string_gsub = string.gsub
-local _RANK_PATTERN = "%s*%(%s*Rank%s+%d+%s*%)"
-
--- PERFORMANCE: Simple cache for lowercase spell names (cleared periodically)
-local _spellNameCache = {}
-local _spellNameCacheSize = 0
-local _MAX_SPELL_CACHE = 200
-
-local function GetLowercaseSpellName(spellID)
-    local cached = _spellNameCache[spellID]
-    if cached then return cached end
-
-    local name = C_Spell.GetSpellName(spellID)
-    if not name then return nil end
-
-    -- Strip rank and lowercase
-    local baseName = _string_gsub(name, _RANK_PATTERN, "")
-    local lowerName = _string_lower(baseName)
-
-    -- Cache if not too large
-    if _spellNameCacheSize < _MAX_SPELL_CACHE then
-        _spellNameCache[spellID] = lowerName
-        _spellNameCacheSize = _spellNameCacheSize + 1
-    end
-
-    return lowerName
-end
-
--- Clear spell name caches (called periodically from Core.lua cleanup)
-function CleveRoids.ClearSpellNameCaches()
-    for k in pairs(_spellNameCache) do
-        _spellNameCache[k] = nil
-    end
-    _spellNameCacheSize = 0
-end
 
 -- Resolve one aura on `unit` straight from ClassicAPI. This is the source of truth
 -- for aura state: C_UnitAuras reads the unit's own descriptor, and its Aura::Source
@@ -2731,7 +2239,8 @@ function CleveRoids.ValidateAura(unit, args, isbuff)
                 if searchID then
                     match = (spellId == searchID)
                 elseif searchName then
-                    local lowerName = GetLowercaseSpellName(spellId)
+                    local name = C_Spell.GetSpellName(spellId)
+                    local lowerName = name and _string_lower(name)
                     match = (lowerName and lowerName == searchName)
                         and (not searchRank or C_Spell.GetSpellSubtext(spellId) == searchRank)
                 end
@@ -3160,9 +2669,8 @@ function CleveRoids.ValidateWeaponEnchant(slot, value)
     return EnchantValueMatches(value, enchantID)
 end
 
--- TODO: Look into https://github.com/Stanzilla/WoWUIBugs/issues/47 if needed
--- PERFORMANCE: Uncached version - called by GetCachedCooldown
-function CleveRoids._GetCooldownUncached(name, ignoreGCD)
+-- Absolute time a spell's or item's cooldown ends, or 0 when it is ready
+function CleveRoids.GetCooldown(name, ignoreGCD)
     if not name then return 0 end
 
     -- Check if it's a spell first
@@ -3178,31 +2686,27 @@ function CleveRoids._GetCooldownUncached(name, ignoreGCD)
 
     -- Convert remaining seconds to absolute expiry time
     if remaining and remaining > 0 then
-        return CleveRoids.GetCachedTime() + remaining
+        return GetTime() + remaining
     end
 
     return 0
 end
 
--- PERFORMANCE: Cached wrapper - use this for conditional checks
-function CleveRoids.GetCooldown(name, ignoreGCD)
-    return CleveRoids.GetCachedCooldown(name, ignoreGCD)
-end
-
 -- TODO: Look into https://github.com/Stanzilla/WoWUIBugs/issues/47 if needed
 -- Returns the cooldown of the given spellName or nil if no such spell was found
+local spellCooldownBuf = {}
+
 function CleveRoids.GetSpellCooldown(spellName, ignoreGCD)
     if not spellName then return 0 end
 
     local spell = CleveRoids.GetSpell(spellName)
     if not spell then return 0 end
 
-    local start, cd = GetSpellCooldown(spell.spellSlot, spell.bookType)
-    if ignoreGCD and cd and cd > 0 and cd <= 1.5 then
+    local info = C_Spell.GetSpellCooldown(spell.id, spellCooldownBuf)
+    if not info or (ignoreGCD and info.isOnGCD) then
         return 0
-    else
-        return (start + cd)
     end
+    return info.startTime + info.duration
 end
 
 -- Check if an item exists in bags or equipped
@@ -3249,19 +2753,6 @@ end
 -- Returns: remainingSeconds, totalDuration, enabled
 -- PERFORMANCE: Uses CleveRoids.Items cache for O(1) lookup, with fallback for substring matches
 function CleveRoids.GetItemCooldown(item)
-  -- Helper to normalize cooldown values
-  local function _norm(s, d, e)
-    s = tonumber(s) or 0
-    d = tonumber(d) or 0
-    e = tonumber(e) or 0
-    if d <= 0 or s <= 0 then
-      return 0, 0, e
-    end
-    local rem = (s + d) - GetTime()
-    if rem < 0 then rem = 0 end
-    return rem, d, e
-  end
-
   -- Fast path: check cache first (O(1) lookup)
   local remaining, duration, enable = CleveRoids.GetItemCooldownCached(item)
   if duration > 0 or remaining > 0 then
@@ -3284,7 +2775,7 @@ function CleveRoids.GetItemCooldown(item)
       local name = C_Item.GetItemName({ equipmentSlotIndex = slot })
       if name and string.find(string.lower(name), itemLower, 1, true) then
         start, dur, en = GetInventoryItemCooldown("player", slot)
-        return _norm(start, dur, en)
+        return NormalizeCooldown(start, dur, en)
       end
     end
 
@@ -3296,7 +2787,7 @@ function CleveRoids.GetItemCooldown(item)
           local name = C_Item.GetItemName({ bagID = bag, slotIndex = slotIndex })
           if name and string.find(string.lower(name), itemLower, 1, true) then
             start, dur, en = GetContainerItemCooldown(bag, slotIndex)
-            return _norm(start, dur, en)
+            return NormalizeCooldown(start, dur, en)
           end
         end
       end
@@ -3308,24 +2799,8 @@ function CleveRoids.GetItemCooldown(item)
 end
 
 function CleveRoids.ValidatePlayerAuraCount(bigger, amount)
-    -- Count player buffs
-    local count
-
-    -- v2.30+ fast path: use raw slot counting via GetPlayerAuraDuration
-    local API = CleveRoids.NampowerAPI
-    if API then
-        count = API.CountPlayerBuffSlots()
-    end
-
-    -- Fallback: iterate all 32 slots manually
-    if not count then
-        count = 0
-        for i = 0, 31 do
-            if GetPlayerBuffTexture(GetPlayerBuff(i, "HELPFUL")) then
-                count = count + 1
-            end
-        end
-    end
+    -- Raw buff slot count, hidden auras included
+    local count = CleveRoids.NampowerAPI.CountPlayerBuffSlots()
 
     if bigger == 0 then
         return count < tonumber(amount)
@@ -3334,88 +2809,25 @@ function CleveRoids.ValidatePlayerAuraCount(bigger, amount)
     end
 end
 
-function CleveRoids.IsReactive(name)
-    return CleveRoids.reactiveSpells[name] ~= nil
-end
-
 -- NOTE: CleveRoids.GetActionButtonInfo is defined in Extensions/Tooltip/Generic.lua
 -- (ClassicAPI GetActionInfo-based) and loads after this file.
 
+-- Whether a reactive spell's proc window is open, in any stance or form.
+-- ClassicAPI reads the spell's own gates: the hidden combo point a dodge gives
+-- (Overpower) or the aura state a dodge, parry or block sets on the player
+-- (Revenge, Riposte, Surprise Attack, Counterattack, ...). Power and cooldown
+-- are not part of it. The combo point stays on the unit that dodged, so the
+-- window counts only while that unit is the target.
 function CleveRoids.IsReactiveUsable(spellName)
-    -- For Overpower, Revenge, and Riposte: ONLY use combat log tracking
-    -- These spells have specific proc conditions tracked via combat log
-    if spellName == "Overpower" or spellName == "Revenge" or spellName == "Riposte" then
-        if CleveRoids.HasReactiveProc and CleveRoids.HasReactiveProc(spellName) then
-            return 1
-        else
-            return nil
-        end
-    end
-
-    -- For other reactive spells, use fallback methods
-    -- Use Nampower's IsSpellUsable if available (more accurate)
-    if IsSpellUsable then
-        -- pcall to handle spells not in spellbook (Nampower throws error)
-        local ok, usable, oom = pcall(IsSpellUsable, spellName)
-        if ok then
-            if usable == 1 and oom ~= 1 then
-                return 1
-            else
-                return nil, oom
-            end
-        end
-        -- If pcall failed, spell not in spellbook - fall through to action bar check
-    end
-
-    -- Fallback to action bar slot checking (requires correct stance)
-    if not CleveRoids.reactiveSlots[spellName] then return false end
-    local actionSlot = CleveRoids.reactiveSlots[spellName]
-    local isUsable, oom = CleveRoids.Hooks.OriginalIsUsableAction(actionSlot)
-    local start, duration = GetActionCooldown(actionSlot)
-    if isUsable and (start == 0 or duration == 1.5) then -- 1.5 just means gcd is active
-        return 1
-    else
-        return nil, oom
-    end
-end
-
--- Check if any spell is usable (not just reactive)
-function CleveRoids.CheckSpellUsable(spellName)
-    if not spellName then return false end
-
-    -- Use Nampower's IsSpellUsable if available
-    if IsSpellUsable then
-        -- pcall to handle spells not in spellbook (Nampower throws error)
-        local ok, usable, oom = pcall(IsSpellUsable, spellName)
-        if ok then
-            return (usable == 1 and oom ~= 1)
-        end
-        -- If pcall failed, spell not in spellbook - fall through to fallback
-    end
-
-    -- Fallback: check if spell exists and player has mana/rage/energy
-    local spell = CleveRoids.GetSpell(spellName)
-    if not spell then return false end
-
-    -- Check mana cost
-    local currentPower = UnitMana("player")
-    if spell.cost and currentPower < spell.cost then
-        return false
-    end
-
-    -- Check cooldown (ignore GCD)
-    local start, duration = GetSpellCooldown(spell.spellSlot, spell.bookType)
-    if start > 0 and duration > 1.5 then
-        return false
-    end
-
-    return true
+    local ready, comboTarget = C_Spell.IsSpellReactiveReady(spellName)
+    return ready and (comboTarget == nil or comboTarget == UnitGUID("target"))
 end
 
 -- Whether the unit is casting or channeling `spell` ("" for any spell). ClassicAPI
 -- tracks other units' casts from SMSG_SPELL_START, so this sees casts that began
 -- while the unit was in range.
 function CleveRoids.CheckSpellCast(unit, spell)
+    if not UnitExists(unit) then return false end
     local name = C_Spell.UnitCastingInfo(unit) or C_Spell.UnitChannelInfo(unit)
     if not name then return false end
     if not spell or spell == "" then return true end
@@ -3424,7 +2836,7 @@ end
 
 -- ============================================================================
 -- CC (Crowd Control) Mechanic Detection
--- Uses BuffLib if available, otherwise uses built-in spell database
+-- Reads each debuff's mechanic from Spell.dbc through ClassicAPI
 -- ============================================================================
 
 -- Maps CC type names to mechanic constants (matches DBC mechanic IDs)
@@ -3478,29 +2890,32 @@ CleveRoids.CCTypesLossOfControl = {
     [30] = true,  -- sap
 }
 
--- Check if BuffLib is available with full mechanic support
-function CleveRoids.HasBuffLib()
-    -- Defensive: ensure BuffLib.SpellData is a table, not a function
-    return BuffLib and BuffLib.GetUnitDebuffsByMechanic
-        and type(BuffLib.SpellData) == "table"
-        and BuffLib.SpellData.GetMechanic
+-- Whether a spell applies `mechanic` (a DBC mechanic ID), at the spell level or
+-- on one of its effects: vanilla stores some there, like Rake's bleed
+local function SpellHasMechanic(spellID, mechanic)
+    if C_Spell.GetSpellMechanicByID(spellID) == mechanic then return true end
+    local effects = C_Spell.GetSpellEffectMechanics(spellID)
+    return effects ~= nil and (effects[1] == mechanic or effects[2] == mechanic or effects[3] == mechanic)
 end
 
--- Get mechanic for a spell ID (uses BuffLib if available, otherwise ClassicAPI's DBC reader)
-function CleveRoids.GetSpellMechanic(spellID)
-    if not spellID or spellID <= 0 then return 0 end
+-- Whether a spell applies any loss-of-control mechanic
+local function SpellIsLossOfControl(spellID)
+    local lossOfControl = CleveRoids.CCTypesLossOfControl
+    if lossOfControl[C_Spell.GetSpellMechanicByID(spellID) or 0] then return true end
+    local effects = C_Spell.GetSpellEffectMechanics(spellID)
+    return effects ~= nil and (lossOfControl[effects[1]] or lossOfControl[effects[2]] or lossOfControl[effects[3]]) and true or false
+end
 
-    -- Try BuffLib first (has complete DBC data)
-    -- Defensive: verify SpellData is a table before indexing
-    if BuffLib and type(BuffLib.SpellData) == "table" and BuffLib.SpellData.GetMechanic then
-        local mechanic = BuffLib.SpellData:GetMechanic(spellID)
-        if mechanic and mechanic > 0 then
-            return mechanic
-        end
+-- Whether any debuff on `unit` passes test(spellID). C_UnitAuras sorts auras by
+-- polarity, so a debuff that overflowed into an NPC's buff slots is still found.
+local function AnyDebuff(unit, test, arg)
+    local i = 1
+    while true do
+        local name, _, _, _, _, _, _, _, _, spellId = C_UnitAuras.UnitAura(unit, i, "HARMFUL")
+        if not name then return false end
+        if spellId and test(spellId, arg) then return true end
+        i = i + 1
     end
-
-    -- Fall back to ClassicAPI's Spell.dbc reader (always present; covers every spell)
-    return CleveRoids.ClassicAPI.GetSpellMechanicByID(spellID) or 0
 end
 
 -- School name -> spell-school mask bit (WoW SPELL_SCHOOL_MASK_*). Same 1 <<
@@ -3559,7 +2974,7 @@ function CleveRoids.ValidateSchoolLocked(value, action)
         if not filter then return false end
     end
 
-    local mask, remaining = CleveRoids.ClassicAPI.GetSchoolLockout(filter)
+    local mask, remaining = C_LossOfControl.GetSchoolLockout(filter)
     if not mask or mask == 0 then return false end
     if not entry then return true end
     return CompareAll(entry, remaining)
@@ -3583,99 +2998,15 @@ function CleveRoids.ValidateUnitCC(unit, ccType)
     return CleveRoids.ValidateUnitCCSingleMechanic(unit, mechanic)
 end
 
--- Validate a single CC mechanic on a unit (helper function)
+-- Validate a single CC mechanic on a unit
 function CleveRoids.ValidateUnitCCSingleMechanic(unit, mechanic)
-    -- Use BuffLib if available (most accurate - tracks overflow debuffs and hidden auras)
-    if CleveRoids.HasBuffLib() then
-        local guid = CleveRoids.GetGUID(unit)
-        if not guid then return false end
-
-        if unit == "player" then
-            return BuffLib:HasDebuffOfMechanic(mechanic)
-        else
-            local debuffs = BuffLib:GetUnitDebuffsByMechanic(guid, mechanic)
-            return debuffs and table.getn(debuffs) > 0
-        end
-    end
-
-    -- Fallback: scan unit debuffs directly
-    return CleveRoids.ValidateUnitCCDirect(unit, mechanic)
+    return AnyDebuff(unit, SpellHasMechanic, mechanic)
 end
 
 -- Check if unit has any crowd control (loss of control) effect
 function CleveRoids.ValidateUnitAnyCrowdControl(unit)
     if not unit or not UnitExists(unit) then return false end
-
-    -- Use BuffLib if available
-    if CleveRoids.HasBuffLib() then
-        local guid = CleveRoids.GetGUID(unit)
-        if not guid then return false end
-
-        if unit == "player" then
-            for mechanic, _ in pairs(CleveRoids.CCTypesLossOfControl) do
-                if BuffLib:HasDebuffOfMechanic(mechanic) then
-                    return true
-                end
-            end
-        else
-            for mechanic, _ in pairs(CleveRoids.CCTypesLossOfControl) do
-                local debuffs = BuffLib:GetUnitDebuffsByMechanic(guid, mechanic)
-                if debuffs and table.getn(debuffs) > 0 then
-                    return true
-                end
-            end
-        end
-        return false
-    end
-
-    -- Fallback: check all loss-of-control mechanics directly
-    for mechanic, _ in pairs(CleveRoids.CCTypesLossOfControl) do
-        if CleveRoids.ValidateUnitCCDirect(unit, mechanic) then
-            return true
-        end
-    end
-    return false
-end
-
--- Direct CC check - scans unit debuffs for spell IDs to determine CC mechanics
--- Works without BuffLib by using built-in spell mechanic table
-function CleveRoids.ValidateUnitCCDirect(unit, mechanic)
-
-    -- Players only have 16 debuff slots, no overflow
-    -- Non-player units can have overflow debuffs in buff slots (17-48)
-    local isPlayer = (unit == "player")
-    local maxDebuffSlots = 16
-    local maxOverflowSlots = isPlayer and 0 or 32
-
-    -- Scan regular debuff slots (1-16)
-    for i = 1, maxDebuffSlots do
-        local texture, stacks, debuffType, spellID = UnitDebuff(unit, i)
-        if not texture then break end
-
-        if spellID and spellID > 0 then
-            local spellMechanic = CleveRoids.GetSpellMechanic(spellID)
-            if spellMechanic == mechanic then
-                return true
-            end
-        end
-    end
-
-    -- Scan overflow slots in buff bar (non-player units only)
-    if maxOverflowSlots > 0 then
-        for i = 1, maxOverflowSlots do
-            local texture, stacks, spellID = UnitBuff(unit, i)
-            if not texture then break end
-
-            if spellID and spellID > 0 then
-                local spellMechanic = CleveRoids.GetSpellMechanic(spellID)
-                if spellMechanic == mechanic then
-                    return true
-                end
-            end
-        end
-    end
-
-    return false
+    return AnyDebuff(unit, SpellIsLossOfControl)
 end
 
 -- Auto Attack: every class knows it, and its range is the melee swing range
@@ -3752,31 +3083,111 @@ local function ParseCountModeFilter(name)
     return nil, nil
 end
 
--- Builds a Keyword validator for a specific power slot (Enum.PowerType) read as a
--- percentage, mirroring [power]/[mypower]. condKey is the conditional name;
--- unitDefault is "player" (self) or "target" (@unit-overridable); powerType is the
--- Enum.PowerType id. Handles the multi-comparison (>50&<80) branch like [power].
-local function MakeTypedPowerKeyword(condKey, unitDefault, powerType)
+-- True when `value` passes `args`: every comparison of a multi-comparison
+-- (>50&<80), or the single operator and amount. A nil value passes nothing.
+local function Compare(value, args)
+    if value == nil then return false end
+    local comparators = CleveRoids.comparators
+    if args.comparisons then
+        for _, comp in ipairs(args.comparisons) do
+            local cmp = comparators[comp.operator]
+            if not cmp or not cmp(value, comp.amount) then return false end
+        end
+        return true
+    end
+    local cmp = comparators[args.operator]
+    return cmp ~= nil and args.amount ~= nil and cmp(value, args.amount)
+end
+
+-- Builds a keyword that compares a number read from a unit. unitDefault
+-- "player" reads the player; "target" reads the @unit, or the target. A unit that
+-- does not exist fails, and so does a nil from getValue(unit).
+local function MakeUnitValueKeyword(condKey, unitDefault, getValue)
     return function(conditionals)
+        local unit = (unitDefault == "player") and "player" or (conditionals.target or "target")
         return Multi(conditionals[condKey], function(args)
-            if type(args) ~= "table" then return false end
-            local unit = (unitDefault == "player") and "player" or (conditionals.target or "target")
-
-            if args.comparisons and type(args.comparisons) == "table" then
-                if not UnitExists(unit) then return false end
-                local maxPower = CleveRoids.ClassicAPI.UnitPowerMax(unit, powerType)
-                if not maxPower or maxPower <= 0 then return false end
-                local powerPercent = 100 * CleveRoids.ClassicAPI.UnitPower(unit, powerType) / maxPower
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then return false end
-                    if not CleveRoids.comparators[comp.operator](powerPercent, comp.amount) then return false end
-                end
-                return true
-            end
-
-            return CleveRoids.ValidateTypedPower(unit, powerType, args.operator, args.amount)
+            return type(args) == "table" and UnitExists(unit) and Compare(getValue(unit), args)
         end, conditionals, condKey)
     end
+end
+
+-- Builds a keyword comparing getValue() with each argument, or with `negated`
+-- its no- form. A nil value (no data) fails the keyword and passes the no- form.
+local function MakeValueKeyword(condKey, getValue, negated)
+    if negated then
+        return function(conditionals)
+            return NegatedMulti(conditionals[condKey], function(args)
+                return type(args) == "table" and not Compare(getValue(), args)
+            end, conditionals, condKey)
+        end
+    end
+    return function(conditionals)
+        return Multi(conditionals[condKey], function(args)
+            return type(args) == "table" and Compare(getValue(), args)
+        end, conditionals, condKey)
+    end
+end
+
+local function ThreatPercent()
+    return CleveRoids.GetPlayerThreatPercent()
+end
+
+-- TimeToKill's estimate (fnName GetTTK or GetTTE), or nil while it has none.
+-- Without the addon, warns once and returns nil.
+local function TimeToKillValue(fnName)
+    if type(TimeToKill) ~= "table" or type(TimeToKill[fnName]) ~= "function" then
+        if not CleveRoids._ttkErrorShown then
+            DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [ttk] and [tte] conditionals require the TimeToKill addon.", 1, 0.5, 0.5)
+            CleveRoids._ttkErrorShown = true
+        end
+        return nil
+    end
+    return TimeToKill[fnName]()
+end
+
+local function TimeToKillSeconds() return TimeToKillValue("GetTTK") end
+local function TimeToExecuteSeconds() return TimeToKillValue("GetTTE") end
+
+-- Seconds left on the global cooldown, 0 when it is not running. Nampower reads
+-- the GCD category, so it does not depend on which spell is probed.
+local function GcdRemaining()
+    return CleveRoids.NampowerAPI.GetGCDRemainingMs() / 1000
+end
+
+-- Health as a percentage, from Nampower's absolute values (UnitHealth is a
+-- percentage outside the group)
+local function HealthPercent(unit)
+    local API = CleveRoids.NampowerAPI
+    local maxHp = API.GetUnitMaxHealth(unit)
+    return maxHp > 0 and (100 * API.GetUnitHealth(unit) / maxHp) or 0
+end
+
+local function RawHealth(unit)
+    return CleveRoids.NampowerAPI.GetUnitHealth(unit)
+end
+
+-- The unit's primary power as a percentage
+local function PowerPercent(unit)
+    local maxPower = UnitPowerMax(unit)
+    return maxPower > 0 and (100 * UnitPower(unit) / maxPower) or 0
+end
+
+-- One power slot (Enum.PowerType: 0=Mana, 1=Rage, 3=Energy) as a percentage,
+-- whatever the unit's primary power -- so [mana]/[energy]/[rage] read the right
+-- pool cross-form (druid mana in cat) and cross-unit (@target mana). A unit with
+-- no such pool fails rather than reading 0% (a rageless caster is not [rage:<10]).
+local function TypedPowerPercent(powerType)
+    return function(unit)
+        local maxPower = UnitPowerMax(unit, powerType)
+        if not maxPower or maxPower <= 0 then return nil end
+        return 100 * UnitPower(unit, powerType) / maxPower
+    end
+end
+
+-- Skull/boss mobs (??) count as level 63
+local function EffectiveLevel(unit)
+    local level = UnitLevel(unit)
+    return level == -1 and 63 or level
 end
 
 local PET_HAPPINESS_STATES = {
@@ -3907,6 +3318,26 @@ local function CompareCastTimeLeft(kind, check)
         return nil
     end
     return CleveRoids.comparators[check.operator](CleveRoids.PlayerCastTimeLeft(kind), check.amount)
+end
+
+-- [debuff] and [nodebuff] under the conditional `key`. [cursive]/[nocursive] use
+-- them too: those names date from when debuff timers came from the Cursive addon.
+local function HasDebuff(conditionals, key)
+    return Multi(conditionals[key], function(v)
+        return CleveRoids.ValidateUnitDebuff(conditionals.target, v)
+    end, conditionals, key)
+end
+
+local function LacksDebuff(conditionals, key)
+    return NegatedMulti(conditionals[key], function(v)
+        -- A debuff being cast or queued counts as present, so spamming the macro
+        -- with the spell queue does not apply it twice
+        local spellName = type(v) == "table" and v.name or v
+        if CleveRoids.IsPendingDebuffCast(spellName, conditionals.target) then
+            return false
+        end
+        return not CleveRoids.ValidateUnitDebuff(conditionals.target, v)
+    end, conditionals, key)
 end
 
 CleveRoids.Keywords = {
@@ -4129,28 +3560,28 @@ CleveRoids.Keywords = {
     end,
 
     stealth = function(conditionals)
-        return CleveRoids.ClassicAPI.IsStealthed()
+        return IsStealthed()
     end,
 
     nostealth = function(conditionals)
-        return not CleveRoids.ClassicAPI.IsStealthed()
+        return not IsStealthed()
     end,
 
     mounted = function(conditionals)
-        return CleveRoids.ClassicAPI.IsMounted()
+        return IsMounted()
     end,
 
     nomounted = function(conditionals)
-        return not CleveRoids.ClassicAPI.IsMounted()
+        return not IsMounted()
     end,
 
     standing = function(conditionals)
-        return CleveRoids.ClassicAPI.GetPlayerStandState() == 0
+        return UnitStandState("player") == 0
     end,
 
     -- Any non-standing pose (sit / chair / sleep / kneel)
     sitting = function(conditionals)
-        return CleveRoids.ClassicAPI.GetPlayerStandState() ~= 0
+        return UnitStandState("player") ~= 0
     end,
 
     casting = function(conditionals)
@@ -4320,12 +3751,12 @@ CleveRoids.Keywords = {
     end,
 
     -- [inbag:Item] — true if item exists in bags or equipped
-    -- [inbag:Item<12] — true if bag count of Item is less than 12
+    -- [inbag:Item<12] — true if fewer than 12 are carried (bags, equipped, keyring)
     -- Supports multi-value: [inbag:Item1/Item2 inbag:Item3] = (Item1 OR Item2) AND Item3
     inbag = function(conditionals)
         return Multi(conditionals.inbag, function(v)
             if type(v) == "table" and v.operator and v.amount then
-                local count = CleveRoids.GetLiveItemCount(v.name)
+                local count = C_Item.GetItemCount(tonumber(v.name) or v.name)
                 local cmp = CleveRoids.comparators[v.operator]
                 if not cmp then return false end
                 return cmp(count, v.amount)
@@ -4340,7 +3771,7 @@ CleveRoids.Keywords = {
     noinbag = function(conditionals)
         return NegatedMulti(conditionals.noinbag, function(v)
             if type(v) == "table" and v.operator and v.amount then
-                local count = CleveRoids.GetLiveItemCount(v.name)
+                local count = C_Item.GetItemCount(tonumber(v.name) or v.name)
                 local cmp = CleveRoids.comparators[v.operator]
                 if not cmp then return true end
                 return not cmp(count, v.amount)
@@ -4391,7 +3822,7 @@ CleveRoids.Keywords = {
             -- Check if it's a spell first
             local spell = CleveRoids.GetSpell(name)
             if spell then
-                return CleveRoids.CheckSpellUsable(name)
+                return (C_Spell.IsSpellUsable(name))
             end
 
             -- Not a spell - check if it's an item or slot number
@@ -4426,7 +3857,7 @@ CleveRoids.Keywords = {
             -- Check if it's a spell first
             local spell = CleveRoids.GetSpell(name)
             if spell then
-                return not CleveRoids.CheckSpellUsable(name)
+                return not C_Spell.IsSpellUsable(name)
             end
 
             -- Not a spell - check if it's an item or slot number
@@ -4610,25 +4041,19 @@ CleveRoids.Keywords = {
     end,
 
     debuff = function(conditionals)
-        return Multi(conditionals.debuff, function(v)
-            return CleveRoids.ValidateUnitDebuff(conditionals.target, v)
-        end, conditionals, "debuff")
+        return HasDebuff(conditionals, "debuff")
     end,
 
     nodebuff = function(conditionals)
-        return NegatedMulti(conditionals.nodebuff, function(v)
-            -- Extract spell name from args (could be string or table with name/operator/amount)
-            local spellName = type(v) == "table" and v.name or v
+        return LacksDebuff(conditionals, "nodebuff")
+    end,
 
-            -- Check if this debuff is PENDING (being cast or queued)
-            -- This prevents double-application when spamming macros with spell queue
-            if CleveRoids.IsPendingDebuffCast(spellName, conditionals.target) then
-                return false  -- Treat as if debuff exists (nodebuff returns false)
-            end
+    cursive = function(conditionals)
+        return HasDebuff(conditionals, "cursive")
+    end,
 
-            -- Debuff not pending, check if it actually exists on target
-            return not CleveRoids.ValidateUnitDebuff(conditionals.target, v)
-        end, conditionals, "nodebuff")
+    nocursive = function(conditionals)
+        return LacksDebuff(conditionals, "nocursive")
     end,
 
     mybuff = function(conditionals)
@@ -4736,118 +4161,24 @@ CleveRoids.Keywords = {
         return not CleveRoids.ClassicAPI.UnitHasDispelType(conditionals.target, "any", true)
     end,
 
-    power = function(conditionals)
-        return Multi(conditionals.power, function(args)
-            if type(args) ~= "table" then return false end
+    power = MakeUnitValueKeyword("power", "target", PowerPercent),
 
-            -- Handle multi-comparison (e.g., >50&<80)
-            if args.comparisons and type(args.comparisons) == "table" then
-                local unit = conditionals.target or "target"
-                if not UnitExists(unit) then return false end
-                local powerPercent = 100 / UnitManaMax(unit) * UnitMana(unit)
-
-                -- ALL comparisons must pass (AND logic)
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return false
-                    end
-                    if not CleveRoids.comparators[comp.operator](powerPercent, comp.amount) then
-                        return false
-                    end
-                end
-                return true
-            end
-
-            return CleveRoids.ValidatePower(conditionals.target or "target", args.operator, args.amount)
-        end, conditionals, "power")
-    end,
-
-    mypower = function(conditionals)
-        return Multi(conditionals.mypower, function(args)
-            if type(args) ~= "table" then return false end
-
-            -- Handle multi-comparison (e.g., >50&<80)
-            if args.comparisons and type(args.comparisons) == "table" then
-                -- PERFORMANCE: Use cached player power
-                local powerPercent = CleveRoids.GetCachedPlayerPowerPercent()
-
-                -- ALL comparisons must pass (AND logic)
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return false
-                    end
-                    if not CleveRoids.comparators[comp.operator](powerPercent, comp.amount) then
-                        return false
-                    end
-                end
-                return true
-            end
-
-            return CleveRoids.ValidatePower("player", args.operator, args.amount)
-        end, conditionals, "mypower")
-    end,
+    mypower = MakeUnitValueKeyword("mypower", "player", PowerPercent),
 
     -- Type-specific power reads (percentage), for the SPECIFIC slot rather than the
     -- unit's primary power. No prefix = target (@unit-overridable), my = player.
     -- e.g. [@target,mana:<15] catches a near-OOM caster; [myenergy:>50] gates a
     -- druid's cat rotation regardless of form.
-    mana = MakeTypedPowerKeyword("mana", "target", 0),
-    mymana = MakeTypedPowerKeyword("mymana", "player", 0),
-    rage = MakeTypedPowerKeyword("rage", "target", 1),
-    myrage = MakeTypedPowerKeyword("myrage", "player", 1),
-    energy = MakeTypedPowerKeyword("energy", "target", 3),
-    myenergy = MakeTypedPowerKeyword("myenergy", "player", 3),
+    mana = MakeUnitValueKeyword("mana", "target", TypedPowerPercent(0)),
+    mymana = MakeUnitValueKeyword("mymana", "player", TypedPowerPercent(0)),
+    rage = MakeUnitValueKeyword("rage", "target", TypedPowerPercent(1)),
+    myrage = MakeUnitValueKeyword("myrage", "player", TypedPowerPercent(1)),
+    energy = MakeUnitValueKeyword("energy", "target", TypedPowerPercent(3)),
+    myenergy = MakeUnitValueKeyword("myenergy", "player", TypedPowerPercent(3)),
 
-    rawpower = function(conditionals)
-        return Multi(conditionals.rawpower, function(args)
-            if type(args) ~= "table" then return false end
+    rawpower = MakeUnitValueKeyword("rawpower", "target", UnitPower),
 
-            -- Handle multi-comparison (e.g., >500&<1000)
-            if args.comparisons and type(args.comparisons) == "table" then
-                local unit = conditionals.target or "target"
-                if not UnitExists(unit) then return false end
-                local power = UnitMana(unit)
-
-                -- ALL comparisons must pass (AND logic)
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return false
-                    end
-                    if not CleveRoids.comparators[comp.operator](power, comp.amount) then
-                        return false
-                    end
-                end
-                return true
-            end
-
-            return CleveRoids.ValidateRawPower(conditionals.target or "target", args.operator, args.amount)
-        end, conditionals, "rawpower")
-    end,
-
-    myrawpower = function(conditionals)
-        return Multi(conditionals.myrawpower, function(args)
-            if type(args) ~= "table" then return false end
-
-            -- Handle multi-comparison (e.g., >500&<1000)
-            if args.comparisons and type(args.comparisons) == "table" then
-                -- PERFORMANCE: Use cached player power
-                local power = CleveRoids.GetCachedPlayerPower()
-
-                -- ALL comparisons must pass (AND logic)
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return false
-                    end
-                    if not CleveRoids.comparators[comp.operator](power, comp.amount) then
-                        return false
-                    end
-                end
-                return true
-            end
-
-            return CleveRoids.ValidateRawPower("player", args.operator, args.amount)
-        end, conditionals, "myrawpower")
-    end,
+    myrawpower = MakeUnitValueKeyword("myrawpower", "player", UnitPower),
 
     druidmana = function(conditionals)
         return Multi(conditionals.druidmana, function(args)
@@ -4856,185 +4187,27 @@ CleveRoids.Keywords = {
         end, conditionals, "druidmana")
     end,
 
-    powerlost = function(conditionals)
-        return Multi(conditionals.powerlost, function(args)
-            if type(args) ~= "table" then return false end
-            return CleveRoids.ValidatePowerLost(conditionals.target, args.operator, args.amount)
-        end, conditionals, "powerlost")
-    end,
+    powerlost = MakeUnitValueKeyword("powerlost", "target", UnitPowerMissing),
 
-    mypowerlost = function(conditionals)
-        return Multi(conditionals.mypowerlost, function(args)
-            if type(args) ~= "table" then return false end
-            return CleveRoids.ValidatePowerLost("player", args.operator, args.amount)
-        end, conditionals, "mypowerlost")
-    end,
+    mypowerlost = MakeUnitValueKeyword("mypowerlost", "player", UnitPowerMissing),
 
-    hp = function(conditionals)
-        return Multi(conditionals.hp, function(args)
-            if type(args) ~= "table" then return false end
+    hp = MakeUnitValueKeyword("hp", "target", HealthPercent),
 
-            -- Handle multi-comparison (e.g., >50&<80)
-            if args.comparisons and type(args.comparisons) == "table" then
-                local unit = conditionals.target or "target"
-                if not UnitExists(unit) then return false end
+    level = MakeUnitValueKeyword("level", "target", EffectiveLevel),
 
-                -- PERFORMANCE: Use cached health for target
-                local hp
-                if unit == "target" then
-                    hp = CleveRoids.GetCachedTargetHealthPercent()
-                else
-                    local maxHp = UnitHealthMax(unit)
-                    hp = maxHp > 0 and (100 * UnitHealth(unit) / maxHp) or 0
-                end
+    mylevel = MakeUnitValueKeyword("mylevel", "player", EffectiveLevel),
 
-                -- ALL comparisons must pass (AND logic)
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return false
-                    end
-                    if not CleveRoids.comparators[comp.operator](hp, comp.amount) then
-                        return false
-                    end
-                end
-                return true
-            end
+    myspellhaste = MakeUnitValueKeyword("myspellhaste", "player", UnitSpellHaste),
 
-            return CleveRoids.ValidateHp(conditionals.target or "target", args.operator, args.amount)
-        end, conditionals, "hp")
-    end,
+    myhp = MakeUnitValueKeyword("myhp", "player", HealthPercent),
 
-    level = function(conditionals)
-        return Multi(conditionals.level, function(args)
-            if type(args) ~= "table" then return false end
+    rawhp = MakeUnitValueKeyword("rawhp", "target", RawHealth),
 
-            -- Handle multi-comparison (e.g., >50&<60)
-            if args.comparisons and type(args.comparisons) == "table" then
-                local unit = conditionals.target or "target"
-                if not UnitExists(unit) then return false end
-                local level = UnitLevel(unit)
+    myrawhp = MakeUnitValueKeyword("myrawhp", "player", RawHealth),
 
-                -- Treat skull/boss mobs (??) as level 63
-                if level == -1 then
-                    level = 63
-                end
+    hplost = MakeUnitValueKeyword("hplost", "target", UnitHealthMissing),
 
-                -- ALL comparisons must pass (AND logic)
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return false
-                    end
-                    if not CleveRoids.comparators[comp.operator](level, comp.amount) then
-                        return false
-                    end
-                end
-                return true
-            end
-
-            return CleveRoids.ValidateLevel(conditionals.target or "target", args.operator, args.amount)
-        end, conditionals, "level")
-    end,
-
-    mylevel = function(conditionals)
-        return Multi(conditionals.mylevel, function(args)
-            if type(args) ~= "table" then return false end
-
-            -- Handle multi-comparison (e.g., >50&<60)
-            if args.comparisons and type(args.comparisons) == "table" then
-                local level = UnitLevel("player")
-
-                -- ALL comparisons must pass (AND logic)
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return false
-                    end
-                    if not CleveRoids.comparators[comp.operator](level, comp.amount) then
-                        return false
-                    end
-                end
-                return true
-            end
-
-            return CleveRoids.ValidateLevel("player", args.operator, args.amount)
-        end, conditionals, "mylevel")
-    end,
-
-    myspellhaste = function(conditionals)
-        return Multi(conditionals.myspellhaste, function(args)
-            if type(args) ~= "table" then return false end
-
-            -- Handle multi-comparison (e.g., >50&<80)
-            if args.comparisons and type(args.comparisons) == "table" then
-                local haste = CleveRoids.ClassicAPI.UnitSpellHaste("player")
-
-                -- ALL comparisons must pass (AND logic)
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return false
-                    end
-                    if not CleveRoids.comparators[comp.operator](haste, comp.amount) then
-                        return false
-                    end
-                end
-                return true
-            end
-
-            return CleveRoids.ValidateSpellHaste("player", args.operator, args.amount)
-        end, conditionals, "myspellhaste")
-    end,
-
-    myhp = function(conditionals)
-        return Multi(conditionals.myhp, function(args)
-            if type(args) ~= "table" then return false end
-
-            -- Handle multi-comparison (e.g., >50&<80)
-            if args.comparisons and type(args.comparisons) == "table" then
-                -- PERFORMANCE: Use cached player health
-                local hp = CleveRoids.GetCachedPlayerHealthPercent()
-
-                -- ALL comparisons must pass (AND logic)
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return false
-                    end
-                    if not CleveRoids.comparators[comp.operator](hp, comp.amount) then
-                        return false
-                    end
-                end
-                return true
-            end
-
-            return CleveRoids.ValidateHp("player", args.operator, args.amount)
-        end, conditionals, "myhp")
-    end,
-
-    rawhp = function(conditionals)
-        return Multi(conditionals.rawhp, function(args)
-            if type(args) ~= "table" then return false end
-            return CleveRoids.ValidateRawHp(conditionals.target or "target", args.operator, args.amount)
-        end, conditionals, "rawhp")
-    end,
-
-    myrawhp = function(conditionals)
-        return Multi(conditionals.myrawhp, function(args)
-            if type(args) ~= "table" then return false end
-            return CleveRoids.ValidateRawHp("player", args.operator, args.amount)
-        end, conditionals, "myrawhp")
-    end,
-
-    hplost = function(conditionals)
-        return Multi(conditionals.hplost, function(args)
-            if type(args) ~= "table" then return false end
-            return CleveRoids.ValidateHpLost(conditionals.target, args.operator, args.amount)
-        end, conditionals, "hplost")
-    end,
-
-    myhplost = function(conditionals)
-        return Multi(conditionals.myhplost, function(args)
-            if type(args) ~= "table" then return false end
-            return CleveRoids.ValidateHpLost("player", args.operator, args.amount)
-        end, conditionals, "myhplost")
-    end,
+    myhplost = MakeUnitValueKeyword("myhplost", "player", UnitHealthMissing),
 
     type = function(conditionals)
         return Or(conditionals.type, function(unittype)
@@ -5078,87 +4251,19 @@ CleveRoids.Keywords = {
     --        [nogcd] - true if GCD is not active
     gcd = function(conditionals)
         return Multi(conditionals.gcd, function(args)
-            -- Get GCD remaining in seconds
-            local gcdRemaining = 0
-
-            -- Try Nampower API first (handles GetCastInfo + GetSpellIdCooldown)
-            if CleveRoids.NampowerAPI and CleveRoids.NampowerAPI.GetGCDRemainingMs then
-                local gcdMs = CleveRoids.NampowerAPI.GetGCDRemainingMs()
-                if gcdMs and gcdMs > 0 then
-                    gcdRemaining = gcdMs / 1000
-                end
+            if type(args) == "table" and (args.operator or args.comparisons) then
+                return Compare(GcdRemaining(), args)
             end
-
-            -- Fallback: scan spellbook for GCD cooldown (pre-v2.18 or if API returned 0)
-            if gcdRemaining == 0 then
-                for i = 1, 200 do
-                    local spellName = GetSpellName(i, BOOKTYPE_SPELL)
-                    if not spellName then break end
-                    local start, duration = GetSpellCooldown(i, BOOKTYPE_SPELL)
-                    if start and duration and duration > 0 and duration <= 1.5 then
-                        gcdRemaining = (start + duration) - GetTime()
-                        if gcdRemaining < 0 then gcdRemaining = 0 end
-                        break
-                    end
-                end
-            end
-
-            -- No args or just [gcd] - check if GCD is active
-            if not args or args == "" or (type(args) == "table" and not args.operator) then
-                return gcdRemaining > 0
-            end
-
-            -- With operator: [gcd:<1] etc
-            if type(args) == "table" and args.operator and args.amount then
-                if CleveRoids.operators[args.operator] then
-                    return CleveRoids.comparators[args.operator](gcdRemaining, args.amount)
-                end
-            end
-
-            return gcdRemaining > 0
+            return GcdRemaining() > 0
         end, conditionals, "gcd")
     end,
 
     nogcd = function(conditionals)
         return NegatedMulti(conditionals.nogcd, function(args)
-            -- Get GCD remaining in seconds
-            local gcdRemaining = 0
-
-            -- Try Nampower API first (handles GetCastInfo + GetSpellIdCooldown)
-            if CleveRoids.NampowerAPI and CleveRoids.NampowerAPI.GetGCDRemainingMs then
-                local gcdMs = CleveRoids.NampowerAPI.GetGCDRemainingMs()
-                if gcdMs and gcdMs > 0 then
-                    gcdRemaining = gcdMs / 1000
-                end
+            if type(args) == "table" and (args.operator or args.comparisons) then
+                return not Compare(GcdRemaining(), args)
             end
-
-            -- Fallback: scan spellbook for GCD cooldown (pre-v2.18 or if API returned 0)
-            if gcdRemaining == 0 then
-                for i = 1, 200 do
-                    local spellName = GetSpellName(i, BOOKTYPE_SPELL)
-                    if not spellName then break end
-                    local start, duration = GetSpellCooldown(i, BOOKTYPE_SPELL)
-                    if start and duration and duration > 0 and duration <= 1.5 then
-                        gcdRemaining = (start + duration) - GetTime()
-                        if gcdRemaining < 0 then gcdRemaining = 0 end
-                        break
-                    end
-                end
-            end
-
-            -- [nogcd] - true if GCD is NOT active
-            if not args or args == "" or (type(args) == "table" and not args.operator) then
-                return gcdRemaining <= 0
-            end
-
-            -- With operator: [nogcd:<1] means NOT (gcd < 1), i.e., gcd >= 1
-            if type(args) == "table" and args.operator and args.amount then
-                if CleveRoids.operators[args.operator] then
-                    return not CleveRoids.comparators[args.operator](gcdRemaining, args.amount)
-                end
-            end
-
-            return gcdRemaining <= 0
+            return GcdRemaining() <= 0
         end, conditionals, "nogcd")
     end,
 
@@ -5461,40 +4566,9 @@ CleveRoids.Keywords = {
 
     stat = function(conditionals)
         return Multi(conditionals.stat, function(args)
-            if type(args) ~= "table" or not args.name then
-                return false -- Malformed arguments from the parser.
-            end
-
-            local stat_key = string.lower(args.name)
-            local get_stat_func = stat_checks[stat_key]
-
-            if not get_stat_func then
-                return false -- The requested stat key is invalid.
-            end
-
-            local current_value = get_stat_func()
-            if not current_value then return false end
-
-            -- Check if this is a multi-comparison stat conditional
-            -- args.comparisons will be a table of {operator=, amount=} if multiple
-            if args.comparisons and type(args.comparisons) == "table" then
-                -- ALL comparisons must pass (AND logic)
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.comparators[comp.operator] then
-                        return false -- Invalid operator
-                    end
-                    if not CleveRoids.comparators[comp.operator](current_value, comp.amount) then
-                        return false -- One comparison failed, so the whole conditional fails
-                    end
-                end
-                return true -- All comparisons passed
-            else
-                -- Single comparison (backward compatibility)
-                if not args.operator or not args.amount then
-                    return false
-                end
-                return CleveRoids.comparators[args.operator](current_value, args.amount)
-            end
+            if type(args) ~= "table" or not args.name then return false end
+            local getStat = stat_checks[string.lower(args.name)]
+            return getStat ~= nil and Compare(getStat(), args)
         end, conditionals, "stat")
     end,
 
@@ -5502,37 +4576,9 @@ CleveRoids.Keywords = {
     -- Usage: [nostat:agi>100] = true if NOT (agi > 100), i.e., agi <= 100
     nostat = function(conditionals)
         return NegatedMulti(conditionals.nostat, function(args)
-            if type(args) ~= "table" or not args.name then
-                return true -- Malformed = negation passes
-            end
-
-            local stat_key = string.lower(args.name)
-            local get_stat_func = stat_checks[stat_key]
-
-            if not get_stat_func then
-                return true -- Invalid stat = negation passes
-            end
-
-            local current_value = get_stat_func()
-            if not current_value then return true end
-
-            -- Handle multi-comparison
-            if args.comparisons and type(args.comparisons) == "table" then
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.comparators[comp.operator] then
-                        return true
-                    end
-                    if not CleveRoids.comparators[comp.operator](current_value, comp.amount) then
-                        return true -- One failed = negation passes
-                    end
-                end
-                return false -- All passed = negation fails
-            else
-                if not args.operator or not args.amount then
-                    return true
-                end
-                return not CleveRoids.comparators[args.operator](current_value, args.amount)
-            end
+            if type(args) ~= "table" or not args.name then return true end
+            local getStat = stat_checks[string.lower(args.name)]
+            return not (getStat and Compare(getStat(), args))
         end, conditionals, "nostat")
     end,
 
@@ -5662,55 +4708,41 @@ CleveRoids.Keywords = {
 
     -- [swimming] - Player is currently swimming (Nampower v2.36+)
     swimming = function(conditionals)
-        return CleveRoids.ClassicAPI.IsSwimming()
+        return IsSwimming()
     end,
 
     -- [noswimming] - Player is NOT swimming
     noswimming = function(conditionals)
-        return not CleveRoids.ClassicAPI.IsSwimming()
+        return not IsSwimming()
     end,
 
     -- [indoors] - Player is under a WMO roof (building, cave, instance interior)
     indoors = function(conditionals)
-        return CleveRoids.ClassicAPI.IsIndoors()
+        return IsIndoors()
     end,
 
     -- [noindoors] - Player is NOT indoors
     noindoors = function(conditionals)
-        return not CleveRoids.ClassicAPI.IsIndoors()
+        return not IsIndoors()
     end,
 
     -- [outdoors] - Player is outdoors (open sky / not inside a WMO interior)
     outdoors = function(conditionals)
-        return CleveRoids.ClassicAPI.IsOutdoors()
+        return IsOutdoors()
     end,
 
     -- [nooutdoors] - Player is NOT outdoors
     nooutdoors = function(conditionals)
-        return not CleveRoids.ClassicAPI.IsOutdoors()
+        return not IsOutdoors()
     end,
 
-    -- [rooted] - Player is currently rooted (Nampower v2.36+)
+    -- [rooted] - Player is currently rooted (Nampower)
     rooted = function(conditionals)
-        if not CleveRoids.NampowerAPI.features.hasPlayerIsRooted then
-            if not CleveRoids._rootedErrorShown then
-                DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [rooted] conditional requires Nampower v2.36.0 or newer.", 1, 0.5, 0.5)
-                CleveRoids._rootedErrorShown = true
-            end
-            return false
-        end
         return PlayerIsRooted() == 1
     end,
 
-    -- [norooted] - Player is NOT rooted (Nampower v2.36+)
+    -- [norooted] - Player is NOT rooted (Nampower)
     norooted = function(conditionals)
-        if not CleveRoids.NampowerAPI.features.hasPlayerIsRooted then
-            if not CleveRoids._rootedErrorShown then
-                DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [rooted] conditional requires Nampower v2.36.0 or newer.", 1, 0.5, 0.5)
-                CleveRoids._rootedErrorShown = true
-            end
-            return false
-        end
         return PlayerIsRooted() ~= 1
     end,
 
@@ -5972,7 +5004,6 @@ CleveRoids.Keywords = {
     end,
 
     queuedspell = function(conditionals)
-        if not CleveRoids.hasNampower then return false end
         if not CleveRoids.queuedSpell then return false end
 
         -- If no specific spell name provided, check if ANY spell is queued
@@ -5990,7 +5021,6 @@ CleveRoids.Keywords = {
     end,
 
     noqueuedspell = function(conditionals)
-        if not CleveRoids.hasNampower then return false end
 
         -- If no specific spell name, check if NO spell is queued
         if not conditionals.noqueuedspell or (type(conditionals.noqueuedspell) == "table" and table.getn(conditionals.noqueuedspell) == 0) then
@@ -6136,28 +5166,12 @@ CleveRoids.Keywords = {
         end, conditionals, "swingtimer")
     end,
 
-    -- Alias for swingtimer
-    stimer = function(conditionals)
-        return Multi(conditionals.stimer, function(args)
-            return type(args) == "table"
-                and CleveRoids.ValidateSwingPercent(Enum.PlayerSwingType.MainHand, args)
-        end, conditionals, "stimer")
-    end,
-
     -- Negated swingtimer
     noswingtimer = function(conditionals)
         return NegatedMulti(conditionals.noswingtimer, function(args)
             return type(args) == "table"
                 and not CleveRoids.ValidateSwingPercent(Enum.PlayerSwingType.MainHand, args)
         end, conditionals, "noswingtimer")
-    end,
-
-    -- Alias for noswingtimer
-    nostimer = function(conditionals)
-        return NegatedMulti(conditionals.nostimer, function(args)
-            return type(args) == "table"
-                and not CleveRoids.ValidateSwingPercent(Enum.PlayerSwingType.MainHand, args)
-        end, conditionals, "nostimer")
     end,
 
     -- Ranged swing timer conditional
@@ -6171,14 +5185,6 @@ CleveRoids.Keywords = {
         end, conditionals, "rangedtimer")
     end,
 
-    -- Alias for rangedtimer
-    rtimer = function(conditionals)
-        return Multi(conditionals.rtimer, function(args)
-            return type(args) == "table"
-                and CleveRoids.ValidateSwingPercent(Enum.PlayerSwingType.Ranged, args)
-        end, conditionals, "rtimer")
-    end,
-
     -- Negated rangedtimer
     norangedtimer = function(conditionals)
         return NegatedMulti(conditionals.norangedtimer, function(args)
@@ -6187,319 +5193,28 @@ CleveRoids.Keywords = {
         end, conditionals, "norangedtimer")
     end,
 
-    -- Alias for norangedtimer
-    nortimer = function(conditionals)
-        return NegatedMulti(conditionals.nortimer, function(args)
-            return type(args) == "table"
-                and not CleveRoids.ValidateSwingPercent(Enum.PlayerSwingType.Ranged, args)
-        end, conditionals, "nortimer")
-    end,
-
     -- Threat percentage conditional (reads server data via CHAT_MSG_ADDON)
     -- Usage: [threat:>80] - true if threat is above 80%
     -- 100% = will pull aggro
     -- Note: Requires TWThreat addon to request threat data from server
-    threat = function(conditionals)
-        return Multi(conditionals.threat, function(args)
-            if type(args) ~= "table" then return false end
-
-            -- Handle multi-comparison (e.g., >50&<90)
-            if args.comparisons and type(args.comparisons) == "table" then
-                local threatpct = CleveRoids.GetPlayerThreatPercent()
-                if threatpct == nil then return false end
-
-                -- ALL comparisons must pass (AND logic)
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return false
-                    end
-                    if not CleveRoids.comparators[comp.operator](threatpct, comp.amount) then
-                        return false
-                    end
-                end
-                return true
-            end
-
-            return CleveRoids.ValidateThreat(args.operator, args.amount)
-        end, conditionals, "threat")
-    end,
+    threat = MakeValueKeyword("threat", ThreatPercent),
 
     -- Negated threat conditional
-    nothreat = function(conditionals)
-        return NegatedMulti(conditionals.nothreat, function(args)
-            if type(args) ~= "table" then return false end
-
-            if args.comparisons and type(args.comparisons) == "table" then
-                local threatpct = CleveRoids.GetPlayerThreatPercent()
-                if threatpct == nil then return true end
-
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return true
-                    end
-                    if not CleveRoids.comparators[comp.operator](threatpct, comp.amount) then
-                        return true
-                    end
-                end
-                return false
-            end
-
-            return not CleveRoids.ValidateThreat(args.operator, args.amount)
-        end, conditionals, "nothreat")
-    end,
+    nothreat = MakeValueKeyword("nothreat", ThreatPercent, true),
 
     -- Time-To-Kill conditional (requires TimeToKill addon)
     -- Usage: [ttk:<10] - true if target will die in less than 10 seconds
-    ttk = function(conditionals)
-        return Multi(conditionals.ttk, function(args)
-            if type(args) ~= "table" then return false end
-
-            -- Handle multi-comparison (e.g., >5&<15)
-            if args.comparisons and type(args.comparisons) == "table" then
-                if type(TimeToKill) ~= "table" or type(TimeToKill.GetTTK) ~= "function" then
-                    if not CleveRoids._ttkErrorShown then
-                        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [ttk] conditional requires the TimeToKill addon.", 1, 0.5, 0.5)
-                        CleveRoids._ttkErrorShown = true
-                    end
-                    return false
-                end
-
-                local ttk = TimeToKill.GetTTK()
-                if ttk == nil then return false end
-
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return false
-                    end
-                    if not CleveRoids.comparators[comp.operator](ttk, comp.amount) then
-                        return false
-                    end
-                end
-                return true
-            end
-
-            return CleveRoids.ValidateTTK(args.operator, args.amount)
-        end, conditionals, "ttk")
-    end,
+    ttk = MakeValueKeyword("ttk", TimeToKillSeconds),
 
     -- Negated TTK conditional
-    nottk = function(conditionals)
-        return NegatedMulti(conditionals.nottk, function(args)
-            if type(args) ~= "table" then return false end
-
-            if args.comparisons and type(args.comparisons) == "table" then
-                if type(TimeToKill) ~= "table" or type(TimeToKill.GetTTK) ~= "function" then
-                    if not CleveRoids._ttkErrorShown then
-                        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [ttk] conditional requires the TimeToKill addon.", 1, 0.5, 0.5)
-                        CleveRoids._ttkErrorShown = true
-                    end
-                    return true
-                end
-
-                local ttk = TimeToKill.GetTTK()
-                if ttk == nil then return true end
-
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return true
-                    end
-                    if not CleveRoids.comparators[comp.operator](ttk, comp.amount) then
-                        return true
-                    end
-                end
-                return false
-            end
-
-            return not CleveRoids.ValidateTTK(args.operator, args.amount)
-        end, conditionals, "nottk")
-    end,
+    nottk = MakeValueKeyword("nottk", TimeToKillSeconds, true),
 
     -- Time-To-Execute conditional (requires TimeToKill addon)
     -- Usage: [tte:<5] - true if target will reach 20% HP in less than 5 seconds
-    tte = function(conditionals)
-        return Multi(conditionals.tte, function(args)
-            if type(args) ~= "table" then return false end
-
-            if args.comparisons and type(args.comparisons) == "table" then
-                if type(TimeToKill) ~= "table" or type(TimeToKill.GetTTE) ~= "function" then
-                    if not CleveRoids._ttkErrorShown then
-                        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [tte] conditional requires the TimeToKill addon.", 1, 0.5, 0.5)
-                        CleveRoids._ttkErrorShown = true
-                    end
-                    return false
-                end
-
-                local tte = TimeToKill.GetTTE()
-                if tte == nil then return false end
-
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return false
-                    end
-                    if not CleveRoids.comparators[comp.operator](tte, comp.amount) then
-                        return false
-                    end
-                end
-                return true
-            end
-
-            return CleveRoids.ValidateTTE(args.operator, args.amount)
-        end, conditionals, "tte")
-    end,
+    tte = MakeValueKeyword("tte", TimeToExecuteSeconds),
 
     -- Negated TTE conditional
-    notte = function(conditionals)
-        return NegatedMulti(conditionals.notte, function(args)
-            if type(args) ~= "table" then return false end
-
-            if args.comparisons and type(args.comparisons) == "table" then
-                if type(TimeToKill) ~= "table" or type(TimeToKill.GetTTE) ~= "function" then
-                    if not CleveRoids._ttkErrorShown then
-                        DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[SuperCleveRoidMacros]|r The [tte] conditional requires the TimeToKill addon.", 1, 0.5, 0.5)
-                        CleveRoids._ttkErrorShown = true
-                    end
-                    return true
-                end
-
-                local tte = TimeToKill.GetTTE()
-                if tte == nil then return true end
-
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return true
-                    end
-                    if not CleveRoids.comparators[comp.operator](tte, comp.amount) then
-                        return true
-                    end
-                end
-                return false
-            end
-
-            return not CleveRoids.ValidateTTE(args.operator, args.amount)
-        end, conditionals, "notte")
-    end,
-
-    -- =========================================================================
-    -- CURSIVE ADDON INTEGRATION
-    -- =========================================================================
-    -- Checks debuffs using Cursive's GUID-based tracking for accurate time remaining
-    -- Supports time comparisons: [cursive:Rake>3] [cursive:Rip<5]
-    -- Works with multiscan for intelligent target selection
-
-    -- [cursive] - Check if target has ANY Cursive-tracked debuff
-    -- [cursive:SpellName] - Check if target has specific debuff tracked by Cursive
-    -- [cursive:SpellName>3] - Check if debuff has more than 3 seconds remaining
-    -- [cursive:SpellName<5] - Check if debuff has less than 5 seconds remaining
-    -- Examples: [cursive:Rake] [@focus,cursive:Rip>5] [cursive:Corruption<3]
-    cursive = function(conditionals)
-        -- Check if Cursive addon is available
-        if not CleveRoids.RequireCursive("cursive") then
-            return false
-        end
-
-        local target = conditionals.target or "target"
-
-        -- Boolean form [cursive] - check if target has ANY tracked debuff
-        if not conditionals.cursive or
-           conditionals.cursive == true or
-           (type(conditionals.cursive) == "table" and table.getn(conditionals.cursive) == 0) then
-            return CleveRoids.HasAnyCursiveDebuff(target)
-        end
-
-        -- Spell name form with optional time comparison
-        return Multi(conditionals.cursive, function(args)
-            if type(args) == "string" then
-                -- Simple spell name check: [cursive:Rake]
-                return CleveRoids.ValidateCursiveDebuff(target, args, nil, nil)
-            elseif type(args) == "table" then
-                -- Time comparison: [cursive:Rake>3] or multi-comparison [cursive:Rake>3&<10]
-                local spellName = args.name
-
-                -- Handle multi-comparison (e.g., >3&<10)
-                if args.comparisons and type(args.comparisons) == "table" then
-                    local timeRemaining = CleveRoids.GetCursiveTimeRemaining(target, spellName)
-                    -- If debuff not found, treat as 0 seconds remaining (matches [debuff] behavior)
-                    if not timeRemaining then timeRemaining = 0 end
-
-                    -- ALL comparisons must pass (AND logic)
-                    for _, comp in ipairs(args.comparisons) do
-                        if not CleveRoids.operators[comp.operator] then
-                            return false
-                        end
-                        if not CleveRoids.comparators[comp.operator](timeRemaining, comp.amount) then
-                            return false
-                        end
-                    end
-                    return true
-                end
-
-                -- Single comparison: [cursive:Rake>3]
-                return CleveRoids.ValidateCursiveDebuff(target, spellName, args.operator, args.amount)
-            end
-            return false
-        end, conditionals, "cursive")
-    end,
-
-    -- [nocursive] - Check if target does NOT have any Cursive-tracked debuff
-    -- [nocursive:SpellName] - Check if target does NOT have specific debuff
-    -- [nocursive:SpellName>3] - Check if debuff does NOT exist with >3 seconds remaining
-    --                          (true if missing OR has <=3 seconds)
-    nocursive = function(conditionals)
-        -- Check if Cursive addon is available (return true if missing = treat as "no debuff")
-        if not CleveRoids.HasCursive() then
-            return true
-        end
-
-        local target = conditionals.target or "target"
-
-        -- Boolean form [nocursive] - check if target has NO tracked debuffs
-        if not conditionals.nocursive or
-           conditionals.nocursive == true or
-           (type(conditionals.nocursive) == "table" and table.getn(conditionals.nocursive) == 0) then
-            return not CleveRoids.HasAnyCursiveDebuff(target)
-        end
-
-        -- Negated spell name form
-        return NegatedMulti(conditionals.nocursive, function(args)
-            -- Extract spell name from args
-            local spellName = type(args) == "string" and args or (type(args) == "table" and args.name)
-
-            -- Check if this debuff is PENDING (being cast or queued)
-            -- This prevents double-application when spamming macros with spell queue
-            if spellName and CleveRoids.IsPendingDebuffCast(spellName, target) then
-                return false  -- Treat as if debuff exists (nocursive returns false)
-            end
-
-            if type(args) == "string" then
-                -- Simple spell name check: [nocursive:Rake] = true if Rake is missing
-                return not CleveRoids.ValidateCursiveDebuff(target, args, nil, nil)
-            elseif type(args) == "table" then
-                spellName = args.name
-
-                -- Handle multi-comparison negation
-                if args.comparisons and type(args.comparisons) == "table" then
-                    local timeRemaining = CleveRoids.GetCursiveTimeRemaining(target, spellName)
-                    -- If debuff missing, negation passes
-                    if not timeRemaining then return true end
-
-                    -- Negated: true if ANY comparison fails
-                    for _, comp in ipairs(args.comparisons) do
-                        if not CleveRoids.operators[comp.operator] then
-                            return true
-                        end
-                        if not CleveRoids.comparators[comp.operator](timeRemaining, comp.amount) then
-                            return true
-                        end
-                    end
-                    return false
-                end
-
-                -- Single comparison negation
-                return not CleveRoids.ValidateCursiveDebuff(target, spellName, args.operator, args.amount)
-            end
-            return true
-        end, conditionals, "nocursive")
-    end,
+    notte = MakeValueKeyword("notte", TimeToExecuteSeconds, true),
 
     -- Slam clip window conditionals for Warrior Slam rotation optimization
     -- Compares the main-hand swing time remaining against Slam's cast time
@@ -6515,6 +5230,13 @@ CleveRoids.Keywords = {
     slamclip = function(conditionals)
         return not CleveRoids.ValidateNoSlamClip()
     end,
+
+    -- [slamdelay:<=0.5] - Seconds casting Slam NOW would delay the auto-attack
+    -- Usage: /cast [slamdelay:<=0.5] Slam  -- accept up to half a second of clip
+    slamdelay = MakeValueKeyword("slamdelay", CleveRoids.GetSlamDelay),
+
+    -- Negated slamdelay
+    noslamdelay = MakeValueKeyword("noslamdelay", CleveRoids.GetSlamDelay, true),
 
     -- [nonextslamclip] - True if casting an instant NOW will NOT cause NEXT Slam to clip
     -- Scenario: Skip Slam this swing, cast instant, then Slam next swing without clipping
@@ -6553,7 +5275,7 @@ CleveRoids.Keywords = {
         if not UnitExists(unit) then return false end
 
         return Or(conditionals.powertype, function(powerTypeName)
-            local powerType = CleveRoids.ClassicAPI.UnitPowerType(unit)
+            local powerType = UnitPowerType(unit)
             local powerTypeLower = string.lower(powerTypeName or "")
 
             if powerTypeLower == "mana" then
@@ -6576,7 +5298,7 @@ CleveRoids.Keywords = {
         if not UnitExists(unit) then return true end
 
         return NegatedMulti(conditionals.nopowertype, function(powerTypeName)
-            local powerType = CleveRoids.ClassicAPI.UnitPowerType(unit)
+            local powerType = UnitPowerType(unit)
             local powerTypeLower = string.lower(powerTypeName or "")
 
             if powerTypeLower == "mana" then
@@ -6594,7 +5316,7 @@ CleveRoids.Keywords = {
     end,
 
     -- ========================================================================
-    -- CC (Crowd Control) Conditionals - Requires BuffLib for full functionality
+    -- CC (Crowd Control) Conditionals
     -- ========================================================================
 
     -- [cc:type] - Check if target has a specific CC effect
@@ -6885,7 +5607,6 @@ CleveRoids.Keywords = {
     -- ========================================================================
     -- AURA CAP CONDITIONALS (Nampower v2.20+ with AURA_CAST events)
     -- ========================================================================
-    -- Requires NP_EnableAuraCastEvents=1 CVar for accurate tracking
     -- Falls back to manual counting if events unavailable
 
     -- [mybuffcapped] - Player's buff bar is at capacity (32 buffs)
@@ -6946,28 +5667,9 @@ CleveRoids.Keywords = {
         if conditionals.moving == true then
             return CleveRoids.IsPlayerMoving()
         end
-
-        -- Operator form [moving:>100] - check speed percentage
+        -- Operator form [moving:>100] - speed as a percentage of run speed
         return Multi(conditionals.moving, function(args)
-            if type(args) ~= "table" then return false end
-
-            -- Handle multi-comparison (e.g., >50&<150)
-            if args.comparisons and type(args.comparisons) == "table" then
-                local speed = CleveRoids.GetPlayerSpeed()
-
-                -- ALL comparisons must pass (AND logic)
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return false
-                    end
-                    if not CleveRoids.comparators[comp.operator](speed, comp.amount) then
-                        return false
-                    end
-                end
-                return true
-            end
-
-            return CleveRoids.ValidateMovingSpeed(args.operator, args.amount)
+            return type(args) == "table" and Compare(CleveRoids.GetPlayerSpeed(), args)
         end, conditionals, "moving")
     end,
 
@@ -6978,416 +5680,10 @@ CleveRoids.Keywords = {
         if conditionals.nomoving == true then
             return not CleveRoids.IsPlayerMoving()
         end
-
-        -- Operator form [nomoving:>100] - negate speed comparison
         return NegatedMulti(conditionals.nomoving, function(args)
-            if type(args) ~= "table" then return false end
-
-            if args.comparisons and type(args.comparisons) == "table" then
-                local speed = CleveRoids.GetPlayerSpeed()
-
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then
-                        return true
-                    end
-                    if not CleveRoids.comparators[comp.operator](speed, comp.amount) then
-                        return true
-                    end
-                end
-                return false
-            end
-
-            return not CleveRoids.ValidateMovingSpeed(args.operator, args.amount)
+            return type(args) == "table" and not Compare(CleveRoids.GetPlayerSpeed(), args)
         end, conditionals, "nomoving")
     end,
-
-    -- =========================================================================
-    -- ALIASES — short forms for commonly-used conditionals to save macro chars
-    -- =========================================================================
-
-    -- cd / nocd → cooldown / nocooldown (saves 6/8 chars)
-    cd = function(conditionals)
-        return Multi(conditionals.cd, function(v)
-            return CleveRoids.ValidateCooldown(v, true)
-        end, conditionals, "cd")
-    end,
-    nocd = function(conditionals)
-        return NegatedMulti(conditionals.nocd, function(v)
-            return not CleveRoids.ValidateCooldown(v, true)
-        end, conditionals, "nocd")
-    end,
-
-    -- react / noreact → reactive / noreactive (saves 3/5 chars)
-    react = function(conditionals)
-        return Multi(conditionals.react, function(v)
-            return CleveRoids.IsReactiveUsable(v)
-        end, conditionals, "react")
-    end,
-    noreact = function(conditionals)
-        return NegatedMulti(conditionals.noreact, function(v)
-            return not CleveRoids.IsReactiveUsable(v)
-        end, conditionals, "noreact")
-    end,
-
-    -- chan / nochan → channeled / nochanneled (saves 5/7 chars)
-    chan = function(conditionals)
-        return CleveRoids.PlayerCastTimeLeft("channeled") > CleveRoids.CAST_END_GRACE
-    end,
-    nochan = function(conditionals)
-        return CleveRoids.PlayerCastTimeLeft("channeled") <= CleveRoids.CAST_END_GRACE
-    end,
-
-    -- eq / noeq → equipped / noequipped (saves 6/8 chars)
-    eq = function(conditionals)
-        local itemsToCheck
-        if type(conditionals.eq) == "string" then
-            itemsToCheck = conditionals.eq
-        elseif type(conditionals.eq) == "table" and table.getn(conditionals.eq) > 0 then
-            itemsToCheck = conditionals.eq
-        elseif conditionals.action then
-            itemsToCheck = conditionals.action
-        else
-            return false
-        end
-        return Or(itemsToCheck, function(v)
-            return (CleveRoids.HasWeaponEquipped(v) or CleveRoids.HasGearEquipped(v))
-        end)
-    end,
-    noeq = function(conditionals)
-        local itemsToCheck
-        if type(conditionals.noeq) == "string" then
-            itemsToCheck = conditionals.noeq
-        elseif type(conditionals.noeq) == "table" and table.getn(conditionals.noeq) > 0 then
-            itemsToCheck = conditionals.noeq
-        elseif conditionals.action then
-            itemsToCheck = conditionals.action
-        else
-            return false
-        end
-        return And(itemsToCheck, function(v)
-            return not (CleveRoids.HasWeaponEquipped(v) or CleveRoids.HasGearEquipped(v))
-        end)
-    end,
-
-    -- dist / nodist → distance / nodistance (saves 4/6 chars)
-    dist = function(conditionals)
-        if not CleveRoids.hasUnitXP then return false end
-        return Multi(conditionals.dist, function(args)
-            if type(args) ~= "table" or not args.operator or not args.amount then return false end
-            local filter, distThreshold = ParseCountModeFilter(args.name)
-            if distThreshold then
-                local count = CleveRoids.CountEnemiesMatching(function(unit)
-                    local dist = UnitXP("distanceBetween", "player", unit)
-                    if not dist or dist > distThreshold then return false end
-                    if filter and not filter(unit) then return false end
-                    return true
-                end)
-                return CleveRoids.comparators[args.operator](count, args.amount)
-            end
-            local unit = conditionals.target or "target"
-            if not UnitExists(unit) then return false end
-            local distance = UnitXP("distanceBetween", "player", unit)
-            if not distance then return false end
-            return CleveRoids.comparators[args.operator](distance, args.amount)
-        end, conditionals, "dist")
-    end,
-    nodist = function(conditionals)
-        if not CleveRoids.hasUnitXP then return false end
-        return NegatedMulti(conditionals.nodist, function(args)
-            if type(args) ~= "table" or not args.operator or not args.amount then return false end
-            local filter, distThreshold = ParseCountModeFilter(args.name)
-            if distThreshold then
-                local count = CleveRoids.CountEnemiesMatching(function(unit)
-                    local dist = UnitXP("distanceBetween", "player", unit)
-                    if dist and dist <= distThreshold then return false end
-                    if filter and not filter(unit) then return false end
-                    return true
-                end)
-                return CleveRoids.comparators[args.operator](count, args.amount)
-            end
-            local unit = conditionals.target or "target"
-            if not UnitExists(unit) then return false end
-            local distance = UnitXP("distanceBetween", "player", unit)
-            if not distance then return false end
-            return not CleveRoids.comparators[args.operator](distance, args.amount)
-        end, conditionals, "nodist")
-    end,
-
-    -- melee / nomelee → meleerange / nomeleerange (saves 5/7 chars)
-    melee = function(conditionals)
-        local countArgs = CleveRoids.GetCountModeArgs(conditionals.melee)
-        if countArgs then
-            local filter = ParseCountModeFilter(countArgs.name)
-            local count = CleveRoids.CountEnemiesMatching(function(unit)
-                if not CleveRoids.IsUnitInMeleeRange(unit, true) then return false end
-                if filter and not filter(unit) then return false end
-                return true
-            end)
-            return CleveRoids.comparators[countArgs.operator](count, countArgs.amount)
-        end
-        local unit = conditionals.target or "target"
-        if not UnitExists(unit) then return false end
-        return CleveRoids.IsUnitInMeleeRange(unit)
-    end,
-    nomelee = function(conditionals)
-        local countArgs = CleveRoids.GetCountModeArgs(conditionals.nomelee)
-        if countArgs then
-            local filter = ParseCountModeFilter(countArgs.name)
-            local count = CleveRoids.CountEnemiesMatching(function(unit)
-                if CleveRoids.IsUnitInMeleeRange(unit, true) then return false end
-                if filter and not filter(unit) then return false end
-                return true
-            end)
-            return CleveRoids.comparators[countArgs.operator](count, countArgs.amount)
-        end
-        local unit = conditionals.target or "target"
-        if not UnitExists(unit) then return true end
-        return not CleveRoids.IsUnitInMeleeRange(unit)
-    end,
-
-    -- mv / nomv → moving / nomoving (saves 4/6 chars)
-    mv = function(conditionals)
-        if conditionals.mv == true then
-            return CleveRoids.IsPlayerMoving()
-        end
-        return Multi(conditionals.mv, function(args)
-            if type(args) ~= "table" then return false end
-            if args.comparisons and type(args.comparisons) == "table" then
-                local speed = CleveRoids.GetPlayerSpeed()
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then return false end
-                    if not CleveRoids.comparators[comp.operator](speed, comp.amount) then return false end
-                end
-                return true
-            end
-            return CleveRoids.ValidateMovingSpeed(args.operator, args.amount)
-        end, conditionals, "mv")
-    end,
-    nomv = function(conditionals)
-        if conditionals.nomv == true then
-            return not CleveRoids.IsPlayerMoving()
-        end
-        return NegatedMulti(conditionals.nomv, function(args)
-            if type(args) ~= "table" then return false end
-            if args.comparisons and type(args.comparisons) == "table" then
-                local speed = CleveRoids.GetPlayerSpeed()
-                for _, comp in ipairs(args.comparisons) do
-                    if not CleveRoids.operators[comp.operator] then return true end
-                    if not CleveRoids.comparators[comp.operator](speed, comp.amount) then return true end
-                end
-                return false
-            end
-            return not CleveRoids.ValidateMovingSpeed(args.operator, args.amount)
-        end, conditionals, "nomv")
-    end,
-
-    -- sct / nosct → spellcasttime / nospellcasttime (saves 10/12 chars)
-    sct = function(conditionals)
-        local check = conditionals.sct
-        if type(check) == "table" and type(check[1]) == "table" then check = check[1] end
-        if type(check) == "table" and check.operator and check.amount then
-            local spellName = check.name
-            if not spellName or spellName == "" then spellName = conditionals.action end
-            return CleveRoids.ValidateSpellCastTime(spellName, check.operator, check.amount)
-        end
-        return false
-    end,
-    nosct = function(conditionals)
-        local check = conditionals.nosct
-        if type(check) == "table" and type(check[1]) == "table" then check = check[1] end
-        if type(check) == "table" and check.operator and check.amount then
-            local spellName = check.name
-            if not spellName or spellName == "" then spellName = conditionals.action end
-            return not CleveRoids.ValidateSpellCastTime(spellName, check.operator, check.amount)
-        end
-        return true
-    end,
-
-    -- ct / noct → casttime / nocasttime (saves 6/8 chars)
-    ct = function(conditionals)
-        return CompareCastTimeLeft("cast", conditionals.ct) == true
-    end,
-    noct = function(conditionals)
-        return CompareCastTimeLeft("cast", conditionals.noct) ~= true
-    end,
-
-    -- chtime / nochtime → channeltime / nochanneltime (saves 5/5 chars)
-    chtime = function(conditionals)
-        return CompareCastTimeLeft("channeled", conditionals.chtime) == true
-    end,
-    nochtime = function(conditionals)
-        return CompareCastTimeLeft("channeled", conditionals.nochtime) ~= true
-    end,
-
-    -- tgt / notgt → targeting / notargeting (saves 6/8 chars)
-    tgt = function(conditionals)
-        local target = conditionals.target or "target"
-        local val = conditionals.tgt
-        if val == "tank" or (type(val) == "table" and val[1] == "tank" and not val[2]) then
-            return CleveRoids.IsTargetingAnyTank(target)
-        end
-        return Or(val, function(unit)
-            if unit == "tank" then return CleveRoids.IsTargetingAnyTank(target) end
-            return (UnitIsUnit(target .. "target", unit) == 1)
-        end)
-    end,
-    notgt = function(conditionals)
-        local target = conditionals.target or "target"
-        local val = conditionals.notgt
-        if val == "tank" or (type(val) == "table" and val[1] == "tank" and not val[2]) then
-            return not CleveRoids.IsTargetingAnyTank(target)
-        end
-        return NegatedMulti(val, function(unit)
-            if unit == "tank" then return not CleveRoids.IsTargetingAnyTank(target) end
-            return UnitIsUnit(target .. "target", unit) ~= 1
-        end, conditionals, "notgt")
-    end,
-
-    -- los / nolos → insight / noinsight (saves 4/6 chars)
-    los = function(conditionals)
-        if not CleveRoids.hasUnitXP then return false end
-        local countArgs = CleveRoids.GetCountModeArgs(conditionals.los)
-        if countArgs then
-            local count = CleveRoids.CountEnemiesMatching(function(unit)
-                return UnitXP("inSight", "player", unit) == true
-            end)
-            return CleveRoids.comparators[countArgs.operator](count, countArgs.amount)
-        end
-        local unit = conditionals.target or "target"
-        if not UnitExists(unit) then return false end
-        return UnitXP("inSight", "player", unit) == true
-    end,
-    nolos = function(conditionals)
-        if not CleveRoids.hasUnitXP then return false end
-        local countArgs = CleveRoids.GetCountModeArgs(conditionals.nolos)
-        if countArgs then
-            local count = CleveRoids.CountEnemiesMatching(function(unit)
-                return UnitXP("inSight", "player", unit) ~= true
-            end)
-            return CleveRoids.comparators[countArgs.operator](count, countArgs.amount)
-        end
-        local unit = conditionals.target or "target"
-        if not UnitExists(unit) then return false end
-        return UnitXP("inSight", "player", unit) ~= true
-    end,
-
-    -- queued / noqueued → queuedspell / noqueuedspell (saves 5/7 chars)
-    queued = function(conditionals)
-        if not CleveRoids.hasNampower then return false end
-        if not CleveRoids.queuedSpell then return false end
-        if not conditionals.queued or (type(conditionals.queued) == "table" and table.getn(conditionals.queued) == 0) then
-            return true
-        end
-        return Or(conditionals.queued, function(spellName)
-            if not CleveRoids.queuedSpell.spellName then return false end
-            local queuedName = string.gsub(CleveRoids.queuedSpell.spellName, "%s*%(.-%)%s*$", "")
-            local checkName = string.gsub(spellName, "%s*%(.-%)%s*$", "")
-            return string.lower(queuedName) == string.lower(checkName)
-        end)
-    end,
-    noqueued = function(conditionals)
-        if not CleveRoids.hasNampower then return false end
-        if not conditionals.noqueued or (type(conditionals.noqueued) == "table" and table.getn(conditionals.noqueued) == 0) then
-            return CleveRoids.queuedSpell == nil
-        end
-        if not CleveRoids.queuedSpell or not CleveRoids.queuedSpell.spellName then return true end
-        return NegatedMulti(conditionals.noqueued, function(spellName)
-            local queuedName = string.gsub(CleveRoids.queuedSpell.spellName, "%s*%(.-%)%s*$", "")
-            local checkName = string.gsub(spellName, "%s*%(.-%)%s*$", "")
-            return string.lower(queuedName) ~= string.lower(checkName)
-        end, conditionals, "noqueued")
-    end,
-
-    -- swim / noswim → swimming / noswimming (saves 4/6 chars)
-    swim = function(conditionals)
-        return CleveRoids.ClassicAPI.IsSwimming()
-    end,
-    noswim = function(conditionals)
-        return not CleveRoids.ClassicAPI.IsSwimming()
-    end,
-
-    -- osp / noosp → onswingpending / noonswingpending (saves 11/13 chars)
-    osp = function(conditionals)
-        if not GetCurrentCastingInfo then return false end
-        local _, _, _, _, _, onswing = GetCurrentCastingInfo()
-        return onswing == 1
-    end,
-    noosp = function(conditionals)
-        if not GetCurrentCastingInfo then return true end
-        local _, _, _, _, _, onswing = GetCurrentCastingInfo()
-        return onswing ~= 1
-    end,
-
-    -- ihit / noihit → incominghit / noincominghit (saves 7/9 chars)
-    ihit = function(conditionals)
-        if not conditionals.ihit or conditionals.ihit == true or
-           (type(conditionals.ihit) == "table" and table.getn(conditionals.ihit) == 0) then
-            return CleveRoids.ValidateIncomingHit(nil, nil, nil)
-        end
-        return Or(conditionals.ihit, function(args)
-            if type(args) == "string" then
-                return CleveRoids.ValidateIncomingHit(args, nil, nil)
-            elseif type(args) == "table" then
-                return CleveRoids.ValidateIncomingHit(args.name, args.operator, args.amount)
-            end
-            return false
-        end)
-    end,
-    noihit = function(conditionals)
-        if not conditionals.noihit or conditionals.noihit == true or
-           (type(conditionals.noihit) == "table" and table.getn(conditionals.noihit) == 0) then
-            return not CleveRoids.ValidateIncomingHit(nil, nil, nil)
-        end
-        return NegatedMulti(conditionals.noihit, function(args)
-            if type(args) == "string" then
-                return not CleveRoids.ValidateIncomingHit(args, nil, nil)
-            elseif type(args) == "table" then
-                return not CleveRoids.ValidateIncomingHit(args.name, args.operator, args.amount)
-            end
-            return true
-        end, conditionals, "noihit")
-    end,
-
-    -- scast / noscast → selfcasting / noselfcasting (saves 6/8 chars)
-    scast = function(conditionals)
-        return CleveRoids.PlayerCastTimeLeft() > CleveRoids.CAST_END_GRACE
-    end,
-    noscast = function(conditionals)
-        return CleveRoids.PlayerCastTimeLeft() <= CleveRoids.CAST_END_GRACE
-    end,
-
-    -- stl / nostl → stealth / nostealth (saves 4/6 chars)
-    stl = function(conditionals)
-        return CleveRoids.ClassicAPI.IsStealthed()
-    end,
-    nostl = function(conditionals)
-        return not CleveRoids.ClassicAPI.IsStealthed()
-    end,
-
-    -- ic / ooc → combat / nocombat (saves 4/5 chars)
-    ic = function(conditionals)
-        if type(conditionals.ic) == "table" then
-            return Multi(conditionals.ic, function(unit)
-                return UnitExists(unit) and UnitAffectingCombat(unit)
-            end, conditionals, "ic")
-        else
-            local cached = CleveRoids._cachedPlayerInCombat
-            if cached ~= nil then return cached end
-            return UnitAffectingCombat("player")
-        end
-    end,
-    ooc = function(conditionals)
-        if type(conditionals.ooc) == "table" then
-            return NegatedMulti(conditionals.ooc, function(unit)
-                if not UnitExists(unit) then return true end
-                return not UnitAffectingCombat(unit)
-            end, conditionals, "ooc")
-        else
-            local cached = CleveRoids._cachedPlayerInCombat
-            if cached ~= nil then return not cached end
-            return not UnitAffectingCombat("player")
-        end
-    end
 }
 
 -- =============================================================================
@@ -7403,17 +5699,17 @@ CleveRoids.RAID_MARKS = {
     moon = 5, square = 6, cross = 7, skull = 8,
 }
 
--- Resolve any raid mark identifier to its native "mark#" unit token.
--- Accepts named marks (skull, cross, etc.) or direct mark# tokens (mark1-mark8).
--- Returns: "mark#" string if valid, nil otherwise.
-function CleveRoids.ResolveRaidMarkUnit(unitStr)
+-- Resolve an @unit value to a unit token the client accepts.
+-- A named raid mark (skull, cross, ...) becomes its "mark#" token, a unit token
+-- or GUID passes through, and anything else is read as a character name and
+-- looked up around you (exact match). Returns nil when a name finds nobody.
+-- Resolve at evaluation time: the token a name maps to changes with the group.
+function CleveRoids.ResolveUnit(unitStr)
     if not unitStr then return nil end
     local namedIdx = CleveRoids.RAID_MARKS[unitStr]
     if namedIdx then return "mark" .. namedIdx end
-    local _, _, markNum = string.find(unitStr, "^mark(%d+)$")
-    local n = markNum and tonumber(markNum)
-    if n and n >= 1 and n <= 8 then return "mark" .. n end
-    return nil
+    if IsUnitToken(unitStr) then return unitStr end
+    return UnitTokenFromName(unitStr, true)
 end
 
 -- Priority types for multiscan
@@ -7443,19 +5739,19 @@ CleveRoids.MULTISCAN_PRIORITIES = {
 -- Static conditionals that don't depend on target (checked before scanning)
 CleveRoids.STATIC_CONDITIONALS = {
     group = true, nogroup = true,
-    combat = true, nocombat = true, ic = true, ooc = true,
+    combat = true, nocombat = true,
     zone = true, nozone = true,
-    stealth = true, nostealth = true, stl = true, nostl = true,
+    stealth = true, nostealth = true,
     mounted = true, nomounted = true, standing = true, sitting = true,
     form = true, noform = true, stance = true, nostance = true,
-    equipped = true, noequipped = true, eq = true, noeq = true,
+    equipped = true, noequipped = true,
     set = true, noset = true,
     inbag = true, noinbag = true,
     mod = true, nomod = true,
     keydown = true, nokeydown = true,
     button = true, nobutton = true,
     totem = true, nototem = true,
-    swimming = true, noswimming = true, swim = true, noswim = true,
+    swimming = true, noswimming = true,
     indoors = true, noindoors = true, outdoors = true, nooutdoors = true,
     rooted = true, norooted = true,
     resting = true, noresting = true,

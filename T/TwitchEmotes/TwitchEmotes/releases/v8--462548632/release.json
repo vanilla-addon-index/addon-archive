@@ -1,0 +1,9 @@
+{
+  "id": "462548632",
+  "tag": "v8",
+  "name": "v8",
+  "body": "# TwitchEmotes\r\n\r\n## [v8](https://github.com/brues-code/TwitchEmotes/tree/v8) (2026-11-29)\r\n[Full Changelog](https://github.com/brues-code/TwitchEmotes/compare/v7...v8) [Previous Releases](https://github.com/brues-code/TwitchEmotes/releases)\r\n\r\n- Walk live regions instead of caching FontString lists  \r\n    Chat frames replace their line FontStrings without changing the region count, so the cached list held stale objects and GetText errored every tick.  \r\n",
+  "published": "2026-11-29T17:58:02Z",
+  "prerelease": false,
+  "url": "https://github.com/brues-code/TwitchEmotes/releases/tag/v8"
+}

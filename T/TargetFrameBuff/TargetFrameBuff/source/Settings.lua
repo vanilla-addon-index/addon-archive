@@ -1,7 +1,24 @@
 -- Settings remain usable through /tfb on unmodified 1.12 clients.
+local POSITION_KEYS = {"buffOffsetX", "buffOffsetY", "debuffOffsetX", "debuffOffsetY"};
 TargetFrameBuffDefaults = {
 	timers = true, highlight = true, sweeps = false, timerSize = 9, warning = 5,
-	maxBuffs = 32, maxDebuffs = 16
+	maxBuffs = 32, maxDebuffs = 16, bigdebuffs = false, ownDebuffSize = 21,
+	debuffSize = 21, ownBuffSize = 21, onlymine = false,
+	buffsPerRow = 0, debuffsPerRow = 0, spacing = -1,
+	buffOffsetX = 0, buffOffsetY = 0, debuffOffsetX = 0, debuffOffsetY = 0
+};
+
+local NUMBER_OPTIONS = {
+	size = {"timerSize", 6, 20, "Timer font size"},
+	warning = {"warning", 0, 30, "Warning threshold (seconds)"},
+	buffs = {"maxBuffs", 0, 32, "Max buffs shown"},
+	debuffs = {"maxDebuffs", 0, 16, "Max debuffs shown"},
+	owndebuffsize = {"ownDebuffSize", 17, 27, "My debuff size (px)"},
+	debuffsize = {"debuffSize", 17, 27, "Base debuff size (px)"},
+	ownbuffsize = {"ownBuffSize", 17, 27, "My buff size (px)"},
+	buffsperrow = {"buffsPerRow", 0, 32, "Buffs per row (0 = default)"},
+	debuffsperrow = {"debuffsPerRow", 0, 16, "Debuffs per row (0 = default)"},
+	spacing = {"spacing", -1, 12, "Icon spacing (-1 = default)"}
 };
 
 local function RefreshAuras()
@@ -19,17 +36,20 @@ local function Validate()
 	for key, value in pairs(TargetFrameBuffDefaults) do
 		if (type(TargetFrameBuffDB[key]) ~= type(value)) then TargetFrameBuffDB[key] = value; end
 	end
-	if (TargetFrameBuffDB.timerSize ~= TargetFrameBuffDB.timerSize or TargetFrameBuffDB.timerSize < 6 or TargetFrameBuffDB.timerSize > 20) then
-		TargetFrameBuffDB.timerSize = 9;
+	for _, option in pairs(NUMBER_OPTIONS) do
+		local key, min, max = unpack(option);
+		local value = TargetFrameBuffDB[key];
+		if (value ~= value or value < min or value > max) then
+			TargetFrameBuffDB[key] = TargetFrameBuffDefaults[key];
+		elseif (key == "maxBuffs" or key == "maxDebuffs") then
+			TargetFrameBuffDB[key] = math.floor(value);
+		elseif (key ~= "timerSize" and key ~= "warning") then
+			TargetFrameBuffDB[key] = math.floor(value + 0.5);
+		end
 	end
-	if (TargetFrameBuffDB.warning ~= TargetFrameBuffDB.warning or TargetFrameBuffDB.warning < 0 or TargetFrameBuffDB.warning > 30) then
-		TargetFrameBuffDB.warning = 5;
-	end
-	if (TargetFrameBuffDB.maxBuffs ~= TargetFrameBuffDB.maxBuffs or TargetFrameBuffDB.maxBuffs < 0 or TargetFrameBuffDB.maxBuffs > 32) then
-		TargetFrameBuffDB.maxBuffs = 32;
-	end
-	if (TargetFrameBuffDB.maxDebuffs ~= TargetFrameBuffDB.maxDebuffs or TargetFrameBuffDB.maxDebuffs < 0 or TargetFrameBuffDB.maxDebuffs > 16) then
-		TargetFrameBuffDB.maxDebuffs = 16;
+	for _, key in ipairs(POSITION_KEYS) do
+		local offset = TargetFrameBuffDB[key];
+		if (offset - offset ~= 0) then TargetFrameBuffDB[key] = 0; end
 	end
 end
 
@@ -43,13 +63,13 @@ local function CreateOptions()
 	title:SetText("TargetFrameBuff");
 	local note = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
 	note:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -12);
-	note:SetText("ClassicAPI features. Sweeps work best with ClassicAPI 1.17.1 or newer.");
+	note:SetText("ClassicAPI features. Sweeps work best with ClassicAPI 1.17.11 or newer.");
 	local checks = {};
-	local labels = {"Show countdown text", "Highlight enemy buffs you can remove", "Show cooldown sweeps"};
-	local keys = {"timers", "highlight", "sweeps"};
-	for i = 1, 3 do
+	local labels = {"Show countdown text", "Highlight enemy buffs you can remove", "Show cooldown sweeps", "Make my debuffs stand out", "Show only my debuffs"};
+	local keys = {"timers", "highlight", "sweeps", "bigdebuffs", "onlymine"};
+	for i = 1, table.getn(keys) do
 		local check = CreateFrame("CheckButton", "TargetFrameBuffOption"..i, panel, "UICheckButtonTemplate");
-		check:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, -65 - (i - 1) * 32);
+		check:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, -65 - (i - 1) * 28);
 		check.key = keys[i];
 		getglobal(check:GetName().."Text"):SetText(labels[i]);
 		check:SetScript("OnClick", function()
@@ -59,22 +79,22 @@ local function CreateOptions()
 		checks[i] = check;
 	end
 	local sliders = {};
-	local sliderKeys = {"timerSize", "warning", "maxBuffs", "maxDebuffs"};
-	local sliderLabels = {"Timer font size", "Warning threshold (seconds)", "Max buffs shown", "Max debuffs shown"};
-	local sliderMin = {6, 0, 0, 0};
-	local sliderMax = {20, 30, 32, 16};
-	for i = 1, 4 do
+	local commands = {"size", "warning", "buffs", "debuffs", "owndebuffsize",
+		"debuffsize", "ownbuffsize", "buffsperrow", "debuffsperrow", "spacing"};
+	for i, command in ipairs(commands) do
+		local key, min, max, label = unpack(NUMBER_OPTIONS[command]);
 		local slider = CreateFrame("Slider", "TargetFrameBuffSlider"..i, panel, "OptionsSliderTemplate");
-		slider:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -190 - (i - 1) * 65);
-		slider:SetWidth(240);
-		slider:SetMinMaxValues(sliderMin[i], sliderMax[i]);
+		slider:SetPoint("TOPLEFT", panel, "TOPLEFT", i <= 5 and 22 or 270, -226 - math.mod(i - 1, 5) * 46);
+		slider:SetWidth(212);
+		slider:SetMinMaxValues(min, max);
 		slider:SetValueStep(1);
-		slider.key = sliderKeys[i];
-		slider.label = sliderLabels[i];
-		getglobal(slider:GetName().."Low"):SetText(sliderMin[i]);
-		getglobal(slider:GetName().."High"):SetText(sliderMax[i]);
+		slider.key = key;
+		slider.label = label;
+		getglobal(slider:GetName().."Low"):SetText(min);
+		getglobal(slider:GetName().."High"):SetText(max);
 		slider:SetScript("OnValueChanged", function()
 			local value = math.floor(this:GetValue() + 0.5);
+			if (TargetFrameBuffDB[this.key] == value) then return; end
 			TargetFrameBuffDB[this.key] = value;
 			getglobal(this:GetName().."Text"):SetText(this.label..": "..value);
 			RefreshAuras();
@@ -84,15 +104,15 @@ local function CreateOptions()
 	local testButton = CreateFrame("Button", "TargetFrameBuffTestButton", panel, "UIPanelButtonTemplate");
 	testButton:SetWidth(180);
 	testButton:SetHeight(22);
-	testButton:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -450);
+	testButton:SetPoint("TOPLEFT", panel, "TOPLEFT", 22, -466);
 	testButton:SetText("Toggle test auras");
 	testButton:SetScript("OnClick", function()
 		TargetFrameBuff_SetTest(not TargetFrameBuff_IsTest());
 	end);
 	local saved = {};
 	local function Sync()
-		for i = 1, 3 do checks[i]:SetChecked(TargetFrameBuffDB[checks[i].key]); end
-		for i = 1, 4 do
+		for i = 1, table.getn(checks) do checks[i]:SetChecked(TargetFrameBuffDB[checks[i].key]); end
+		for i = 1, table.getn(sliders) do
 			sliders[i]:SetValue(TargetFrameBuffDB[sliders[i].key]);
 			getglobal(sliders[i]:GetName().."Text"):SetText(sliders[i].label..": "..TargetFrameBuffDB[sliders[i].key]);
 		end
@@ -114,17 +134,11 @@ local function CreateOptions()
 	InterfaceOptions_AddCategory(panel);
 end
 
--- command -> saved key, minimum, maximum
-local NUMBER_OPTIONS = {
-	size = {"timerSize", 6, 20}, warning = {"warning", 0, 30},
-	buffs = {"maxBuffs", 0, 32}, debuffs = {"maxDebuffs", 0, 16}
-};
-
 SLASH_TARGETFRAMEBUFF1 = "/tfb";
 SlashCmdList["TARGETFRAMEBUFF"] = function(message)
 	Validate();
 	local _, _, command, value = string.find(string.lower(message or ""), "^%s*(%S*)%s*(.-)%s*$");
-	if (command == "timers" or command == "highlight" or command == "sweeps") then
+	if (type(TargetFrameBuffDefaults[command]) == "boolean") then
 		if (value == "on") then TargetFrameBuffDB[command] = true;
 		elseif (value == "off") then TargetFrameBuffDB[command] = false;
 		elseif (value == "") then TargetFrameBuffDB[command] = not TargetFrameBuffDB[command];
@@ -132,8 +146,8 @@ SlashCmdList["TARGETFRAMEBUFF"] = function(message)
 		Print(command..": "..(TargetFrameBuffDB[command] and "on" or "off"));
 	elseif (NUMBER_OPTIONS[command]) then
 		local number = tonumber(value);
-		local key, min, max = NUMBER_OPTIONS[command][1], NUMBER_OPTIONS[command][2], NUMBER_OPTIONS[command][3];
-		if (not number or number < min or number > max) then
+		local key, min, max = unpack(NUMBER_OPTIONS[command]);
+		if (not number or number ~= number or number < min or number > max) then
 			Print("Choose a number from "..min.." to "..max.."."); return;
 		end
 		TargetFrameBuffDB[key] = math.floor(number + 0.5);
@@ -147,14 +161,21 @@ SlashCmdList["TARGETFRAMEBUFF"] = function(message)
 		else Print("Use /tfb test [on or off] or /tfb test <buffs> <debuffs>."); return; end
 		local _, nb, nd = TargetFrameBuff_SetTest(on, tonumber(buffs), tonumber(debuffs));
 		Print("test auras: "..(on and ("on ("..nb.." buffs, "..nd.." debuffs). Needs a target; /tfb test turns it off.") or "off"));
+		return;
 	elseif (command == "reset") then
 		TargetFrameBuffDB = nil;
 		Validate();
+	elseif (command == "resetpositions") then
+		for _, key in ipairs(POSITION_KEYS) do TargetFrameBuffDB[key] = 0; end
+		Print("Buff and debuff positions reset.");
 	elseif (command == "" and InterfaceOptionsFrame_OpenToCategory) then
 		CreateOptions();
 		InterfaceOptionsFrame_OpenToCategory(panel);
 	else
-		Print("/tfb timers, highlight or sweeps [on or off], /tfb size 6-20, /tfb warning 0-30, /tfb buffs 0-32, /tfb debuffs 0-16, /tfb test [buffs debuffs], /tfb reset");
+		Print("/tfb timers, highlight, sweeps, bigdebuffs or onlymine [on or off], /tfb size 6-20, /tfb warning 0-30, /tfb buffs 0-32, /tfb debuffs 0-16");
+		Print("/tfb debuffsize 17-27, /tfb owndebuffsize 17-27, /tfb ownbuffsize 17-27");
+		Print("/tfb buffsperrow 0-32, /tfb debuffsperrow 0-16 (0 = default), /tfb spacing -1 to 12 (-1 = default)");
+		Print("/tfb test [buffs debuffs], /tfb resetpositions, /tfb reset");
 		return;
 	end
 	RefreshAuras();

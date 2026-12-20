@@ -362,7 +362,7 @@ end
 -- "SPELL" | "ITEM" | "MACRO" to match existing callers; returns nil for an
 -- empty slot. Bag-instance items (no itemID from GetActionInfo) yield no name.
 function CleveRoids.GetActionButtonInfo(slot)
-    local actionType, id = CleveRoids.ClassicAPI.GetActionInfo(slot)
+    local actionType, id = GetActionInfo(slot)
     if not actionType then return end
 
     if actionType == "spell" and id then
@@ -380,41 +380,11 @@ end
 function CleveRoids.IndexActionSlot(slot)
     if not HasAction(slot) then
         CleveRoids.Actions[slot] = nil
-        -- When clearing a reactive slot, check if we need to find it elsewhere
-        local clearedReactiveName = CleveRoids.reactiveSlots[slot]
-        CleveRoids.ClearSlot(CleveRoids.reactiveSlots, slot)
         CleveRoids.ClearSlot(CleveRoids.actionSlots, slot)
-
-        -- If we cleared a reactive spell, rescan to find it in another slot
-        if clearedReactiveName then
-            for i = 1, 120 do
-                if i ~= slot and HasAction(i) then
-                    local _, _, scanName = CleveRoids.GetActionButtonInfo(i)
-                    if scanName == clearedReactiveName then
-                        CleveRoids.reactiveSlots[clearedReactiveName] = i
-                        CleveRoids.reactiveSlots[i] = clearedReactiveName
-                        break
-                    end
-                end
-            end
-        end
     else
         local actionType, _, name, rank = CleveRoids.GetActionButtonInfo(slot)
         if name then
-            local reactiveName = CleveRoids.reactiveSpells[name] and name
             local actionSlotName = name..(rank and ("("..rank..")") or "")
-            if reactiveName then
-                -- Always update the mapping to ensure we track the correct slot
-                -- Clear old mapping for this spell name first
-                local oldSlot = CleveRoids.reactiveSlots[reactiveName]
-                if oldSlot and oldSlot ~= slot then
-                    CleveRoids.reactiveSlots[oldSlot] = nil
-                end
-                CleveRoids.reactiveSlots[reactiveName] = slot
-                CleveRoids.reactiveSlots[slot] = reactiveName
-            elseif not reactiveName then
-                CleveRoids.ClearSlot(CleveRoids.reactiveSlots, slot)
-            end
             if actionType == "SPELL" or actionType == "ITEM" then
                 if not CleveRoids.actionSlots[actionSlotName] then
                     CleveRoids.actionSlots[actionSlotName] = slot
@@ -689,31 +659,9 @@ end
 -- Only scans until item is found, then stops.
 -- Optimized: extracts name from link directly instead of calling GetItemInfo.
 -- Uses cache with VALIDATION - checks if item is actually at cached location before trusting it.
--- v2.18+: Uses native FindPlayerItemSlot for O(1) lookup when available.
 function CleveRoids.FindItemQuick(text)
     if not text or text == "" then return nil end
 
-    -- v2.18+: Try native fast lookup first (much faster than Lua scanning)
-    local API = CleveRoids.NampowerAPI
-    if API and API.features and API.features.hasFindPlayerItemSlot then
-        local itemInfo = API.FindItemFast(text)
-        if itemInfo then
-            -- Update cache with the found item for future lookups
-            local Items = CleveRoids.Items or {}
-            if itemInfo.name then
-                Items[itemInfo.name] = itemInfo
-                Items[string_lower(itemInfo.name)] = itemInfo.name
-                if itemInfo.itemId then
-                    Items[itemInfo.itemId] = itemInfo.name
-                end
-            end
-            return itemInfo
-        end
-        -- Item not found via native lookup - no need to scan
-        return nil
-    end
-
-    -- Fallback: no v2.18 API, use existing cache + scan logic
     local Items = CleveRoids.Items or {}
     local qid = tonumber(text)
     -- Only compute lowercase name if we're NOT searching by ID
@@ -828,13 +776,4 @@ function CleveRoids.IsItemEquipped(text, inventoryId)
     end
 
     return false
-end
-
-local Extension = CleveRoids.RegisterExtension("Generic_show")
-Extension.RegisterEvent("SPELLS_CHANGED", "SPELLS_CHANGED")
-
-function Extension.OnLoad()
-end
-
-function Extension.SPELLS_CHANGED()
 end

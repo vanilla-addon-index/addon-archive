@@ -2,10 +2,45 @@
 
 [![Nampower](https://img.shields.io/badge/Nampower-Required-purple.svg)](https://github.com/brues-code/nampower)
 [![ClassicAPI](https://img.shields.io/badge/ClassicAPI-Optional-yellow.svg)](https://github.com/brues-code/ClassicAPI)
+[![DoesItDie](https://img.shields.io/badge/DoesItDie-Optional-yellow.svg)](https://octowow.st/git/OEVG/DoesItDie)
 
 Cursive tracks curses, damage-over-time spells and enemies in combat, with commands for choosing and cursing targets. This is OEVG's fork of [Wayoff333/Cursive](https://github.com/Wayoff333/Cursive), building on the work of Pepopo and earlier contributors.
 
-**Version 1.6**, for **OctoWoW / TurtleWoW 1.18.1** (WoW 1.12 API, Interface 11200, Lua 5.0). See the [changelog](CHANGELOG.md) for release details.
+**Version 1.7.2**, for **OctoWoW / TurtleWoW 1.18.1** (WoW 1.12 API, Interface 11200, Lua 5.0). See the [changelog](CHANGELOG.md) for release details.
+
+## DoesItDie integration
+
+Open **DoesItDie** in the settings sidebar to check detection. Shading, gold damage numbers and lethal skulls default on. The shaded segment ends at the current health value and shows how much health the predicted damage would remove. Test Mode previews a lethal first row and partial damage on the others when DoesItDie is detected. **Hide skull and damage in raids** and **in parties** (off by default) hide the skull and numbers in that group type and keep the shading. **Hide shade in raids** and **in parties** do the same for the health-bar shade.
+
+**Hide ghost icons** and **Skip lethal targets in Multicurse** default off. They use estimates, so healing, dispels and other combat changes can invalidate them. Direct Curse and manual targeting stay unchanged. Unknown HP disables shading, skulls and both exclusions.
+
+Cursive passes the GUID and Nampower HP to `predictDamage`. Older builds use `dotBreakdownForUnit` when available. The breakdown lets Cursive discard provisional casts before acting on a lethal prediction. Without either API the integration stays inactive.
+
+## Aura tracking in 1.7.0
+
+### Performance checks
+
+Health bars share a 50 ms scheduler. The 100 ms layout pass keeps timers moving while unchanged rows skip repeated UI writes. Target, raid marker and combat events refresh row details. Aura changes wake quiet rows, with periodic checks for missed events.
+
+For a live comparison, enable `/console scriptProfile 1` and `/reload`. Run `/cvperf` before and after a pull. The second reading reports Cursive CPU milliseconds per second, memory change in KB and aura scan and delta rates since the previous reading. CPU and memory require the ClassicAPI profiling functions. Memory changes include garbage collection. With profiling off or unavailable, scan counters still work. Restore your previous profiling setting and reload when done.
+
+### Tracking and spell alerts
+
+Cursive groups aura updates by unit and reuses one harmful-aura snapshot for DoTs, CC countdowns, ghost icons and Shadow Vulnerability. With ClassicAPI, a known foreign caster no longer hides a missing personal DoT. When caster data is missing, texture matching remains a best effort. Nampower still handles cast predictions, raw fields and immunity checks.
+
+Where ClassicAPI provides instance IDs, Cursive applies additions, refreshes and removals between periodic full scans. Use `/cvauras` to inspect event counts, delta batches, scans, cache hits, raw field reads and target auras. A question mark means the client did not supply a value.
+
+**Alerts → Show Spell Failures** briefly shows the latest failed spell centered above the GCD bar. Tracked spells use Nampower's result, including MISS, RESIST, IMMUNE, EVADE and REFLECT. Adjust the label, flash, sound and duration in the same section. Test Mode alternates RESIST and MISS samples there. Live events require real combat.
+
+Ghost icons pause during known CC and immunity. **Ghost Reminder** optionally suggests refreshing a personal effect up to five seconds early. The default is zero. These suggestions do not change macro targeting.
+
+## Combat discovery and CC warnings
+
+On supported Nampower builds, Cursive can discover untargeted enemies when they enter combat. The event does not identify their opponent, so nearby fights may appear too.
+
+Click **Start Test Mode** below **Font** to preview the countdowns. The last three seconds appear in gold. Icons without a known ClassicAPI expiration or matching personal timer stay unnumbered.
+
+**Icons & timers → CC Warnings** reserves a slot beside the raid marker. Red marks known control or immunity effects, purple marks Banish. A three-second gold pulse signals that your observed Banish reached its expected end and disappeared. Test Mode previews all three. Warnings depend on visible client auras and leave casting rules unchanged.
 
 ## Screenshot
 
@@ -17,7 +52,15 @@ Cursive tracks curses, damage-over-time spells and enemies in combat, with comma
 - **ClassicAPI is optional.** Aura features are detected separately and fall back to upstream tracking when unavailable. No separate SuperWoW dependency is introduced by this fork.
 - **ShaguTweaks is optional.** OEVG's Darkened UI and Golden UI palettes are used for enabled tooltip borders and Classic menu artwork. Darkened UI takes priority when both modes are enabled.
 
-## What's new in 1.6
+## Nampower and layout settings
+
+Cursive supports newer Nampower builds that removed the old spell event CVars. On Nampower 4.5.0 and later, registering the spell events enables them. Older builds use the legacy toggles when available.
+
+Under **Icons & timers**, **Aura Horizontal Offset** moves the aura group closer to or farther from the health/name bar, and **Aura Icon Spacing** adjusts the space between individual icons. These controls apply to active auras, ghost icons, Shadow Vulnerability and Test Mode, including inverted layouts. Defaults preserve the 1.6 layout and dragon clearance.
+
+Test Mode follows the normal raid-marker priority: skull, cross, square, moon, triangle, diamond, circle, star, then unmarked rows.
+
+## Features added in 1.6
 
 - **ClassicAPI aura tracking:** confirm player-owned tracked debuffs from harmful aura slots, correct refresh and expiration times, and remove previously confirmed effects when absent. Target ghost icons and Shadow Vulnerability scans also use ClassicAPI's harmful aura index space.
 - **Classic WoW menu:** Blizzard dialog and header artwork, a matching ShaguTweaks tint, and adjustable background opacity. At 100%, the background is opaque; text stays readable when opacity is lowered.
@@ -33,7 +76,7 @@ ClassicAPI events update tracking as they arrive; rows retain the upstream displ
 
 1. Exit WoW completely so it can discover the bundled textures.
 2. Back up your existing Cursive folder, then place this repository's addon files in **Interface/AddOns/Cursive**. The manifest must be at **Interface/AddOns/Cursive/Cursive.toc**.
-3. Start WoW and open the settings through the minimap icon. Use **Size & Appearance → Test Mode** to adjust the layout, then turn it off for real units.
+3. Start WoW and open the settings through the minimap icon. Use **General → Start Test Mode** to adjust the layout, then turn it off for real units.
 4. Enable **Classic WoW Menu**, **Modern Blizzard Health Texture**, tooltip borders or **Elite Dragon** as desired. **Menu Opacity** sits directly below Classic WoW Menu.
 5. Position the Cursive display using **Show Frame Background**, then turn that off and enable **Allow clickthrough** if desired.
 
@@ -49,9 +92,11 @@ ClassicAPI tracking still needs broader in-game checks: applications, refreshes,
 
 From the repository root in Linux/WSL, using the workspace Lua 5.0 binary:
 
+    ../tools/lua5.0/lua5.0 tests/nampower.lua
     ../tools/lua5.0/lua5.0 tests/classicapi.lua
     ../tools/lua5.0/lua5.0 tests/appearance.lua
     ../tools/lua5.0/lua5.0 tests/testmode.lua
+    ../tools/lua5.0/lua5.0 tests/geometry.lua
 
 ## Credits
 

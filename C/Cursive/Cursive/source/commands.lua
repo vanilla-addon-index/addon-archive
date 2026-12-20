@@ -198,7 +198,6 @@ local crowdControlledSpellIds = {
 	[12888] = { name = "Cause Insanity" },
 	[24327] = { name = "Cause Insanity" },
 	[26079] = { name = "Cause Insanity" },
-	[24327] = { name = "Cause Insanity" },
 	[23174] = { name = "Chromatic Mutation" },
 	[25806] = { name = "Creature of Nightmare" },
 	[23298] = { name = "Demonic Doom" },
@@ -261,8 +260,86 @@ local spellImmuneGuids = {
   ["0xF1300030A9014E6D"] = true, -- Blackwing Spellbinder
 }
 
+-- Display-only additions preserve command targeting rules.
+local extraCC = {
+	[5782]=true, [6213]=true, [6215]=true, -- Fear
+	[5484]=true, [17928]=true, [6358]=true, [9484]=true, -- Howl, Seduction, Shackle
+}
+
+local function chooseControl(current, id, previous)
+	if not crowdControlledSpellIds[id] and not extraCC[id] then return current end
+	if current == 710 or current == 18647 then return current end
+	if id == 710 or id == 18647 or id == previous then return id end
+	if not current or (current ~= previous and id < current) then return id end
+	return current
+end
+
+local function activeControl(guid, now, snapshot)
+	local previous = snapshot and snapshot.ccID
+	local auras = Cursive.AuraFields(guid)
+	local warning
+	if auras then
+		for _, id in pairs(auras) do warning = chooseControl(warning, id, previous) end
+	end
+	if not snapshot then return warning end
+	-- Raw fields include helpful immunities. The harmful snapshot can cover
+	-- a missing field read without changing command targeting.
+	for i=1,snapshot.count do
+		local row = snapshot.rows[i]
+		if row.id and (not row.expiration or row.expiration <= 0 or row.expiration > now) then
+			warning = chooseControl(warning, row.id, previous)
+		end
+	end
+	if not warning and previous and now < snapshot.ccUntil and
+		(not snapshot.ccEnd or now < snapshot.ccEnd) then
+		snapshot.rawUntil = nil
+		return previous
+	end
+	if previous ~= warning then snapshot.ccEnd = nil end
+	snapshot.ccID = warning
+	if warning then
+		snapshot.ccUntil = now + .2
+		snapshot.ccEnd = snapshot.expires[warning] or snapshot.ccEnd
+	end
+	return warning
+end
+
+function Cursive.ControlWarning(guid, now, snapshot)
+	local curses = Cursive.curses
+	local watch = curses.banishWatch
+	if UnitIsDead(guid) then
+		watch[guid] = nil
+		if snapshot then snapshot.ccID, snapshot.ccUntil, snapshot.ccEnd = nil, nil, nil end
+		return
+	end
+	local warning = activeControl(guid, now, snapshot)
+	if warning == 710 or warning == 18647 then
+		local own = curses.guids[guid] and curses.guids[guid][L["banish"]]
+		if snapshot and snapshot.banishMine == false then
+			watch[guid] = nil
+		elseif own and own.currentPlayer and own.spellID == warning and own.duration then
+			watch[guid] = own
+		elseif watch[guid] and watch[guid].spellID ~= warning then
+			watch[guid] = nil
+		end
+		return warning
+	end
+	local own = watch[guid]
+	if own then
+		local elapsed = now - own.start - own.duration
+		if warning or elapsed < -0.25 or elapsed >= 3 then
+			watch[guid] = nil
+		elseif elapsed >= 0 then
+			return own.spellID, true
+		end
+	end
+	return warning
+end
+
 local function isMobCrowdControlled(guid)
-	local auras = GetUnitField(guid, "aura") or {}
+	-- Casting checks must never wait for the display cache to expire.
+	local auras = Cursive.AuraFields(guid, true)
+	if not auras then return false end
 	for i, spellId in pairs(auras) do
 		if crowdControlledSpellIds[spellId] then
 			return true
@@ -288,7 +365,8 @@ local function GetSquarePrioRaidTargetIndex(guid)
 end
 
 local function hasSpellId(guid, ignoreSpellId)
-	local auras = GetUnitField(guid, "aura")
+	local auras = Cursive.AuraFields(guid, true)
+	if not auras then return false end
 	for i, spellId in pairs(auras) do
 		if spellId == ignoreSpellId then
 			return true
@@ -347,7 +425,7 @@ local function passedOptionFilters(guid, options)
 	return true
 end
 
-local function pickTarget(selectedPriority, lowercaseSpellNameNoRank, checkRange, options)
+local function pickTarget(selectedPriority, lowercaseSpellNameNoRank, checkRange, options, skipLethal)
 	-- Curse the target that best matches the selected priority
 	local highestPrimaryValue = -10
 	local highestSecondaryValue = -10
@@ -374,7 +452,7 @@ local function pickTarget(selectedPriority, lowercaseSpellNameNoRank, checkRange
 				-- check if in combat already or player is actively targeting the mob
 				if ignoreInFight or Cursive.filter.infight(guid) or guid == currentTargetGuid then
 					if passedOptionFilters(guid, options) then
-						local passedRangeCheck = false
+						local passedRangeCheck
 						if IsSpellInRange then
 							local result
 							if Cursive.curses.isDruid and string.find(lowercaseSpellNameNoRank, "faerie fire %(feral%)") then
@@ -397,7 +475,8 @@ local function pickTarget(selectedPriority, lowercaseSpellNameNoRank, checkRange
 							-- check if the target has the curse
               if not Cursive.curses:HasCurse(lowercaseSpellNameNoRank, guid, refreshTime, options["malediction"]) and
                   not isMobCrowdControlled(guid) and
-                  not isMobSpellImmune(guid) then
+                  not isMobSpellImmune(guid) and
+                  not (skipLethal and Cursive.IsDotLethal(guid)) then
 								local mobHp = UnitHealth(guid)
 								if not minHp or mobHp >= minHp then
 									local primaryValue = -1
@@ -462,7 +541,7 @@ local function pickTarget(selectedPriority, lowercaseSpellNameNoRank, checkRange
 
 	-- run again if no target found ignoring range (only if IsSpellInRange is not available)
 	if not targetedGuid and checkRange == true and not IsSpellInRange then
-		targetedGuid = pickTarget(selectedPriority, lowercaseSpellNameNoRank, false, options)
+		targetedGuid = pickTarget(selectedPriority, lowercaseSpellNameNoRank, false, options, skipLethal)
 	end
 
 	return targetedGuid
@@ -521,7 +600,7 @@ function Cursive:Curse(spellName, targetedGuid, options)
 	return false
 end
 
-local function getSpellTarget(spellName, priority, options)
+local function getSpellTarget(spellName, priority, options, skipLethal)
 	if not spellName then
 		DEFAULT_CHAT_FRAME:AddMessage(commands["multicurse"])
 		return
@@ -540,11 +619,11 @@ local function getSpellTarget(spellName, priority, options)
 	-- remove (Rank x) from spellName if it exists
 	local lowercaseSpellNameNoRank = Cursive.utils.GetLowercaseSpellNameNoRank(spellName)
 
-	return pickTarget(selectedPriority, lowercaseSpellNameNoRank, true, options)
+	return pickTarget(selectedPriority, lowercaseSpellNameNoRank, true, options, skipLethal)
 end
 
 function Cursive:Multicurse(spellName, priority, options)
-	local targetedGuid = getSpellTarget(spellName, priority, options)
+	local targetedGuid = getSpellTarget(spellName, priority, options, Cursive.db.profile.skiplethalmulticurse)
 	if targetedGuid then
 		local lowercaseSpellNameNoRank = Cursive.utils.GetLowercaseSpellNameNoRank(spellName)
 		castSpellWithOptions(string.lower(spellName), lowercaseSpellNameNoRank, targetedGuid, options)

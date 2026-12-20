@@ -9,7 +9,7 @@
     "url": "https://github.com/fuffc/WeakestAuras",
     "api": "https://api.github.com/repos/fuffc/WeakestAuras"
   },
-  "commit": "fc925064705273a3da3ce4e60fdd287641bc315f",
+  "commit": "22015c9abd6e2a884fe2503583b92a2f129e7d4c",
   "sourceFiles": {
     ".gitattributes.upstream": {
       "sha256": "8ad2ccd97e31a0844191a05be8dba933fa79666449bf780b5c4d2dd95e087648",
@@ -28,16 +28,16 @@
       "bytes": 22491
     },
     "AuraWarnings.lua": {
-      "sha256": "0860046c8f1988abcdc8ca6385e223e3d1b6353be36ddb194ca2d05bbfc6b622",
-      "bytes": 9953
+      "sha256": "9405063c8dc69ef0ab8e45cc123626483febace0221d7780e7294939061fd18a",
+      "bytes": 9989
     },
     "Bootstrap.lua": {
       "sha256": "05d5106218bbba8d9a83c64738b69ccde598a8e1caa1a4fb26e91579b6d4f4cc",
       "bytes": 3947
     },
     "Comm.lua": {
-      "sha256": "bc85b8a2e6b65cf203893db0cc6c96b1687cbe54b8378259e702bf4db8e45c28",
-      "bytes": 24276
+      "sha256": "404dfaa4e8997bf0c397af633622f6baf9a0fbb50ecc78c841a6a78f690a6875",
+      "bytes": 24211
     },
     "Compat.lua": {
       "sha256": "db0560b0461d8f1a10cfe0ba4d098d9112f7fe569e78b31808cc58744d30ec40",
@@ -56,8 +56,8 @@
       "bytes": 53894
     },
     "Debug.lua": {
-      "sha256": "874efa60ed115a2dabf45c016a3f6313737cc640c951d7c2e3e249b91fc1e5ec",
-      "bytes": 165871
+      "sha256": "fad24c88cf2705a5072e2a91851c4356c33800e8144c8075aea6feaaec61ede2",
+      "bytes": 165856
     },
     "EventCatalog.lua": {
       "sha256": "c34ed08a57003d503f2e2cabc3a24e4cec42802ae9db23127fb7bb17d6aae03d",
@@ -216,20 +216,20 @@
       "bytes": 3701
     },
     "GenericTrigger.lua": {
-      "sha256": "46e5673190f36679ac378546b06a7a1c99b2f606c5f66613bd4efd03fe9b4c2e",
-      "bytes": 332601
+      "sha256": "4ba0525b23ec10760e3d03b948dc4efd6485b863bb9c617f08b9e421f8ac7bd5",
+      "bytes": 332993
     },
     "ImportExport.lua": {
-      "sha256": "c852e9621a8476bff9da3b24268c42eea7ec14f70c0ca2dde934958d54cae87c",
-      "bytes": 17181
+      "sha256": "34d4d96d4aaf0b682bc5359a6bd02bc82808714d666c78bb231da06397eb18a3",
+      "bytes": 18119
     },
     "libs/LibStub/LibStub.lua": {
       "sha256": "08142793fdad698d0e7ec12633d214a14496c7f2e07265fa2b019aa85129abb7",
       "bytes": 1913
     },
     "libs/LibWidgets/LibWidgets.lua": {
-      "sha256": "d2259b4deaf8e9d2a99076e98479d32be82a5f9c05d00f5bceb3e919eb824630",
-      "bytes": 164038
+      "sha256": "bc3e68ac2833b570b5fedb40b6f4b48bc6b791bde8d3abcc716049d5571d0abe",
+      "bytes": 164145
     },
     "libs/LibWidgets/LICENSE": {
       "sha256": "0470aadf18fa2b01eea27c22372354d63f2f0ae66e0c2b11fd334a1c1fe10cf4",
@@ -272,16 +272,16 @@
       "bytes": 10903
     },
     "README.md": {
-      "sha256": "a003f48d4896a9f62e43b819c876435161bb4f190c89856b5046700f1c69fe78",
-      "bytes": 9501
+      "sha256": "e8f5a1265e2ad7e059731e817601c74fd52c06fef1c347b1458cadada0224d7e",
+      "bytes": 10184
     },
     "RegionPrototype.lua": {
       "sha256": "bbc0a237c273e4c0fe2f51fe685854a76051795d611acee95b0b11c3fb426f8d",
       "bytes": 73405
     },
     "Regions.lua": {
-      "sha256": "23f4a416335b7774db2694fe4ff0aa08812f835d8d7ae8d908ad657bfc068d4a",
-      "bytes": 212233
+      "sha256": "be6253350f456a2e2eae1d1664c39538a8f90a2918148dbe1118db0d00a5e119",
+      "bytes": 212065
     },
     "sounds/AcousticGuitar.ogg": {
       "sha256": "e81c2bf1f3a5982c5f120b84ec7993f700b9443e255970809adcaada305832be",
@@ -2084,16 +2084,16 @@
       "bytes": 15862
     },
     "WA2Decode.lua": {
-      "sha256": "758c3c492fc34d3cf7ab4536ea185707d172b8de8983fde87f67ce520ad793c1",
-      "bytes": 13415
+      "sha256": "be3ae7dadc3700ed62469ec06d7c00b7a74fca0454c4614ca68b481517a8a550",
+      "bytes": 13399
     },
     "WA2FileIDs.lua": {
       "sha256": "e7675f77c57d5591a5e0e7e1b494e93f22f48d8af702b6f57c52d045f1417ef4",
       "bytes": 88899
     },
     "WA2Import.lua": {
-      "sha256": "b0e7ffab95654a9033003c8208ca9da1a921b77e3fdc0f547c65b07a0c83f8d2",
-      "bytes": 122521
+      "sha256": "9065cd399c8141e57c2d17ebbf65ba106c2b290932b5fc6a4234e35a6588d7cc",
+      "bytes": 122914
     },
     "WA2ModelIDs.lua": {
       "sha256": "0c1fa02d1d65d8faec87810844e4fe09538c1f19e4c38caa9ccd513b1930b848",
@@ -2104,34 +2104,34 @@
       "bytes": 19081
     },
     "WeakestAuras.toc": {
-      "sha256": "cb23387e783b15c2675fc4cb192d55bbd937a402f1d7abfab6ad49b0cd0c1f9e",
+      "sha256": "d138d86ac843d7559420619ade4fec9b16376f731269eb1a20a0406ba3b13492",
       "bytes": 859
     },
     "Widgets.lua": {
-      "sha256": "c99195f259bb7e629727eb0ffcbe630cf355e43636643c6cb1a9fcafc9fa5048",
-      "bytes": 90406
+      "sha256": "a271d0891e7e6c7d30b937313c68707730e912de29a277fbf055e2f907135ae3",
+      "bytes": 90759
     }
   },
   "symlinks": {},
   "releases": {
-    "430119390": {
-      "tag": "v0.18.1",
-      "folder": "v0.18.1--430119390",
+    "461907980": {
+      "tag": "v0.18.2",
+      "folder": "v0.18.2--461907980",
       "assets": {
-        "696183372": {
-          "sha256": "482bafaa3503a32dbd3bd82d9297b102063ee6b836e3624c67adc53712d9cfe6",
-          "bytes": 10600629,
-          "id": "696183372",
+        "806234717": {
+          "sha256": "157330fce62168bb9527d6dc445fbf40708f503fc4f13969ffda34e0d732bc3b",
+          "bytes": 10601438,
+          "id": "806234717",
           "name": "WeakestAuras.zip",
-          "url": "https://github.com/fuffc/WeakestAuras/releases/download/v0.18.1/WeakestAuras.zip",
-          "path": "releases/v0.18.1--430119390/assets/WeakestAuras.zip"
+          "url": "https://github.com/fuffc/WeakestAuras/releases/download/v0.18.2/WeakestAuras.zip",
+          "path": "releases/v0.18.2--461907980/assets/WeakestAuras.zip"
         }
       },
       "source": {
-        "sha256": "f5bcf4a8d01754c0470e0753791fa938189db62d2fe11abfa69f589c898e9e4a",
-        "bytes": 10301848,
-        "path": "releases/v0.18.1--430119390/upstream-source.tar.gz",
-        "url": "https://api.github.com/repos/fuffc/WeakestAuras/tarball/v0.18.1"
+        "sha256": "830717e0e8e045adf23771303f8829e8c5cd1378d3b737c9830788d4dc790654",
+        "bytes": 10302116,
+        "path": "releases/v0.18.2--461907980/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/fuffc/WeakestAuras/tarball/v0.18.2"
       }
     }
   }

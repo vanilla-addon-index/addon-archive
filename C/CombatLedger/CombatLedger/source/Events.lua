@@ -1,6 +1,6 @@
 --[[
-    Events - the event pipeline. Enables the Nampower CVars the combat
-    events are gated behind, decodes each event's arguments and hands the
+    Events - the event pipeline. Registers Nampower combat events,
+    decodes each event's arguments and hands the
     result to the Aggregator; also owns encounter start/end timing and the
     /cl slash command.
 
@@ -14,22 +14,6 @@
 ]]
 
 local CL = CombatLedger
-
-local cvarsToEnable = {
-    "NP_EnableAutoAttackEvents",
-    "NP_EnableSpellStartEvents",
-    "NP_EnableSpellGoEvents",
-    "NP_EnableSpellHealEvents",
-    "NP_EnableSpellEnergizeEvents",
-    "NP_EnableAuraCastEvents", -- AURA_CAST_ON_*, for the debuffs-given correlation below
-    -- SPELL_DISPEL_* and BUFF/DEBUFF_ADDED_* need no CVar.
-}
-local function EnableCVars()
-    local i
-    for i = 1, table.getn(cvarsToEnable) do
-        pcall(SetCVar, cvarsToEnable[i], "1")
-    end
-end
 
 -- Spell name from the DBC, cached per spellId since it runs on nearly
 -- every event and never changes. false caches a failed lookup so it
@@ -53,6 +37,15 @@ end
 local function IsRelevant(guidA, guidB)
     if not CL.GuidCache then return false end
     return CL.GuidCache.IsTracked(guidA) or CL.GuidCache.IsTracked(guidB)
+end
+
+-- Tokenless summons can contribute damage without becoming roster units.
+-- Retry ownership on the hit for summons whose fields arrived late or
+-- whose first event is an auto-attack.
+local function IsDamageRelevant(casterGuid, targetGuid, amount)
+    if CL.GuidCache.GetSummonOwner(targetGuid) then return false end
+    if amount > 0 and CL.GuidCache.LearnSummonOwner(casterGuid) then return true end
+    return IsRelevant(casterGuid, targetGuid)
 end
 
 -- Time of the last relevant combat event. Drives the idle-timeout
@@ -91,7 +84,7 @@ end
 local function HandleAutoAttack(isSelf, attackerGuid, targetGuid, totalDamage, hitInfo, victimState, componentCount, blocked, absorbed, resisted)
     totalDamage = tonumber(totalDamage) or 0
     hitInfo = tonumber(hitInfo)
-    local relevant = IsRelevant(attackerGuid, targetGuid)
+    local relevant = IsDamageRelevant(attackerGuid, targetGuid, totalDamage)
     if relevant then TouchActivity() end
     if CL.debug then
         CL.LogLine(string.format(
@@ -155,7 +148,7 @@ local function HandleSpellDamage(isSelf, targetGuid, casterGuid, spellId, amount
     spellId = tonumber(spellId)
     hitInfo = tonumber(hitInfo)
     local name = SpellName(spellId)
-    local relevant = IsRelevant(casterGuid, targetGuid)
+    local relevant = IsDamageRelevant(casterGuid, targetGuid, amount)
     if relevant then TouchActivity() end
     if CL.debug then
         CL.LogLine(string.format(
@@ -297,7 +290,7 @@ local REFLECT_SPELL_ID = -1
 local function HandleDamageShield(isSelf, casterGuid, targetGuid, amount, school)
     amount = tonumber(amount) or 0
     school = tonumber(school)
-    local relevant = IsRelevant(casterGuid, targetGuid)
+    local relevant = IsDamageRelevant(casterGuid, targetGuid, amount)
     if relevant then TouchActivity() end
     if CL.debug then
         CL.LogLine(string.format(
@@ -316,7 +309,7 @@ end
 local function HandleSpellMiss(isSelf, casterGuid, targetGuid, spellId, missInfo)
     spellId = tonumber(spellId)
     missInfo = tonumber(missInfo)
-    local relevant = IsRelevant(casterGuid, targetGuid)
+    local relevant = not CL.GuidCache.GetSummonOwner(targetGuid) and IsRelevant(casterGuid, targetGuid)
     if relevant then TouchActivity() end
     if CL.debug then
         CL.LogLine(string.format("%s[SPELL_MISS_%s] caster=%s tgt=%s spell=%s(%s) missInfo=%s",
@@ -404,7 +397,7 @@ local function ApplyReset(mode, reason)
         if CL.UI and CL.UI.RefreshAllInstances then CL.UI.RefreshAllInstances() end
         CL.Print("Data reset - " .. reason)
     elseif mode == "ask" then
-        StaticPopup_Show("COMBATLEDGER_RESET_DATA", reason)
+        StaticPopup_Show("COMBATLEDGER_AUTO_RESET_DATA", reason)
     end
 end
 
@@ -507,8 +500,11 @@ end
 -- Reads the 1.12 event globals (event, arg1..arg9) directly so it can be
 -- pcall'd without building an argument table per event.
 local function Dispatch()
+    if event == "SPELL_GO_SELF" or event == "SPELL_GO_OTHER" then
+        CL.GuidCache.LearnSummonOwner(arg3)
+        return
+    end
     if event == "PLAYER_ENTERING_WORLD" then
-        EnableCVars()
         CL.GuidCache.Purge()
         CL.GuidCache.RefreshRoster()
         -- Once per session, not per loading screen. SavedVariables are
@@ -541,22 +537,23 @@ local function Dispatch()
         return
     end
 
-    if event == "PARTY_MEMBERS_CHANGED" or event == "RAID_ROSTER_UPDATE" or event == "UNIT_PET" then
-        -- UNIT_PET: a pet summoned/dismissed/killed changes the roster
-        -- without changing group composition.
+    if event == "UNIT_PET" then
+        CL.GuidCache.HandlePetChanged(arg1)
+        return
+    end
+
+    if event == "PARTY_MEMBERS_CHANGED" or event == "RAID_ROSTER_UPDATE" then
         CL.GuidCache.RefreshRoster()
-        if event == "PARTY_MEMBERS_CHANGED" or event == "RAID_ROSTER_UPDATE" then
-            if CL.UI and CL.UI.ReconcileGroupVisibility then
-                CL.UI.ReconcileGroupVisibility()
-            end
-            local grouped = IsGrouped()
-            if grouped and not wasGrouped then
-                RequestReset("clearOnJoinPartyMode", "you joined a group.")
-            elseif wasGrouped and not grouped then
-                RequestReset("clearOnLeavePartyMode", "you left the group.")
-            end
-            wasGrouped = grouped
+        if CL.UI and CL.UI.ReconcileGroupVisibility then
+            CL.UI.ReconcileGroupVisibility()
         end
+        local grouped = IsGrouped()
+        if grouped and not wasGrouped then
+            RequestReset("clearOnJoinPartyMode", "you joined a group.")
+        elseif wasGrouped and not grouped then
+            RequestReset("clearOnLeavePartyMode", "you left the group.")
+        end
+        wasGrouped = grouped
         return
     end
 
@@ -575,8 +572,8 @@ local function Dispatch()
         pendingEndSince = nil
         CL.Aggregator.StartEncounter()
         if CL.UI and CL.UI.ApplyAutoShow then
-            CL.UI.ApplyAutoShow()
             CL.UI.ApplyCombatModes(true)
+            CL.UI.ApplyAutoShow()
         end
         return
     end
@@ -585,6 +582,8 @@ local function Dispatch()
         LogRegenDiagnostic("ENABLED")
         if CL.Aggregator.GetCurrent() then
             pendingEndSince = GetTime()
+        elseif CL.UI and CL.UI.ApplyCombatModes then
+            CL.UI.ApplyCombatModes(false)
         end
         return
     end
@@ -679,6 +678,7 @@ local idleSuppressedLogged = false
 -- Reads the OnUpdate elapsed-time global (arg1) directly; see Dispatch.
 local function Tick()
     local elapsed = arg1
+    CL.GuidCache.FlushPetChanges()
     flushAccum = flushAccum + elapsed
     if flushAccum >= 1 then
         flushAccum = 0
@@ -775,10 +775,14 @@ f:RegisterEvent("RAID_ROSTER_UPDATE")
 f:RegisterEvent("UNIT_PET")
 f:RegisterEvent("PLAYER_REGEN_DISABLED")
 f:RegisterEvent("PLAYER_REGEN_ENABLED")
+-- Nampower 4.5+ enables event families on registration. Older builds
+-- still use their CVars, which /cl status checks without changing them.
 f:RegisterEvent("AUTO_ATTACK_SELF")
 f:RegisterEvent("AUTO_ATTACK_OTHER")
 f:RegisterEvent("SPELL_DAMAGE_EVENT_SELF")
 f:RegisterEvent("SPELL_DAMAGE_EVENT_OTHER")
+f:RegisterEvent("SPELL_GO_SELF")
+f:RegisterEvent("SPELL_GO_OTHER")
 f:RegisterEvent("SPELL_HEAL_BY_SELF")
 f:RegisterEvent("SPELL_HEAL_BY_OTHER")
 f:RegisterEvent("SPELL_MISS_SELF")
@@ -806,6 +810,7 @@ f:RegisterEvent("UNIT_DIED")
 -- lifecycle events so status can show whether combat data is arriving.
 local COMBAT_EVENTS = {
     "AUTO_ATTACK_SELF", "AUTO_ATTACK_OTHER", "SPELL_DAMAGE_EVENT_SELF", "SPELL_DAMAGE_EVENT_OTHER",
+    "SPELL_GO_SELF", "SPELL_GO_OTHER",
     "SPELL_HEAL_BY_SELF", "SPELL_HEAL_BY_OTHER", "SPELL_MISS_SELF", "SPELL_MISS_OTHER",
     "ENVIRONMENTAL_DMG_SELF", "ENVIRONMENTAL_DMG_OTHER", "DAMAGE_SHIELD_SELF", "DAMAGE_SHIELD_OTHER",
     "SPELL_DISPEL_BY_SELF", "SPELL_DISPEL_BY_OTHER", "AURA_CAST_ON_SELF", "AURA_CAST_ON_OTHER",
@@ -814,23 +819,52 @@ local COMBAT_EVENTS = {
 
 local function YesNo(v) return v and "|cff40ff40yes|r" or "|cffff4040no|r" end
 
+local LEGACY_EVENT_SETTINGS = {
+    { "NP_EnableAutoAttackEvents", "melee swings" },
+    { "NP_EnableSpellGoEvents", "summon ownership and spell threat" },
+    { "NP_EnableSpellHealEvents", "healing" },
+    { "NP_EnableSpellEnergizeEvents", "power gain debug events" },
+    { "NP_EnableAuraCastEvents", "debuff attribution and cast counts" },
+}
+
+local function ReadNampowerVersion()
+    if type(GetNampowerVersion) ~= "function" then return "not loaded" end
+    local ok, major, minor, patch = pcall(GetNampowerVersion)
+    if not ok then return "unknown" end
+    if type(major) == "string" and minor == nil then
+        local _, _, a, b = string.find(major, "(%d+)%.(%d+)")
+        return major, tonumber(a), tonumber(b)
+    end
+    major, minor = tonumber(major), tonumber(minor)
+    if not major or not minor then return "unknown" end
+    local version = major .. "." .. minor
+    if patch then version = version .. "." .. tostring(patch) end
+    return version, major, minor
+end
+
+local function PrintLegacyEventSettings(major, minor)
+    if not major or major > 4 or (major == 4 and minor >= 5) then return end
+    if type(GetCVar) ~= "function" then return end
+    local i
+    for i = 1, table.getn(LEGACY_EVENT_SETTINGS) do
+        local setting = LEGACY_EVENT_SETTINGS[i]
+        local ok, value = pcall(GetCVar, setting[1])
+        if ok and (value == "0" or value == 0 or value == false) then
+            CL.Print("  Disabled Nampower setting: " .. setting[1] .. " (" .. setting[2] .. ")")
+        end
+    end
+end
+
 local function PrintStatus()
     local version = (GetAddOnMetadata and GetAddOnMetadata("CombatLedger", "Version")) or "?"
     CL.Print("Status (v" .. version .. ")")
 
     -- Data source: Nampower's events plus SuperWoW's GUID-as-unit support.
-    local npVersion = "not loaded"
-    if GetNampowerVersion then
-        local ok, a, b, c = pcall(GetNampowerVersion)
-        if ok and a then
-            npVersion = tostring(a)
-            if b then npVersion = npVersion .. "." .. tostring(b) end
-            if c then npVersion = npVersion .. "." .. tostring(c) end
-        end
-    end
+    local npVersion, npMajor, npMinor = ReadNampowerVersion()
     local okGuid, _, playerGuid = pcall(UnitExists, "player")
     CL.Print(string.format("  Nampower: %s   GUID units: %s   Debug log file: %s   Debug: %s",
         npVersion, YesNo(okGuid and playerGuid), YesNo(WriteCustomFile ~= nil), CL.debug and "on" or "off"))
+    PrintLegacyEventSettings(npMajor, npMinor)
 
     local diag = CL.Diagnostics
     local combatTotal = 0
@@ -924,5 +958,4 @@ SlashCmdList["COMBATLEDGER"] = function(msg)
     end
 end
 
-EnableCVars()
 CL.Print("Loaded. /cl toggle to show the meter, /cl options for settings, /cl help for commands.")

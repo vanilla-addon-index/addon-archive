@@ -8,7 +8,8 @@ utils.strsplit = function(delimiter, subject)
 	if not subject then
 		return nil
 	end
-	local delimiter, fields = delimiter or ":", {}
+	delimiter = delimiter or ":"
+	local fields = {}
 	local pattern = string.format("([^%s]+)", delimiter)
 	string.gsub(subject, pattern, function(c)
 		fields[table.getn(fields) + 1] = c
@@ -158,19 +159,20 @@ utils.GetReactionColor = function(unitstr)
 	return utils.rgbhex(r, g, b), r, g, b
 end
 
-utils.GetUnitColor = function(unitstr)
-	local r, g, b = .8, .8, .8
-
+utils.UnitRGB = function(unitstr)
+	local color
 	if UnitIsPlayer(unitstr) then
 		local _, class = UnitClass(unitstr)
-
-		if RAID_CLASS_COLORS[class] then
-			r, g, b = RAID_CLASS_COLORS[class].r, RAID_CLASS_COLORS[class].g, RAID_CLASS_COLORS[class].b
-		end
+		color = RAID_CLASS_COLORS[class]
 	else
-		return utils.GetReactionColor(unitstr)
+		color = UnitReactionColor[UnitReaction(unitstr, "player")]
 	end
+	if color then return color.r, color.g, color.b end
+	return .8,.8,.8
+end
 
+utils.GetUnitColor = function(unitstr)
+	local r,g,b = utils.UnitRGB(unitstr)
 	return utils.rgbhex(r, g, b), r, g, b
 end
 

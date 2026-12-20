@@ -9,8 +9,8 @@ Enhanced macro addon for World of Warcraft 1.12.1 (Vanilla/Turtle WoW) with dyna
 | Mod | Required | Purpose |
 |-----|:--------:|---------|
 | [Nampower](https://github.com/brues-code/nampower/releases) (v3.0.0+) | ✅ | Spell queueing, DBC data, auto-attack events |
-| [UnitXP_SP3](https://codeberg.org/konaka/UnitXP_SP3/releases) | ✅ | Distance checks, `[multiscan]` enemy scanning |
-| [ClassicAPI](https://github.com/brues-code/ClassicAPI/releases) (v1.18.0+) | ✅ | Modern `C_*` API: dispel-type conditionals (`[magic]`, `[curse]`, …), `[moving]` speed, swing timers, unit-filtered events |
+| [UnitXP_SP3](https://github.com/brues-code/UnitXP_SP3/releases) | ✅ | Distance checks, `[multiscan]` enemy scanning |
+| [ClassicAPI](https://github.com/brues-code/ClassicAPI/releases) (v1.22.0+) | ✅ | Modern `C_*` API: dispel-type conditionals (`[magic]`, `[curse]`, …), `[moving]` speed, swing timers, unit-filtered events |
 
 ## Installation
 
@@ -26,7 +26,7 @@ Enhanced macro addon for World of Warcraft 1.12.1 (Vanilla/Turtle WoW) with dyna
 - **Conditionals** in `[]` brackets, space or comma separated
 - **Arguments** use colon: `[mod:alt]`, `[hp:>50]`
 - **Negation** with `no` prefix: `[nobuff]`, `[nomod:alt]`
-- **Target** with `@`: `[@mouseover,help]`, `[@party1,hp:<50]`
+- **Target** with `@` (or `target=`): `[@mouseover,help]`, `[@party1,hp:<50]`, or a character name `[@Bob,help]`
 - **Fallback groups**, Blizzard-style: `[@mouseover,help][@focus,help][] Rejuvenation` tries each `[...]` in order and the first that passes casts the shared spell; `[]` always passes. Mixes freely with `;`
 - **Spell names** with spaces: `"Mark of the Wild"` or `Mark_of_the_Wild`
 
@@ -58,8 +58,7 @@ See the **[Wiki](https://github.com/brues-code/SuperCleveRoidMacros/wiki)** for 
 ## Known Issues
 
 - Action-bar macros are identified by slot, so blank or duplicate macro names are fine. Only macros referenced *by name* (`{MacroName}` nesting, `/runmacro "Name"`) still need a unique name to disambiguate.
-- Reactive abilities must be on action bars for detection
-- Debuff time-left conditionals only work on own debuffs unless pfUI libdebuff or Cursive has data
+- Debuff time left is unknown for a debuff applied before you logged in or reloaded; it counts as 0 seconds
 - Macro line length: 261 characters max (MacroLengthWarn extension prevents crashes)
 
 ## Supported Addons

@@ -23,31 +23,24 @@ if not Cursive.nampower then
   return
 end
 
-Cursive:RegisterEvent("ADDON_LOADED", function(name)
-  if GetCVar("NP_EnableSpellStartEvents") ~= "1" then
-    DEFAULT_CHAT_FRAME:AddMessage("|cffff6060Cursive:|r Another addon disabled nampower spell start events.  Re-enabling as they are required.")
-    SetCVar("NP_EnableSpellStartEvents", 1)
+-- From 4.5.0, registering the spell events enables them. Some newer builds
+-- have removed the old CVars entirely.
+local function EnableLegacySpellEvent(name)
+  local ok, value = pcall(GetCVar, name)
+  if ok and value ~= nil and value ~= "1" then
+    pcall(SetCVar, name, "1")
   end
-
-  if GetCVar("NP_EnableSpellGoEvents") ~= "1" then
-    DEFAULT_CHAT_FRAME:AddMessage("|cffff6060Cursive:|r Another addon disabled nampower spell go events.  Re-enabling as they are required.")
-    SetCVar("NP_EnableSpellGoEvents", 1)
-  end
-
-  if GetCVar("NP_EnableUnitEventsGuid") ~= "1" then
-    DEFAULT_CHAT_FRAME:AddMessage("|cffff6060Cursive:|r Another addon disabled nampower guid events.  Re-enabling as they are required.")
-    SetCVar("NP_EnableUnitEventsGuid", 1)
-  end
-end)
+end
 
 function Cursive:OnEnable()
 	if not Cursive.nampower then
 		return
 	end
 
-	SetCVar("NP_EnableSpellStartEvents", 1)
-	SetCVar("NP_EnableSpellGoEvents", 1)
-	SetCVar("NP_EnableUnitEventsGuid", 1)
+	if not HasMinimumNampowerVersion(4, 5, 0) then
+		EnableLegacySpellEvent("NP_EnableSpellStartEvents")
+		EnableLegacySpellEvent("NP_EnableSpellGoEvents")
+	end
 
 	DEFAULT_CHAT_FRAME:AddMessage(L["|cffffcc00Cursive:|cffffaaaa Loaded.  /cursive for commands and minimap icon for options."])
 

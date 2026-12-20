@@ -30,16 +30,25 @@ function GetTime() return 100 end
 function ThemeBorder() end
 function UpdateEliteDragon() end
 function UpdateAuraBorder() end
-function SetRaidTargetIconTexture() end
+local samples={}
+function ShowFailure(bar,label) samples[label]=bar end
+Cursive.db.profile.showfailures=true
+Cursive.db.profile.failureduration=1.5
+local markers = {}
+function SetRaidTargetIconTexture(icon,index) table.insert(markers,index) end
+function GetAuraIconOffset(slot) return 2 + (slot - 1) * 22 end
 local start=assert(string.find(source,"function Cursive.SetTestMode",1,true))
 local finish=assert(string.find(source,"local shouldDisplayGuids",start,true))
 local render=assert(loadstring(string.sub(source,start,finish-1).." return RenderTestBars"))()
 Cursive.SetTestMode(true); render()
 assert(created==6)
+assert(samples.RESIST==ui.rootBarFrame and not samples.MISS)
+assert(markers[1]==8 and markers[2]==7 and markers[3]==6 and markers[6]==3)
 assert(ui.unitFrames[1][1].testMode)
 assert(ui.unitFrames[1][1].curse1.shown)
 assert(not ui.unitFrames[1][1].curse4.shown)
-render();assert(created==6) -- reuse samples on each refresh
+render();assert(created==6)
+assert(markers[1]==8 and markers[2]==7 and markers[3]==6 and markers[6]==3) -- reuse samples on each refresh
 Cursive.db.profile.invertbars=true
 Cursive.db.profile.expandupwards=true
 render();assert(ui.unitFrames[1][1].point[1]=="BOTTOMLEFT")

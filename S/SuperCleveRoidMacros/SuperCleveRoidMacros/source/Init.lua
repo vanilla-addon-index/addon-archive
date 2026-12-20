@@ -13,8 +13,14 @@ CleveRoids.Hooks             = CleveRoids.Hooks      or {}
 CleveRoids.Hooks.GameTooltip = {}
 
 CleveRoids.Extensions          = CleveRoids.Extensions or {}
+
+-- Client-language names of the auto-attack spells, read from Spell.dbc
+CleveRoids.Localized = {
+    Attack   = C_Spell.GetSpellName(6603),
+    AutoShot = C_Spell.GetSpellName(75),
+    Shoot    = C_Spell.GetSpellName(5019),
+}
 CleveRoids.actionEventHandlers = {}
-CleveRoids.mouseOverResolvers  = {}
 
 CleveRoids.mouseoverUnit = CleveRoids.mouseoverUnit or nil
 CleveRoids.mouseOverUnit = nil
@@ -129,31 +135,15 @@ CleveRoids.dynamicCmds = {
     ["/equip12"]      = true,
     ["/equip13"]      = true,
     ["/equip14"]      = true,
+    ["/equipset"]     = true,
     ["/applymain"]    = true,
     ["/applyoff"]     = true,
 }
-
--- Equipment swap queue system
-CleveRoids.equipmentQueue = {}
-CleveRoids.equipmentQueueLen = 0  -- PERFORMANCE: Track length to avoid table.getn() every frame
-CleveRoids.lastEquipTime = {}
-CleveRoids.lastGlobalEquipTime = 0
-CleveRoids.EQUIP_COOLDOWN = 1.5  -- Per-slot cooldown
-CleveRoids.EQUIP_GLOBAL_COOLDOWN = 0.5  -- Global cooldown
-
--- PERFORMANCE: Table pool for queue entries to reduce garbage collection
-CleveRoids.queueEntryPool = {}
-
--- PERFORMANCE: Static buffer for proc removal to avoid per-frame allocation
-CleveRoids._procRemovalBuffer = {}
 
 -- PERFORMANCE: Static buffer for action grouping to avoid per-call allocation
 CleveRoids._actionsToSlotsBuffer = {}
 CleveRoids._slotsBuffer = {}
 CleveRoids._actionsListBuffer = {}
-
--- PERFORMANCE: Static buffer for arg backup in SendEventForAction
-CleveRoids._originalArgsBuffer = {}
 
 -- KEYED DEBUG: Only prints when the message for a given key changes from last print.
 -- Usage: CleveRoids.DebugChanged("immunity_moonfire", formatted_msg)
@@ -173,7 +163,7 @@ CleveRoids.queuedSpell = nil
 CleveRoids.stopMacroFlag = false
 
 -- PERFORMANCE: Event-driven cached state (updated on events, not polled)
-CleveRoids._cachedPlayerInCombat = nil   -- Updated on PLAYER_REGEN_DISABLED, PLAYER_REGEN_ENABLED
+CleveRoids._cachedPlayerInCombat = nil   -- Updated on PLAYER_IN_COMBAT_CHANGED
 
 CleveRoids.ignoreKeywords = {
     action        = true,
@@ -192,8 +182,31 @@ CleveRoids.ignoreKeywords = {
 -- for renamed *modifiers* -- ignoreKeywords entries, which have no Keywords
 -- predicate that an alias could just point at the way [stl] does for [stealth].
 -- MacroErrorChecker also reads this table, so the old names stay valid syntax.
+-- Short and deprecated conditional names. The parser rewrites each to its
+-- keyword, so only the keyword exists downstream.
 CleveRoids.conditionalAliases = {
     mouseuse = "cursor",  -- pre-ClassicAPI name, back when it clicked the AoE reticle
+    cd = "cooldown",            nocd = "nocooldown",
+    react = "reactive",         noreact = "noreactive",
+    chan = "channeled",         nochan = "nochanneled",
+    eq = "equipped",            noeq = "noequipped",
+    dist = "distance",          nodist = "nodistance",
+    melee = "meleerange",       nomelee = "nomeleerange",
+    mv = "moving",              nomv = "nomoving",
+    sct = "spellcasttime",      nosct = "nospellcasttime",
+    ct = "casttime",            noct = "nocasttime",
+    chtime = "channeltime",     nochtime = "nochanneltime",
+    tgt = "targeting",          notgt = "notargeting",
+    los = "insight",            nolos = "noinsight",
+    queued = "queuedspell",     noqueued = "noqueuedspell",
+    swim = "swimming",          noswim = "noswimming",
+    osp = "onswingpending",     noosp = "noonswingpending",
+    ihit = "incominghit",       noihit = "noincominghit",
+    scast = "selfcasting",      noscast = "noselfcasting",
+    stl = "stealth",            nostl = "nostealth",
+    stimer = "swingtimer",      nostimer = "noswingtimer",
+    rtimer = "rangedtimer",     nortimer = "norangedtimer",
+    ic = "combat",              ooc = "nocombat",
 }
 
 -- TODO: Localize?
@@ -207,7 +220,8 @@ CleveRoids.countedItemTypes = {
 
 -- TODO: Localize?
 CleveRoids.actionSlots    = {}
-CleveRoids.reactiveSlots  = {}
+-- Spells whose icon and [usable] follow the proc window (IsReactiveUsable)
+-- rather than stance and power. Each has a combo-point or aura-state gate.
 CleveRoids.reactiveSpells = {
     ["Revenge"]         = true,
     ["Overpower"]       = true,
@@ -217,26 +231,25 @@ CleveRoids.reactiveSpells = {
     ["Baited Shot"]     = true,
     ["Counterattack"]   = true,
     ["Arcane Surge"]    = true,
-    ["Aquatic Form"]    = true,
 }
 
 
 -- PERFORMANCE: Static lookup for toggled buff abilities (built once, used per-frame)
 CleveRoids._toggledBuffAbilities = {
-    [CleveRoids.Localized.Spells["Prowl"]] = true,
-    [CleveRoids.Localized.Spells["Shadowmeld"]] = true,
+    [C_Spell.GetSpellName(5215)] = true,   -- Prowl
+    [C_Spell.GetSpellName(20580)] = true,  -- Shadowmeld
 }
 
 function CleveRoids.IsToggledBuffAbility(spellName)
     return CleveRoids._toggledBuffAbilities[spellName]
 end
 
--- I need to make a 2h modifier
 -- Maps easy-to-use weapon type names (e.g. Axes, Shields) to their inventory
 -- slot plus the locale-independent item class/subclass IDs that identify them
 -- (read via C_Item.GetItemInfoInstant). class 2 = Weapon, 4 = Armor (shields).
--- subClass is a set because the logical "Axes"/"Swords"/"Maces" types span both
--- the one-handed and two-handed weapon subclasses.
+-- subClass is a set: "Axes"/"Swords"/"Maces" span the one- and two-handed
+-- subclasses, the 1H/2H prefixed names pick one, and "1H"/"2H" are any weapon
+-- of that handedness.
 CleveRoids.WeaponTypeNames = {
     Daggers   = { slot = "MainHandSlot",      class = 2, subClass = { [15] = true } },
     Fists     = { slot = "MainHandSlot",      class = 2, subClass = { [13] = true } },
@@ -245,6 +258,17 @@ CleveRoids.WeaponTypeNames = {
     Staves    = { slot = "MainHandSlot",      class = 2, subClass = { [10] = true } },
     Maces     = { slot = "MainHandSlot",      class = 2, subClass = { [4] = true, [5] = true } },
     Polearms  = { slot = "MainHandSlot",      class = 2, subClass = { [6] = true } },
+    FishingPoles = { slot = "MainHandSlot",   class = 2, subClass = { [20] = true } },
+    ["1HAxes"]   = { slot = "MainHandSlot",   class = 2, subClass = { [0] = true } },
+    ["2HAxes"]   = { slot = "MainHandSlot",   class = 2, subClass = { [1] = true } },
+    ["1HSwords"] = { slot = "MainHandSlot",   class = 2, subClass = { [7] = true } },
+    ["2HSwords"] = { slot = "MainHandSlot",   class = 2, subClass = { [8] = true } },
+    ["1HMaces"]  = { slot = "MainHandSlot",   class = 2, subClass = { [4] = true } },
+    ["2HMaces"]  = { slot = "MainHandSlot",   class = 2, subClass = { [5] = true } },
+    ["1H"] = { slot = "MainHandSlot", class = 2,
+               subClass = { [0] = true, [4] = true, [7] = true, [13] = true, [15] = true } },
+    ["2H"] = { slot = "MainHandSlot", class = 2,
+               subClass = { [1] = true, [5] = true, [6] = true, [8] = true, [10] = true, [20] = true } },
     -- OH
     Daggers2  = { slot = "SecondaryHandSlot", class = 2, subClass = { [15] = true } },
     Fists2    = { slot = "SecondaryHandSlot", class = 2, subClass = { [13] = true } },
@@ -261,24 +285,18 @@ CleveRoids.WeaponTypeNames = {
 }
 
 -- Detect available features
-CleveRoids.hasNampower = (QueueSpellByName ~= nil)
 CleveRoids.hasUnitXP = pcall(UnitXP, "nop", "nop")
 
 -- Extended Nampower feature flags (populated by NampowerAPI.lua)
 CleveRoids.nampowerVersion = { major = 0, minor = 0, patch = 0 }
-CleveRoids.hasExtendedNampower = false  -- True if v2.12+ with new API functions
 
 -- Feature detection messages
 local function PrintFeatures()
     local features = {}
     if CleveRoids.hasSuperwow then table.insert(features, "SuperWoW") end
-    if CleveRoids.hasNampower then
-        local ver = CleveRoids.nampowerVersion
-        if ver.major > 0 then
-            table.insert(features, string.format("Nampower v%d.%d.%d", ver.major, ver.minor, ver.patch))
-        else
-            table.insert(features, "Nampower")
-        end
+    local ver = CleveRoids.nampowerVersion
+    if ver.major > 0 then
+        table.insert(features, string.format("Nampower v%d.%d.%d", ver.major, ver.minor, ver.patch))
     end
     if CleveRoids.hasUnitXP then table.insert(features, "UnitXP") end
     if CleveRoids.hasTurtle then table.insert(features, "Turtle") end
@@ -303,8 +321,6 @@ initFrame:SetScript("OnEvent", function()
     this:UnregisterAllEvents()
 
     -- Check immunity data version and reset if outdated
-    CleveRoidMacros = CleveRoidMacros or {}
-    CleveRoids_ImmunityData = CleveRoids_ImmunityData or {}
     local savedVersion = CleveRoidMacros.immunityDataVersion or 0
 
     if savedVersion < CleveRoids.IMMUNITY_DATA_VERSION then
@@ -324,9 +340,8 @@ initFrame:SetScript("OnEvent", function()
     -- Detect pfUI macrotweak conflict (folder name mismatch)
     -- pfUI macrotweak disables itself via IsAddOnLoaded("SuperCleveRoidMacros"),
     -- but this fails when the addon folder is renamed (e.g. GitHub download adds "-main").
-    -- When both are active: conflicting SendChatMessage hooks, duplicate /use and /equip
-    -- handlers, and #showtooltip can leak into chat (pfUI only filters "#showtooltip "
-    -- with trailing space, missing bare "#showtooltip").
+    -- When both are active: duplicate /use and /equip handlers, and pfUI's
+    -- SendChatMessage hook (which only filters "#showtooltip " with a trailing space).
     if pfUI and pfUI.module and pfUI.module["macrotweak"]
        and not IsAddOnLoaded("SuperCleveRoidMacros") then
         CleveRoids.Print("|cffff0000WARNING:|r Your addon folder name is not |cff00ff00SuperCleveRoidMacros|r.")
@@ -334,30 +349,8 @@ initFrame:SetScript("OnEvent", function()
         CleveRoids.Print("Please rename the folder to exactly |cff00ff00SuperCleveRoidMacros|r and /reload.")
     end
 
-    -- Initialize NampowerAPI if available
-    if CleveRoids.NampowerAPI then
-        local API = CleveRoids.NampowerAPI
-
-        -- Get version info
-        local major, minor, patch = API.GetVersion()
-        CleveRoids.nampowerVersion = { major = major, minor = minor, patch = patch }
-
-        -- Check for extended API (v2.12+)
-        CleveRoids.hasExtendedNampower = API.HasMinimumVersion(2, 12, 0)
-
-        -- Sync feature flags
-        if API.features then
-            CleveRoids.hasGetSpellRec = API.features.hasGetSpellRec
-            CleveRoids.hasGetItemStats = API.features.hasGetItemStats
-            CleveRoids.hasGetUnitData = API.features.hasGetUnitData
-            CleveRoids.hasEnhancedSpellFunctions = API.features.hasEnhancedSpellFunctions
-            -- v2.37+: CastSpellByName supports unit token strings as 2nd param
-            CleveRoids.hasCastSpellByNameUnitToken = API.features.hasCastSpellByNameUnitToken
-        end
-
-        -- Initialize the API
-        API.Initialize()
-    end
+    local major, minor, patch = CleveRoids.NampowerAPI.GetVersion()
+    CleveRoids.nampowerVersion = { major = major, minor = minor, patch = patch }
 
     PrintFeatures()
 end)

@@ -9,213 +9,201 @@
     "url": "https://github.com/brues-code/SuperCleveRoidMacros",
     "api": "https://api.github.com/repos/brues-code/SuperCleveRoidMacros"
   },
-  "commit": "b62544550a208a5fd09c1f47d2b31c135c739b38",
+  "commit": "9de14850e00367be03f97088ba2849012bf9fc58",
   "sourceFiles": {
     ".github/workflows/release.yml": {
       "sha256": "b3cde7179186599579f9e6cb7f46feaf59c012e2e642b089a3f4d558624e6bdc",
       "bytes": 384
     },
     ".luarc.json": {
-      "sha256": "f135b862e8cb7c89e9d9c1bb963acfdff64efde12347c82638885d60ddc3e5be",
-      "bytes": 293
+      "sha256": "63ab806e1d111779c55d5387d15a59c21587ccb7fcd32b1f417c9b0ec06f9772",
+      "bytes": 473
     },
     ".pkgmeta": {
       "sha256": "1595154440bb99c404d98e31104da0185849bf822f89d6ac8847a15da64ca473",
       "bytes": 58
     },
     "ClassicAPI.lua": {
-      "sha256": "1de7fd8e89fbb73b5e12910a552e8b211bdb4d1e197f53c5243218fe8bdeed49",
-      "bytes": 18991
+      "sha256": "300babd05dcb1f49f13d991ecbdc48bb28631a4f3b9c26b8be0b7799409ab890",
+      "bytes": 9932
     },
     "Compatibility/Bongos.lua": {
       "sha256": "91f1babb655feb563e869ba3081b63347831c33710eaebb94c197e5eed68d857",
       "bytes": 2501
     },
     "Compatibility/pfUI.lua": {
-      "sha256": "2a148354ed2e8c0755bab953944cdb4d0cd274f2eca70f853c97af6e74cd7967",
-      "bytes": 13662
+      "sha256": "29e6f8017feecef6f74842162546c12214cb9b76fb5555859af95df0bede6b44",
+      "bytes": 12876
     },
     "Compatibility/SuperMacro.lua": {
-      "sha256": "c0e6a908c2c2f85e9dd43292b7a9cd166431364af1eb55baada99a0fa0a4a64f",
-      "bytes": 9104
+      "sha256": "c11f325281197afbcfdfe8b0956d11b163d5e8aed16d6ca30c18a79351a02681",
+      "bytes": 9277
     },
     "Compatibility/UltimaMacros.lua": {
       "sha256": "e017f1ca7759194ea06ced5c7e82917739fc9a498bac7a4ddb0ecf9cefe4d1a3",
       "bytes": 5925
     },
     "Conditionals.lua": {
-      "sha256": "74ee6ffadf052019043d750f49c182cf204cefff3a2e7ac6e48fe2aaeb772b04",
-      "bytes": 322611
+      "sha256": "2a0a3405466088f71e8cfd02c65454e792a1d7042410e089689125939a21d5e2",
+      "bytes": 252572
     },
     "Console.lua": {
-      "sha256": "7e5c4351696493952bba6393f5c1beebf0091abb1d3e198b66822ae8cc0c6539",
-      "bytes": 14722
+      "sha256": "771bb7232f34c20de5bc9319e6ec2ac4cfc9442e58aeaff62c146e0d961f1a1c",
+      "bytes": 13102
     },
     "Core.lua": {
-      "sha256": "b9be75ebf4b5cf9354269d2db305082c1cec92ff7e57135331c0c651f7ffbc5a",
-      "bytes": 236819
+      "sha256": "46ae415806f9ca4d9e589b329aff450aa5b4a110ced6d9f5d2e93c7d791ffcba",
+      "bytes": 194000
     },
     "docs/CC-IMMUNITY-DR.md": {
       "sha256": "92bbc486d65704b37f429c7a33145c92e716459f0365221aece3f17d66c6c0fa",
       "bytes": 8824
     },
     "docs/CLASSICAPI-TODO.md": {
-      "sha256": "de6b87cf1371252f4dc3d179eb67214f122fe6f44c2e67a00d26e6a1b49f77a6",
-      "bytes": 20429
+      "sha256": "d357be8e1be629827fa79301310c068782d425379e19ebe8f03cf5423a581a40",
+      "bytes": 20985
     },
     "Extensions/CursiveCustomSpells.lua": {
-      "sha256": "a31ca063e32d6be1861788e3783c8434a1204d360b7c83413739bbcf41ea611b",
-      "bytes": 24743
+      "sha256": "b2c7df4d9621e5e307d6a1bc40ce91a2a843e1af2ed67dd7bfe36a0e98198184",
+      "bytes": 24668
     },
     "Extensions/MacroErrorUI.lua": {
-      "sha256": "bd4421456947272e5e7eea21efc9b7083cebd861e2ea887cb68ff7664d062224",
-      "bytes": 50708
+      "sha256": "5dfd02ed71cb4477256b52f380b7f0f430ede1cf92dafeda0c574e49826f9001",
+      "bytes": 50688
     },
     "Extensions/MacroLengthWarn.lua": {
       "sha256": "72553a5f14db1f5151f279e5a8ef4a54b42cb7e15627b2e7dc43ab1574e463ce",
       "bytes": 7187
     },
     "Extensions/Mouseover/ag_UnitFrames.lua": {
-      "sha256": "94933c705d9575522a4cdeeb046f6eec63838df4d2746b27f6cb9f96d0f91994",
-      "bytes": 1226
+      "sha256": "32a44248e9d677034b44736efe18f9a77543112c6b42dbb560dff75f3d601938",
+      "bytes": 1182
     },
     "Extensions/Mouseover/Blizzard.lua": {
-      "sha256": "2da7d931f200dca5bfaa3a401adcb1af1bde0b5d78e982ca891405e20b66576e",
-      "bytes": 2309
+      "sha256": "8a7fa1fbb9b7b45d7c09ad678a74021a9de7db1b601a030763e9c9aa8ce9f589",
+      "bytes": 2045
     },
     "Extensions/Mouseover/CT_RaidAssist.lua": {
-      "sha256": "1f39943ccb0c84d11338aba208384894d41286775d184f15fd36b52bbf89a2a7",
-      "bytes": 1557
+      "sha256": "36d9231577a247cbc13a2c0870a60e67f5cbca6344516cef00f6e9048394e9e5",
+      "bytes": 1513
     },
     "Extensions/Mouseover/CT_UnitFrames.lua": {
-      "sha256": "b6f4c41610211032b7702fbcfc57476731b7ebb2309730fe5f07b7c2c56fe2ae",
-      "bytes": 1097
+      "sha256": "4c902a6568eab6d55e686b2f75954517b4e7b40db83c53d167134d3842b761a1",
+      "bytes": 1049
     },
     "Extensions/Mouseover/Cursive.lua": {
       "sha256": "53485b2a80fb5723b957950f551dda654dc68922a91d1ca28dedaa3d1cb8434f",
       "bytes": 2004
     },
     "Extensions/Mouseover/DiscordUnitFrames.lua": {
-      "sha256": "263b3818fe1c7922b43c29245063ee0669f0b92f4975872ed1392e45df0686ee",
-      "bytes": 1128
+      "sha256": "f804783d2384b5f9f5492dc2206cb55b9c48840dc95be38cf7c4f94e86d2b233",
+      "bytes": 1040
     },
     "Extensions/Mouseover/Dragonflight3.lua": {
-      "sha256": "c8295484130cc97b4ccd6d6a2fce7aa8ad05be2845f64cab6cd760b017bd83c5",
-      "bytes": 2088
+      "sha256": "b2effc6adcd95424c5a4300a32920fbaa2871f85e3ecc66cfe5bbec63335f20d",
+      "bytes": 2040
     },
     "Extensions/Mouseover/DragonflightReloaded.lua": {
       "sha256": "617f5a53199c64ac5ef1f21216684afa16e001f95bc6b5b0ba7c1a1603a078a0",
       "bytes": 1704
     },
     "Extensions/Mouseover/FocusFrame.lua": {
-      "sha256": "8acecbc71b21003ca6b968bb3fd3e4c906d48c4093ed5842255dbcfe9c11f25b",
-      "bytes": 1159
-    },
-    "Extensions/Mouseover/GameTooltip.lua": {
-      "sha256": "9f9cc183615c51ada2bdb9dd0fdec673bd197e5a0f911dc2a9c076fe3e428bb6",
-      "bytes": 4995
+      "sha256": "b996630f47889a06a89878c0a27fc9b88fedbc46ba4c25bd5e2dc3ae2cde74ea",
+      "bytes": 1111
     },
     "Extensions/Mouseover/Grid.lua": {
-      "sha256": "1d5480c3359ebd0b253d666da1b33336c22f394214b6c61ce49be7bc21199bed",
-      "bytes": 3488
-    },
-    "Extensions/Mouseover/LunaUnitFrames.lua": {
-      "sha256": "e0bd877536e3c84c309d01b5fe59cb211369ab9c79f71b6603f13d7d2fce04f2",
-      "bytes": 962
+      "sha256": "76fda0b2beb40f6785efeeb9660211b97b762735cef9dd4013ff4fa9e9d73ed7",
+      "bytes": 3444
     },
     "Extensions/Mouseover/NotGrid.lua": {
-      "sha256": "2563ccf6b92a54b53039508fbbc87caf8f98551d086e2cfce396b91b04bb58dc",
-      "bytes": 1421
+      "sha256": "c5d7c697d69c1548d16b450bcaa5338fcfbf09f6eb71746bfbfde4061bef97e3",
+      "bytes": 1377
     },
     "Extensions/Mouseover/PerfectRaid.lua": {
-      "sha256": "32d86cc99516d1c506ff85da6a42b0ed05e4efbbf8af60a981fbccb77089638a",
-      "bytes": 4218
+      "sha256": "79c8e9de0d7115231fabd0d06f5a37e4422e037ff663b56a29dd30ed74b6e296",
+      "bytes": 4174
     },
     "Extensions/Mouseover/pfUI.lua": {
-      "sha256": "f981825c9faf2d4b2e0798ea3ccd8ddcba93038a1a0fbeb3824759ae008dfa87",
-      "bytes": 11987
+      "sha256": "d31631d5d1af3ee28e7704f353829adaf16fe93d8e37e06ca636be7b97a5388c",
+      "bytes": 11739
     },
     "Extensions/Mouseover/sRaidFrames.lua": {
-      "sha256": "dd4aaeb1dc0f555a29d20032d1e64f7bcdd76a2a169f008f4a279e5136b65b66",
-      "bytes": 801
+      "sha256": "ef74475577c533fc691e53dbe4c531118418eb7effdb06688aca1152b6b780be",
+      "bytes": 757
     },
     "Extensions/Mouseover/XPerl.lua": {
-      "sha256": "0ccb1cda9b3d9ef76c949c1bf20b562d26f72ba0cc909f3d559dae4af6ae0068",
-      "bytes": 1370
+      "sha256": "b2464c52b48c00681e3c7e27406268094f04f8540c950eaca0d924258cc3e1fd",
+      "bytes": 1326
     },
     "Extensions/OverflowBuffFrame.lua": {
-      "sha256": "314b834c99c0264f676ffc3f145ea07a4193b4ce366d9a34157f0616296adaa3",
-      "bytes": 28591
+      "sha256": "6610dd245332b79f9ea63b6fa4d2b6203105fe460cb52fe10ef1e3475600b8c4",
+      "bytes": 28289
     },
     "Extensions/Tooltip/Generic.lua": {
-      "sha256": "86c21bb0a2f25a66f25e649359d7ba982451bc5c08d74a2040259a522d1bec4f",
-      "bytes": 31177
+      "sha256": "29b556f60eff4275ab3e9e6cd53243b6cf0591b3ccd16f5da4b121dc741c9316",
+      "bytes": 28536
     },
     "ExtensionsManager.lua": {
       "sha256": "350618385ece0e7400b71dd6aecdc81a557c0a594fa2dea34a138fa6ffb98940",
       "bytes": 9556
     },
     "Init.lua": {
-      "sha256": "954b197bb869d14f358d61b986183ab9c6cade499cb4c3949b0fca04261c062f",
-      "bytes": 15671
+      "sha256": "0454b1b280e4fbce829cd3d0788b2f86bb29a754a40ce1eb01122fb3fb5bfc2c",
+      "bytes": 16229
     },
     "LICENSE": {
       "sha256": "e91589a7f0a2397867e5e37b1a3e167a7154ec05fc74be1e233af4567934c333",
       "bytes": 1083
     },
-    "Localization.lua": {
-      "sha256": "b2b009e52b7e31d8070b27c4f20e37ce062be5298c6a44cf736a926bb456b9fa",
-      "bytes": 7768
-    },
     "MacroErrorChecker.lua": {
-      "sha256": "3817e497fca7778154a4c45e8935349f1858e45328ab00201b6dd3d2b11f94fb",
-      "bytes": 38707
+      "sha256": "681201a91a470d1cc4fdcf9b308ae9b45e90d0dc2c17efb172b03e3478072f0d",
+      "bytes": 38635
     },
     "NampowerAPI.lua": {
-      "sha256": "0ec60ef9222c9c64d43621143acc0600b0eceb42caed7d91e38ccda18c2638ae",
-      "bytes": 112965
+      "sha256": "312fe07299c675ac283d06df56b8cba8f44dde2bd9adcfa1c1605e27878e9541",
+      "bytes": 7152
     },
     "README.md": {
-      "sha256": "e1642da898f6b8fde55563ba12de430f6828d81540c5496c4fd92b55e5d1a7e5",
-      "bytes": 4923
+      "sha256": "830d390610e069a25938af83a2a3d55f6625da20876283e023812585b8aec7af",
+      "bytes": 4926
     },
     "SuperCleveRoidMacros.toc": {
-      "sha256": "1c26338a297b1df481b1d2022c49cda3a6bd8dcd312a5be3b4bb2fa817088c5b",
-      "bytes": 1447
+      "sha256": "e021c0143d440fb67872c6c6f007fbe98c7e3c254ffa3b03647e21ba262f9f55",
+      "bytes": 1353
     },
     "Utility.lua": {
-      "sha256": "65f481bfd9134212da3a403ce447378df68c7efcc24fe971c45bbbf8fe7c1e1b",
-      "bytes": 93202
+      "sha256": "bd337b6a406423e339b0e99f89f2289794e2d2b67fc9419db2ae4bf2469b8ce1",
+      "bytes": 84993
     }
   },
   "symlinks": {},
   "releases": {
-    "431953199": {
-      "tag": "v3.2.3",
-      "folder": "v3.2.3--431953199",
+    "473008611": {
+      "tag": "v3.3.3",
+      "folder": "v3.3.3--473008611",
       "assets": {
-        "703132760": {
-          "sha256": "b188a9876944cf56c308bd4d4e7a6c42180421dab36abe8791bc0d9c08970231",
-          "bytes": 281169,
-          "id": "703132760",
-          "name": "SuperCleveRoidMacros-v3.2.3-classic.zip",
-          "url": "https://github.com/brues-code/SuperCleveRoidMacros/releases/download/v3.2.3/SuperCleveRoidMacros-v3.2.3-classic.zip",
-          "path": "releases/v3.2.3--431953199/assets/SuperCleveRoidMacros-v3.2.3-classic.zip"
+        "847776690": {
+          "sha256": "292c9b3a290b230d26257210577ce8b751b4ab338acf83ec03dc46ed69d660fc",
+          "bytes": 275683,
+          "id": "847776690",
+          "name": "SuperCleveRoidMacros-v3.3.3-classic.zip",
+          "url": "https://github.com/brues-code/SuperCleveRoidMacros/releases/download/v3.3.3/SuperCleveRoidMacros-v3.3.3-classic.zip",
+          "path": "releases/v3.3.3--473008611/assets/SuperCleveRoidMacros-v3.3.3-classic.zip"
         },
-        "703132819": {
-          "sha256": "067ddd9d9e5968eec2f66704f6817a9d91da3ea4e6e253e56f2d6fd01e93c1ca",
+        "847776748": {
+          "sha256": "9259dd414af6f95449b30d3254d34bc0cd1ae7b9897adf97d20a4c2879e444ec",
           "bytes": 187,
-          "id": "703132819",
+          "id": "847776748",
           "name": "release.json",
-          "url": "https://github.com/brues-code/SuperCleveRoidMacros/releases/download/v3.2.3/release.json",
-          "path": "releases/v3.2.3--431953199/assets/release.json"
+          "url": "https://github.com/brues-code/SuperCleveRoidMacros/releases/download/v3.3.3/release.json",
+          "path": "releases/v3.3.3--473008611/assets/release.json"
         }
       },
       "source": {
-        "sha256": "6fdd806de245eeca2096c660dfcd8d31a3b000087c7fc73876fcf46c73e3d461",
-        "bytes": 257491,
-        "path": "releases/v3.2.3--431953199/upstream-source.tar.gz",
-        "url": "https://api.github.com/repos/brues-code/SuperCleveRoidMacros/tarball/v3.2.3"
+        "sha256": "5546fe1f9a586616cf6a341865caacebeb71432dec8799bfb2e700c6c2f7e7b5",
+        "bytes": 255174,
+        "path": "releases/v3.3.3--473008611/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/brues-code/SuperCleveRoidMacros/tarball/v3.3.3"
       }
     }
   }

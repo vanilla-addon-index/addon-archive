@@ -9,8 +9,12 @@
     "url": "https://github.com/mr-rosh/pfUI-CustomMedia",
     "api": "https://api.github.com/repos/mr-rosh/pfUI-CustomMedia"
   },
-  "commit": "f0933ae751cfbc24b417a3643eb1461f47a2e631",
+  "commit": "cec4c7229a5dfa10402581a756d61fb376137aef",
   "sourceFiles": {
+    ".octowow_meta": {
+      "sha256": "29d5bf8c21d4c41ec0dd8e4f5ae871972f4d75614aae454fb34916139217e746",
+      "bytes": 106
+    },
     "backgrounds/dragon.tga": {
       "sha256": "3c84638869351739cd977f867d9dc8c33826a7a8f5d04d4e3c24d871cadc1c11",
       "bytes": 16428
@@ -504,8 +508,8 @@
       "bytes": 9455
     },
     "pfUI-CustomMedia-dropdowns.lua": {
-      "sha256": "bb9bfff09467cdf6c2a5271dba908043d7e3d440ac94cf96da96d10d3532219d",
-      "bytes": 12098
+      "sha256": "04c8f4dc0affbedfe6b356a6b9cda0857217b5c93712380cf4f12e439e759191",
+      "bytes": 11934
     },
     "pfUI-CustomMedia-fonts.lua": {
       "sha256": "0470292e683f66f3644842a0e64ee3e7c394be8fc451c85ec46b7713e8375302",

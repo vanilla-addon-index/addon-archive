@@ -9,7 +9,7 @@
     "url": "https://octowow.st/git/OEVG/TargetFrameBuff",
     "api": "https://octowow.st/git/api/v1/repos/OEVG/TargetFrameBuff"
   },
-  "commit": "4b1da3734ecd870634deb9dc66d0063ef46e3334",
+  "commit": "2fba8ef278c97dc2fd59f88339ae99ad67069201",
   "sourceFiles": {
     ".gitattributes.upstream": {
       "sha256": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
@@ -20,40 +20,40 @@
       "bytes": 25
     },
     "CHANGELOG.md": {
-      "sha256": "0ef9293a42be7acd159a56ebf668bdda1be40ec712a1cda483d72cf20dca10eb",
-      "bytes": 1950
+      "sha256": "d09c612b8e329a2e4dd1f133bbeb3e89d4453f39c8dad9fa7fad107747b00384",
+      "bytes": 3749
     },
     "README.md": {
-      "sha256": "21573686ecfc33a00d75c33283fbf85da63a6b4ff0764e85a3120cf3c90705ea",
-      "bytes": 4374
+      "sha256": "4a0e5cd3f2814b76810f10de8a0ca0e54472af1ec97533b6d1dbf455bdf1b1e7",
+      "bytes": 6895
     },
     "Settings.lua": {
-      "sha256": "2fb6d9d78340540a9af22c273998d3351415c289cb6aa2e5ebd734d23c628d3c",
-      "bytes": 7244
+      "sha256": "9ce32c9ba947d5d3059a6dadf9513d23e6c30be17b12109a387e12fcda131d92",
+      "bytes": 8414
     },
     "TargetFrameBuff.lua": {
-      "sha256": "43e029462b6855593d4d4c58437a8b350630f6413a185c411b6831e01a07e30a",
-      "bytes": 21787
+      "sha256": "6b6627557c9878912d0d4adf49d592867ec0185b214e657fb5ffd00e4907fdd8",
+      "bytes": 34313
     },
     "TargetFrameBuff.toc": {
-      "sha256": "2d4468c09d259f689f3a27aca41084feb7b8f53e7f8680e191110bc849d14369",
-      "bytes": 294
+      "sha256": "6f406ab194861c59e104b3127a3fe68f024652f990cd95980e71866ff059e952",
+      "bytes": 306
     },
     "TargetFrameBuff.xml": {
-      "sha256": "599d4f1c9c41b19fb50bdd38501f97e75a5e1575e4a0dd615a67fff5a91e7327",
-      "bytes": 8459
+      "sha256": "a762ca8b82049d271f95765c33e469d4609ec71e7ea55ad860876cc1e8faa1e2",
+      "bytes": 8391
     },
     "tests/mock_wow.lua": {
-      "sha256": "bc85a8314b35ccdf2a87301a3f2143e9ba2d342cda370c1455f881e4963908ed",
-      "bytes": 4464
+      "sha256": "42f04b9976430f3b80180af5e391c5cb12f6cc21750527c0d97291510600d7b8",
+      "bytes": 5931
     },
     "tests/test_addon.py": {
-      "sha256": "0d797acb7d30a722d5a2f5b2386735f183c26a7eb6d3814ed657e3fae299918a",
-      "bytes": 14937
+      "sha256": "3b52dba69a9c08eb29921685355a84011e3de7253f4a841fbcb39d7983cc3187",
+      "bytes": 40201
     },
     "VALIDATION.md": {
-      "sha256": "51d76c9e3911601014899e9c9b360ea3424773810fd171d6e9bd681d132fcd09",
-      "bytes": 1245
+      "sha256": "3822c2316dd6c921111a1e70e5c7be33a81aa5e01dcd5af68ce8809c7fde3750",
+      "bytes": 2545
     }
   },
   "symlinks": {},

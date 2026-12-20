@@ -26,16 +26,12 @@ _G.CleveRoids = CleveRoids
 CleveRoids.lastItemIndexTime = 0
 CleveRoids.initializationTimer = nil
 CleveRoids.isActionUpdateQueued = true
-CleveRoids.lastEquipTime = CleveRoids.lastEquipTime or {}
-CleveRoids.lastWeaponSwapTime = 0
-CleveRoids.equipInProgress = false
+CleveRoids.isStreamUpdateQueued = false
+CleveRoids.nextStreamUpdate = 0
 
--- PERFORMANCE: Event throttling to reduce spam from high-frequency events
-CleveRoids.lastUnitAuraUpdate = 0
-CleveRoids.lastUnitHealthUpdate = 0
-CleveRoids.lastUnitPowerUpdate = 0
-CleveRoids.EVENT_THROTTLE = 0.1  -- 100ms throttle for high-frequency events
-
+-- ClassicAPI answers UnitGUID("player") from addon load (the GUID is captured at
+-- the Enter World click), in the same "0x%016X" form as the combat log and
+-- Nampower's event GUIDs.
 CleveRoids.playerGuid = UnitGUID('player')
 CleveRoids.playerClass = UnitClassBase("player")
 
@@ -45,10 +41,8 @@ local UnitExists = UnitExists
 local UnitAffectingCombat = UnitAffectingCombat
 local GetContainerItemInfo = GetContainerItemInfo
 local GetContainerNumSlots = GetContainerNumSlots
-local GetItemInfo = GetItemInfo
 local PickupContainerItem = PickupContainerItem
 local PickupInventoryItem = PickupInventoryItem
-local EquipCursorItem = EquipCursorItem
 local CursorHasItem = CursorHasItem
 local ClearCursor = ClearCursor
 local TargetUnit = TargetUnit
@@ -60,8 +54,6 @@ local tonumber = tonumber
 local tostring = tostring
 local string_lower = string.lower
 local string_gsub = string.gsub
-local table_insert = table.insert
-local table_getn = table.getn
 
 -- Deferred stop-attack system (CheapShot pattern)
 -- Stops autoattack and clears target. OnUpdate keeps clearing target while
@@ -100,13 +92,8 @@ _DeferStopFrame:Hide()
 
 function CleveRoids.DeferStopAttack()
     CleveRoids.CurrentSpell.autoAttack = false
-    CleveRoids.CurrentSpell.autoAttackLock = false
     _deferStartTime = GetTime()
-    -- Only toggle auto-attack OFF if it's currently active (avoid turning it ON)
-    local attackSlot = CleveRoids.GetProxyActionSlot(CleveRoids.Localized.Attack)
-    if attackSlot and CleveRoids.Hooks.IsCurrentAction(attackSlot) then
-        AttackTarget()
-    end
+    StopAttack()
     ClearTarget()
     _deferStopActive = true
     _DeferStopFrame:Show()
@@ -192,23 +179,23 @@ requirementCheckFrame:SetScript("OnEvent", function()
     local hasNampower30 = hasNampower and CleveRoids.NampowerAPI
         and CleveRoids.NampowerAPI.HasMinimumVersion(3, 0, 0)
     local hasClassicAPI = CleveRoids.ClassicAPI and CleveRoids.ClassicAPI.IsAvailable()
-    local hasClassicAPIMin = hasClassicAPI and CleveRoids.ClassicAPI.HasMinimumVersion(1, 18, 1)
+    local hasClassicAPIMin = hasClassicAPI and CleveRoids.ClassicAPI.HasMinimumVersion(1, 22, 0)
 
     if not hasNampower30 or not hasUnitXP or not hasClassicAPI or not hasClassicAPIMin then
         -- Show warnings (don't disable — tearing down a partially-initialized addon causes hangs)
         if not hasNampower then
             CleveRoids.Print("|cFFFF9900WARNING:|r |cFF00FFFFAvitasia's Nampower v3.0.0+|r is required:")
             CleveRoids.Print("https://github.com/brues-code/nampower")
-            CleveRoids.Print("Many features will be unavailable without Nampower.")
+            CleveRoids.Print("The addon does not work without it.")
         elseif not hasNampower30 then
             local major, minor, patch = CleveRoids.NampowerAPI.GetVersion()
             CleveRoids.Print(format("|cFFFF9900WARNING:|r |cFF00FFFFNampower v3.0.0+|r is required (you have v%d.%d.%d):", major, minor, patch))
             CleveRoids.Print("https://github.com/brues-code/nampower")
-            CleveRoids.Print("Some features may be unavailable with this version.")
+            CleveRoids.Print("The addon does not work on this version -- update Nampower.")
         end
         if not hasUnitXP then
             CleveRoids.Print("|cFFFF9900WARNING:|r |cFF00FFFFKonaka's UnitXP_SP3|r is required:")
-            CleveRoids.Print("https://codeberg.org/konaka/UnitXP_SP3")
+            CleveRoids.Print("https://github.com/brues-code/UnitXP_SP3")
         end
         if not hasClassicAPI then
             CleveRoids.Print("|cFFFF9900WARNING:|r |cFF00FFFFClassicAPI|r is required:")
@@ -216,7 +203,7 @@ requirementCheckFrame:SetScript("OnEvent", function()
             CleveRoids.Print("Dispel-type and movement conditionals will be unavailable without it.")
         elseif not hasClassicAPIMin then
             local major, minor, patch = CleveRoids.ClassicAPI.GetVersion()
-            CleveRoids.Print(format("|cFFFF9900WARNING:|r |cFF00FFFFClassicAPI v1.18.1+|r is required (you have v%d.%d.%d):", major, minor, patch))
+            CleveRoids.Print(format("|cFFFF9900WARNING:|r |cFF00FFFFClassicAPI v1.22.0+|r is required (you have v%d.%d.%d):", major, minor, patch))
             CleveRoids.Print("https://github.com/brues-code/ClassicAPI")
             CleveRoids.Print("The addon cannot finish loading on this version -- update ClassicAPI.")
         end
@@ -229,367 +216,20 @@ requirementCheckFrame:SetScript("OnEvent", function()
     this:UnregisterAllEvents()
 end)
 
-local SLOT_TO_INVID = {
-    ["MainHandSlot"] = 16,
-    ["SecondaryHandSlot"] = 17,
-    ["RangedSlot"] = 18,
-    ["HeadSlot"] = 1,
-    ["NeckSlot"] = 2,
-    ["ShoulderSlot"] = 3,
-    ["ChestSlot"] = 5,
-    ["WaistSlot"] = 6,
-    ["LegsSlot"] = 7,
-    ["FeetSlot"] = 8,
-    ["WristSlot"] = 9,
-    ["HandsSlot"] = 10,
-    ["Finger0Slot"] = 11,
-    ["Finger1Slot"] = 12,
-    ["Trinket0Slot"] = 13,
-    ["Trinket1Slot"] = 14,
-    ["BackSlot"] = 15,
-    ["ShirtSlot"] = 4,
-    ["TabardSlot"] = 19,
-}
+-- LoadSavedVariablesFirst: the saved variables are already in place at file load.
+CleveRoidMacros = CleveRoidMacros or {}
 
-local function GetInventoryIdFromSlot(slotName)
-    return SLOT_TO_INVID[slotName] or GetInventorySlotInfo(slotName)
+if type(CleveRoidMacros.realtime) ~= "number" then
+    CleveRoidMacros.realtime = 0
 end
 
--- Check if slot 18 is a relic (no GCD). Backed by CleveRoids.hasRelicSlot, cached
--- at PLAYER_LOGIN -- see the note there on why it can't be sampled on demand.
-local function IsRelicSlot(slot)
-    if slot ~= 18 then return false end
-    return CleveRoids.hasRelicSlot or false
+if type(CleveRoidMacros.refresh) ~= "number" then
+    CleveRoidMacros.refresh = 5
 end
 
--- PERFORMANCE: Cache GetTime() result for cooldown checks within same frame
--- Slot 18 (relic/idol/libram/totem) has no GCD for Paladin/Druid/Shaman
-local function IsSlotOnCooldown(slot, now)
-    -- Relics have no GCD - skip cooldown check entirely
-    if IsRelicSlot(slot) then
-        return false
-    end
-
-    now = now or GetTime()
-    local slotTime = CleveRoids.lastEquipTime[slot] or 0
-    local globalTime = CleveRoids.lastGlobalEquipTime or 0
-
-    return (now - slotTime) < CleveRoids.EQUIP_COOLDOWN or
-           (now - globalTime) < CleveRoids.EQUIP_GLOBAL_COOLDOWN
+if type(CleveRoidMacros.macrocheck) ~= "number" then
+    CleveRoidMacros.macrocheck = 1  -- enabled by default
 end
-
--- PERFORMANCE: Consolidated cursor handling, fewer CursorHasItem() calls
-local function PerformEquipSwap(item, inventoryId, useQueueScript)
-    if not item or not inventoryId then return false end
-
-    -- Check if in combat and swapping weapons
-    -- Slot 18 is a ranged weapon for exactly the classes with no relic slot; for
-    -- Paladin/Druid/Shaman it's an idol/libram/totem that can swap freely.
-    local isWeapon = (inventoryId == 16 or inventoryId == 17)
-    if inventoryId == 18 then
-        isWeapon = not IsRelicSlot(inventoryId)
-    end
-
-    if isWeapon and UnitAffectingCombat("player") then
-        -- Don't swap while casting
-        if CleveRoids.GetPlayerCast() then
-            return false
-        end
-
-        -- Check for on-swing spells if available (Nampower)
-        if GetCurrentCastingInfo then
-            local castId, _, _, casting, channeling, onswing = GetCurrentCastingInfo()
-
-            if onswing == 1 then
-                return false
-            end
-
-            -- If casting/channeling and QueueScript available, queue the swap for after cast
-            if (casting == 1 or channeling == 1) and QueueScript and useQueueScript and item.name then
-                local script = string.format('EquipItemByName("%s",%d)', item.name, inventoryId)
-                QueueScript(script, 3)  -- Priority 3 = after queued spells
-                return true
-            end
-        end
-    end
-
-    -- PERFORMANCE: Try EquipItemByName first if available (handles everything internally)
-    if item.name and EquipItemByName then
-        local ok = pcall(EquipItemByName, item.name, inventoryId)
-        if ok then return true end
-    end
-
-    -- Fallback: Manual pickup and equip
-    if item.bagID and item.slot then
-        PickupContainerItem(item.bagID, item.slot)
-    elseif item.inventoryID then
-        PickupInventoryItem(item.inventoryID)
-    else
-        return false
-    end
-
-    -- Single cursor check after pickup attempt
-    if not CursorHasItem() then
-        return false
-    end
-
-    EquipCursorItem(inventoryId)
-    local success = not CursorHasItem()
-    ClearCursor()
-    return success
-end
-
--- PERFORMANCE: Get a queue entry from pool or create new
-local function GetQueueEntry()
-    local pool = CleveRoids.queueEntryPool
-    local n = pool and table_getn(pool) or 0
-    if n > 0 then
-        local entry = pool[n]
-        pool[n] = nil
-        return entry
-    end
-    return {}
-end
-
--- PERFORMANCE: Return entry to pool for reuse
-local function ReleaseQueueEntry(entry)
-    if not entry then return end
-    -- Clear the entry (set to nil, don't create new table)
-    entry.item = nil
-    entry.slotName = nil
-    entry.inventoryId = nil
-    entry.queueTime = nil
-    entry.retries = nil
-    entry.maxRetries = nil
-    entry.itemId = nil
-    -- Add to pool (max 10 pooled entries)
-    local pool = CleveRoids.queueEntryPool
-    if table_getn(pool) < 10 then
-        table_insert(pool, entry)
-    end
-end
-
--- PERFORMANCE: Swap-and-pop removal (O(1) instead of O(n))
-local function RemoveQueueEntry(i)
-    local queue = CleveRoids.equipmentQueue
-    local n = CleveRoids.equipmentQueueLen
-    local entry = queue[i]
-
-    if i < n then
-        queue[i] = queue[n]
-    end
-    queue[n] = nil
-    CleveRoids.equipmentQueueLen = n - 1
-
-    ReleaseQueueEntry(entry)
-end
-
--- Queue equipment swap function
-function CleveRoids.QueueEquipItem(item, slotName)
-    if not item or not slotName then return false end
-
-    local inventoryId = GetInventoryIdFromSlot(slotName)
-    if not inventoryId then return false end
-
-    local now = GetTime()
-    local itemId = item.id
-
-    -- PERFORMANCE: Check for duplicate queue entries before adding
-    local queue = CleveRoids.equipmentQueue
-    local queueLen = CleveRoids.equipmentQueueLen
-    for i = 1, queueLen do
-        local q = queue[i]
-        if q and q.inventoryId == inventoryId and q.itemId == itemId then
-            return false  -- Already queued
-        end
-    end
-
-    -- Try immediate equip if not on cooldown (use QueueScript for smoother mid-cast swaps)
-    if not IsSlotOnCooldown(inventoryId, now) then
-        local success = PerformEquipSwap(item, inventoryId, true)
-
-        if success then
-            -- Don't set cooldowns for relic slots (no GCD)
-            if not IsRelicSlot(inventoryId) then
-                CleveRoids.lastEquipTime[inventoryId] = now
-                CleveRoids.lastGlobalEquipTime = now
-            end
-            return true
-        end
-    end
-
-    -- Queue for later using pooled entry
-    local entry = GetQueueEntry()
-    entry.item = item
-    entry.slotName = slotName
-    entry.inventoryId = inventoryId
-    entry.queueTime = now
-    entry.retries = 0
-    entry.maxRetries = 5
-    entry.itemId = itemId
-
-    CleveRoids.equipmentQueueLen = queueLen + 1
-    queue[CleveRoids.equipmentQueueLen] = entry
-
-    -- PERFORMANCE: Start the queue processing frame
-    if CleveRoids.equipQueueFrame then
-        CleveRoids.equipQueueFrame:Show()
-    end
-
-    return false
-end
-
--- PERFORMANCE: Process equipment queue (called from self-disabling frame)
-function CleveRoids.ProcessEquipmentQueue()
-    local queueLen = CleveRoids.equipmentQueueLen
-    if queueLen == 0 then return end
-
-    local now = GetTime()
-    local queue = CleveRoids.equipmentQueue
-    local i = 1
-
-    while i <= CleveRoids.equipmentQueueLen do
-        local queued = queue[i]
-
-        -- Remove expired entries first (>10 seconds old)
-        if (now - queued.queueTime) > 10 then
-            RemoveQueueEntry(i)
-            -- Don't increment i, we swapped in the last element
-        elseif not IsSlotOnCooldown(queued.inventoryId, now) then
-            -- Try to equip (use QueueScript for smoother mid-cast swaps)
-            local success = PerformEquipSwap(queued.item, queued.inventoryId, true)
-
-            if success then
-                -- Don't set cooldowns for relic slots (no GCD)
-                if not IsRelicSlot(queued.inventoryId) then
-                    CleveRoids.lastEquipTime[queued.inventoryId] = now
-                    CleveRoids.lastGlobalEquipTime = now
-                end
-                RemoveQueueEntry(i)
-            else
-                queued.retries = queued.retries + 1
-                if queued.retries >= queued.maxRetries then
-                    RemoveQueueEntry(i)
-                else
-                    i = i + 1
-                end
-            end
-        else
-            i = i + 1
-        end
-    end
-end
-
--- PERFORMANCE: Self-disabling frame for queue processing with throttling
--- Only processes every EQUIP_QUEUE_INTERVAL instead of every frame
-CleveRoids.EQUIP_QUEUE_INTERVAL = 0.1  -- 100ms between queue checks (was 50ms)
-CleveRoids.equipQueueLastUpdate = 0
-CleveRoids.equipQueueFrame = CreateFrame("Frame")
-CleveRoids.equipQueueFrame:Hide()
-
--- PERFORMANCE: Upvalue for faster access in OnUpdate
-local equipQueueFrame = CleveRoids.equipQueueFrame
-local equipQueueInterval = CleveRoids.EQUIP_QUEUE_INTERVAL
-
-equipQueueFrame:SetScript("OnUpdate", function()
-    -- Prevent operations during shutdown (crash prevention)
-    if CleveRoids.isShuttingDown then return end
-
-    -- PERFORMANCE: Use arg1 (elapsed time) if available, otherwise GetTime()
-    local elapsed = arg1
-    if elapsed then
-        CleveRoids.equipQueueLastUpdate = (CleveRoids.equipQueueLastUpdate or 0) + elapsed
-        if CleveRoids.equipQueueLastUpdate < equipQueueInterval then
-            return  -- Throttle: skip this frame
-        end
-        CleveRoids.equipQueueLastUpdate = 0
-    else
-        local now = GetTime()
-        if (now - (CleveRoids.equipQueueLastUpdate or 0)) < equipQueueInterval then
-            return
-        end
-        CleveRoids.equipQueueLastUpdate = now
-    end
-
-    CleveRoids.ProcessEquipmentQueue()
-    if CleveRoids.equipmentQueueLen == 0 then
-        this:Hide()
-    end
-end)
-
--- Improved DisableAddon function
-function CleveRoids.DisableAddon(reason)
-    -- Prevent multiple disable calls
-    if CleveRoids.disabled then return end
-
-    -- Mark state
-    CleveRoids.disabled = true
-
-    -- Hand macro display back to ClassicAPI's own #showtooltip parser before we go
-    -- quiet, or every claimed macro would keep the last value we published.
-    if CleveRoids.ReleaseDisplays then
-        CleveRoids.ReleaseDisplays()
-    end
-
-    -- Stop main frame activity
-    if CleveRoids.Frame then
-        if CleveRoids.Frame.UnregisterAllEvents then
-            CleveRoids.Frame:UnregisterAllEvents()
-        end
-        if CleveRoids.Frame.SetScript then
-            CleveRoids.Frame:SetScript("OnEvent", nil)
-            CleveRoids.Frame:SetScript("OnUpdate", nil)
-        end
-    end
-
-    -- Neuter all slash commands
-    if SlashCmdList then
-        local disabledMsg = function()
-            CleveRoids.Print("|cffff0000SuperCleveRoidMacros is disabled|r" ..
-                (reason and (": " .. tostring(reason)) or ""))
-        end
-
-        SlashCmdList.CLEVEROID = disabledMsg
-        SlashCmdList.CAST = disabledMsg
-        SlashCmdList.USE = disabledMsg
-        SlashCmdList.FEEDPET = disabledMsg
-        SlashCmdList.EQUIP = disabledMsg
-        SlashCmdList.EQUIPMH = disabledMsg
-        SlashCmdList.EQUIPOH = disabledMsg
-    end
-
-    -- Try to disable for next login
-    local addonName = "SuperCleveRoidMacros"
-    if type(DisableAddOn) == "function" then
-        pcall(DisableAddOn, addonName)
-    end
-
-    -- Final notice
-    CleveRoids.Print("|cffff0000Disabled|r - " .. (reason or "Unknown reason"))
-    CleveRoids.Print("Please install required dependencies and /reload")
-end
-
-local frame = CreateFrame("Frame")
-frame:RegisterEvent("VARIABLES_LOADED")
-frame:SetScript("OnEvent", function()
-    if not CleveRoidMacros then CleveRoidMacros = {} end
-
-    if type(CleveRoidMacros.realtime) ~= "number" then
-        CleveRoidMacros.realtime = 0
-    end
-
-    if type(CleveRoidMacros.refresh) ~= "number" then
-        CleveRoidMacros.refresh = 5
-    end
-
-    if type(CleveRoidMacros.macrocheck) ~= "number" then
-        CleveRoidMacros.macrocheck = 1  -- enabled by default
-    end
-
-    -- The saved realtime setting is only readable now; the unit streams were
-    -- registered at load assuming event-driven mode.
-    CleveRoids.ApplyUnitStreamEvents()
-end)
 
 -- Queues a full update of all action bars.
 -- This is called by game event handlers to avoid running heavy logic inside the event itself.
@@ -597,6 +237,14 @@ function CleveRoids.QueueActionUpdate()
     if CleveRoidMacros.realtime == 0 then
         CleveRoids.isActionUpdateQueued = true
     end
+end
+
+-- For the unit state streams (aura, health, power, target changes), which fire
+-- continuously for every unit in range. Nothing is dropped: OnUpdate turns the pending mark into
+-- a refresh at most once per STREAM_UPDATE_INTERVAL, so the newest state always
+-- lands. Realtime mode unregisters these events, so no realtime check is needed.
+function CleveRoids.QueueStreamUpdate()
+    CleveRoids.isStreamUpdateQueued = true
 end
 
 -- Count of `itemId` in *bags only* (not bank), matched by itemID throughout --
@@ -631,29 +279,6 @@ function CleveRoids.GetReagentCount(itemId)
     end
   end
 
-  return total
-end
-
--- Live bag scan for item count, bypassing Items cache to avoid stale counts
--- during bag moves (especially backpack ↔ other bag transitions)
-function CleveRoids.GetLiveItemCount(itemName)
-  if not itemName or itemName == "" then return 0 end
-  -- Escape Lua pattern special chars in item name to avoid crashes
-  local wantLower = string.lower(itemName)
-  local total = 0
-  for bag = 0, 4 do
-    local slots = GetContainerNumSlots(bag) or 0
-    for slot = 1, slots do
-      local id = C_Container.GetContainerItemID(bag, slot)
-      if id then
-        local name = C_Item.GetItemNameByID(id)
-        if name and string.lower(name) == wantLower then
-          local _, count = GetContainerItemInfo(bag, slot)
-          total = total + (count or 0)
-        end
-      end
-    end
-  end
   return total
 end
 
@@ -883,7 +508,7 @@ function CleveRoids.TestForActiveAction(actions)
         -- nil aims it at the target.
         local conds = actions.active.activeConditionals or actions.active.conditionals
         local unit = conds and conds.target
-        actions.active.rangeUnit = CleveRoids.ResolveRaidMarkUnit(unit) or unit
+        actions.active.rangeUnit = CleveRoids.ResolveUnit(unit)
 
         if actions.active.spell then
             -- 1 in range, 0 out of range, -1 when the check does not apply (no unit,
@@ -898,33 +523,10 @@ function CleveRoids.TestForActiveAction(actions)
                 actions.active.inRange = inRange and 1 or 0
             end
 
-            -- Check if spell is usable first (handles forms, stances, and power type correctly)
-            local isUsableBySpell, notEnoughPower = nil, nil
-            if IsSpellUsable then
-                -- pcall to handle spells not in spellbook (Nampower throws error)
-                local ok, usable, oom = pcall(IsSpellUsable, actions.active.action)
-                if ok then
-                    isUsableBySpell, notEnoughPower = usable, oom
-                end
-            end
-
-            -- For OOM check, use proper mana source
-            if notEnoughPower ~= nil then
-                -- Prefer IsSpellUsable result if available (Nampower)
-                actions.active.oom = (notEnoughPower == 1)
-            else
-                -- Read caster mana directly for druids (the mana slot survives
-                -- shapeshift, 0 = Enum.PowerType.Mana); other classes use their
-                -- primary power. Replaces the SuperWoW UnitMana 2nd-return hack.
-                local manaToCheck
-                if CleveRoids.playerClass == "DRUID" then
-                    manaToCheck = CleveRoids.ClassicAPI.UnitPower("player", 0)
-                else
-                    manaToCheck = CleveRoids.ClassicAPI.UnitPower("player")
-                end
-
-                actions.active.oom = (manaToCheck < actions.active.spell.cost)
-            end
+            -- The engine's own verdict, the one IsUsableAction reads: stance and
+            -- form, reagents, equipment, power. Cooldown is not part of it.
+            local usable, noMana = C_Spell.IsSpellUsable(spellId)
+            actions.active.oom = noMana
 
             local start, duration = 0, 0
             if actions.active.spell.spellSlot then
@@ -933,68 +535,23 @@ function CleveRoids.TestForActiveAction(actions)
             local onCooldown = (start > 0 and duration > 0)
 
             if actions.active.isReactive then
-                -- For Overpower, Revenge, Riposte: ONLY use combat log tracking
-                local spellName = actions.active.action
-                local useCombatLogOnly = (spellName == "Overpower" or spellName == "Revenge" or spellName == "Riposte")
-
-                if useCombatLogOnly then
-                    -- Only trust HasReactiveProc for these spells
-                    local hasProc = CleveRoids.HasReactiveProc and CleveRoids.HasReactiveProc(spellName)
-                    if hasProc then
-                        -- Proc is active, show as usable if in range and have enough rage/mana
-                        if actions.active.inRange ~= 0 and not actions.active.oom then
-                            actions.active.usable = 1
-                        elseif pfUI and pfUI.bars and actions.active.oom then
-                            actions.active.usable = 2  -- pfUI: out of mana/rage
-                        else
-                            actions.active.usable = nil
-                        end
-                    else
-                        -- No proc = not usable
-                        actions.active.usable = nil
-                    end
-                    CleveRoids.DebugChanged("usable_" .. spellName,
-                        string.format("|cff00ff00[UPDATE USABLE]|r %s: hasProc=%s, usable=%s",
-                            spellName, tostring(hasProc), tostring(actions.active.usable)))
+                -- The proc window decides, whatever the stance: a warrior in
+                -- Defensive Stance sees Overpower light up before the swap.
+                local ready = CleveRoids.IsReactiveUsable(actions.active.action)
+                if not ready then
+                    actions.active.usable = nil
+                elseif actions.active.inRange ~= 0 and not actions.active.oom then
+                    actions.active.usable = 1
+                elseif pfUI and pfUI.bars and actions.active.oom then
+                    actions.active.usable = 2  -- pfUI: out of mana/rage
                 else
-                    -- For other reactive spells, use the original fallback logic
-                    -- Check combat log-based proc tracking first (stance-independent)
-                    if CleveRoids.HasReactiveProc and CleveRoids.HasReactiveProc(actions.active.action) then
-                        -- Proc is active, show as usable if in range and have enough rage/mana
-                        if actions.active.inRange ~= 0 and not actions.active.oom then
-                            actions.active.usable = 1
-                        elseif pfUI and pfUI.bars and actions.active.oom then
-                            actions.active.usable = 2  -- pfUI: out of mana/rage
-                        else
-                            actions.active.usable = nil
-                        end
-                    -- Use Nampower's IsSpellUsable if available (stance-aware fallback)
-                    elseif IsSpellUsable then
-                        -- pcall to handle spells not in spellbook (Nampower throws error)
-                        local ok, usable, oom = pcall(IsSpellUsable, actions.active.action)
-                        if ok and usable == 1 and oom ~= 1 then
-                            actions.active.usable = (pfUI and pfUI.bars) and nil or 1
-                        else
-                            actions.active.usable = nil
-                        end
-                        actions.active.oom = false
-                    elseif not CleveRoids.IsReactiveUsable(actions.active.action) then
-                        actions.active.oom = false
-                        actions.active.usable = nil
-                    else
-                        actions.active.usable = (pfUI and pfUI.bars) and nil or 1
-                    end
+                    actions.active.usable = nil
                 end
-            elseif isUsableBySpell == 1 and actions.active.inRange ~= 0 then
-                -- Use IsUsableSpell result if available (handles forms/stances correctly)
+                CleveRoids.DebugChanged("usable_" .. actions.active.action,
+                    string.format("|cff00ff00[UPDATE USABLE]|r %s: ready=%s, usable=%s",
+                        actions.active.action, tostring(ready), tostring(actions.active.usable)))
+            elseif usable and actions.active.inRange ~= 0 then
                 actions.active.usable = 1
-            elseif isUsableBySpell == 0 then
-                -- IsSpellUsable returned 0 = wrong stance/form, not enough power type, etc.
-                actions.active.usable = nil
-            elseif actions.active.inRange ~= 0 and not actions.active.oom then
-                -- Fallback to mana check ONLY if IsSpellUsable not available
-                actions.active.usable = 1
-
             -- pfUI:actionbar.lua -- update usable [out-of-range = 1, oom = 2, not-usable = 3, default = 0]
             elseif pfUI and pfUI.bars and actions.active.oom then
                 actions.active.usable = 2
@@ -1087,9 +644,7 @@ function CleveRoids.PublishDisplay(actions)
     publishedUnit[macroID] = unit
 
     -- The client resolves the token again at every range check, so a new
-    -- mouseover or focus needs no republish. SetMacroDisplay raises on a string
-    -- that is not a token (an @Name target); that range stays on the target.
-    if not IsUnitToken(unit) then unit = nil end
+    -- mouseover or focus needs no republish.
     C_Macro.SetMacroDisplay(macroID, value, unit)
 end
 
@@ -1200,7 +755,7 @@ function CleveRoids.GetAction(slot)
     -- slot is mapped without going through the macro name (no unique-name
     -- requirement for action-bar macros).
     local macro
-    local kind, macroID = CleveRoids.ClassicAPI.GetActionInfo(slot)
+    local kind, macroID = GetActionInfo(slot)
     if kind == "macro" and macroID then
         macro = CleveRoids.GetMacroByIndex(macroID)
     end
@@ -1229,73 +784,13 @@ function CleveRoids.GetActiveAction(slot)
     return action and action.active
 end
 
--- PERFORMANCE: Static buffer for arg backup
-local _originalArgsBuffer = CleveRoids._originalArgsBuffer
-
--- Prebuilt global names. Building "arg" .. i inline cost a concatenation per
--- iteration, three ten-iteration loops per call, on a function that runs once per
--- action slot (up to 120 per full index).
-local ARG_GLOBALS = {
-    "arg1", "arg2", "arg3", "arg4", "arg5",
-    "arg6", "arg7", "arg8", "arg9", "arg10",
-}
-
--- Takes eventArg explicitly rather than `...`: in 1.12's Lua 5.0 a vararg function
--- allocates an `arg` table on every call, and every caller passes exactly one extra
--- value (the slot). The old arg.n fan-out below collapsed to a single case.
+-- Tell third-party bars (pfUI, Bongos, UltimaMacros) that a managed slot changed.
+-- Blizzard's buttons need nothing: C_Macro.SetMacroDisplay repaints every slot
+-- holding the macro through the engine's own notifier, which fires a real
+-- ACTIONBAR_SLOT_CHANGED. The handlers stay for bars that keep their own state and
+-- for macros the engine cannot repaint (SuperMacro, UltimaMacros).
 function CleveRoids.SendEventForAction(slot, event, eventArg)
-    local old_this = this
-
-    -- PERFORMANCE: Reuse static buffer instead of creating table each call
-    local original_global_args = _originalArgsBuffer
-    for i = 1, 10 do
-        original_global_args[i] = _G[ARG_GLOBALS[i]]
-    end
-
-    _G.arg1 = eventArg
-    for i = 2, 10 do
-        _G[ARG_GLOBALS[i]] = nil
-    end
-
-    local button_to_call_event_on
-    local page = floor((slot - 1) / NUM_ACTIONBAR_BUTTONS) + 1
-    local pageSlot = slot - (page - 1) * NUM_ACTIONBAR_BUTTONS
-
-    if slot >= 73 then
-        button_to_call_event_on = _G["BonusActionButton" .. pageSlot]
-    elseif slot >= 61 then
-        button_to_call_event_on = _G["MultiBarBottomLeftButton" .. pageSlot]
-    elseif slot >= 49 then
-        button_to_call_event_on = _G["MultiBarBottomRightButton" .. pageSlot]
-    elseif slot >= 37 then
-        button_to_call_event_on = _G["MultiBarLeftButton" .. pageSlot]
-    elseif slot >= 25 then
-        button_to_call_event_on = _G["MultiBarRightButton" .. pageSlot]
-    end
-
-    if button_to_call_event_on then
-        this = button_to_call_event_on
-        ActionButton_OnEvent(event)
-    end
-
-    if page == CURRENT_ACTIONBAR_PAGE then
-        local main_bar_button = _G["ActionButton" .. pageSlot]
-        if main_bar_button and main_bar_button ~= button_to_call_event_on then
-            this = main_bar_button
-            ActionButton_OnEvent(event)
-        elseif not button_to_call_event_on and main_bar_button then
-             this = main_bar_button
-             ActionButton_OnEvent(event)
-        end
-    end
-
-    this = old_this
-
-    for i = 1, 10 do
-        _G[ARG_GLOBALS[i]] = original_global_args[i]
-    end
-
-    -- FIX: Skip addon handler calls during initial indexing to prevent 120 rapid calls
+    -- Skip addon handler calls during initial indexing to prevent 120 rapid calls
     if CleveRoids._suppressActionHandlers then
         return
     end
@@ -1333,13 +828,9 @@ function CleveRoids.ExecuteMacroBody(body,inline)
         local trimmed = CleveRoids.Trim(v)
         local cmdHandled = false
 
-        -- Skip #showtooltip lines - they're only meaningful for action bar display,
-        -- not for execution. This allows inner macros to have #showtooltip without
-        -- causing issues when called from other macros.
-        if string.find(trimmed, "^#showtooltip") then
-            if CleveRoids.macroRefDebug then
-                CleveRoids.Print("|cff888888[MacroRef]|r Skipping #showtooltip line in inner macro")
-            end
+        -- A line starting with # (#showtooltip, #show, a comment) never runs and
+        -- never reaches chat, as in ClassicAPI's own macro runner
+        if string.sub(trimmed, 1, 1) == "#" then
             cmdHandled = true
         end
 
@@ -1483,33 +974,17 @@ function CleveRoids.ExecuteMacroByName(name)
         CleveRoids.Print("|cff00ffff[MacroRef]|r ExecuteMacroByName called with: '" .. name .. "'")
     end
 
-    local body
     local source = nil
 
     -- Check if input is a numeric index (e.g., "19" or 19)
     local numericIndex = tonumber(name)
 
-    -- 1) Try Blizzard macro (by index or name)
-    if numericIndex then
-        -- Numeric index - get body directly (supports character macros 19-36)
-        local _n, _tex, b = GetMacroInfo(numericIndex)
-        if b and b ~= "" then
-            body = b
-            source = "Blizzard (index " .. numericIndex .. ")"
-        end
+    -- 1) Blizzard macro, by index or name
+    local body = GetMacroBody(numericIndex or name)
+    if body and body ~= "" then
+        source = "Blizzard"
     else
-        -- String name - look up by name
-        local id = GetMacroIndexByName(name)
-        if CleveRoids.macroRefDebug then
-            CleveRoids.Print("|cff888888[MacroRef]|r GetMacroIndexByName('" .. name .. "') = " .. tostring(id))
-        end
-        if id and id ~= 0 then
-            local _n, _tex, b = GetMacroInfo(id)
-            if b and b ~= "" then
-                body = b
-                source = "Blizzard (slot " .. id .. ")"
-            end
-        end
+        body = nil
     end
 
     -- 2) SuperMacro's Super macros (by name only, not index)
@@ -1557,12 +1032,8 @@ function CleveRoids.SetHelp(conditionals)
 end
 
 function CleveRoids.FixEmptyTarget(conditionals)
-    if not conditionals.target then
-        if UnitExists("target") then
-            conditionals.target = "target"
-        elseif GetCVar("autoSelfCast") == "1" and not conditionals.target == "help" then
-            conditionals.target = "player"
-        end
+    if not conditionals.target and UnitExists("target") then
+        conditionals.target = "target"
     end
     return false
 end
@@ -1592,8 +1063,27 @@ function CleveRoids.GetMacroNameFromAction(text)
     end
 end
 
+-- An /equipset line's set. `action` is ClassicAPI's equipset:<name> display
+-- form, which goes to C_Macro.SetMacroDisplay as is.
+function CleveRoids.CreateEquipSetActionInfo(name, conditionals)
+    return {
+        action = "equipset:" .. name,
+        type = "equipset",
+        texture = CleveRoids.ClassicAPI.GetEquipmentSetIcon(name) or CleveRoids.unknownTexture,
+        conditionals = conditionals,
+    }
+end
+
 function CleveRoids.CreateActionInfo(action, conditionals)
     local _, _, text = string.find(action, "!?%??~?(.*)")
+
+    -- #showtooltip equipset:<name> names a set, as ClassicAPI's own parser takes
+    -- it; the prefix is case-insensitive there too.
+    local _, _, setName = string.find(text, "^[Ee][Qq][Uu][Ii][Pp][Ss][Ee][Tt]:(.+)")
+    if setName then
+        return CleveRoids.CreateEquipSetActionInfo(setName, conditionals)
+    end
+
     local spell = CleveRoids.GetSpell(text)
     local petSpell  -- Add this line
     local item, macroName, macro, macroTooltip, actionType, texture
@@ -1695,7 +1185,7 @@ function CleveRoids.ParseSequence(text)
 
     -- fill reset rules: seconds or flags (target/combat/alt/ctrl/shift)
     if resetVal then
-        for _, rule in pairs(CleveRoids.Split(resetVal, "/")) do
+        for _, rule in pairs(strsplittable("/", resetVal)) do
             rule = string.lower(CleveRoids.Trim(rule))
             local secs = tonumber(rule)
             if secs and secs > 0 then
@@ -1707,7 +1197,7 @@ function CleveRoids.ParseSequence(text)
     end
 
     -- build steps
-    for _, a in ipairs(CleveRoids.Split(actionSeq, ",")) do
+    for _, a in ipairs(strsplittable(",", actionSeq)) do
         local sa = CleveRoids.CreateActionInfo(CleveRoids.GetParsedMsg(a))
         table.insert(sequence.list, sa)
     end
@@ -1771,7 +1261,12 @@ local function BuildMacro(cacheKey, macroID, name, texture, body)
             -- make sure we have a testable action
             if line ~= "" and args ~= "" and CleveRoids.dynamicCmds[cmd] then
                 for _, arg in ipairs(CleveRoids.splitStringIgnoringQuotes(args)) do
-                    local action = CleveRoids.CreateActionInfo(CleveRoids.GetParsedMsg(arg))
+                    local action
+                    if cmd == "/equipset" then
+                        action = CleveRoids.CreateEquipSetActionInfo(CleveRoids.GetParsedMsg(arg))
+                    else
+                        action = CleveRoids.CreateActionInfo(CleveRoids.GetParsedMsg(arg))
+                    end
 
                     if cmd == "/castsequence" then
                         local sequence = CleveRoids.GetSequence(args)
@@ -1903,11 +1398,15 @@ function CleveRoids.ParseMsg(msg)
         conditionals.cancelaura = action
     end
 
-    -- Set the action's target to @unitid if found (e.g., @mouseover)
-    local _, _, target = string.find(conditionBlock, "(@[^%s,]+)")
-    if target then
-        conditionBlock = CleveRoids.Trim(string.gsub(conditionBlock, target, ""))
-        conditionals.target = string.sub(target, 2)
+    -- Set the action's target from @unit or target=unit (e.g., @mouseover,
+    -- target=party2). The unit may also be a raid mark or a character name.
+    local s, e, unit = string.find(conditionBlock, "@([^%s,]+)")
+    if not s then
+        s, e, unit = string.find(conditionBlock, "target=([^%s,]+)")
+    end
+    if s then
+        conditionBlock = CleveRoids.Trim(string.sub(conditionBlock, 1, s - 1) .. string.sub(conditionBlock, e + 1))
+        conditionals.target = unit
     end
 
     if conditionBlock and conditionals.action then
@@ -2267,10 +1766,12 @@ function CleveRoids.TestAction(cmd, args)
         end
     end
 
-    -- Resolve named raid marks (skull/cross/etc.) and mark1-mark8 to native mark# unit tokens
+    -- Resolve raid marks and character names to unit tokens. A name that finds
+    -- nobody fails the clause, as the cast path does.
     if conditionals.target then
-        local resolvedMark = CleveRoids.ResolveRaidMarkUnit(conditionals.target)
-        if resolvedMark then conditionals.target = resolvedMark end
+        local unit = CleveRoids.ResolveUnit(conditionals.target)
+        if not unit then return end
+        conditionals.target = unit
     end
 
     CleveRoids.FixEmptyTarget(conditionals)
@@ -2397,17 +1898,23 @@ function CleveRoids.DoWithConditionals(msg, hook, fixEmptyTargetFunc, targetBefo
         return false
     end
 
-    -- Resolve named raid marks (skull/cross/etc.) and mark1-mark8 to native mark# unit tokens
+    -- Resolve raid marks and character names to unit tokens. A name that finds
+    -- nobody fails the clause quietly, like @focus with no focus.
     if conditionals.target then
-        local resolvedMark = CleveRoids.ResolveRaidMarkUnit(conditionals.target)
-        if resolvedMark then conditionals.target = resolvedMark end
+        local unit = CleveRoids.ResolveUnit(conditionals.target)
+        if not unit then
+            if needRetarget then TargetLastTarget() end
+            conditionals.target = origTarget
+            return false
+        end
+        conditionals.target = unit
     end
 
     -- Handle [multiscan:priority] - scan enemies and find best target
     -- Must be processed BEFORE the Keywords loop since it sets conditionals.target
     -- Pass origTarget so @unit syntax makes that unit exempt from combat check
     if conditionals.multiscan then
-        local scanResult = CleveRoids.ResolveMultiscanTarget(conditionals, origTarget)
+        local scanResult = CleveRoids.ResolveMultiscanTarget(conditionals, origTarget and conditionals.target)
         if not scanResult then
             -- No valid target found - fail this conditional line (try next)
             conditionals.target = origTarget
@@ -2445,7 +1952,7 @@ function CleveRoids.DoWithConditionals(msg, hook, fixEmptyTargetFunc, targetBefo
         end
     end
 
-    if conditionals.target ~= nil and targetBeforeAction and not (action == CastSpellByName and (CleveRoids.hasSuperwow or CleveRoids.hasCastSpellByNameUnitToken)) then
+    if conditionals.target ~= nil and targetBeforeAction and action ~= CastSpellByName then
         if not UnitIsUnit("target", conditionals.target) then
             if SpellIsTargeting() then
                 SpellStopCasting()
@@ -2551,7 +2058,7 @@ function CleveRoids.DoWithConditionals(msg, hook, fixEmptyTargetFunc, targetBefo
                 else
                     CastSpellNoToggle(castMsg)
                 end
-            elseif (CleveRoids.hasSuperwow or CleveRoids.hasCastSpellByNameUnitToken) and conditionals.target and origTarget then
+            elseif conditionals.target and origTarget then
                 CastSpellByName(castMsg, conditionals.target)
             else
                 CastSpellByName(castMsg)
@@ -2629,7 +2136,7 @@ end
 -- the same unit pfUI would cast on, and the final CastSpellByName gets the correct
 -- unit token. Module-level to avoid a closure per call.
 local function PfCastClause(v)
-    if string.find(v, "%[") and not string.find(v, "@") then
+    if string.find(v, "%[") and not string.find(v, "@") and not string.find(v, "target=") then
         local unit = ResolvePfCastUnit()
         if unit then
             v = string.gsub(v, "%[", "[@" .. unit .. ",", 1)
@@ -2777,9 +2284,8 @@ function CleveRoids.DoTarget(msg)
             end
         end
 
-        -- Resolve named raid marks (skull/cross/etc.) and mark1-mark8 to native mark# unit tokens
-        local resolvedMark = CleveRoids.ResolveRaidMarkUnit(unitTok)
-        if resolvedMark then unitTok = resolvedMark end
+        -- Resolve raid marks and character names to unit tokens
+        unitTok = CleveRoids.ResolveUnit(unitTok)
 
         if unitTok and UnitExists(unitTok) and IsGuidValid(unitTok, conditionals) then
             TargetUnit(unitTok)
@@ -2970,30 +2476,16 @@ function CleveRoids.DoPetAction(action, msg)
     return false
 end
 
--- PERFORMANCE: Module-level action to avoid closure allocation per call
-local function _startAttackAction()
+-- Start melee auto-attack on the target, picking the nearest enemy when there is
+-- none or it is dead. ClassicAPI's StartAttack never toggles an attack off, so
+-- pressing again while swinging is safe.
+function CleveRoids.StartAttack()
     if not UnitExists("target") or CleveRoids.IsUnitDead("target") then TargetNearestEnemy() end
-    -- Ground truth is the real action-bar state, NOT the cached autoAttack flag.
-    -- The flag can drift stale-true (e.g. set optimistically after AttackTarget below,
-    -- or a target dying without PLAYER_LEAVE_COMBAT firing), which would make us wrongly
-    -- believe we're already swinging and skip the attack. Use the ORIGINAL API here:
-    -- the overridden global IsCurrentAction just echoes the cached flag for the attack
-    -- slot, so it can't detect drift. Fall back to the flag only if the slot is unknown.
-    local isAttacking = CleveRoids.CurrentSpell.autoAttack
-    local slot = CleveRoids.GetProxyActionSlot(CleveRoids.Localized.Attack)
-    if slot then
-        isAttacking = CleveRoids.Hooks.IsCurrentAction(slot) and true or false
-        CleveRoids.CurrentSpell.autoAttack = isAttacking
-    end
-    if not isAttacking and not CleveRoids.CurrentSpell.autoAttackLock and UnitExists("target") and UnitCanAttack("player", "target") then
-        CleveRoids.CurrentSpell.autoAttackLock = true
-        CleveRoids.autoAttackLockElapsed = GetTime()
-        AttackTarget()
-        -- FIX: Immediately set autoAttack flag so subsequent macro lines know attack started
-        -- Don't wait for PLAYER_ENTER_COMBAT event which has a delay
+    if UnitExists("target") and UnitCanAttack("player", "target") then
+        StartAttack()
+        -- Set now so later macro lines see it; PLAYER_ENTER_COMBAT comes later
         CleveRoids.CurrentSpell.autoAttack = true
-        -- FIX: Queue icon update so action bars reflect the new state
-        if CleveRoidMacros and CleveRoidMacros.realtime == 0 then
+        if CleveRoidMacros.realtime == 0 then
             CleveRoids.QueueActionUpdate()
         end
     end
@@ -3007,7 +2499,7 @@ function CleveRoids.DoConditionalStartAttack(msg)
     local parts = CleveRoids.splitStringIgnoringQuotes(msg)
     for i = 1, table.getn(parts) do
         -- We pass 'nil' for the hook, so DoWithConditionals does nothing if it fails to parse conditionals.
-        if CleveRoids.DoWithConditionals(parts[i], nil, CleveRoids.FixEmptyTarget, false, _startAttackAction) then
+        if CleveRoids.DoWithConditionals(parts[i], nil, CleveRoids.FixEmptyTarget, false, CleveRoids.StartAttack) then
             return true
         end
     end
@@ -3030,10 +2522,7 @@ function CleveRoids.StopChanneling()
     local API = CleveRoids.NampowerAPI
 
     -- Nothing was sent: nampower is absent or predates ChannelStopCastingNextTick.
-    if not API.StopChannelNextTick() then
-        warnStopChanneling("version", "requires Nampower v2.18.0 or newer")
-        return false
-    end
+    API.StopChannelNextTick()
 
     -- The call went through, but nampower only acts on it while channel
     -- queueing is on, so the channel would run to completion regardless.
@@ -3120,19 +2609,8 @@ end
 
 -- Resolve an EQUIPPED inventory slot (1-19) holding the item, or nil.
 -- C_Item.UseItemByName only searches bags, so equipped-only items (trinkets,
--- weapons) must be fired via their slot. Prefer nampower's fast lookup; fall
--- back to a manual scan for clients without FindPlayerItemSlot (< v2.18).
+-- weapons) must be fired via their slot. Scans the slots by ID or name.
 local function FindEquippedItemSlot(msg, itemId)
-    local API = CleveRoids.NampowerAPI
-    if type(API) == "table" and API.FindItemFast then
-        local info = API.FindItemFast(itemId or msg)
-        if info and info.inventoryID then return info.inventoryID end
-        -- Found only in bags (or not at all) -> not an equipped-only item.
-        if info then return nil end
-    end
-    -- Fallback scan of equipped slots by ID or name, read straight from each
-    -- slot via ClassicAPI (GetInventoryItemID / C_Item.GetItemNameByID) -- no
-    -- link string built, no "item:"/"|h[..]|h" parse. Slots are 1-19.
     local wantLower = (not itemId) and string_lower(msg) or nil
     for slot = 1, 19 do
         local id = GetInventoryItemID("player", slot)
@@ -3211,337 +2689,49 @@ function CleveRoids.DoUse(msg)
     return false
 end
 
--- Find an item in bags by name (ignoring equipped items)
--- Used to prefer bag copies over swapping from paired equipped slots
--- (e.g., dual-wielding the same weapon with /equipmh + /equipoh)
-local function FindItemInBagsByName(itemName)
-    if not itemName then return nil, nil end
-    local lowerName = string_lower(itemName)
-    for bag = 0, 4 do
-        local numSlots = GetContainerNumSlots(bag) or 0
-        for slot = 1, numSlots do
-            local name = C_Item.GetItemName({ bagID = bag, slotIndex = slot })
-            if name and string_lower(name) == lowerName then
-                return bag, slot
-            end
-        end
-    end
-    return nil, nil
-end
+-- The slot an equipped ring, trinket or weapon can move to
+local PAIRED_SLOT = { [11] = 12, [12] = 11, [13] = 14, [14] = 13, [16] = 17, [17] = 16 }
 
+-- Equip `msg` (an item ID or name) into inventory slot `slotOrOffhand`: a slot
+-- number, or false/true for the main/off hand. A copy in the bags wins; with none,
+-- the item worn in the paired slot moves over (ring, trinket and weapon swaps).
+-- Both go through C_Item.EquipItemByName, which swaps without touching the cursor.
+-- Returns false when the item is not carried.
 function CleveRoids.EquipBagItem(msg, slotOrOffhand)
-    if CleveRoids.equipDebugLog then
-        CleveRoids.Print("|cff00ffff[EquipLog] EquipBagItem called: '" .. tostring(msg) .. "' slot=" .. tostring(slotOrOffhand) .. "|r")
-    end
-
-    if CleveRoids.equipInProgress then
-        if CleveRoids.equipDebugLog then
-            CleveRoids.Print("|cffff0000[EquipLog] Equip already in progress, skipping|r")
-        end
-        return false
-    end
-
-    -- Accept slot number directly, or boolean for backward compatibility (false=16/MH, true=17/OH)
     local invslot
     if type(slotOrOffhand) == "number" then
         invslot = slotOrOffhand
     else
         invslot = slotOrOffhand and 17 or 16
     end
-    local API = CleveRoids.NampowerAPI
 
-    -- v2.18+: Use native fast lookup for item ID or name
-    -- Guard against API being a function instead of table (addon conflict protection)
-    if type(API) == "table" and type(API.features) == "table" and API.features.hasFindPlayerItemSlot then
-        local searchTerm = msg
-        local itemId = tonumber(msg)
-
-        if CleveRoids.equipDebugLog then
-            CleveRoids.Print("|cff888888[EquipLog] Searching for '" .. tostring(searchTerm) .. "' (slot " .. invslot .. ")|r")
-        end
-
-        -- Check if already equipped in target slot
-        if API.IsItemInSlot(searchTerm, invslot) then
-            if CleveRoids.equipDebugLog then
-                CleveRoids.Print("|cff00ff00[EquipLog] '" .. tostring(searchTerm) .. "' already in slot " .. invslot .. "|r")
-            end
-            return true
-        end
-
-        -- Find the item (works with both ID and name)
-        local itemInfo = API.FindItemFast(searchTerm)
-        if CleveRoids.equipDebugLog then
-            if itemInfo then
-                CleveRoids.Print("|cff888888[EquipLog] FindItemFast found: invID=" .. tostring(itemInfo.inventoryID) .. " bag=" .. tostring(itemInfo.bagID) .. " slot=" .. tostring(itemInfo.slot) .. "|r")
-            else
-                CleveRoids.Print("|cffff8800[EquipLog] FindItemFast returned nil|r")
-            end
-        end
-        if itemInfo then
-            -- Already equipped in different slot - need to swap
-            if itemInfo.inventoryID then
-                if itemInfo.inventoryID == invslot then
-                    return true  -- Already in correct slot
-                end
-                -- Before swapping from another equipped slot, check bags for another copy
-                -- This handles dual-wielding the same weapon (e.g., /equipmh Scimitar + /equipoh Scimitar)
-                local bagCopyBag, bagCopySlot = FindItemInBagsByName(itemInfo.name or searchTerm)
-                if bagCopyBag then
-                    ClearCursor()
-                    PickupContainerItem(bagCopyBag, bagCopySlot)
-                    if CursorHasItem and CursorHasItem() then
-                        EquipCursorItem(invslot)
-                        ClearCursor()
-                        if CleveRoids.equipDebugLog then
-                            CleveRoids.Print("|cff00ff00[EquipLog] Equipped bag copy of '" .. tostring(msg) .. "' from bag " .. bagCopyBag .. " slot " .. bagCopySlot .. " (preferred over swap)|r")
-                        end
-                        return true
-                    end
-                end
-                -- No bag copy found - swap from equipped slot
-                ClearCursor()
-                PickupInventoryItem(itemInfo.inventoryID)
-                if CursorHasItem and CursorHasItem() then
-                    EquipCursorItem(invslot)
-                    ClearCursor()
-                    return true
-                end
-            elseif itemInfo.bagID and itemInfo.slot then
-                -- In bag - equip to target slot
-                ClearCursor()
-                PickupContainerItem(itemInfo.bagID, itemInfo.slot)
-                if CursorHasItem and CursorHasItem() then
-                    EquipCursorItem(invslot)
-                    ClearCursor()
-                    if CleveRoids.equipDebugLog then
-                        CleveRoids.Print("|cff00ff00[EquipLog] Equipped '" .. tostring(msg) .. "' from bag " .. itemInfo.bagID .. " slot " .. itemInfo.slot .. "|r")
-                    end
-                    return true
-                end
-            end
-        end
-
-        -- Item not found via v2.18 lookup - fall through to legacy path
-        if CleveRoids.equipDebugLog then
-            CleveRoids.Print("|cffff8800[EquipLog] Item '" .. tostring(msg) .. "' not found via v2.18 FindPlayerItemSlot, trying legacy fallback|r")
-            -- Debug: Try direct FindPlayerItemSlot call
-            if FindPlayerItemSlot then
-                local bag, slot = FindPlayerItemSlot(msg)
-                CleveRoids.Print("|cff888888[EquipLog] Direct FindPlayerItemSlot('" .. msg .. "') = bag:" .. tostring(bag) .. " slot:" .. tostring(slot) .. "|r")
-            end
-        end
-    end
-
-    -- Fallback for older Nampower versions
-    -- Try to interpret as item ID (numbers > 19)
-    local itemId = tonumber(msg)
-    if itemId and itemId > 19 then
-        local itemName = nil
-        if API and API.GetItemName then
-            itemName = API.GetItemName(itemId)
-        end
-        if not itemName and GetItemInfo then
-            itemName = GetItemInfo(itemId)
-        end
-        if itemName then
-            msg = itemName
-        else
-            if CleveRoids.equipDebugLog then
-                CleveRoids.Print("|cffff8800[EquipLog] Can't resolve item ID " .. tostring(itemId) .. "|r")
-            end
-            return false  -- Can't resolve item ID
-        end
-    end
-
-    -- PERFORMANCE: Fast check if already equipped (single function call)
-    if CleveRoids.IsItemEquipped and CleveRoids.IsItemEquipped(msg, invslot) then
+    if CleveRoids.IsItemEquipped(msg, invslot) then
         return true
     end
 
-    -- Note what's currently in the target slot so we can invalidate its cache
-    local oldSlotName = C_Item.GetItemName({ equipmentSlotIndex = invslot })
-
-    -- Helper to invalidate displaced item's cache
-    local function InvalidateDisplacedItem()
-        if oldSlotName and CleveRoids.Items then
-            CleveRoids.Items[oldSlotName] = nil
-            CleveRoids.Items[string_lower(oldSlotName)] = nil
-        end
-    end
-
-    -- Check if item is already equipped in the paired slot (swap case)
-    -- EquipItemByName doesn't handle swapping equipped items, so we must do it manually
-    -- Paired slots: trinkets (13<->14), weapons (16<->17), rings (11<->12)
-    -- BUT: check bags first for another copy (e.g., dual-wielding same weapon)
-    local pairedSlots = {[13] = 14, [14] = 13, [16] = 17, [17] = 16, [11] = 12, [12] = 11}
-    local checkSlot = pairedSlots[invslot]
-    if checkSlot then
-        local slotItemName = C_Item.GetItemName({ equipmentSlotIndex = checkSlot })
-        if slotItemName then
-            if string_lower(slotItemName) == string_lower(msg) then
-                -- Item found in paired slot - but prefer a bag copy if one exists
-                local bagCopyBag, bagCopySlot = FindItemInBagsByName(msg)
-                if bagCopyBag then
-                    -- Bag copy available - equip from bag instead of swapping
-                    if CleveRoids.equipDebugLog then
-                        CleveRoids.Print("|cff00ffff[EquipLog] Found bag copy, equipping from bag " .. bagCopyBag .. " slot " .. bagCopySlot .. " instead of swapping from slot " .. checkSlot .. "|r")
-                    end
-                    ClearCursor()
-                    PickupContainerItem(bagCopyBag, bagCopySlot)
-                    if CursorHasItem and CursorHasItem() then
-                        EquipCursorItem(invslot)
-                        ClearCursor()
-                        if CleveRoids.Items then
-                            CleveRoids.Items[msg] = nil
-                            CleveRoids.Items[string_lower(msg)] = nil
-                        end
-                        InvalidateDisplacedItem()
-                        return true
-                    end
-                    ClearCursor()
-                else
-                    -- No bag copy - swap from paired slot
-                    if CleveRoids.equipDebugLog then
-                        CleveRoids.Print("|cff00ffff[EquipLog] Swapping from slot " .. checkSlot .. " to slot " .. invslot .. "|r")
-                    end
-                    ClearCursor()
-                    PickupInventoryItem(checkSlot)
-                    if CursorHasItem and CursorHasItem() then
-                        EquipCursorItem(invslot)
-                        ClearCursor()
-                        if CleveRoids.Items then
-                            CleveRoids.Items[msg] = nil
-                            CleveRoids.Items[string_lower(msg)] = nil
-                        end
-                        InvalidateDisplacedItem()
-                        return true
-                    end
-                    ClearCursor()
-                end
-            end
-        end
-    end
-
-    -- PERFORMANCE: Try EquipItemByName for bag items (fast path)
-    -- This is the fastest path - no item lookup, no cursor operations
-    if EquipItemByName then
-        local ok = pcall(EquipItemByName, msg, invslot)
-        if ok then
-            -- Verify the item actually landed in the target slot
-            -- EquipItemByName may silently no-op for same-named items in paired slots
-            -- (e.g., dual-wielding Scimitar: MH copy found first, "equipped" to same slot)
-            local newName = C_Item.GetItemName({ equipmentSlotIndex = invslot })
-            if newName and string_lower(newName) == string_lower(msg) then
-                if CleveRoids.Items then
-                    CleveRoids.Items[msg] = nil
-                    CleveRoids.Items[string_lower(msg)] = nil
-                end
-                InvalidateDisplacedItem()
-                return true
-            end
-            -- Verification failed - EquipItemByName didn't place item in target slot
-            if CleveRoids.equipDebugLog then
-                CleveRoids.Print("|cffff8800[EquipLog] EquipItemByName('" .. msg .. "', " .. invslot .. ") succeeded but item not in target slot, trying fallback|r")
-            end
-        end
-    end
-
-    -- PERFORMANCE: Use fast lookup first, fall back to full scan
-    -- Full scan is now optimized with GetNameFromLink() instead of GetItemInfo()
-    local item = CleveRoids.GetItemFast and CleveRoids.GetItemFast(msg)
-    if not item then
-        -- Try quick targeted scan (stops when found)
-        item = CleveRoids.FindItemQuick and CleveRoids.FindItemQuick(msg)
-    end
-    if not item then
-        -- Full scan fallback (now optimized, safe during combat)
-        item = CleveRoids.GetItem(msg)
-    end
-
-    if not item or not item.name then
+    local item = tonumber(msg) or msg
+    local count = C_Item.GetItemCount(item)
+    if count == 0 then
         if CleveRoids.equipDebugLog then
-            CleveRoids.Print("|cffff8800[EquipLog] Item '" .. tostring(msg) .. "' not found in bags or equipped|r")
+            CleveRoids.Print("|cffff8800[EquipLog] Item '" .. tostring(msg) .. "' not carried|r")
         end
         return false
     end
 
-    -- Already equipped check (by item ID from lookup)
-    if item.inventoryID == invslot then
+    -- Worn in the paired slot and no other copy carried: move that one
+    local paired = PAIRED_SLOT[invslot]
+    if paired and count < 2 and CleveRoids.IsItemEquipped(msg, paired) then
+        if CleveRoids.equipDebugLog then
+            CleveRoids.Print("|cff00ffff[EquipLog] Moving '" .. tostring(msg) .. "' from slot " .. paired .. " to slot " .. invslot .. "|r")
+        end
+        C_Item.EquipItemByName({ equipmentSlotIndex = paired }, invslot)
         return true
     end
 
-    if not item.bagID and not item.inventoryID then
-        return false
+    if CleveRoids.equipDebugLog then
+        CleveRoids.Print("|cff00ff00[EquipLog] Equipping '" .. tostring(msg) .. "' into slot " .. invslot .. "|r")
     end
-
-    -- Try EquipItemByName with resolved name (in case msg was partial/different case)
-    if item.name and EquipItemByName and item.name ~= msg then
-        local ok = pcall(EquipItemByName, item.name, invslot)
-        if ok then
-            -- Verify the item actually landed in the target slot (same guard as above)
-            local newName = C_Item.GetItemName({ equipmentSlotIndex = invslot })
-            if newName then
-                if string_lower(newName) == string_lower(item.name) then
-                    if CleveRoids.Items then
-                        CleveRoids.Items[item.name] = nil
-                        CleveRoids.Items[string_lower(item.name)] = nil
-                    end
-                    InvalidateDisplacedItem()
-                    return true
-                end
-            end
-            -- Verification failed - fall through to manual cursor-based equip
-            if CleveRoids.equipDebugLog then
-                CleveRoids.Print("|cffff8800[EquipLog] EquipItemByName('" .. item.name .. "', " .. invslot .. ") succeeded but item not in target slot, trying manual fallback|r")
-            end
-        end
-    end
-
-    -- Fallback: Manual pickup and equip
-    CleveRoids.equipInProgress = true
-
-    -- PERFORMANCE: Single cursor check at start
-    if CursorHasItem and CursorHasItem() then
-        ClearCursor()
-    end
-
-    local pickupSuccess = false
-    if item.bagID and item.slot then
-        PickupContainerItem(item.bagID, item.slot)
-        pickupSuccess = CursorHasItem and CursorHasItem()
-    elseif item.inventoryID then
-        PickupInventoryItem(item.inventoryID)
-        pickupSuccess = CursorHasItem and CursorHasItem()
-    end
-
-    if not pickupSuccess then
-        ClearCursor()
-        CleveRoids.equipInProgress = false
-        return false
-    end
-
-    -- Verify the cursor holds the item we meant to pick up. The bag can shift
-    -- between the lookup and the pickup (item consumed/moved/reorganized), in
-    -- which case we'd otherwise equip whatever landed on the cursor. Only abort
-    -- on a definitive mismatch (false); nil = can't tell -> trust CursorHasItem.
-    if item.id and CleveRoids.ClassicAPI.CursorHoldsItemID(item.id) == false then
-        if CleveRoids.equipDebugLog then
-            CleveRoids.Print("|cffff8800[EquipLog] Cursor holds wrong item after pickup; aborting equip|r")
-        end
-        ClearCursor()
-        CleveRoids.equipInProgress = false
-        return false
-    end
-
-    EquipCursorItem(invslot)
-    ClearCursor()
-
-    if CleveRoids.Items and item.name then
-        CleveRoids.Items[item.name] = nil
-        CleveRoids.Items[string_lower(item.name)] = nil
-    end
-    InvalidateDisplacedItem()
-    CleveRoids.equipInProgress = false
+    C_Item.EquipItemByName(item, invslot)
     return true
 end
 
@@ -3941,12 +3131,13 @@ local GetTime = GetTime
 local UnitAffectingCombat = UnitAffectingCombat
 local pairs = pairs
 local next = next
-local IsAltKeyDown = IsAltKeyDown
-local IsShiftKeyDown = IsShiftKeyDown
-local IsControlKeyDown = IsControlKeyDown
 
 -- PERFORMANCE: Module-level constants (avoid re-creation per frame)
 local SEQUENCE_STALE_TIME = 300  -- 5 minutes
+-- The shortest gap between two refreshes driven by the unit state streams
+-- (QueueStreamUpdate). Caps the cost at ~10 refreshes a second in heavy combat,
+-- and a change in the stream is on the icons within this time.
+local STREAM_UPDATE_INTERVAL = 0.1
 
 function CleveRoids.OnUpdate(self)
     -- PERFORMANCE: Local alias for global namespace (saves ~80+ global lookups per frame)
@@ -4010,19 +3201,6 @@ function CleveRoids.OnUpdate(self)
             CR.PublishAllDisplays()
 
             CR.lastUpdate = time
-
-            -- FIX: Force refresh ALL Blizzard action buttons after initialization
-            -- Blizzard queries IsUsableAction during login before we're ready,
-            -- caching the wrong state. We must force a re-query for all buttons.
-            -- SKIP for pfUI users - pfUI handles its own button updates and this
-            -- would trigger 120 rapid handler calls causing issues.
-            if not (pfUI and pfUI.bars) then
-                for slot = 1, 120 do
-                    if CR.Actions[slot] then
-                        CR.SendEventForAction(slot, "ACTIONBAR_SLOT_CHANGED", slot)
-                    end
-                end
-            end
         end
         return
     end
@@ -4051,6 +3229,14 @@ function CleveRoids.OnUpdate(self)
         CR.cachedRefreshRate = refreshRate
     end
 
+    -- A pending stream change becomes a queued refresh once the interval since
+    -- the last stream-driven refresh has passed.
+    if CR.isStreamUpdateQueued and time >= CR.nextStreamUpdate then
+        CR.isStreamUpdateQueued = false
+        CR.nextStreamUpdate = time + STREAM_UPDATE_INTERVAL
+        CR.isActionUpdateQueued = true
+    end
+
     -- PERFORMANCE: Throttle check FIRST - skip most work on non-throttled frames
     local lastUpdate = CR.lastUpdate or 0
     local bypassThrottle = CR.isActionUpdateQueued and CRM.realtime == 0
@@ -4061,69 +3247,6 @@ function CleveRoids.OnUpdate(self)
     end
 
     CR.lastUpdate = time
-
-    -- LeafVillageAchievements/Legends also hook SendChatMessage and can bump ours
-    -- off the top of the chain (orphaning it / decorating #showtooltip). Reclaim
-    -- the top when they're present so #showtooltip stays filtered.
-    if not CR._watchChatHooks then
-        CR._watchChatHooks = (C_AddOns.IsAddOnLoaded("LeafVillageAchievements")
-                or C_AddOns.IsAddOnLoaded("LeafVillageLegends"))
-    end
-    if CR._watchChatHooks then
-        CR.EnsureSendChatMessageHook()
-    end
-
-    -- PERFORMANCE: Check for expired reactive procs only if we have any
-    -- Use statically allocated removal buffer to avoid per-frame allocation
-    local reactiveProcs = CR.reactiveProcs
-    if reactiveProcs then
-        local hasExpiredProc = false
-        local toRemove = CR._procRemovalBuffer
-        local removeCount = 0
-
-        -- PERFORMANCE: Use next() directly instead of pairs() to avoid iterator allocation
-        local spellName, procData = next(reactiveProcs)
-        while spellName do
-            if procData and procData.expiry and time >= procData.expiry then
-                removeCount = removeCount + 1
-                toRemove[removeCount] = spellName
-                hasExpiredProc = true
-            end
-            spellName, procData = next(reactiveProcs, spellName)
-        end
-
-        -- Remove expired procs using indexed array (no pairs() overhead)
-        for i = 1, removeCount do
-            reactiveProcs[toRemove[i]] = nil
-            toRemove[i] = nil  -- Clear for next use
-        end
-
-        -- If any proc expired, immediately update all actions
-        if hasExpiredProc then
-            CR.TestForAllActiveActions()
-            CR.isActionUpdateQueued = false
-        end
-    end
-    -- PERFORMANCE: Check for modifier key state changes (no events for these in vanilla WoW)
-    -- Only queue update if modifier state actually changed - avoids full TestForAllActiveActions
-    -- Nampower v2.41+ fires KEY_DOWN/KEY_UP for all keys including modifiers, so skip polling
-    if not CR.NampowerAPI.features.hasKeyEvents then
-        local altDown = IsAltKeyDown()
-        local shiftDown = IsShiftKeyDown()
-        local ctrlDown = IsControlKeyDown()
-
-        if altDown ~= CR._lastAltDown or
-           shiftDown ~= CR._lastShiftDown or
-           ctrlDown ~= CR._lastCtrlDown then
-            CR._lastAltDown = altDown
-            CR._lastShiftDown = shiftDown
-            CR._lastCtrlDown = ctrlDown
-            -- Modifier changed - queue update in event-driven mode, or just mark for realtime
-            if CRM.realtime == 0 then
-                CR.isActionUpdateQueued = true
-            end
-        end
-    end
 
     -- A totem's timer runs down with nothing behind it: PLAYER_TOTEM_UPDATE fires
     -- when a slot changes hands, never as one counts toward zero, so a
@@ -4149,14 +3272,13 @@ function CleveRoids.OnUpdate(self)
         if CR.isActionUpdateQueued then
             CR.TestForAllActiveActions()
             CR.isActionUpdateQueued = false
+            -- The refresh read the current state, so it covers any stream
+            -- change that was still waiting for its interval.
+            CR.isStreamUpdateQueued = false
         end
     end
 
     -- The rest of this function handles time-based logic that must always run.
-    if CR.CurrentSpell.autoAttackLock and (time - CR.autoAttackLockElapsed) > refreshRate then
-        CR.CurrentSpell.autoAttackLock = false
-        CR.autoAttackLockElapsed = nil
-    end
 
     -- PERFORMANCE: Use next() directly instead of pairs() to avoid iterator allocation
     local Sequences = CR.Sequences
@@ -4177,9 +3299,6 @@ function CleveRoids.OnUpdate(self)
         CR._spellCacheCleanupCounter = (CR._spellCacheCleanupCounter or 0) + 1
         if CR._spellCacheCleanupCounter >= 12 then
             CR._spellCacheCleanupCounter = 0
-            if CR.ClearSpellNameCaches then
-                CR.ClearSpellNameCaches()
-            end
             if CR.ClearStripRankCache then
                 CR.ClearStripRankCache()
             end
@@ -4213,18 +3332,8 @@ function PickupAction(slot)
     if not slot then return end
     CleveRoids.ClearAction(slot)
     CleveRoids.ClearSlot(CleveRoids.actionSlots, slot)
-    CleveRoids.ClearAction(CleveRoids.reactiveSlots, slot)
     return CleveRoids.Hooks.PickupAction(slot)
 end
-
--- These two aliases outlived the overrides they were saved for: ClassicAPI now
--- draws the buttons, but callers still need the unmodified globals, which is all
--- these names are now. IsReactiveUsable (Conditionals.lua) reads the raw usable
--- state of a proxy slot; DeferStopAttack and the auto-attack drift check read the
--- true current-action state, which the old override could not report because it
--- only echoed our cached flag.
-CleveRoids.Hooks.OriginalIsUsableAction = IsUsableAction
-CleveRoids.Hooks.IsCurrentAction = IsCurrentAction
 
 local function IsAutoAttackSpell(spell)
     if not spell then return false end
@@ -4256,27 +3365,8 @@ if not CleveRoids.RunMacroHooked then
             return CleveRoids.Hooks.RunMacro(indexOrName)
         end
 
-        -- Resolve macro index
-        local macroIndex
-        if type(indexOrName) == "number" then
-            macroIndex = indexOrName
-        elseif type(indexOrName) == "string" then
-            -- Could be a name or a numeric string
-            local num = tonumber(indexOrName)
-            if num then
-                macroIndex = num
-            else
-                macroIndex = GetMacroIndexByName(indexOrName)
-            end
-        end
-
-        if not macroIndex or macroIndex == 0 then
-            -- Fallback to original if we can't resolve
-            return CleveRoids.Hooks.RunMacro(indexOrName)
-        end
-
-        -- Get macro body
-        local name, icon, body = GetMacroInfo(macroIndex)
+        -- Index, numeric string or name
+        local body = indexOrName and GetMacroBody(tonumber(indexOrName) or indexOrName)
         if not body or body == "" then
             return CleveRoids.Hooks.RunMacro(indexOrName)
         end
@@ -4288,7 +3378,7 @@ if not CleveRoids.RunMacroHooked then
         -- within a frame and is cleared by OnUpdate
 
         if CleveRoids.macroRefDebug then
-            CleveRoids.Print("|cff00ff00[RunMacro Hook]|r Executing macro '" .. (name or macroIndex) .. "' via CleveRoids")
+            CleveRoids.Print("|cff00ff00[RunMacro Hook]|r Executing macro '" .. tostring(indexOrName) .. "' via CleveRoids")
         end
 
         -- Execute through our system
@@ -4320,88 +3410,83 @@ end)
 -- Flag to prevent SuperWoW API calls during logout (crash prevention)
 CleveRoids.isShuttingDown = false
 
--- == CORE EVENT REGISTRATION ==
-CleveRoids.Frame:RegisterEvent("PLAYER_LOGIN")
-CleveRoids.Frame:RegisterEvent("ADDON_LOADED")
-CleveRoids.Frame:RegisterEvent("PLAYER_LOGOUT")
-CleveRoids.Frame:RegisterEvent("PLAYER_LEAVING_WORLD")
-CleveRoids.Frame:RegisterEvent("PLAYER_ENTERING_WORLD")
-CleveRoids.Frame:RegisterEvent("UPDATE_MACROS")
-CleveRoids.Frame:RegisterEvent("SPELLS_CHANGED")
-CleveRoids.Frame:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
-CleveRoids.Frame:RegisterEvent("BAG_UPDATE_DELAYED")
-CleveRoids.Frame:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-CleveRoids.Frame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-CleveRoids.Frame:RegisterEvent("UNIT_PET")
-CleveRoids.Frame:RegisterEvent("UNIT_HAPPINESS")
+-- == EVENT REGISTRATION ==
+FrameUtil.RegisterFrameForEvents(CleveRoids.Frame, {
+    "PLAYER_LOGIN",
+    "ADDON_LOADED",
+    "PLAYER_LOGOUT",
+    "PLAYER_ENTERING_WORLD",
+    "UPDATE_MACROS",
+    "SPELLS_CHANGED",
+    "ACTIONBAR_SLOT_CHANGED",
+    "BAG_UPDATE_DELAYED",
+    "GET_ITEM_INFO_RECEIVED",
+    "PLAYER_EQUIPMENT_CHANGED",
+    "UNIT_PET",
+    "UNIT_HAPPINESS",
 
--- == STATE CHANGE EVENT REGISTRATION (for performance) ==
-CleveRoids.Frame:RegisterEvent("PLAYER_TARGET_CHANGED")
-CleveRoids.Frame:RegisterEvent("PLAYER_FOCUS_CHANGED") -- For focus addons
-CleveRoids.Frame:RegisterEvent("PLAYER_ENTER_COMBAT")  -- Auto-attack started
-CleveRoids.Frame:RegisterEvent("PLAYER_LEAVE_COMBAT")  -- Auto-attack stopped
-CleveRoids.Frame:RegisterEvent("PLAYER_REGEN_DISABLED") -- Entered actual combat (has threat)
-CleveRoids.Frame:RegisterEvent("PLAYER_REGEN_ENABLED")  -- Left actual combat (no threat)
-CleveRoids.Frame:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
-CleveRoids.Frame:RegisterEvent("SPELL_UPDATE_COOLDOWN")
-CleveRoids.Frame:RegisterEvent("PLAYER_STARTED_MOVING")
--- ClassicAPI loss-of-control (school-interrupt lockout) for [locked]/[nolocked].
-CleveRoids.Frame:RegisterEvent("LOSS_OF_CONTROL_ADDED")
-CleveRoids.Frame:RegisterEvent("LOSS_OF_CONTROL_UPDATE")
--- The unit state streams that drive icon refresh: GUID events when Nampower
--- provides them (v2.39+, one event per unit change rather than one per token),
--- else the stock per-token events. These cannot become RegisterUnitEvent calls
--- -- the handlers ignore the unit and refresh every macro, because a conditional
--- may name any unit ([@party3,hp:<50], @focus, @mouseover), so narrowing the
--- token set would leave those icons stale.
-local unitStreamEvents
-if CleveRoids.NampowerAPI.features.hasUnitGuidEvents then
-    unitStreamEvents = { "UNIT_AURA_GUID", "UNIT_HEALTH_GUID", "UNIT_MANA_GUID", "UNIT_RAGE_GUID", "UNIT_ENERGY_GUID" }
-else
-    unitStreamEvents = { "UNIT_AURA", "UNIT_HEALTH", "UNIT_POWER" }
-end
+    -- State changes
+    "PLAYER_TARGET_CHANGED",
+    "PLAYER_FOCUS_CHANGED",   -- For focus addons
+    "PLAYER_ENTER_COMBAT",    -- Auto-attack started
+    "PLAYER_LEAVE_COMBAT",    -- Auto-attack stopped
+    "PLAYER_IN_COMBAT_CHANGED", -- ClassicAPI: actual combat (threat) entered or left
+    "UPDATE_SHAPESHIFT_FORM",
+    "SPELL_UPDATE_COOLDOWN",
+    "SPELL_UPDATE_USABLE",    -- reactive proc windows open and close
+    "PLAYER_STARTED_MOVING",
+    "MODIFIER_STATE_CHANGED", -- ClassicAPI: [mod] icon refresh
+    -- ClassicAPI loss-of-control (school-interrupt lockout) for [locked]/[nolocked].
+    "LOSS_OF_CONTROL_ADDED",
+    "LOSS_OF_CONTROL_UPDATE",
 
--- They do fire continuously for every unit in range, and in realtime mode their
--- handlers do nothing at all: the OnUpdate refreshes on every throttled tick and
--- QueueActionUpdate no-ops. Rather than pay a Lua dispatch per event to return
--- early, drop the registrations entirely while realtime is on. Re-applied at
--- VARIABLES_LOADED (when the saved value is first known) and whenever
--- `/cleveroid realtime` flips it.
-function CleveRoids.ApplyUnitStreamEvents()
-    local eventDriven = not CleveRoidMacros or CleveRoidMacros.realtime == 0
-    for i = 1, table.getn(unitStreamEvents) do
-        if eventDriven then
-            CleveRoids.Frame:RegisterEvent(unitStreamEvents[i])
-        else
-            CleveRoids.Frame:UnregisterEvent(unitStreamEvents[i])
-        end
-    end
-end
-CleveRoids.ApplyUnitStreamEvents()
+    -- Spellcasting
+    "START_AUTOREPEAT_SPELL",
+    "STOP_AUTOREPEAT_SPELL",
+    "UNIT_SPELLCAST_SENT",
+    "UNIT_SPELLCAST_START",
+    "UNIT_SPELLCAST_STOP",
+    "UNIT_SPELLCAST_SUCCEEDED",
+    "UNIT_SPELLCAST_FAILED",
+    "UNIT_SPELLCAST_INTERRUPTED",
+    "UNIT_SPELLCAST_CHANNEL_START",
+    "UNIT_SPELLCAST_CHANNEL_STOP",
+
+    -- ClassicAPI totem-bar tracking, for [totem:X] icon refresh.
+    "PLAYER_TOTEM_UPDATE",
+    -- ClassicAPI temporary weapon enchants, for [mhenchant]/[mhimbue] icon refresh.
+    "WEAPON_ENCHANT_CHANGED",
+})
+
 if QueueSpellByName then
     CleveRoids.Frame:RegisterEvent("SPELL_QUEUE_EVENT")
 end
-CleveRoids.Frame:RegisterEvent("START_AUTOREPEAT_SPELL")
-CleveRoids.Frame:RegisterEvent("STOP_AUTOREPEAT_SPELL")
-CleveRoids.Frame:RegisterEvent("UNIT_SPELLCAST_SENT")
-CleveRoids.Frame:RegisterEvent("UNIT_SPELLCAST_START")
-CleveRoids.Frame:RegisterEvent("UNIT_SPELLCAST_STOP")
-CleveRoids.Frame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
-CleveRoids.Frame:RegisterEvent("UNIT_SPELLCAST_FAILED")
-CleveRoids.Frame:RegisterEvent("UNIT_SPELLCAST_INTERRUPTED")
-CleveRoids.Frame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
-CleveRoids.Frame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
 
--- Nampower v2.41+: keyboard input events for [keydown:X] conditional
-if CleveRoids.NampowerAPI.features.hasKeyEvents then
-    CleveRoids.Frame:RegisterEvent("KEY_DOWN")
-    CleveRoids.Frame:RegisterEvent("KEY_UP")
+-- Nampower keyboard input events for the [keydown:X] conditional
+FrameUtil.RegisterFrameForEvents(CleveRoids.Frame, { "KEY_DOWN", "KEY_UP" })
+
+-- The unit state streams that drive icon refresh: Nampower's GUID events (one
+-- event per unit change rather than one per token), plus ClassicAPI's UNIT_TARGET, which keeps
+-- [targeting:X], [@targettarget] and [@focustarget] icons current when a unit
+-- swaps targets. These cannot become RegisterUnitEvent calls -- the handlers
+-- ignore the unit and refresh every macro, because a conditional may name any
+-- unit ([@party3,hp:<50], @focus, @mouseover), so narrowing the token set would
+-- leave those icons stale.
+local unitStreamEvents = { "UNIT_AURA_GUID", "UNIT_HEALTH_GUID", "UNIT_MANA_GUID", "UNIT_RAGE_GUID", "UNIT_ENERGY_GUID", "UNIT_TARGET" }
+
+-- They do fire continuously for every unit in range, and in realtime mode their
+-- handlers have nothing to add: the OnUpdate refreshes on every throttled tick.
+-- Rather than pay a Lua dispatch per event for nothing, drop the registrations
+-- entirely while realtime is on. Applied at load and re-applied whenever
+-- `/cleveroid realtime` flips it.
+function CleveRoids.ApplyUnitStreamEvents()
+    if CleveRoidMacros.realtime == 0 then
+        FrameUtil.RegisterFrameForEvents(CleveRoids.Frame, unitStreamEvents)
+    else
+        FrameUtil.UnregisterFrameForEvents(CleveRoids.Frame, unitStreamEvents)
+    end
 end
-
--- ClassicAPI totem-bar tracking, for [totem:X] icon refresh. Ungated, unlike the
--- Nampower features above: it long predates the ClassicAPI floor the addon
--- already refuses to run below.
-CleveRoids.Frame:RegisterEvent("PLAYER_TOTEM_UPDATE")
+CleveRoids.ApplyUnitStreamEvents()
 
 -- NOTE: SuperMacro hook installation is handled by Compatibility/SuperMacro.lua
 -- which has the complete implementation including the INTERCEPT path for all commands
@@ -4436,44 +3521,19 @@ function CleveRoids.Frame:PLAYER_LOGOUT()
     end
 end
 
-function CleveRoids.Frame:PLAYER_LEAVING_WORLD()
-    -- FIX: Only set loading flag, don't unregister events
-    -- PLAYER_LEAVING_WORLD fires for both logout AND zone transitions
-    -- We need to stay alive for zone transitions; PLAYER_LOGOUT handles actual logout
-    CleveRoids.isLoading = true
-end
-
 -- FIX: Handle zone transitions (instance entry, etc.)
 -- Refresh action button state after loading screen completes
 function CleveRoids.Frame:PLAYER_ENTERING_WORLD()
-    CleveRoids.isLoading = false
-
     -- Skip if not yet initialized
     if not CleveRoids.ready then return end
 
     -- Refresh all action states after zone transition
     CleveRoids.TestForAllActiveActions()
-
-    -- FIX: Force Blizzard buttons to re-query IsUsableAction
-    -- Loading screen causes UI rebuild which can cache stale button states
-    -- SKIP for pfUI users - pfUI handles its own button updates
-    if not (pfUI and pfUI.bars) then
-        for slot = 1, 120 do
-            if CleveRoids.Actions[slot] then
-                CleveRoids.SendEventForAction(slot, "ACTIONBAR_SLOT_CHANGED", slot)
-            end
-        end
-    end
 end
 
 -- Simplified PLAYER_LOGIN - requirements already checked
 function CleveRoids.Frame:PLAYER_LOGIN()
-    -- Skip if already disabled
-    if CleveRoids.disabled then return end
-
     _, CleveRoids.playerClass = UnitClass("player")
-
-    CleveRoids.hasRelicSlot = UnitHasRelicSlot("player") and true or false
 
     CleveRoids.IndexSpells()
     CleveRoids.IndexPetSpells()
@@ -4548,7 +3608,6 @@ end
 -- PLAYER_ENTER_COMBAT/PLAYER_LEAVE_COMBAT are for AUTO-ATTACK state (not actual combat)
 function CleveRoids.Frame:PLAYER_ENTER_COMBAT()
     CleveRoids.CurrentSpell.autoAttack = true
-    CleveRoids.CurrentSpell.autoAttackLock = false
     if CleveRoidMacros.realtime == 0 then
         CleveRoids.QueueActionUpdate()
     end
@@ -4556,7 +3615,6 @@ end
 
 function CleveRoids.Frame:PLAYER_LEAVE_COMBAT()
     CleveRoids.CurrentSpell.autoAttack = false
-    CleveRoids.CurrentSpell.autoAttackLock = false
 
     -- Full re-index after combat to refresh any items/bags that were skipped
     -- during combat for performance. Use a slight delay to avoid spam.
@@ -4574,25 +3632,19 @@ function CleveRoids.Frame:PLAYER_LEAVE_COMBAT()
     end
 end
 
--- PLAYER_REGEN_DISABLED/PLAYER_REGEN_ENABLED are for ACTUAL combat state (threat/aggro)
--- These events track what UnitAffectingCombat("player") reports
-function CleveRoids.Frame:PLAYER_REGEN_DISABLED()
+-- ClassicAPI PLAYER_IN_COMBAT_CHANGED: arg1 = inCombat, the actual combat state
+-- (threat/aggro) that UnitAffectingCombat("player") reports, not auto-attack.
+-- It fires as PLAYER_REGEN_DISABLED / PLAYER_REGEN_ENABLED do, just before them.
+function CleveRoids.Frame:PLAYER_IN_COMBAT_CHANGED(inCombat)
     -- PERFORMANCE: Cache actual combat state for event-driven [combat]/[nocombat] conditionals
-    CleveRoids._cachedPlayerInCombat = true
-    if CleveRoidMacros.realtime == 0 then
-        CleveRoids.QueueActionUpdate()
-    end
-end
+    CleveRoids._cachedPlayerInCombat = inCombat
 
-function CleveRoids.Frame:PLAYER_REGEN_ENABLED()
-    -- PERFORMANCE: Cache actual combat state for event-driven [combat]/[nocombat] conditionals
-    CleveRoids._cachedPlayerInCombat = false
-
-    -- Reset any sequence with reset=combat that has progressed past the first step
-    -- Uses PLAYER_REGEN_ENABLED (actual combat ends) instead of PLAYER_LEAVE_COMBAT (auto-attack stops)
-    for _, sequence in pairs(CleveRoids.Sequences) do
-        if sequence.index > 1 and sequence.reset and sequence.reset.combat then
-            CleveRoids.ResetSequence(sequence)
+    -- Leaving combat resets any reset=combat sequence past its first step
+    if not inCombat then
+        for _, sequence in pairs(CleveRoids.Sequences) do
+            if sequence.index > 1 and sequence.reset and sequence.reset.combat then
+                CleveRoids.ResetSequence(sequence)
+            end
         end
     end
 
@@ -4645,7 +3697,6 @@ end
 
 function CleveRoids.Frame:PLAYER_TARGET_CHANGED()
     CleveRoids.CurrentSpell.autoAttack = false
-    CleveRoids.CurrentSpell.autoAttackLock = false
 
     -- Clear resist state when target changes
     CleveRoids.ClearResistState()
@@ -4886,69 +3937,18 @@ function CleveRoids.UpdateAllManagedCooldowns()
         slot, actions = next(Actions, slot)
     end
 end
--- PERFORMANCE OPTIMIZATION: Throttled event handlers to reduce CPU spam
--- UNIT_AURA can fire dozens of times per second during combat
--- 100ms throttle reduces calls by 90%+ while maintaining responsiveness
-function CleveRoids.Frame:UNIT_AURA()
-    if CleveRoidMacros.realtime == 0 then
-        local now = GetTime()
-        if (now - CleveRoids.lastUnitAuraUpdate) >= CleveRoids.EVENT_THROTTLE then
-            CleveRoids.lastUnitAuraUpdate = now
-            CleveRoids.QueueActionUpdate()
-        end
-    end
-end
-function CleveRoids.Frame:UNIT_HEALTH()
-    if CleveRoidMacros.realtime == 0 then
-        local now = GetTime()
-        if (now - CleveRoids.lastUnitHealthUpdate) >= CleveRoids.EVENT_THROTTLE then
-            CleveRoids.lastUnitHealthUpdate = now
-            CleveRoids.QueueActionUpdate()
-        end
-    end
-end
-function CleveRoids.Frame:UNIT_POWER()
-    if CleveRoidMacros.realtime == 0 then
-        local now = GetTime()
-        if (now - CleveRoids.lastUnitPowerUpdate) >= CleveRoids.EVENT_THROTTLE then
-            CleveRoids.lastUnitPowerUpdate = now
-            CleveRoids.QueueActionUpdate()
-        end
-    end
-end
-
--- GUID event handlers (v2.39+): fire once per unit state change instead of per-token
-function CleveRoids.Frame:UNIT_AURA_GUID()
-    if CleveRoidMacros.realtime == 0 then
-        local now = GetTime()
-        if (now - CleveRoids.lastUnitAuraUpdate) >= CleveRoids.EVENT_THROTTLE then
-            CleveRoids.lastUnitAuraUpdate = now
-            CleveRoids.QueueActionUpdate()
-        end
-    end
-end
-function CleveRoids.Frame:UNIT_HEALTH_GUID()
-    if CleveRoidMacros.realtime == 0 then
-        local now = GetTime()
-        if (now - CleveRoids.lastUnitHealthUpdate) >= CleveRoids.EVENT_THROTTLE then
-            CleveRoids.lastUnitHealthUpdate = now
-            CleveRoids.QueueActionUpdate()
-        end
-    end
-end
--- All power GUID events share the same handler
-local function OnPowerGuidEvent()
-    if CleveRoidMacros.realtime == 0 then
-        local now = GetTime()
-        if (now - CleveRoids.lastUnitPowerUpdate) >= CleveRoids.EVENT_THROTTLE then
-            CleveRoids.lastUnitPowerUpdate = now
-            CleveRoids.QueueActionUpdate()
-        end
-    end
-end
-CleveRoids.Frame.UNIT_MANA_GUID = OnPowerGuidEvent
-CleveRoids.Frame.UNIT_RAGE_GUID = OnPowerGuidEvent
-CleveRoids.Frame.UNIT_ENERGY_GUID = OnPowerGuidEvent
+-- The unit state streams: UNIT_AURA / UNIT_HEALTH / UNIT_POWER, or Nampower's
+-- per-GUID versions (v2.39+), which fire once per unit change rather than once
+-- per token. They fire dozens of times a second in combat, so they go through
+-- QueueStreamUpdate's capped refresh rather than the next-frame one.
+CleveRoids.Frame.UNIT_AURA = CleveRoids.QueueStreamUpdate
+CleveRoids.Frame.UNIT_HEALTH = CleveRoids.QueueStreamUpdate
+CleveRoids.Frame.UNIT_POWER = CleveRoids.QueueStreamUpdate
+CleveRoids.Frame.UNIT_AURA_GUID = CleveRoids.QueueStreamUpdate
+CleveRoids.Frame.UNIT_HEALTH_GUID = CleveRoids.QueueStreamUpdate
+CleveRoids.Frame.UNIT_MANA_GUID = CleveRoids.QueueStreamUpdate
+CleveRoids.Frame.UNIT_RAGE_GUID = CleveRoids.QueueStreamUpdate
+CleveRoids.Frame.UNIT_ENERGY_GUID = CleveRoids.QueueStreamUpdate
 
 function CleveRoids.Frame:SPELL_QUEUE_EVENT()
     if event == "SPELL_QUEUE_EVENT" then
@@ -4982,7 +3982,8 @@ end
 
 -- Nampower v2.41+: KEY_DOWN/KEY_UP events
 -- arg1=keyCode (int), arg2=metaKeyState (Shift=1,Ctrl=2,Alt=4), arg3=repeat, arg4=time
--- Meta key codes (0=Shift, 1=Ctrl, 2=Alt) are skipped — they are already tracked via IsXKeyDown()
+-- Meta key codes (0=Shift, 1=Ctrl, 2=Alt) are skipped: [mod] reads the modifier
+-- query functions, refreshed by MODIFIER_STATE_CHANGED.
 function CleveRoids.Frame:KEY_DOWN()
     local keyCode = arg1
     if keyCode == 0 or keyCode == 1 or keyCode == 2 then return end
@@ -4997,6 +3998,13 @@ function CleveRoids.Frame:KEY_UP()
     CleveRoids.isActionUpdateQueued = true
 end
 
+-- ClassicAPI: fires on every left/right modifier press and release, including a
+-- release missed while the game was in the background (reconciled on focus
+-- regain). Drives the [mod] icon refresh.
+function CleveRoids.Frame:MODIFIER_STATE_CHANGED()
+    CleveRoids.QueueActionUpdate()
+end
+
 -- ClassicAPI PLAYER_TOTEM_UPDATE: arg1 = the slot (1 Fire .. 4 Air) whose totem
 -- was dropped, expired, killed or recalled. The slot goes unread and every macro
 -- is refreshed: a [totem:X] macro may name any slot, and [nototem:X] flips on any
@@ -5005,35 +4013,30 @@ function CleveRoids.Frame:PLAYER_TOTEM_UPDATE()
     CleveRoids.QueueActionUpdate()
 end
 
--- Base SendChatMessage captured at first hook; used to break a hook cycle.
-local baseSendChatMessage = SendChatMessage
-local sendingChatMessage = false
-
--- Swallow #showtooltip lines Blizzard's macro executor sends to chat.
-local function CleveRoids_SendChatMessage(msg, ...)
-    if msg and string.find(msg, "^#showtooltip") then
-        return
-    end
-    if sendingChatMessage then
-        -- Re-entered via a hook cycle; go straight to base to avoid recursion.
-        return baseSendChatMessage(msg, unpack(arg))
-    end
-    sendingChatMessage = true
-    local ok, err = pcall(CleveRoids.Hooks.SendChatMessage, msg, unpack(arg))
-    sendingChatMessage = false
-    if not ok and geterrorhandler then geterrorhandler()(err) end
+-- ClassicAPI WEAPON_ENCHANT_CHANGED: a poison, oil, stone or imbue on a weapon
+-- was applied, renewed or removed, or spent a charge. These are not auras, so no
+-- UNIT_AURA covers them and [mhenchant]/[ohenchant]/[mhimbue]/[ohimbue] icons
+-- held their old answer. A weapon swap fires PLAYER_EQUIPMENT_CHANGED instead.
+-- Time-left comparisons ([mhimbue:<60]) ride the ambient refreshes, as aura
+-- time comparisons do.
+function CleveRoids.Frame:WEAPON_ENCHANT_CHANGED()
+    CleveRoids.QueueActionUpdate()
 end
 
--- Reassert our filter as the outermost SendChatMessage hook (no-op if already on
--- top). See the OnUpdate caller for why this is needed.
-function CleveRoids.EnsureSendChatMessageHook()
-    if SendChatMessage ~= CleveRoids_SendChatMessage then
-        CleveRoids.Hooks.SendChatMessage = SendChatMessage
-        SendChatMessage = CleveRoids_SendChatMessage
-    end
-end
+-- ClassicAPI UNIT_TARGET: arg1 = a token whose unit changed targets. Vanilla has
+-- no event for this, so a [targeting:X] icon only repainted when some unrelated
+-- event happened to queue a refresh. The token goes unread for the same reason
+-- the other unit streams ignore theirs. Any unit in range can fire it, so it
+-- takes the capped stream refresh as they do.
+CleveRoids.Frame.UNIT_TARGET = CleveRoids.QueueStreamUpdate
 
-CleveRoids.EnsureSendChatMessageHook()
+-- The engine fires SPELL_UPDATE_USABLE when an input of a reactive proc changes:
+-- the player's combo points, the aura state of the player or the target, or the
+-- target itself. The server opens and closes the window (4 s after the dodge, or
+-- at once when the spell is cast), so this keeps the reactive icons on its clock.
+function CleveRoids.Frame:SPELL_UPDATE_USABLE()
+    CleveRoids.QueueActionUpdate()
+end
 
 CleveRoids.RegisterActionEventHandler = function(fn)
     if type(fn) == "function" then
@@ -5041,11 +4044,6 @@ CleveRoids.RegisterActionEventHandler = function(fn)
     end
 end
 
-CleveRoids.RegisterMouseOverResolver = function(fn)
-    if type(fn) == "function" then
-        table.insert(CleveRoids.mouseOverResolvers, fn)
-    end
-end
 
 CleverMacro = true
 
@@ -5497,24 +4495,6 @@ SlashCmdList["CLEVEROID"] = function(msg)
     if cmd == "auradebug" or cmd == "bufftracking" then
         CleveRoids.Print("=== All-Caster Aura Tracking Debug ===")
 
-        -- Check CVar status
-        local auraCastEnabled = GetCVar("NP_EnableAuraCastEvents")
-        if auraCastEnabled == "1" then
-            CleveRoids.Print("|cff00ff00NP_EnableAuraCastEvents = 1 (ENABLED)|r")
-        else
-            CleveRoids.Print("|cffff0000NP_EnableAuraCastEvents = " .. tostring(auraCastEnabled) .. " (DISABLED)|r")
-            CleveRoids.Print("  Enable with: |cff00ffff/run SetCVar(\"NP_EnableAuraCastEvents\", \"1\")|r")
-            CleveRoids.Print("  Then /reload")
-        end
-
-        -- Check Nampower version
-        local API = CleveRoids.NampowerAPI
-        if API and API.features then
-            CleveRoids.Print("Nampower hasAuraCastEvents: " .. tostring(API.features.hasAuraCastEvents))
-        else
-            CleveRoids.Print("|cffff0000Nampower API not available|r")
-        end
-
         -- Show tracking data for current target/mouseover
         CleveRoids.Print(" ")
         CleveRoids.Print("|cffffaa00Tracked Auras:|r")
@@ -5537,7 +4517,7 @@ SlashCmdList["CLEVEROID"] = function(msg)
 
             for spellName, casters in pairs(spellNames) do
                 for casterGuid, auraData in pairs(casters) do
-                    local startTime = isPfUI and auraData.startTime or auraData.start
+                    local startTime = auraData.start
                     if startTime and auraData.duration then
                         local remaining = auraData.duration + startTime - now
                         if remaining > 0 then
@@ -5577,7 +4557,6 @@ SlashCmdList["CLEVEROID"] = function(msg)
 
     -- overflowframe (enable/disable player overflow buff frame)
     if cmd == "overflowframe" then
-        CleveRoidMacros = CleveRoidMacros or {}
         if val == "on" or val == "1" then
             CleveRoidMacros.overflowPlayerEnabled = true
             CleveRoids.Print("Player overflow buff frame |cff00ff00enabled|r")
@@ -5640,45 +4619,6 @@ SlashCmdList["CLEVEROID"] = function(msg)
     DEFAULT_CHAT_FRAME:AddMessage('/cleveroid addccimmune "<NPC>" <type> [buff] - Add CC immunity')
     DEFAULT_CHAT_FRAME:AddMessage('/cleveroid removeccimmune "<NPC>" <type> - Remove CC immunity')
     DEFAULT_CHAT_FRAME:AddMessage('/cleveroid clearccimmune [type] - Clear CC immunity data')
-end
-
-SLASH_CLEAREQUIPQUEUE1 = "/clearequipqueue"
-SlashCmdList.CLEAREQUIPQUEUE = function()
-    -- Release all entries back to pool
-    for i = 1, CleveRoids.equipmentQueueLen do
-        local entry = CleveRoids.equipmentQueue[i]
-        if entry then
-            CleveRoids.equipmentQueue[i] = nil
-            -- Return to pool if space available
-            if table.getn(CleveRoids.queueEntryPool) < 10 then
-                entry.item = nil
-                entry.slotName = nil
-                entry.inventoryId = nil
-                table.insert(CleveRoids.queueEntryPool, entry)
-            end
-        end
-    end
-    CleveRoids.equipmentQueueLen = 0
-    if CleveRoids.equipQueueFrame then
-        CleveRoids.equipQueueFrame:Hide()
-    end
-    CleveRoids.Print("Equipment queue cleared")
-end
-
-SLASH_EQUIPQUEUESTATUS1 = "/equipqueuestatus"
-SlashCmdList.EQUIPQUEUESTATUS = function()
-    local count = CleveRoids.equipmentQueueLen
-    CleveRoids.Print("Equipment queue has " .. count .. " pending items")
-
-    for i = 1, count do
-        local entry = CleveRoids.equipmentQueue[i]
-        if entry then
-            local itemName = (entry.item and entry.item.name) or "Unknown"
-            local slotName = entry.slotName or "Unknown"
-            local retries = entry.retries or 0
-            CleveRoids.Print(i .. ". " .. itemName .. " -> " .. slotName .. " (retries: " .. retries .. ")")
-        end
-    end
 end
 
 -- Apply temporary weapon enchants (poisons, oils, sharpening stones, etc.)

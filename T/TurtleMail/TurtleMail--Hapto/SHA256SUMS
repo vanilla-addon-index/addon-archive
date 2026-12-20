@@ -1,4 +1,5 @@
 a98a76a732e0f5cc7782088d61411abb8bf9fb1a3e947ac2155c1025464b0bd7  source/.editorconfig
+67fa9cbb032432566b34a7d3f6c6dab677322c6e77fc9ada3e0ff838dfac9bbc  source/.forgejo/workflows/copy-release.yml
 c5d5779da5a54a27ed737b93c835f371c3164f3a2c143025473c06aadaf831e8  source/.github/FUNDING.yml
 1b52ebc0dad97c49bec35982f51d92cad4ee841fc5ec8e49bfebfd0527a13489  source/.luarc.json
 1d2d73fb03b945a8ab918c7573247ce56a15d23a55b8aa0f5f09c008fd05cc7c  source/Calendar.lua

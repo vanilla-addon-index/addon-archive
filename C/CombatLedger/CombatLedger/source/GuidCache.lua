@@ -24,6 +24,8 @@ local ZERO_GUID = "0x0000000000000000"
 -- loses anything already shown.
 local cache = {}
 local STALE_TIMEOUT = 300
+local summonChecks = {} -- [summonGuid] = { owner, checkedAt, attempts }
+local SUMMON_RECHECK_SECONDS = 3
 
 -- Placeholders the client returns for a unit it knows exists but hasn't
 -- received the name of yet (common right after a loading screen). Never
@@ -82,6 +84,7 @@ end
 
 local function Purge()
     cache = {}
+    summonChecks = {}
 end
 
 local function CleanupStale()
@@ -97,6 +100,11 @@ local function CleanupStale()
     for i = 1, table.getn(toRemove) do
         cache[toRemove[i]] = nil
     end
+    for guid, entry in pairs(summonChecks) do
+        if now - entry.checkedAt > STALE_TIMEOUT then
+            summonChecks[guid] = nil
+        end
+    end
 end
 
 --------------------------------------------------------------------------
@@ -105,6 +113,9 @@ end
 
 local tracked = {}  -- [guid] = true for player/party/raid members and their pets
 local petOwner = {} -- [petGuid] = ownerGuid
+local petsByToken = {}
+local petRosterDirty = false
+local groupCombatCheckedAt = nil
 
 -- Guarded so one bad token can't abort a rebuild halfway and leave the
 -- roster partial. ownerUnit (pets only) records the pet -> owner link.
@@ -121,15 +132,28 @@ local function AddUnit(unit, ownerUnit)
                 petOwner[guid] = ownerGuid
             end
         end
+        return guid
     end
 end
 
--- Rebuilt from scratch on roster/pet changes (see Events.lua).
+local function RefreshPet(petUnit, ownerUnit)
+    local previous = petsByToken[petUnit]
+    local guid = AddUnit(petUnit, ownerUnit)
+    petsByToken[petUnit] = guid
+    -- A new pet is tracked immediately, even during a swap. The old
+    -- GUID can be removed on the next tick along with other pet changes.
+    if previous and previous ~= guid then petRosterDirty = true end
+end
+
+-- Group changes refresh immediately. Pet removals share a deferred rebuild.
 local function RefreshRoster()
     tracked = {}
     petOwner = {}
+    petsByToken = {}
+    petRosterDirty = false
+    groupCombatCheckedAt = nil
     AddUnit("player")
-    AddUnit("pet", "player")
+    RefreshPet("pet", "player")
 
     if GetNumRaidMembers and GetNumRaidMembers() > 0 then
         local i
@@ -137,15 +161,41 @@ local function RefreshRoster()
             AddUnit("raid" .. i)
             -- Raid pet tokens are "raidNpet" (suffix), unlike party's
             -- "partypetN" (prefix).
-            AddUnit("raid" .. i .. "pet", "raid" .. i)
+            RefreshPet("raid" .. i .. "pet", "raid" .. i)
         end
     elseif GetNumPartyMembers and GetNumPartyMembers() > 0 then
         local i
         for i = 1, 4 do
             AddUnit("party" .. i)
-            AddUnit("partypet" .. i, "party" .. i)
+            RefreshPet("partypet" .. i, "party" .. i)
         end
     end
+end
+
+-- UNIT_PET supplies the owner's token. Ignore target/nameplate pets and
+-- party tokens while raiding, since the roster uses raid tokens then.
+local function HandlePetChanged(unit)
+    if type(unit) ~= "string" then return end
+    if unit == "player" then
+        RefreshPet("pet", unit)
+    else
+        local raid = GetNumRaidMembers and GetNumRaidMembers() or 0
+        if raid > 0 then
+            local _, _, index = string.find(unit, "^raid([1-9]%d*)$")
+            if not index or tonumber(index) > 40 then return end
+            RefreshPet(unit .. "pet", unit)
+        else
+            local party = GetNumPartyMembers and GetNumPartyMembers() or 0
+            local _, _, index = string.find(unit, "^party([1-4])$")
+            if not index or party == 0 then return end
+            RefreshPet("partypet" .. index, unit)
+        end
+    end
+    groupCombatCheckedAt = nil
+end
+
+local function FlushPetChanges()
+    if petRosterDirty then RefreshRoster() end
 end
 
 local function IsTracked(guid)
@@ -156,6 +206,55 @@ end
 local function GetOwner(guid)
     if not guid then return nil end
     return petOwner[guid]
+end
+
+local function IsRealGuid(guid)
+    return type(guid) == "string" and guid ~= "" and guid ~= ZERO_GUID
+end
+
+local function ReadSummoner(guid)
+    local ok, owner
+    if GetUnitField then
+        ok, owner = pcall(GetUnitField, guid, "summonedBy")
+        if ok and IsRealGuid(owner) then return owner end
+        ok, owner = pcall(GetUnitField, guid, "createdBy")
+        if ok and IsRealGuid(owner) then return owner end
+    end
+    if GetUnitGUID then
+        ok, owner = pcall(GetUnitGUID, guid .. "owner")
+        if ok and IsRealGuid(owner) then return owner end
+    end
+end
+
+local function GetSummonOwner(guid)
+    local entry = summonChecks[guid]
+    local owner = entry and entry.owner
+    if owner and tracked[owner] and not petOwner[owner] and not tracked[guid] then return owner end
+end
+
+-- Fire Nova can despawn between SPELL_GO and the first damage packet.
+-- Keep the link across pet/roster updates and check current membership
+-- when using it. A second packet can retry a lookup made before the
+-- client knew the summon, then back off for ordinary enemy units.
+local function LearnSummonOwner(guid)
+    if not IsRealGuid(guid) or tracked[guid] or not (GetUnitField or GetUnitGUID) then return end
+    local now = GetTime()
+    local entry = summonChecks[guid]
+    if entry then
+        if entry.owner then
+            entry.checkedAt = now
+            return GetSummonOwner(guid)
+        end
+        if entry.attempts >= 2 and now - entry.checkedAt < SUMMON_RECHECK_SECONDS then return end
+    else
+        entry = { attempts = 0 }
+        summonChecks[guid] = entry
+    end
+    entry.attempts = entry.attempts + 1
+    entry.checkedAt = now
+    local owner = ReadSummoner(guid)
+    if owner ~= guid then entry.owner = owner end
+    return GetSummonOwner(guid)
 end
 
 --------------------------------------------------------------------------
@@ -176,7 +275,6 @@ end
 -- because heal/dispel lazy-start (Aggregator.lua) may ask on every event
 -- and a raid scan is up to 80 unit checks.
 local GROUP_COMBAT_CACHE_SECONDS = 0.25
-local groupCombatCheckedAt = nil
 local groupCombatCached = false
 
 local function AnyGroupMemberInCombat()
@@ -211,6 +309,10 @@ CL.GuidCache = {
     Purge = Purge,
     CleanupStale = CleanupStale,
     RefreshRoster = RefreshRoster,
+    HandlePetChanged = HandlePetChanged,
+    FlushPetChanges = FlushPetChanges,
     IsTracked = IsTracked,
     GetOwner = GetOwner,
+    GetSummonOwner = GetSummonOwner,
+    LearnSummonOwner = LearnSummonOwner,
 }

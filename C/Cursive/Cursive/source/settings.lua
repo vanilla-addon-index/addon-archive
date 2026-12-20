@@ -31,14 +31,19 @@ Cursive:RegisterDefaults("profile", {
 	ghosticonalpha = 0.4,
 	ghosticongreyscale = false,
 	showallmissingghosts = true,
+	ghostlead = 0,
 	flashonexpiring = true,
 	notifyshadowvuln = true,
+	showfailures = true, failuretext = true, failureflash = true, failuresound = false, failureduration = 1.5,
 	shadowvulnflashspeed = 8,
 	othercursealpha = 0.6,
 	showtargetindicator = true,
 	showraidicons = true,
 	showhealthbar = true,
-	classicmenu = false, menuopacity = 100, showelitedragon = false, modernhealth = false, healthborder = false, auraborder = false, useclassicapi = true,
+	shadedots = true, hideshaderaid = false, hideshadeparty = false,
+	showdotdamage = true, showdotskull = true, hidedotmarksraid = false, hidedotmarksparty = false,
+	hidelethalghosts = false, skiplethalmulticurse = false,
+	showcc = true, classicmenu = false, menuopacity = 100, showelitedragon = false, modernhealth = false, healthborder = false, auraborder = false, useclassicapi = true,
 	showunitname = true,
 
 	malediction = true,
@@ -56,6 +61,8 @@ Cursive:RegisterDefaults("profile", {
 
 	raidiconsize = 16,
 	curseiconsize = 16,
+	aurahorizontaloffset = 0,
+	auraspacing = 2,
 	maxcurses = 5,
 	spacing = 4,
 	maxrow = 10,
@@ -100,21 +107,59 @@ local function splitIgnoreString(str, delimiter)
 end
 
 local barOptions = {
+	["aurahorizontaloffset"] = {
+		type = "range", name = "Aura Horizontal Offset", desc = "Extra distance from the health/name bar. Positive moves auras farther away; negative moves them closer. Added to the elite-dragon clearance.",
+		order = 71, min = -12, max = 80, step = 1,
+		get = function() return Cursive.db.profile.aurahorizontaloffset end,
+		set = function(v) Cursive.db.profile.aurahorizontaloffset = v; Cursive.UpdateFramesFromConfig() end,
+	},
+	["auraspacing"] = {
+		type = "range", name = "Aura Icon Spacing", desc = "Space between curse, debuff and DoT icons, including missing-effect and Shadow Vulnerability icons.",
+		order = 71.1, min = 0, max = 20, step = 1,
+		get = function() return Cursive.db.profile.auraspacing end,
+		set = function(v) Cursive.db.profile.auraspacing = v; Cursive.UpdateFramesFromConfig() end,
+	},
 	["menuopacity"] = {
 		type = "range", name = "Menu Opacity", desc = "Opacity of the settings window background; text remains readable.",
 		order = 36.1, min = 20, max = 100, step = 5,
 		get = function() return Cursive.db.profile.menuopacity end,
 		set = function(v) Cursive.db.profile.menuopacity = v; Cursive.ApplyMenuStyle() end,
 	},
+	["showfailures"] = {
+		type = "toggle", name = "Show Spell Failures", desc = "Show the last missed tracked spell above the GCD bar.",
+		order = 60.11, get = function() return Cursive.db.profile.showfailures end,
+		set = function(v) Cursive.db.profile.showfailures = v; Cursive.UpdateFramesFromConfig() end,
+	},
+	["failuretext"] = {
+		type = "toggle", name = "Show Failure Text", desc = "Label failed casts with their result.",
+		order = 60.12, get = function() return Cursive.db.profile.failuretext end,
+		set = function(v) Cursive.db.profile.failuretext = v end,
+	},
+	["failureflash"] = {
+		type = "toggle", name = "Flash Failed Spell Icon", desc = "Pulse the failed spell before it fades.",
+		order = 60.13, get = function() return Cursive.db.profile.failureflash end,
+		set = function(v) Cursive.db.profile.failureflash = v end,
+	},
+	["failuresound"] = {
+		type = "toggle", name = "Play Resist Sound", desc = "Play a sound on resists, including casts outside macros.",
+		order = 60.14, get = function() return Cursive.db.profile.failuresound end,
+		set = function(v) Cursive.db.profile.failuresound = v end,
+	},
+	["failureduration"] = {
+		type = "range", name = "Failure Duration (seconds)", desc = "Time before the alert disappears.",
+		order = 60.15, min = .5, max = 4, step = .1,
+		get = function() return Cursive.db.profile.failureduration end,
+		set = function(v) Cursive.db.profile.failureduration = v end,
+	},
+	["showcc"] = {
+		type = "toggle", name = "CC Warnings", desc = "Show control and immunity icons. Pulse gold when your Banish expires.",
+		order = 59.6, get = function() return Cursive.db.profile.showcc end,
+		set = function(v) Cursive.db.profile.showcc = v; Cursive.UpdateFramesFromConfig() end,
+	},
 	["showelitedragon"] = {
 		type = "toggle", name = "Elite Dragon", desc = "Small gold dragon on the upper-right corner of elite/boss bars; silver for rare elites.",
 		order = 59.5, get = function() return Cursive.db.profile.showelitedragon end,
 		set = function(v) Cursive.db.profile.showelitedragon = v; Cursive.UpdateFramesFromConfig() end,
-	},
-	["testmode"] = {
-		type = "toggle", name = "Test Mode", desc = "Show sample unit bars and timers to test appearance. Resets on reload.",
-		order = 37, get = function() return Cursive.testMode or false end,
-		set = function(v) Cursive.SetTestMode(v) end,
 	},
 	["classicmenu"] = {
 		type = "toggle", name = "Classic WoW Menu", desc = "Blizzard dialog artwork for the settings window.",
@@ -239,6 +284,51 @@ local barOptions = {
 			Cursive.db.profile.showhealthbar = v
 			Cursive.UpdateFramesFromConfig()
 		end,
+	},
+	["shadedots"] = {
+		type = "toggle", name = "Shade predicted damage", desc = "Darken the portion of current health covered by remaining DoT damage.",
+		order = 20.5, get = function() return Cursive.db.profile.shadedots end,
+		set = function(v) Cursive.db.profile.shadedots = v; Cursive.UpdateFramesFromConfig() end,
+	},
+	["hideshaderaid"] = {
+		type = "toggle", name = "Hide shade in raids", desc = "Hide the predicted-damage shade on health bars while you are in a raid.",
+		order = 20.51, get = function() return Cursive.db.profile.hideshaderaid end,
+		set = function(v) Cursive.db.profile.hideshaderaid = v end,
+	},
+	["hideshadeparty"] = {
+		type = "toggle", name = "Hide shade in parties", desc = "Hide the predicted-damage shade on health bars while you are in a party (not a raid).",
+		order = 20.52, get = function() return Cursive.db.profile.hideshadeparty end,
+		set = function(v) Cursive.db.profile.hideshadeparty = v end,
+	},
+	["hidelethalghosts"] = {
+		type = "toggle", name = "Hide ghost icons on lethal targets", desc = "Hide suggestions when existing DoTs should finish the enemy.",
+		order = 22.1, get = function() return Cursive.db.profile.hidelethalghosts end,
+		set = function(v) Cursive.db.profile.hidelethalghosts = v; Cursive.UpdateFramesFromConfig() end,
+	},
+	["skiplethalmulticurse"] = {
+		type = "toggle", name = "Skip lethal targets in Multicurse", desc = "Exclude enemies covered by existing DoTs from Multicurse only.",
+		order = 22.2, get = function() return Cursive.db.profile.skiplethalmulticurse end,
+		set = function(v) Cursive.db.profile.skiplethalmulticurse = v end,
+	},
+	["showdotdamage"] = {
+		type = "toggle", name = "Show remaining damage", desc = "Show remaining DoT damage beside each enemy.",
+		order = 21, get = function() return Cursive.db.profile.showdotdamage end,
+		set = function(v) Cursive.db.profile.showdotdamage = v; Cursive.UpdateFramesFromConfig() end,
+	},
+	["showdotskull"] = {
+		type = "toggle", name = "Show lethal skull", desc = "Show a skull when remaining DoT damage covers current HP.",
+		order = 22, get = function() return Cursive.db.profile.showdotskull end,
+		set = function(v) Cursive.db.profile.showdotskull = v; Cursive.UpdateFramesFromConfig() end,
+	},
+	["hidedotmarksraid"] = {
+		type = "toggle", name = "Hide skull and damage in raids", desc = "Hide the lethal skull and remaining damage while you are in a raid. The health shade stays.",
+		order = 22.05, get = function() return Cursive.db.profile.hidedotmarksraid end,
+		set = function(v) Cursive.db.profile.hidedotmarksraid = v end,
+	},
+	["hidedotmarksparty"] = {
+		type = "toggle", name = "Hide skull and damage in parties", desc = "Hide the lethal skull and remaining damage while you are in a party (not a raid). The health shade stays.",
+		order = 22.06, get = function() return Cursive.db.profile.hidedotmarksparty end,
+		set = function(v) Cursive.db.profile.hidedotmarksparty = v end,
 	},
 	["showunitname"] = {
 		type = "toggle",
@@ -459,6 +549,12 @@ local barOptions = {
 }
 
 local ghostOptions = {
+	["ghostlead"] = {
+		type = "range", name = "Ghost Reminder (seconds)", desc = "Suggest refreshing your DoT this many seconds before expiry. Zero waits until it drops.",
+		order = 7.1, min = 0, max = 5, step = .5,
+		get = function() return Cursive.db.profile.ghostlead end,
+		set = function(v) Cursive.db.profile.ghostlead = v end,
+	},
 	["showghostcurse"] = {
 		type = "toggle",
 		name = "Show Ghost Curse Icon",
@@ -753,6 +849,10 @@ Cursive.cmdtable = {
 					Cursive.core.disable()
 				end
 			end,
+		},
+		["testmode"] = {
+			type = "execute", name = "Test Mode", order = -99,
+			func = function() Cursive.SetTestMode(not Cursive.testMode) end,
 		},
 		["uifont"] = {
 			type = "select",

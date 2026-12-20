@@ -3,6 +3,7 @@ unpack = unpack or table.unpack
 getglobal = function(n) return _G[n] end
 now = 100
 GetTime = function() return now end
+UnitName = function() return nil end
 SlashCmdList = {}
 messages = {}
 DEFAULT_CHAT_FRAME = {AddMessage=function(self,s) table.insert(messages,s) end}
@@ -12,10 +13,11 @@ local M = {}
 function M:GetName() return self.name end
 function M:SetAllPoints(x) self.allPoints=x end
 function M:GetFrameLevel() return self.level or 1 end
+function M:GetEffectiveScale() return self.scale or 1 end
 function M:SetFrameLevel(n) self.level=n end
 function M:SetFont(path,size,flags) self.font=path; self.fontSize=size end
 function M:SetPoint(...) self.point={...} end
-function M:ClearAllPoints() self.point=nil end
+function M:ClearAllPoints() self.point=nil; self.allPoints=nil end
 function M:Show() self.shown=true end
 function M:Hide() self.shown=false end
 function M:IsShown() return self.shown end
@@ -27,7 +29,9 @@ function M:SetVertexColor(...) self.color={...} end
 function M:SetTexture(v) self.texture=v end
 function M:SetTexCoord(...) self.coords={...} end
 function M:SetScript(k,v) self.scripts[k]=v end
+function M:GetScript(k) return self.scripts[k] end
 function M:RegisterEvent(k) self.events[k]=true end
+function M:RegisterForDrag(button) self.dragButton=button end
 function M:UnregisterEvent(k) self.events[k]=nil end
 function M:SetChecked(v) self.checked=v end
 function M:GetChecked() return self.checked end
@@ -43,6 +47,8 @@ function M:SetReverse(v) self.reverse=v end
 function M:SetDrawEdge(v) self.edge=v end
 function M:IsOwned(button) return self.owner==button end
 function M:SetOwner(button) self.owner=button end
+function M:ClearLines() self.lines={} end
+function M:AddLine(text) table.insert(self.lines,text) end
 function M:SetUnitAura(unit,index,filter) self.tooltip={unit,index,filter} end
 local function New(name)
  local f=setmetatable({name=name,shown=true,scripts={},events={}}, {__index=M})
@@ -77,17 +83,19 @@ local slotMap={}
 function Aura(icon,count,duration,expiration,removable,dispel)
  return {icon,icon,count or 1,dispel or "Magic",duration or 30,expiration or 130,"player",removable or false}
 end
-function InstallAPI(batched)
+function InstallAPI(batched, instanceIDs)
  C_UnitAuras={}
+ local last = instanceIDs and 16 or 8
  C_UnitAuras.UnitAura=function(u,i,filter)
   calls.index=calls.index+1
   local a=auras[filter][i]
-  if a then return unpack(a,1,8) end
+  if a then return unpack(a,1,last) end
  end
  if batched then
   C_UnitAuras.GetAuraSlots=function(u,filter,max,token,buf)
    calls.slots=calls.slots+1; epoch=epoch+1; slotMap={}
    local n=table.getn(auras[filter])
+   if max and max>0 then n=math.min(n,max) end
    for i=1,n do buf[i]=epoch*1000+i; slotMap[buf[i]]=auras[filter][i] end
    for i=n+1,table.getn(buf) do buf[i]=nil end
    buf.n=n
@@ -96,9 +104,35 @@ function InstallAPI(batched)
   C_UnitAuras.UnitAuraBySlot=function(u,id)
    calls.bySlot=calls.bySlot+1
    assert(slotMap[id],"stale slot used")
-   return unpack(slotMap[id],1,8)
+   return unpack(slotMap[id],1,last)
   end
  end
+ if instanceIDs then
+  C_UnitAuras.GetAuraDataByAuraInstanceID=function(_,id,buf)
+   calls.instances=(calls.instances or 0)+1
+   assert(buf, "expected reusable aura buffer")
+   for filter, list in pairs(auras) do
+    for _,a in ipairs(list) do
+     if a[16]==id then
+      buf.name,buf.icon,buf.applications,buf.dispelName=a[1],a[2],a[3],a[4]
+      buf.duration,buf.expirationTime,buf.sourceUnit,buf.isStealable=a[5],a[6],a[7],a[8]
+      buf.spellId,buf.canApplyAura,buf.auraInstanceID=a[10],a[11],id
+      buf.sourceGUID=a.sourceGUID
+      buf.isHelpful=filter=="HELPFUL"
+      return buf
+     end
+    end
+   end
+  end
+  GameTooltip.SetUnitAuraByAuraInstanceID=function(self,unit,id,filter)
+   self.tooltip={unit,id,filter,"instance"}
+  end
+ end
+end
+function InstanceAura(id, icon, count, duration, expiration)
+ local a=Aura(icon,count,duration,expiration)
+ a[10],a[11],a[16]=id+1000,false,id
+ return a
 end
 function LoadSettings()
  for _,f in ipairs(frames) do
@@ -108,3 +142,8 @@ function LoadSettings()
  end
 end
 function Tick() TargetFrameBuff_Update(); TargetFrameBuff_OnUpdate(.2) end
+function Frame(elapsed)
+ arg1=elapsed or .01
+ local update=TargetFrameBuffFrame.scripts.OnUpdate
+ if update then update() end
+end

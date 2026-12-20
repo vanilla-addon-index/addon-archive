@@ -18,6 +18,7 @@
 ]]
 
 local CL = CombatLedger
+local tooltipFrame = CL.Tooltip
 local UI = {}
 CL.UI = UI
 
@@ -32,6 +33,7 @@ local MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT = 160, 100
 local MAX_WINDOW_WIDTH, MAX_WINDOW_HEIGHT = 500, 600
 
 local REFRESH_INTERVAL = 0.2
+local LIVE_CLOCK_REFRESH_SECONDS = 1
 local IDLE_REFRESH_SECONDS = 2 -- see the refresh driver at the bottom of this file
 
 -- Threat differs from every other mode: it's a live snapshot (Threat.lua)
@@ -62,6 +64,8 @@ local SEGMENT_LABELS = { current = "Current", overall = "Overall", history = "Hi
 local instances = {}
 local instanceOrder = {}
 CL.UIWindows = instances
+local combatModesActive = false
+local hiddenByToggle
 
 -- The window an announce confirmation is for; set before showing the
 -- COMBATLEDGER_ANNOUNCE popup and read in its OnAccept.
@@ -301,15 +305,15 @@ end
 -- recap available (it's not saved into history), so a saved encounter's
 -- Deaths tab just shows the count with no further detail.
 local function ShowDeathTooltip(bar, u)
-    GameTooltip:SetOwner(bar, "ANCHOR_RIGHT")
-    GameTooltip:AddLine(u.name, ClassColor(u.classToken))
-    GameTooltip:AddDoubleLine("Deaths", tostring(u.deaths or 0), 1, 1, 1, 1, 1, 1)
+    tooltipFrame:SetOwner(bar, "ANCHOR_RIGHT")
+    tooltipFrame:AddLine(u.name, ClassColor(u.classToken))
+    tooltipFrame:AddDoubleLine("Deaths", tostring(u.deaths or 0), 1, 1, 1, 1, 1, 1)
 
     local recap = CL.Aggregator.GetDeathRecap(bar.guid)
     local hits = recap and recap.hits
     if hits and table.getn(hits) > 0 then
-        GameTooltip:AddLine(" ")
-        GameTooltip:AddLine("Last death (most recent first):", 1, 0.82, 0)
+        tooltipFrame:AddLine(" ")
+        tooltipFrame:AddLine("Last death (most recent first):", 1, 0.82, 0)
         local n = table.getn(hits)
         local shown = 0
         local i
@@ -319,15 +323,15 @@ local function ShowDeathTooltip(bar, u)
             local h = hits[i]
             local label = (shown == 1) and ("Killing blow: " .. h.attacker .. " (" .. h.label .. ")")
                 or (h.attacker .. " (" .. h.label .. ")")
-            GameTooltip:AddDoubleLine(label, FormatNumber(h.amount) .. (h.isCrit and " CRIT" or ""),
+            tooltipFrame:AddDoubleLine(label, FormatNumber(h.amount) .. (h.isCrit and " CRIT" or ""),
                 0.9, 0.9, 0.9, 1, 1, 1)
         end
     else
-        GameTooltip:AddLine(" ")
-        GameTooltip:AddLine("No hit history recorded for this death", 0.6, 0.6, 0.6)
+        tooltipFrame:AddLine(" ")
+        tooltipFrame:AddLine("No hit history recorded for this death", 0.6, 0.6, 0.6)
     end
 
-    GameTooltip:Show()
+    tooltipFrame:Show()
 end
 
 -- The actual encounter object behind whatever segment this window has
@@ -357,21 +361,21 @@ local TOOLTIP_TOP_SPELLS = 5
 local function AddTopList(title, list, limit, grandTotal)
     local n = table.getn(list)
     if n == 0 then return end
-    GameTooltip:AddLine(" ")
-    GameTooltip:AddLine(title, 1, 0.82, 0)
+    tooltipFrame:AddLine(" ")
+    tooltipFrame:AddLine(title, 1, 0.82, 0)
     local function Pct(value)
         return (grandTotal > 0) and string.format(" (%.1f%%)", value / grandTotal * 100) or ""
     end
     local shown = (n > limit) and limit or n
     local i
     for i = 1, shown do
-        GameTooltip:AddDoubleLine(list[i].name, FormatNumber(list[i].total) .. Pct(list[i].total),
+        tooltipFrame:AddDoubleLine(list[i].name, FormatNumber(list[i].total) .. Pct(list[i].total),
             0.9, 0.9, 0.9, 1, 1, 1)
     end
     if n > shown then
         local rest = 0
         for i = shown + 1, n do rest = rest + list[i].total end
-        GameTooltip:AddDoubleLine("...and " .. (n - shown) .. " more", FormatNumber(rest) .. Pct(rest),
+        tooltipFrame:AddDoubleLine("...and " .. (n - shown) .. " more", FormatNumber(rest) .. Pct(rest),
             0.6, 0.6, 0.6, 0.6, 0.6, 0.6)
     end
 end
@@ -385,17 +389,17 @@ local function ShowBarTooltip(inst, bar)
         local t = snapshot and snapshot[bar.guid]
         if not t then return end
         local info = CL.GuidCache and CL.GuidCache.Resolve(bar.guid)
-        GameTooltip:SetOwner(bar, "ANCHOR_RIGHT")
-        GameTooltip:AddLine(t.name, ClassColor(info and info.classToken))
-        GameTooltip:AddDoubleLine("Threat", FormatNumber(t.threat), 1, 1, 1, 1, 1, 1)
-        GameTooltip:AddDoubleLine("% of Tank", t.perc .. "%", 1, 1, 1, 1, 1, 1)
+        tooltipFrame:SetOwner(bar, "ANCHOR_RIGHT")
+        tooltipFrame:AddLine(t.name, ClassColor(info and info.classToken))
+        tooltipFrame:AddDoubleLine("Threat", FormatNumber(t.threat), 1, 1, 1, 1, 1, 1)
+        tooltipFrame:AddDoubleLine("% of Tank", t.perc .. "%", 1, 1, 1, 1, 1, 1)
         if t.melee then
-            GameTooltip:AddLine("In melee range", 0.7, 0.7, 0.7)
+            tooltipFrame:AddLine("In melee range", 0.7, 0.7, 0.7)
         end
         if t.tank then
-            GameTooltip:AddLine("Currently tanking", 1, 0.82, 0)
+            tooltipFrame:AddLine("Currently tanking", 1, 0.82, 0)
         end
-        GameTooltip:Show()
+        tooltipFrame:Show()
         return
     end
 
@@ -420,31 +424,31 @@ local function ShowBarTooltip(inst, bar)
     end
     if duration <= 0 then duration = 1 end
 
-    GameTooltip:SetOwner(bar, "ANCHOR_RIGHT")
-    GameTooltip:AddLine(u.name, ClassColor(u.classToken))
+    tooltipFrame:SetOwner(bar, "ANCHOR_RIGHT")
+    tooltipFrame:AddLine(u.name, ClassColor(u.classToken))
     if COUNT_ONLY_MODES[mode] then
-        GameTooltip:AddDoubleLine(MODE_TITLES[mode] or "Total", CountLabel(mode, total), 1, 1, 1, 1, 1, 1)
+        tooltipFrame:AddDoubleLine(MODE_TITLES[mode] or "Total", CountLabel(mode, total), 1, 1, 1, 1, 1, 1)
     else
-        GameTooltip:AddDoubleLine(MODE_TITLES[mode] or "Total", FormatNumber(total), 1, 1, 1, 1, 1, 1)
-        GameTooltip:AddDoubleLine("Rate", FormatNumber(total / duration) .. " " .. CL.RateSuffix(mode), 1, 1, 1, 1, 1, 1)
+        tooltipFrame:AddDoubleLine(MODE_TITLES[mode] or "Total", FormatNumber(total), 1, 1, 1, 1, 1, 1)
+        tooltipFrame:AddDoubleLine("Rate", FormatNumber(total / duration) .. " " .. CL.RateSuffix(mode), 1, 1, 1, 1, 1, 1)
     end
-    GameTooltip:AddDoubleLine("Duration", string.format("%.1fs", duration), 1, 1, 1, 1, 1, 1)
+    tooltipFrame:AddDoubleLine("Duration", string.format("%.1fs", duration), 1, 1, 1, 1, 1, 1)
 
     if mode == "healing" and u.healingDone then
         CL.AddOverhealLines(u.healingDone, function(label, value, dim)
             local c = dim and 0.6 or 1
-            GameTooltip:AddDoubleLine(label, value, c, c, c, c, c, c)
+            tooltipFrame:AddDoubleLine(label, value, c, c, c, c, c, c)
         end)
     end
 
     if mode == "damage" or mode == "taken" then
         local bucket = (mode == "taken") and u.damageTaken or u.damageDone
         local hits = CL.AddAvoidanceLines(bucket, mode,
-            function(label, value) GameTooltip:AddDoubleLine(label, value, 1, 1, 1, 1, 1, 1) end,
-            function(text) GameTooltip:AddLine(text, 0.7, 0.7, 0.7) end,
+            function(label, value) tooltipFrame:AddDoubleLine(label, value, 1, 1, 1, 1, 1, 1) end,
+            function(text) tooltipFrame:AddLine(text, 0.7, 0.7, 0.7) end,
             (mode == "damage") and u.pendingCasts or nil)
         CL.AddMitigationLines(bucket, hits, function(label, value)
-            GameTooltip:AddDoubleLine(label, value, 1, 1, 1, 1, 1, 1)
+            tooltipFrame:AddDoubleLine(label, value, 1, 1, 1, 1, 1, 1)
         end)
     end
 
@@ -452,9 +456,9 @@ local function ShowBarTooltip(inst, bar)
     AddTopList("By spell:", BuildSpellSummary(u, mode), TOOLTIP_TOP_SPELLS, total)
 
     -- The tooltip is a summary; the full lists live in the breakdown.
-    GameTooltip:AddLine(" ")
-    GameTooltip:AddLine("Click for the full breakdown", 0.5, 0.5, 0.5)
-    GameTooltip:Show()
+    tooltipFrame:AddLine(" ")
+    tooltipFrame:AddLine("Click for the full breakdown", 0.5, 0.5, 0.5)
+    tooltipFrame:Show()
 end
 
 local function CreateBar(inst, parent, index)
@@ -528,7 +532,7 @@ local function CreateBar(inst, parent, index)
         end
     end)
     bar:SetScript("OnEnter", function() ShowBarTooltip(inst, bar) end)
-    bar:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    bar:SetScript("OnLeave", function() tooltipFrame:Hide() end)
 
     bar.targetPct = 0
     bar:Hide()
@@ -787,14 +791,14 @@ local function SetButtonTooltip(btn, title, subtitle, restR, restG, restB, alway
         local isOver = MouseIsOver(btn)
         if isOver ~= wasOver then
             if isOver then
-                GameTooltip:SetOwner(btn, "ANCHOR_BOTTOM")
-                GameTooltip:SetText(title, 1, 1, 1)
+                tooltipFrame:SetOwner(btn, "ANCHOR_BOTTOM")
+                tooltipFrame:SetText(title, 1, 1, 1)
                 if subtitle then
-                    GameTooltip:AddLine(subtitle, 0.7, 0.7, 0.7)
+                    tooltipFrame:AddLine(subtitle, 0.7, 0.7, 0.7)
                 end
-                GameTooltip:Show()
+                tooltipFrame:Show()
             else
-                GameTooltip:Hide()
+                tooltipFrame:Hide()
             end
             wasOver = isOver
         end
@@ -861,6 +865,23 @@ local function AnnounceTop(inst)
     end
 end
 
+local function GetRestingView(inst, saved)
+    local mode = saved.mode or inst.defaultMode or "damage"
+    local segment = saved.segment or inst.defaultSegment or "current"
+    local encounter
+    if segment == "history" then
+        encounter = CL.History and CL.History.FindEncounter(saved.historyId)
+        if not encounter then segment = "current" end
+    end
+    return mode, segment, encounter
+end
+
+local function GetCombatMode(inst, saved)
+    if not combatModesActive or saved.manualInCombat then return end
+    local mode = CL.GetWindowOption(inst.id, "combatMode", "")
+    if mode ~= "" then return mode end
+end
+
 -- `inst.defaultMode`/`defaultSegment` seed a fresh window (ignored once
 -- a saved window state - see CL.GetWindowState - already has values).
 local function CreateWindowFrame(inst)
@@ -883,24 +904,35 @@ local function CreateWindowFrame(inst)
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", function()
         if CL.GetSetting("lockWindow") then return end
+        CL.SaveLayout(id, this)
         this:StartMoving()
     end)
     f:SetScript("OnDragStop", function()
         this:StopMovingOrSizing()
-        CL.SaveLayout(id, this)
+        if not CL.SaveLayout(id, this) then
+            CL.ApplyLayout(id, this, MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT, MAX_WINDOW_WIDTH, MAX_WINDOW_HEIGHT)
+        end
     end)
     f:Hide()
 
     CL.ApplyLayout(id, f, MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT, MAX_WINDOW_WIDTH, MAX_WINDOW_HEIGHT)
 
     local savedWinState = CL.GetWindowState(id)
-    f.mode = (savedWinState and savedWinState.mode) or inst.defaultMode or "damage"
-    f.segment = (savedWinState and savedWinState.segment) or inst.defaultSegment or "current"
+    if not savedWinState then
+        CL.SaveWindowState(id, inst.defaultMode or "damage", inst.defaultSegment or "current")
+        savedWinState = CL.GetWindowState(id)
+    end
+    local combatMode = GetCombatMode(inst, savedWinState)
+    if combatMode then
+        f.mode, f.segment = combatMode, "current"
+    else
+        f.mode, f.segment, f.historyEncounter = GetRestingView(inst, savedWinState)
+    end
     -- Threat's own filter (which roster names to show - see
     -- ShowThreatFilterDropdown) instead of Current/Overall/History,
     -- since threat has neither. [name] = true means "included"; empty
     -- means "show everyone".
-    f.threatFilter = (savedWinState and savedWinState.threatFilter) or {}
+    f.threatFilter = savedWinState.threatFilter or {}
 
     -- Not in UISpecialFrames: a meter shouldn't close on a stray Escape.
     -- The mode and segment buttons double as the title.
@@ -949,7 +981,8 @@ local function CreateWindowFrame(inst)
             SetHeaderButtonText(segBtn, "Filter", true)
             SetButtonTooltip(segBtn, "Filter", "Choose which raid/party members show up in Threat mode", themeR, themeG, themeB)
         else
-            SetHeaderButtonText(segBtn, SEGMENT_LABELS[f.segment], true)
+            local label = f.historyEncounter and f.historyEncounter.label or SEGMENT_LABELS[f.segment]
+            SetHeaderButtonText(segBtn, label, true)
             SetButtonTooltip(segBtn, "Segment", "Current Fight / Overall / a recent saved encounter", themeR, themeG, themeB)
         end
     end
@@ -965,16 +998,10 @@ local function CreateWindowFrame(inst)
         local options = {}
         local classColor = PlayerClassColorTable()
         table.insert(options, { label = "Overall", color = classColor, onClick = function()
-            f.segment = "overall"
-            SetHeaderButtonText(segBtn, SEGMENT_LABELS.overall, true)
-            CL.SaveWindowState(id, f.mode, f.segment, f.threatFilter)
-            RefreshInstance(inst)
+            f.SetView(f.mode, "overall", nil, true)
         end })
         table.insert(options, { label = "Current", color = classColor, onClick = function()
-            f.segment = "current"
-            SetHeaderButtonText(segBtn, SEGMENT_LABELS.current, true)
-            CL.SaveWindowState(id, f.mode, f.segment, f.threatFilter)
-            RefreshInstance(inst)
+            f.SetView(f.mode, "current", nil, true)
         end })
         if CL.History then
             local hist = CL.History.GetShownHistory()
@@ -998,17 +1025,19 @@ local function CreateWindowFrame(inst)
     SetHeaderButtonText(modeBtn, MODE_TITLES[f.mode] or f.mode, false)
     modeBtn:SetPoint("RIGHT", segBtn, "LEFT", -4, 0)
 
-    -- Switches this window's mode. `persist` saves it as the window's
-    -- chosen mode; the automatic in-combat switch (UI.ApplyCombatModes)
-    -- doesn't, so a reload mid-fight comes back in the chosen mode.
-    local function SetMode(key, persist)
-        f.mode = key
+    -- Automatic switches leave the saved view intact. A manual mode
+    -- or segment choice becomes the resting view and overrides combat mode.
+    local function SetView(key, segment, encounter, persist)
+        f.mode, f.segment, f.historyEncounter = key, segment, encounter
         SetHeaderButtonText(modeBtn, MODE_TITLES[key] or key, false)
         UpdateSegButtonForMode()
-        if persist then CL.SaveWindowState(id, f.mode, f.segment, f.threatFilter) end
+        if persist then
+            local historyId = encounter and CL.History and CL.History.GetEncounterId(encounter)
+            CL.SaveWindowState(id, key, segment, f.threatFilter, historyId, combatModesActive or nil)
+        end
         RefreshInstance(inst)
     end
-    f.SetMode = SetMode
+    f.SetView = SetView
 
     modeBtn:SetScript("OnClick", function()
         -- Same explicit reset as segBtn above - see that comment.
@@ -1018,9 +1047,7 @@ local function CreateWindowFrame(inst)
         for i = 1, table.getn(MODE_ORDER) do
             local key = MODE_ORDER[i]
             table.insert(options, { label = MODE_TITLES[key] or key, onClick = function()
-                -- A manual pick during combat is kept after the fight.
-                inst.restoreMode = nil
-                SetMode(key, true)
+                SetView(key, f.segment, f.historyEncounter, true)
             end })
         end
         CL.ShowDropdown(modeBtn, options)
@@ -1082,11 +1109,11 @@ local function CreateWindowFrame(inst)
     grip:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8" })
     grip:SetBackdropColor(themeR, themeG, themeB, 0.4)
     grip:SetScript("OnEnter", function()
-        GameTooltip:SetOwner(this, "ANCHOR_LEFT")
-        GameTooltip:SetText("Drag to resize")
-        GameTooltip:Show()
+        tooltipFrame:SetOwner(this, "ANCHOR_LEFT")
+        tooltipFrame:SetText("Drag to resize")
+        tooltipFrame:Show()
     end)
-    grip:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    grip:SetScript("OnLeave", function() tooltipFrame:Hide() end)
     grip:SetScript("OnMouseDown", function()
         if CL.GetSetting("lockWindow") then return end
         this.sizing = true
@@ -1325,7 +1352,7 @@ ShowThreatFilterDropdown = function(inst)
                     else
                         f.threatFilter[name] = true
                     end
-                    CL.SaveWindowState(inst.id, f.mode, f.segment, f.threatFilter)
+                    CL.GetWindowState(inst.id).threatFilter = f.threatFilter
                     RefreshInstance(inst)
                     ShowThreatFilterDropdown(inst)
                 end,
@@ -1333,7 +1360,7 @@ ShowThreatFilterDropdown = function(inst)
         end
         table.insert(options, { label = "|cffff5555Clear Filter (show everyone)|r", onClick = function()
             f.threatFilter = {}
-            CL.SaveWindowState(inst.id, f.mode, f.segment, f.threatFilter)
+            CL.GetWindowState(inst.id).threatFilter = f.threatFilter
             RefreshInstance(inst)
         end })
     end
@@ -1369,12 +1396,7 @@ end
 function UI.ShowHistoryEncounterIn(inst, encounter)
     if not encounter then return end
     if not inst.frame then CreateWindowFrame(inst) end
-    inst.frame.segment = "history"
-    inst.frame.historyEncounter = encounter
-    if inst.frame.segBtn then
-        SetHeaderButtonText(inst.frame.segBtn, encounter.label or SEGMENT_LABELS.history, true)
-    end
-    CL.SaveWindowState(inst.id, inst.frame.mode, inst.frame.segment, inst.frame.threatFilter)
+    inst.frame.SetView(inst.frame.mode, "history", encounter, true)
     inst.frame:Show()
     RefreshInstance(inst)
 end
@@ -1450,7 +1472,11 @@ end
 -- shouldn't be there. Auto-show isn't consulted: it reacts to combat
 -- starting, not to a window's resting state.
 function UI.RestoreAllWindows()
+    combatModesActive = CL.GuidCache.UnitInCombat("player") or
+        (CL.Aggregator.GetCurrent() ~= nil and CL.GuidCache.AnyGroupMemberInCombat())
     local function RestoreOne(id, inst)
+        local saved = CL.GetWindowState(id)
+        if saved and not combatModesActive then saved.manualInCombat = nil end
         if UI.IsSuppressedNow(id) then
             CreateWindowFrame(inst)
             inst.frame:Hide()
@@ -1478,11 +1504,10 @@ end
 
 local mainInst = NewInstance("main")
 
--- Show/Hide/Toggle act on every meter window (minimap click, /cl
--- toggle, keybind). Toggle decides on/off from the main window's state.
--- Show skips windows whose own rules forbid them right now
--- (UI.IsSuppressedNow).
+-- Explicit show/hide commands affect every meter window. Toggle also
+-- remembers which windows it hid, including when the main one was hidden.
 function UI.Show()
+    hiddenByToggle = nil
     local id, inst
     for id, inst in pairs(instances) do
         if not UI.IsSuppressedNow(id) then
@@ -1492,6 +1517,7 @@ function UI.Show()
 end
 
 function UI.Hide()
+    hiddenByToggle = nil
     local id, inst
     for id, inst in pairs(instances) do
         if inst.frame then inst.frame:Hide() end
@@ -1499,11 +1525,25 @@ function UI.Hide()
 end
 
 function UI.Toggle()
-    if mainInst.frame and mainInst.frame:IsShown() then
-        UI.Hide()
-    else
-        UI.Show()
+    local id, inst
+    if hiddenByToggle then
+        local restore = hiddenByToggle
+        hiddenByToggle = nil
+        for id in pairs(restore) do
+            inst = instances[id]
+            if inst and not UI.IsSuppressedNow(id) then ShowInstance(inst) end
+        end
+        return
     end
+
+    local hidden = {}
+    for id, inst in pairs(instances) do
+        if inst.frame and inst.frame:IsShown() then
+            hidden[id] = true
+            inst.frame:Hide()
+        end
+    end
+    if next(hidden) then hiddenByToggle = hidden else UI.Show() end
 end
 
 -- One-time copy of Main's size/position onto window `id` (not a lasting
@@ -1533,6 +1573,7 @@ end
 -- currently grouped (e.g. a Threat meter that should only ever appear
 -- for a real pull, not solo combat).
 function UI.ApplyAutoShow()
+    if hiddenByToggle then return end
     local id, inst
     for id, inst in pairs(instances) do
         if CL.GetWindowOption(id, "autoShowInCombat", true) then
@@ -1554,25 +1595,24 @@ function UI.ApplyAutoHide()
     end
 end
 
--- Per-window "In combat" mode (window option combatMode, "" = off): on
--- combat start a window switches to it, remembering its own mode; when
--- the fight ends it switches back, unless the mode was changed by hand
--- in between.
+-- Combat mode displays Current Fight over the saved resting view.
+-- A deliberate selection persists as the new resting view.
 function UI.ApplyCombatModes(inCombat)
+    if inCombat == combatModesActive then return end
+    combatModesActive = inCombat
     local id, inst
     for id, inst in pairs(instances) do
         local f = inst.frame
-        if f and f.SetMode then
-            if inCombat then
-                local combatMode = CL.GetWindowOption(id, "combatMode", "")
-                if combatMode ~= "" and combatMode ~= f.mode then
-                    inst.restoreMode = f.mode
-                    f.SetMode(combatMode, false)
+        local saved = CL.GetWindowState(id)
+        if saved then
+            if not inCombat then saved.manualInCombat = nil end
+            if f then
+                local mode = GetCombatMode(inst, saved)
+                if mode then
+                    f.SetView(mode, "current")
+                elseif not inCombat then
+                    f.SetView(GetRestingView(inst, saved))
                 end
-            elseif inst.restoreMode then
-                local mode = inst.restoreMode
-                inst.restoreMode = nil
-                f.SetMode(mode, false)
             end
         end
     end
@@ -1597,7 +1637,7 @@ function UI.ReconcileGroupVisibility()
         if CL.GetWindowOption(id, "onlyShowGrouped", false) then
             if not IsGrouped() then
                 if inst.frame then inst.frame:Hide() end
-            elseif CL.GetWindowOption(id, "autoShowInCombat", true) and not UI.IsSuppressedNow(id) then
+            elseif not hiddenByToggle and CL.GetWindowOption(id, "autoShowInCombat", true) and not UI.IsSuppressedNow(id) then
                 ShowInstance(inst)
             end
         end
@@ -1694,16 +1734,12 @@ local function DriverTick()
     for id, inst in pairs(instances) do
         local window = inst.frame
         if window and window:IsShown() then
-            -- Redraw only when something could have changed: new data,
-            -- or a live fight on a Current/Overall view (the rate column
-            -- divides by a duration that keeps growing with no new
-            -- events). Threat mode redraws itself when a snapshot lands
-            -- (UI.RefreshMode). IDLE_REFRESH_SECONDS is a slow safety net
-            -- for anything that changes without going through either
-            -- (a late-resolving name, etc).
+            -- Fresh data is picked up on the next display tick. In quiet
+            -- fights, cap redraws for changing rates at once per second
+            -- from the last draw. Threat snapshots redraw via RefreshMode.
             local timeDriven = live and window.mode ~= "threat" and window.segment ~= "history"
-            if inst.drawnVersion ~= version or timeDriven
-                or not inst.drawnAt or (now - inst.drawnAt) >= IDLE_REFRESH_SECONDS then
+            local refreshAfter = timeDriven and LIVE_CLOCK_REFRESH_SECONDS or IDLE_REFRESH_SECONDS
+            if inst.drawnVersion ~= version or not inst.drawnAt or now - inst.drawnAt >= refreshAfter then
                 RefreshInstance(inst)
             end
         end
@@ -1714,22 +1750,35 @@ driver:SetScript("OnUpdate", function()
     if not ok then CL.RecordError("UI:refresh", err) end
 end)
 
--- Manual reset (the R button) and the automatic reset rules
--- (Events.lua); %s is the reason or a note.
-StaticPopupDialogs["COMBATLEDGER_RESET_DATA"] = {
-    text = "Reset Current Fight and Overall?\n%s",
-    button1 = "Yes",
-    button2 = "No",
-    OnAccept = function()
-        CL.Aggregator.ResetData()
-        UI.RefreshAllInstances()
-        CL.Print("Data reset.")
-    end,
-    timeout = 0,
-    whileDead = 1,
-    hideOnEscape = 1,
-    exclusive = 1,
-}
+local function AcceptReset()
+    CL.Aggregator.ResetData()
+    UI.RefreshAllInstances()
+    CL.Print("Data reset.")
+end
+
+local function ResetDialog(onAccept)
+    return {
+        text = "Reset Current Fight and Overall?\n%s",
+        button1 = "Yes",
+        button2 = "No",
+        OnAccept = onAccept,
+        timeout = 0,
+        whileDead = 1,
+        hideOnEscape = 1,
+        exclusive = 1,
+    }
+end
+
+StaticPopupDialogs["COMBATLEDGER_RESET_DATA"] = ResetDialog(AcceptReset)
+StaticPopupDialogs["COMBATLEDGER_AUTO_RESET_DATA"] = ResetDialog(function()
+    -- A pull can start after the automatic confirmation was shown.
+    if CL.Aggregator.GetCurrent() or CL.GuidCache.UnitInCombat("player")
+        or CL.GuidCache.AnyGroupMemberInCombat() then
+        CL.Print("Automatic reset skipped during combat.")
+        return
+    end
+    AcceptReset()
+end)
 
 StaticPopupDialogs["COMBATLEDGER_ANNOUNCE"] = {
     text = "Post the top %d to chat?", -- %d filled in from StaticPopup_Show's text_arg1 (the announce count)

@@ -136,10 +136,9 @@ do
   local CleveRoids = _G.CleveRoids or {}
   _G.CleveRoids = CleveRoids
 
-  CleveRoids.__mo = CleveRoids.__mo or { sources = {}, current = nil, selfTriggered = false }
+  CleveRoids.__mo = CleveRoids.__mo or { sources = {}, current = nil }
 
   -- Priority levels for mouseover sources (higher = takes precedence)
-  -- All unit frame addons get priority 3, native event gets 2, tooltip fallback gets 1
   local PRIORITY = {
     -- Unit frame addons (priority 3)
     pfui    = 3,
@@ -155,12 +154,8 @@ do
     praid   = 3,  -- PerfectRaid
     sraid   = 3,  -- sRaidFrames
     xperl   = 3,  -- X-Perl UnitFrames
-    luna    = 3,  -- LunaUnitFrames
     dfr     = 3,  -- DragonflightReloaded
     df3     = 3,  -- Dragonflight3
-    -- Fallbacks (lower priority)
-    native  = 2,
-    tooltip = 1,
   }
 
   -- Get priority for a source, handling prefixed keys like "pfui:player"
@@ -196,8 +191,6 @@ do
   local function apply(unit)
     if _G.SetMouseoverUnit then
       -- Available via SuperWoW or Nampower v2.37+
-      -- Set flag so UPDATE_MOUSEOVER_UNIT handler knows we triggered this
-      CleveRoids.__mo.selfTriggered = true
       -- Use empty string instead of nil to properly clear mouseover.
       -- SetMouseoverUnit(nil) doesn't properly clear the game's internal state,
       -- causing UnitIsPlayer("mouseover") to return stale data (TurtleRP bug).
@@ -234,37 +227,6 @@ do
       isUpdatingMouseover = false
     end
   end
-end
-
--- TODO: Get rid of one Split function.  CleveRoids.splitString is ~10% slower
-function CleveRoids.Split(s, p, trim)
-    local r, o = {}, 1
-
-    if not p or p == "" then
-        if trim then
-            s = CleveRoids.Trim(s)
-        end
-        for i = 1, string.len(s) do
-            table.insert(r, string.sub(s, i, 1))
-        end
-        return r
-    end
-
-    repeat
-        local b, e = string.find(s, p, o)
-        if b == nil then
-            local sub = string.sub(s, o)
-            table.insert(r, trim and CleveRoids.Trim(sub) or sub)
-            return r
-        end
-        if b > 1 then
-            local sub = string.sub(s, o, b - 1)
-            table.insert(r, trim and CleveRoids.Trim(sub) or sub)
-        else
-            table.insert(r, "")
-        end
-        o = e + 1
-    until false
 end
 
 function CleveRoids.splitString(str, seperatorPattern)
@@ -565,14 +527,17 @@ function CleveRoids.WasClickActivated()
     return GetMouseButtonClicked() ~= nil
 end
 
+-- ClassicAPI's left/right queries, not the stock IsShiftKeyDown family: those
+-- can report a modifier released while the game was in the background as
+-- still held, and the left/right ones are reconciled on focus regain.
 CleveRoids.kmods = {
-    ctrl   = IsControlKeyDown,
+    ctrl   = function() return IsLeftControlKeyDown() or IsRightControlKeyDown() end,
     lctrl  = IsLeftControlKeyDown,
     rctrl  = IsRightControlKeyDown,
-    alt    = IsAltKeyDown,
+    alt    = function() return IsLeftAltKeyDown() or IsRightAltKeyDown() end,
     lalt   = IsLeftAltKeyDown,
     ralt   = IsRightAltKeyDown,
-    shift  = IsShiftKeyDown,
+    shift  = function() return IsLeftShiftKeyDown() or IsRightShiftKeyDown() end,
     lshift = IsLeftShiftKeyDown,
     rshift = IsRightShiftKeyDown,
     mod    = IsModifierKeyDown,
@@ -797,44 +762,11 @@ lib.trackedAfflictions = {
   ["Rend"] = { type = "school", value = "bleed" },
 }
 
--- Spells with INVULNERABILITY mechanic (mechanic 25) from BuffLib SpellData DBC
--- These grant temporary immunity and should not trigger permanent immunity recording
--- Source: BuffLib/SpellData.lua - extracted from DBC files
-local INVULNERABILITY_SPELL_IDS = {
-    -- Paladin
-    [498] = true,    -- Divine Protection (Rank 1)
-    [642] = true,    -- Divine Shield (Rank 1)
-    [1020] = true,   -- Divine Shield (Rank 2)
-    [1022] = true,   -- Blessing of Protection (Rank 1)
-    [5573] = true,   -- Divine Protection (Rank 2)
-    [5599] = true,   -- Blessing of Protection (Rank 2)
-    [10278] = true,  -- Blessing of Protection (Rank 3)
-    [25771] = true,  -- Forbearance (debuff after immunity)
-    -- Old/Unused Paladin
-    [1052] = true,   -- zzOLDBlessing of Righteousness
-    [5601] = true,   -- zzOLDBlessing of Righteousness
-    [5602] = true,   -- zzOLDBlessing of Righteousness
-    [10280] = true,  -- zzOLDBlessing of Righteousness
-    [10281] = true,  -- zzOLDBlessing of Righteousness
-    -- Rogue
-    [6770] = true,   -- Sap (invuln during effect)
-    -- NPC/Misc
-    [7992] = true,   -- Slowing Poison
-    [11638] = true,  -- Radiation Poisoning
-    [14897] = true,  -- Slowing Poison
-    [16603] = true,  -- Demonfork
-    [16791] = true,  -- Furious Anger
-    [17407] = true,  -- Wound
-    [18208] = true,  -- Poison
-    [23230] = true,  -- Blood Fury
-    [24005] = true,  -- Food
-    [24707] = true,  -- Food
-    [24865] = true,  -- Sanctified Orb
-    [26263] = true,  -- Dim Sum
-    [28522] = true,  -- Icebolt
-    [29055] = true,  -- Refreshing Red Apple
-    [29325] = true,  -- Acid Volley
-    [29330] = true,  -- Sapphiron's Wing Buffet Despawn
+-- Buffs that grant immunity and should not trigger permanent immunity recording:
+-- Spell.dbc's INVULNERABILITY mechanic, plus these reflects, which have no
+-- mechanic but make the reflected schools immune
+local SPELL_MECHANIC_INVULNERABILITY = 25
+local REFLECT_SPELL_IDS = {
     -- Spell Reflection (no DBC mechanic, but grants immunity to reflected schools)
     [9941] = true,   -- Spell Reflection
     [9943] = true,   -- Spell Reflection
@@ -866,22 +798,21 @@ local INVULNERABILITY_SPELL_IDS = {
 }
 
 -- Check if a unit has any immunity-granting buff active
--- Uses only spell IDs from DBC mechanic 25 (INVULNERABILITY) for reliability
+-- An INVULNERABILITY-mechanic buff or a reflect (REFLECT_SPELL_IDS)
 -- Returns the buff name if found, nil otherwise
 local function HasImmunityGrantingBuff(unit)
     if not UnitExists(unit) then return nil end
 
-    for i = 1, 32 do
-        local texture, stacks, spellID = UnitBuff(unit, i)
-        if not texture then break end
-
-        if spellID and INVULNERABILITY_SPELL_IDS[spellID] then
-            local buffName = C_Spell.GetSpellName(spellID) or ("SpellID:" .. spellID)
-            return buffName
+    local i = 1
+    while true do
+        local name, _, _, _, _, _, _, _, _, spellID = C_UnitAuras.UnitAura(unit, i, "HELPFUL")
+        if not name then return nil end
+        if REFLECT_SPELL_IDS[spellID]
+            or C_Spell.GetSpellMechanicByID(spellID) == SPELL_MECHANIC_INVULNERABILITY then
+            return name
         end
+        i = i + 1
     end
-
-    return nil
 end
 
 -- Enemy and name bookkeeping: seed knownEnemyGuids from targeting, and wipe the
@@ -949,7 +880,7 @@ local function HandleUnitDied(guid)
   lib.recentCCHits[guid] = nil
 
   -- Clean up overflow buff tracking (death removes all buffs)
-  local playerGUID = CleveRoids.GetGUID("player")
+  local playerGUID = CleveRoids.playerGuid
   if playerGUID and guid == playerGUID then
     -- Player died: clear all overflow buff entries and reset cap status
     if CleveRoids.OverflowBuffs then
@@ -987,7 +918,7 @@ end
 
 -- Function to get equipped item ID in a specific slot
 function CleveRoids.GetEquippedItemID(slotID)
-    return CleveRoids.ClassicAPI.GetInventoryItemID("player", slotID)
+    return GetInventoryItemID("player", slotID)
 end
 
 -- Count equipped set items by set ID, comparing each equipped slot's own set
@@ -998,7 +929,7 @@ function CleveRoids.CountEquippedSetItemsBySetId(setId)
     local count = 0
     for slot = 1, 19 do
         local itemID = CleveRoids.GetEquippedItemID(slot)
-        if itemID and CleveRoids.ClassicAPI.GetItemSetIDByID(itemID) == setId then
+        if itemID and C_Item.GetItemSetIDByID(itemID) == setId then
             count = count + 1
         end
     end
@@ -1024,9 +955,9 @@ function CleveRoids.GetEquippedSetPieceCount(nameOrId)
     for slot = 1, 19 do
         local itemID = CleveRoids.GetEquippedItemID(slot)
         if itemID then
-            local setId = CleveRoids.ClassicAPI.GetItemSetIDByID(itemID)
+            local setId = C_Item.GetItemSetIDByID(itemID)
             if setId then
-                local info = CleveRoids.ClassicAPI.GetItemSetInfo(setId)
+                local info = C_Item.GetItemSetInfo(setId)
                 if info and info.name and string.lower(info.name) == lowerName then
                     return CleveRoids.CountEquippedSetItemsBySetId(setId), setId
                 end
@@ -1169,11 +1100,10 @@ local SPLIT_DAMAGE_SPELLS = {
 local SPELL_MECHANIC_BLEED = 15
 local function IsBleedByMechanic(spellID)
     if not spellID then return false end
-    local API = CleveRoids.ClassicAPI
-    if API.GetSpellMechanicByID(spellID) == SPELL_MECHANIC_BLEED then
+    if C_Spell.GetSpellMechanicByID(spellID) == SPELL_MECHANIC_BLEED then
         return true
     end
-    local em = API.GetSpellEffectMechanics(spellID)
+    local em = C_Spell.GetSpellEffectMechanics(spellID)
     if em then
         for i = 1, 3 do
             if em[i] == SPELL_MECHANIC_BLEED then return true end
@@ -1225,19 +1155,13 @@ end
 local function GetUnitBuffs(unit)
     local buffs = {}
 
-    for i = 1, 32 do
-        local texture, stacks, spellID = UnitBuff(unit, i)
-        if not texture then break end
-
-        if spellID then
-            local buffName = C_Spell.GetSpellName(spellID)
-            if buffName then
-                buffs[buffName] = true
-            end
-        end
+    local i = 1
+    while true do
+        local name = C_UnitAuras.UnitAura(unit, i, "HELPFUL")
+        if not name then return buffs end
+        buffs[name] = true
+        i = i + 1
     end
-
-    return buffs
 end
 
 -- CC IMMUNITY TRACKING
@@ -1327,28 +1251,14 @@ local STUN_CONTROL_DR_OVERRIDES = {
     [20614] = true,  -- Intercept Stun Rank 2
     [20615] = true,  -- Intercept Stun Rank 3
 }
-local KIDNEY_SHOT_IDS = {
-    [408] = true,
-    [8643] = true,
-}
+local KIDNEY_SHOT_RANK1 = 408
 
+-- Matches every Kidney Shot rank, custom ranks included, by comparing against
+-- the client's own (localized) name for rank 1. Callers have already
+-- established the spell is a stun.
 local function IsKidneyShotSpell(spellID)
-    if KIDNEY_SHOT_IDS[spellID] then return true end
-
-    -- Vanilla Rogue family bit 21 (0x00200000) is Kidney Shot. Prefer the
-    -- family mask so custom ranks that preserve DBC family data also classify correctly.
-    if GetSpellRecField then
-        local familyName = GetSpellRecField(spellID, "spellFamilyName")
-        local familyFlags = GetSpellRecField(spellID, "spellFamilyFlags")
-        if familyName == 8 and familyFlags then -- SPELLFAMILY_ROGUE
-            local kidneyBit = 2097152 -- 0x00200000
-            if math.mod(math.floor(familyFlags / kidneyBit), 2) == 1 then
-                return true
-            end
-        end
-    end
-
-    return false
+    local name = C_Spell.GetSpellName(spellID)
+    return name ~= nil and name == C_Spell.GetSpellName(KIDNEY_SHOT_RANK1)
 end
 
 local function WasClientInitiatedSpell(spellID)
@@ -2225,130 +2135,8 @@ function CleveRoids.RemoveCCImmunityCommand(npcName, ccType)
     end
 end
 
--- REACTIVE ABILITY PROC TRACKING SYSTEM
--- Tracks reactive ability procs independently of stance/usability
--- Allows detection of Overpower/Revenge/Riposte procs even when not in correct stance
-
--- Table to store reactive proc states with expiry times and target GUIDs
--- Structure: { spellName = { expiry = time, targetGUID = guid } }
-CleveRoids.reactiveProcs = CleveRoids.reactiveProcs or {}
-
--- Table to track which reactive spells we've seen proc at least once
--- This helps us decide whether to use combat log tracking vs fallback methods
-CleveRoids.reactiveProcsEverSeen = CleveRoids.reactiveProcsEverSeen or {}
-
--- Proc durations (in seconds)
--- Overpower and Revenge: 4 seconds
--- Riposte: 5 seconds (keeping at 5 for safety, can be adjusted)
-local REACTIVE_PROC_DURATION = 4.0
-
--- Set a reactive proc state with optional target GUID
-function CleveRoids.SetReactiveProc(spellName, duration, targetGUID)
-    duration = duration or REACTIVE_PROC_DURATION
-    CleveRoids.reactiveProcs[spellName] = {
-        expiry = GetTime() + duration,
-        targetGUID = targetGUID
-    }
-    -- Mark that we've seen this reactive spell proc at least once
-    CleveRoids.reactiveProcsEverSeen[spellName] = true
-end
-
--- Check if a reactive proc is active (with optional GUID check)
-function CleveRoids.HasReactiveProc(spellName)
-    local procData = CleveRoids.reactiveProcs[spellName]
-    if not procData or not procData.expiry then
-        return false
-    end
-
-    local now = GetTime()
-    if now >= procData.expiry then
-        -- Expired, clear it
-        if CleveRoids.debug then
-            DEFAULT_CHAT_FRAME:AddMessage(
-                string.format("|cffff9900[HasReactiveProc]|r %s: EXPIRED - clearing and queuing update", spellName)
-            )
-        end
-        CleveRoids.reactiveProcs[spellName] = nil
-        -- Queue action update to refresh icon state
-        CleveRoids.QueueActionUpdate()
-        if CleveRoids.debug then
-            DEFAULT_CHAT_FRAME:AddMessage(
-                string.format("|cffff9900[HasReactiveProc]|r Action update queued, isActionUpdateQueued = %s", tostring(CleveRoids.isActionUpdateQueued))
-            )
-        end
-        return false
-    end
-
-    -- If proc has a target GUID requirement, check if current target matches
-    if procData.targetGUID then
-        local targetGUID = CleveRoids.GetGUID("target")
-        if not targetGUID or targetGUID ~= procData.targetGUID then
-            return false
-        end
-    end
-
-    return true
-end
-
--- Clear a reactive proc
-function CleveRoids.ClearReactiveProc(spellName)
-    CleveRoids.reactiveProcs[spellName] = nil
-end
-
--- Removed: ClearReactiveProcOnCast plus wrappers around Frame.UNIT_CASTEVENT and
--- Frame.SPELL_START_SELF that tried to clear a reactive proc when its spell was cast.
--- The feature never worked, for three independent reasons:
---   1. Both wrappers guarded on `CleveRoids.Frame and CleveRoids.Frame.<handler>`,
---      but CleveRoids.Frame is created in Core.lua, which loads AFTER this file, so
---      the guard was always false and neither wrapper was ever installed.
---   2. The UNIT_CASTEVENT wrapper tested arg2 == "START", but that signature is
---      (caster, target, action, spell_id, cast_time) -- the action is arg3, so it was
---      comparing the target.
---   3. Both passed a spell *ID* to a function that looks the name up in
---      CleveRoids.reactiveSpells, which is keyed by name, so nothing could match.
--- They also each allocated an `arg` table per call and unpack()'d it. Deleting is
--- behaviour-preserving; if clearing a reactive proc on cast is still wanted it needs
--- to be written fresh against the real handler signatures.
-
--- REACTIVE PROCS AND IMMUNITY FROM THE COMBAT LOG
+-- IMMUNITY AND RESISTS FROM THE COMBAT LOG
 -- Fed by the COMBAT_LOG_EVENT_UNFILTERED dispatcher at the end of this file.
-
--- Set a reactive proc if the player uses that ability. Returns true when set.
-local function ProcReactive(spellName, targetGUID)
-    if not CleveRoids.reactiveSpells[spellName] then return false end
-    CleveRoids.SetReactiveProc(spellName, 4.0, targetGUID)
-    if CleveRoids.debug then
-        DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[Reactive]|r " .. spellName .. " proc")
-    end
-    return true
-end
-
--- A swing or ability that was avoided. When the player's attack is dodged,
--- Overpower and Surprise Attack proc on that target. When the player parries,
--- Riposte procs on the attacker; a dodge, parry or block (full, or a hit that
--- lost `blocked` to one) procs Revenge on any target. missType is nil for a hit.
-local function ProcessAvoidance(sourceGUID, destGUID, playerGUID, missType, blocked)
-    if not CleveRoids.reactiveSpells or not playerGUID then return end
-
-    local procced = false
-    if sourceGUID == playerGUID then
-        if missType == "DODGE" then
-            procced = ProcReactive("Overpower", destGUID)
-            procced = ProcReactive("Surprise Attack", destGUID) or procced
-        end
-    elseif destGUID == playerGUID then
-        if missType == "PARRY" then
-            procced = ProcReactive("Riposte", sourceGUID)
-        end
-        if missType == "DODGE" or missType == "PARRY" or missType == "BLOCK" or (blocked and blocked > 0) then
-            procced = ProcReactive("Revenge", nil) or procced
-        end
-    end
-
-    if procced then
-        CleveRoids.QueueActionUpdate()
-    end
-end
 
 -- The player's spell missed. A RESIST sets [resisted]; an IMMUNE records the
 -- target's immunity unless something temporary explains it.
@@ -2481,21 +2269,22 @@ function CleveRoids.CheckResistState(resistType)
 end
 
 -- COMBAT LOG DISPATCHER
--- One COMBAT_LOG_EVENT_UNFILTERED handler feeds immunity tracking, reactive
--- procs, resist state, spell-school learning, CC/bleed landing and death
--- cleanup. The event names units by GUID and carries the spell ID, school and
--- miss type, so nothing here reads the localized chat text.
+-- One COMBAT_LOG_EVENT_UNFILTERED handler feeds immunity tracking, resist
+-- state, spell-school learning, CC/bleed landing and death cleanup. The event
+-- names units by GUID and carries the spell ID, school and miss type, so
+-- nothing here reads the localized chat text. Its values arrive as the
+-- arg1..argN globals: arg2 subevent, arg4 sourceGUID, arg8 destGUID,
+-- arg9 destName, then the subevent's own values from arg12 (a1 below).
 local combatLogFrame = CreateFrame("Frame", "CleveRoidsCombatLogFrame")
 combatLogFrame:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
 combatLogFrame:SetScript("OnEvent", function()
-    local _, subevent, _, sourceGUID, _, _, _, destGUID, destName, _, _,
-          a1, a2, a3, a4, a5, a6, a7 = CombatLogGetCurrentEventInfo()
-    local playerGUID = CleveRoids.GetGUID("player")
+    local subevent, sourceGUID, destGUID, destName = arg2, arg4, arg8, arg9
+    local a1, a2, a4, a7 = arg12, arg13, arg15, arg18
+    local playerGUID = CleveRoids.playerGuid
     local byPlayerOnOther = sourceGUID == playerGUID and destGUID and destGUID ~= playerGUID
 
     if subevent == "SPELL_MISSED" or subevent == "RANGE_MISSED" then
         -- spellId, spellName, spellSchool, missType
-        ProcessAvoidance(sourceGUID, destGUID, playerGUID, a4, nil)
         if sourceGUID == playerGUID then
             ProcessSpellMissSelf(a1, destGUID, destName, a4)
             CancelAuraExpectation(a1, destGUID)
@@ -2506,14 +2295,8 @@ combatLogFrame:SetScript("OnEvent", function()
         if sourceGUID == playerGUID and a4 == "IMMUNE" then
             ProcessSpellMissSelf(a1, destGUID, destName, a4)
         end
-    elseif subevent == "SWING_MISSED" then
-        -- missType
-        ProcessAvoidance(sourceGUID, destGUID, playerGUID, a1, nil)
-    elseif subevent == "SWING_DAMAGE" then
-        -- amount, overkill, school, resisted, blocked
-        ProcessAvoidance(sourceGUID, destGUID, playerGUID, nil, a5)
     elseif subevent == "SPELL_CAST_SUCCESS" then
-        -- spellId: an instant spell went off at destGUID
+        -- spellId, spellName: an instant spell went off at destGUID.
         if byPlayerOnOther then
             ExpectAura(a1, destGUID, destName)
         end

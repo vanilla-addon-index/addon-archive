@@ -1,20 +1,40 @@
-# TargetFrameBuff v0.9.6 validation
+# TargetFrameBuff v1.0.0 validation
 
-23 simulated Lua 5.1 regression scenarios passed, plus XML parsing. These cover
-old/native clients, aura reordering, overflow, settings, sweep lifecycle, delta
-refreshes and full updates, the Debuff Timer overlap warning, test mode, buff/debuff limits, target/pet/spellbook changes, reused delta payloads,
-no polling in delta mode, and native-number/flash suppression.
+48 simulated regression scenarios passed under Lua 5.1 (lupa) with the mock
+client in `tests/`, and the XML parsed. The addon targets Lua 5.0 and has not
+been run under it.
 
-ClassicAPI 1.17.10+ is detected through GetAuraDataByAuraInstanceID, introduced with
-UNIT_AURA_DELTA. Each relevant delta triggers a full display snapshot rather than
-retaining event tables or maintaining a second aura cache. This preserves sorted
-indices for icon/tooltip alignment. Older ClassicAPI polls every 0.5 seconds.
-Countdown text remains on its existing 0.2-second active-only updater.
+- A stock refresh and repeated update-only deltas in the same frame produced
+  one instance lookup, zero slot scans and zero anchor writes.
+- Instance tooltips used the correct ID for an overflow debuff. Tests covered
+  aura removal before hover, target switches, and the filtered-index fallback.
+- Buff tooltips resolved names from unit tokens and GUIDs, updated when the
+  caster changed, and omitted the line for unknown casters and preview auras.
+- Full snapshots remained available for structural changes, changes that affect
+  sort order, and auras without instance IDs. Older ClassicAPI builds still
+  poll at 0.5-second intervals while a target is visible.
+- Tests covered sweep and timer start and stop, the idle update script,
+  zero display limits, and the native client fallback.
+- Debuff sizing tests covered the settings panel, player and pet ownership,
+  icon and sweep alignment, overflow, slot reuse, and the native fallback.
+- The personal debuff size slider and slash command were tested at both
+  limits, with the emphasis toggle off, and after cancel and reset. At
+  27 px the icon, hover target, border, sweep and row spacing were checked.
+- Layout tests covered icons per row and spacing for both groups, the 0 and
+  -1 defaults, the base debuff size, own buff size, show-only-my-debuffs before
+  the display limit, the native fallback, and recovery from invalid settings.
+- Debuff tooltips named the caster for a party member and for the player, and
+  omitted the line for overflow debuffs with no known caster and test auras.
+- Dragging tests covered both groups, modifier gating, scaled cursor movement,
+  saved offsets, right-click reset, overflow, and a target switch during a drag.
 
-The native countdown is explicitly hidden per sweep; no global CVar is changed.
-New Clear and SetDrawBling methods are optional, preserving older versions.
+In-game testing is pending. On OctoWoW with ClassicAPI 1.24.4, check recasts,
+stack changes, buff caster names, target clearing while hovering, and sweeps
+with `countdownForCooldowns` enabled. Try `/tfb bigdebuffs on` followed by
+`/tfb test 0 18` to check both sizes, including overflow and any extra borders
+from ShaguTweaks Dark UI Elements. Compare addon CPU during similar raid combat
+with `/console scriptProfile 1` and `/reload`.
 
-Not tested inside a running WoW client. Verify recasts, target switches, auras
-expiring, and sweeps with countdownForCooldowns enabled. Keep ShaguTweaks Debuff
-Timer disabled to prevent overlapping addon countdowns (a chat warning appears
-if it is detected). No FPS gain is claimed.
+With a target selected, hold Ctrl+Shift+Alt and left-drag a buff, then a
+debuff. Reload to verify both saved positions, then right-click each group
+with the same modifiers to reset it.

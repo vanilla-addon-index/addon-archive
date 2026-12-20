@@ -9,11 +9,11 @@
     "url": "https://github.com/41-0/41sCombatAlert",
     "api": "https://api.github.com/repos/41-0/41sCombatAlert"
   },
-  "commit": "97b4988916ea2bfb8b90475d34b7c549236dfd09",
+  "commit": "570c2d66dd9d40ddef48761ed4f965bb6046acc1",
   "sourceFiles": {
     "41sCombatAlert.lua": {
-      "sha256": "5efabc11cd2034ac70628b727282c873fe9dea7016071f75723b87025cb85fd3",
-      "bytes": 57674
+      "sha256": "03c890b8e577513f06e90c6c6276d1c8cf1b27ec435b79a5caf5aee923595c71",
+      "bytes": 60702
     },
     "41sCombatAlert.toc": {
       "sha256": "74297087805199faf348cc3cf125c4ac8d689e14190d2c7fd46099038aeb2555",

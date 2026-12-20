@@ -23,9 +23,13 @@ local function AddAuraBorder(icon, parent)
 	icon.tooltipBorder = border
 end
 local function UpdateAuraBorder(icon)
-	if icon.tooltipBorder then
-		if icon:IsShown() then ThemeBorder(icon.tooltipBorder); icon.tooltipBorder:Show()
-		else icon.tooltipBorder:Hide() end
+	local border = icon.tooltipBorder
+	if border then
+		if icon:IsShown() then
+			local mode = ShaguTweaks and (ShaguTweaks.GoldMode and 2 or ShaguTweaks.DarkMode and 1) or 0
+			if border.themeMode ~= mode then ThemeBorder(border); border.themeMode = mode end
+			if not border:IsShown() then border:Show() end
+		elseif border:IsShown() then border:Hide() end
 	end
 end
 function Cursive.ApplyMenuStyle()
@@ -78,7 +82,6 @@ function Cursive.ApplyMenuStyle()
 end
 
 local utils = Cursive.utils
-local filter = Cursive.filter
 
 local ui = CreateFrame("Frame", "CursiveUI", UIParent)
 
@@ -114,12 +117,17 @@ SlashCmdList["CURSIVEFONTDEBUG"] = function()
 	ui.fontDebugMode = not ui.fontDebugMode
 	DEFAULT_CHAT_FRAME:AddMessage("|cffffcc00Cursive|r font debug mode: "..(ui.fontDebugMode and "|cff00ff00ON|r" or "|cffff6060OFF|r"))
 end
--- Empirically-adjusted duration for the Shadow Vulnerability local
--- countdown timer -- see comment at its usage for why this isn't 12s.
-local SHADOW_VULN_DURATION = 9
 -- Registry of currently-expiring curse icon frames that should flash.
 -- Populated/cleared during row updates, animated by a shared ticker below.
 ui.flashingCurseIcons = {}
+local flashTicker = CreateFrame("Frame", "CursiveFlashTicker", UIParent)
+flashTicker:Hide()
+local function SetFlash(icon, speed)
+	if ui.flashingCurseIcons[icon] == speed then return end
+	ui.flashingCurseIcons[icon] = speed
+	if speed then flashTicker:Show()
+	elseif not next(ui.flashingCurseIcons) then flashTicker:Hide() end
+end
 
 ui.border = {
 	edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -146,6 +154,7 @@ local function GetBarFirstSectionWidth()
 	local config = Cursive.db.profile
 
 	local size = 1
+	if config.showcc then size = size + math.min(config.height, 24) + 2 end
 	if config.showraidicons then
 		size = size + config.raidiconsize
 	end
@@ -169,20 +178,36 @@ local function GetBarSecondSectionWidth()
 	return config.healthwidth + ui.padding
 end
 
+local function GetAuraIconOffset(slot)
+	local config = Cursive.db.profile
+	return ui.padding + (slot - 1) * (config.curseiconsize + (config.auraspacing or 2))
+end
+
 local function GetBarThirdSectionWidth()
 	local config = Cursive.db.profile
 
-	return config.maxcurses * (config.curseiconsize + ui.padding)
+	return GetAuraIconOffset(config.maxcurses) + config.curseiconsize
 end
 
 local function GetAuraGap()
 	-- Inverted rows put auras on the left, away from the top-right dragon.
 	local config = Cursive.db.profile
-	return (config.showelitedragon and not config.invertbars) and 12 or 0
+	return ((config.showelitedragon and not config.invertbars) and 12 or 0) +
+		(config.aurahorizontaloffset or 0)
+end
+
+local function HasPredictions()
+	return DoesItDieVanilla and (DoesItDieVanilla.predictDamage or DoesItDieVanilla.dotBreakdownForUnit)
+end
+
+local function PredictionWidth(config)
+	if not HasPredictions() then return 0 end
+	return (config.showdotdamage and 48 or 0) +
+		(config.showdotskull and GetUnitField and math.min(config.height, 20) + 2 or 0)
 end
 
 local function GetBarWidth()
-	return GetBarFirstSectionWidth() +
+	return PredictionWidth(Cursive.db.profile) + GetBarFirstSectionWidth() +
 			GetBarSecondSectionWidth() +
 			GetBarThirdSectionWidth() + GetAuraGap()
 end
@@ -219,7 +244,7 @@ local function UpdateRootBarFrame()
 	local total_height = title_size + gcdbar_size + (config.maxrow * (config.height + config.spacing)) + config.spacing
 	ui.rootBarFrame:SetHeight(total_height)
 
-	-- GCD swing-timer bar: thin strip spanning the frame width, sitting
+	-- GCD swing-timer bar: thin strip centered in the frame, sitting
 	-- just below the title caption and above the first row of bars.
 	if ui.rootBarFrame.gcdBar then
 		ui.rootBarFrame.gcdBar:SetHeight(config.gcdbarheight)
@@ -275,7 +300,7 @@ local function CreateRoot()
 	local gcdBar = CreateFrame("StatusBar", "CursiveGcdBar", frame)
 	gcdBar:SetHeight(Cursive.db.profile.gcdbarheight)
 	gcdBar:SetWidth(Cursive.db.profile.gcdbarwidth)
-	gcdBar:SetPoint("TOPLEFT", frame.caption, "BOTTOMLEFT", -8, -2)
+	gcdBar:SetPoint("TOP", frame, "TOP", 0, -16)
 	gcdBar:SetStatusBarTexture(Cursive.db.profile.bartexture)
 	gcdBar:SetStatusBarColor(Cursive.db.profile.gcdbarcolor.r, Cursive.db.profile.gcdbarcolor.g, Cursive.db.profile.gcdbarcolor.b, 0.9)
 	gcdBar:SetMinMaxValues(0, 1)
@@ -338,6 +363,7 @@ ui.BarEnter = function()
 		this.parent.healthBar.border:SetBackdropBorderColor(1, 1, 1, 1)
 	end
 	this.parent.hover = true
+	this.parent.borderState = nil
 
   SetMouseoverUnit(this.parent.guid)
 	GameTooltip_SetDefaultAnchor(GameTooltip, this)
@@ -347,12 +373,15 @@ end
 
 ui.BarLeave = function()
 	this.parent.hover = false
+	this.parent.nextInfo = nil
   SetMouseoverUnit()
 	GameTooltip:Hide()
 end
 
 local function UpdateEliteDragon(bar, classification)
 	if not bar.eliteDragon then return end
+	if bar.lastClass == classification then return end
+	bar.lastClass = classification
 	if classification == "elite" or classification == "worldboss" or classification == "rareelite" then
 		bar.eliteDragon:SetTexture("Interface\\AddOns\\Cursive\\img\\EliteDragon")
 		bar.eliteDragon:SetDesaturated(classification == "rareelite")
@@ -368,48 +397,148 @@ local function UpdateEliteDragon(bar, classification)
 	end
 end
 
-ui.BarUpdate = function()
-	if not this.guid or this.guid == 0 then
-		this:Hide()
+local infoRevision = 0
+local infoEvents = CreateFrame("Frame")
+infoEvents:RegisterEvent("PLAYER_TARGET_CHANGED")
+infoEvents:RegisterEvent("RAID_TARGET_UPDATE")
+infoEvents:RegisterEvent("PLAYER_REGEN_ENABLED")
+infoEvents:RegisterEvent("PLAYER_REGEN_DISABLED")
+infoEvents:SetScript("OnEvent", function() infoRevision = infoRevision + 1 end)
+
+local function DotPrediction(guid, hp)
+	local did = DoesItDieVanilla
+	if not did then return 0 end
+	local damage, lethal
+	if did.predictDamage then
+		damage, lethal = did.predictDamage(guid, hp)
+		if not lethal or not did.dotBreakdownForUnit then return damage, lethal end
+	end
+	if did.dotBreakdownForUnit then
+		local unit = UnitTokenFromGUID and UnitTokenFromGUID(guid) or guid
+		local list, total = did.dotBreakdownForUnit(unit)
+		local provisional = 0
+		for i=1,table.getn(list) do
+			if list[i].provisional then provisional = provisional + list[i].damage end
+		end
+		if damage and provisional == 0 then return damage, lethal end
+		total = total - provisional
+		return math.max(0, total), hp and hp > 0 and total >= hp
+	end
+	return 0
+end
+
+function Cursive.IsDotLethal(guid)
+	local hp = GetUnitField and GetUnitField(guid, "health")
+	if not hp or hp <= 0 then return false end
+	local _, lethal = DotPrediction(guid, hp)
+	return lethal == true
+end
+
+local function CreateDotShade(bar)
+	local health = bar.healthBar
+	local layer = CreateFrame("Frame", nil, health)
+	layer:SetAllPoints(health)
+	layer:SetFrameLevel(health:GetFrameLevel() + 1)
+	layer:EnableMouse(false)
+	local shade = layer:CreateTexture(nil, "OVERLAY")
+	shade:SetTexture(.32, .05, .55, .78)
+	shade:SetPoint("TOP", health, "TOP", 0, 0)
+	shade:SetPoint("BOTTOM", health, "BOTTOM", 0, 0)
+	shade:Hide()
+	local edge = layer:CreateTexture(nil, "OVERLAY")
+	edge:SetTexture(1, .85, 1, .95)
+	edge:SetWidth(2)
+	edge:SetPoint("TOPRIGHT", shade, "TOPLEFT", 1, 0)
+	edge:SetPoint("BOTTOMRIGHT", shade, "BOTTOMLEFT", 1, 0)
+	edge:Hide()
+	shade.edge = edge
+	bar.dotShade = shade
+end
+
+local function ShadeDamage(bar, damage, hp, current, maximum)
+	local shade = bar.dotShade
+	if not shade then return end
+	if damage <= 0 or not hp or hp <= 0 or not maximum or maximum <= 0 or current <= 0 then
+		if bar.shadeWidth then shade:Hide(); shade.edge:Hide(); bar.shadeWidth = nil end
 		return
 	end
+	local filled = bar.healthBar:GetWidth() * math.min(1, current / maximum)
+	local width = filled * math.min(1, damage / hp)
+	local left = filled - width
+	if bar.shadeWidth == width and bar.shadeLeft == left then return end
+	shade:ClearAllPoints()
+	shade:SetPoint("TOPLEFT", bar.healthBar, "TOPLEFT", left, 0)
+	shade:SetPoint("BOTTOMLEFT", bar.healthBar, "BOTTOMLEFT", left, 0)
+	shade:SetWidth(math.max(width, 1))
+	shade:Show()
+	if left > 0 then shade.edge:Show() else shade.edge:Hide() end
+	bar.shadeWidth, bar.shadeLeft = width, left
+end
 
-	if (this.tick or 1) > GetTime() then
-		return
-	else
-		this.tick = GetTime() + 0.05
-	end
+local groupKind
+local groupEvents = CreateFrame("Frame")
+groupEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
+groupEvents:RegisterEvent("RAID_ROSTER_UPDATE")
+groupEvents:RegisterEvent("PARTY_MEMBERS_CHANGED")
+groupEvents:SetScript("OnEvent", function()
+	if GetNumRaidMembers() > 0 then groupKind = "raid"
+	elseif GetNumPartyMembers() > 0 then groupKind = "party"
+	else groupKind = nil end
+end)
 
-	UpdateEliteDragon(this, UnitClassification(this.guid))
-	-- update statusbar values if it exists
-	if this.healthBar then
-		this.healthBar:SetMinMaxValues(0, UnitHealthMax(this.guid))
-		this.healthBar:SetValue(UnitHealth(this.guid))
+local function HiddenInGroup(raidKey, partyKey)
+	local cfg = Cursive.db.profile
+	if groupKind == "raid" then return cfg[raidKey] and true or false end
+	if groupKind == "party" then return cfg[partyKey] and true or false end
+	return false
+end
 
-		-- update health bar color
-		local hex, r, g, b, a = utils.GetUnitColor(this.guid)
-		this.healthBar:SetStatusBarColor(r, g, b, a)
-
-		-- update health bar border
-		if this.healthBar.border and not Cursive.db.profile.healthborder then
-			if this.hover then
-				this.healthBar.border:SetBackdropBorderColor(1, 1, 1, 1)
-			elseif UnitAffectingCombat(this.guid) then
-				this.healthBar.border:SetBackdropBorderColor(.8, .2, .2, 1)
-			else
-				this.healthBar.border:SetBackdropBorderColor(.2, .2, .2, 1)
+-- Called by the shared scheduler. Never use the global 'this' for a row.
+ui.BarUpdate = function(bar, now)
+	local guid, health = bar.guid, bar.healthBar
+	if not guid or guid == 0 or bar.testMode then return end
+	local changed = bar.lastGuid ~= guid
+	bar.lastGuid = guid
+	local hp = (health or bar.hpText) and UnitHealth(guid)
+	local maximum = health and UnitHealthMax(guid)
+	if health and not bar.dotShade and Cursive.db.profile.shadedots and HasPredictions() then CreateDotShade(bar) end
+	if bar.dotDamage or bar.dotSkull or bar.dotShade or (Cursive.db.profile.hidelethalghosts and DoesItDieVanilla) then
+		local actualHP = GetUnitField and GetUnitField(guid, "health")
+		if changed or bar.predictedHP ~= actualHP or not bar.nextPrediction or now >= bar.nextPrediction then
+			bar.prediction, bar.predictedKill = DotPrediction(guid, actualHP)
+			bar.predictedHP = actualHP
+			bar.nextPrediction = now + .25
+		end
+		local damage = bar.prediction
+		local lethal = actualHP and actualHP > 0 and bar.predictedKill
+		ShadeDamage(bar, HiddenInGroup("hideshaderaid", "hideshadeparty") and 0 or damage, actualHP, hp, maximum)
+		local hidden = HiddenInGroup("hidedotmarksraid", "hidedotmarksparty")
+		if bar.dotDamage then
+			local rounded = hidden and 0 or math.floor(damage + .5)
+			if rounded ~= bar.lastDamage then
+				bar.dotDamage:SetText(rounded > 0 and rounded or "")
+				bar.lastDamage = rounded
 			end
 		end
+		local skull = lethal and not hidden
+		if bar.dotSkull and bar.skullShown ~= skull then
+			if skull then bar.dotSkull:Show() else bar.dotSkull:Hide() end
+			bar.skullShown = skull
+		end
+		if bar.lastLethal ~= lethal then
+			bar.lastLethal = lethal
+			bar.sleepUntil = nil
+		end
 	end
-
-	-- update caption text
-	local name = UnitName(this.guid)
-	if name and this.nameText then
-		this.nameText:SetText(name)
+	local resized = changed or maximum ~= bar.lastMax
+	if health and resized then
+		health:SetMinMaxValues(0, maximum)
+		bar.lastMax = maximum
 	end
-
-	if this.hpText then
-		local hp = UnitHealth(this.guid)
+	if health and (resized or hp ~= bar.lastHP) then health:SetValue(hp) end
+	local updateText = changed or hp ~= bar.lastHP
+	bar.lastHP = hp
+	if bar.hpText and updateText then
 		if GetLocale() == "zhCN" then
 			if hp then
 				if hp >= 10000 then
@@ -430,26 +559,45 @@ ui.BarUpdate = function()
 		end
 
 		if hp then
-			this.hpText:SetText(hp)
+			bar.hpText:SetText(hp)
 		end
 	end
 
-	-- show raid icon if existing
-	if this.icon then
-		if GetRaidTargetIndex(this.guid) and Cursive.filter.alive(this.guid) then
-			SetRaidTargetIconTexture(this.icon, GetRaidTargetIndex(this.guid))
-			this.icon:Show()
-		else
-			this.icon:Hide()
+	if not changed and bar.infoRevision == infoRevision and bar.nextInfo and now < bar.nextInfo then return end
+	bar.nextInfo, bar.infoRevision = now + .25, infoRevision
+	if bar.eliteDragon then UpdateEliteDragon(bar, UnitClassification(guid)) end
+	if health then
+		local r,g,b = utils.UnitRGB(guid)
+		if bar.r ~= r or bar.g ~= g or bar.b ~= b then
+			health:SetStatusBarColor(r,g,b,1)
+			bar.r,bar.g,bar.b = r,g,b
+		end
+		if health.border and not Cursive.db.profile.healthborder then
+			local state = bar.hover and 2 or UnitAffectingCombat(guid) and 1 or 0
+			if bar.borderState ~= state then
+				if state == 2 then health.border:SetBackdropBorderColor(1,1,1,1)
+				else health.border:SetBackdropBorderColor(state == 1 and .8 or .2,.2,.2,1) end
+				bar.borderState = state
+			end
 		end
 	end
-
-	-- update target indicator
-	if this.target_left then
-		if UnitIsUnit("target", this.guid) then
-			this.target_left:Show()
-		else
-			this.target_left:Hide()
+	if bar.nameText then
+		local name = UnitName(guid) or ""
+		if name ~= bar.lastName then bar.nameText:SetText(name); bar.lastName = name end
+	end
+	if bar.icon then
+		local mark = GetRaidTargetIndex(guid)
+		if changed or mark ~= bar.mark then
+			if mark then SetRaidTargetIconTexture(bar.icon, mark); bar.icon:Show()
+			else bar.icon:Hide() end
+			bar.mark = mark
+		end
+	end
+	if bar.target_left then
+		local target = UnitIsUnit("target", guid)
+		if changed or target ~= bar.target then
+			if target then bar.target_left:Show() else bar.target_left:Hide() end
+			bar.target = target
 		end
 	end
 end
@@ -475,13 +623,56 @@ local function CreateBarFirstSection(unitFrame, guid)
 		firstSection:SetPoint("LEFT", unitFrame.secondSection, "RIGHT", 0, 0)
 	else
 		-- Normal positioning (leftmost)
-		firstSection:SetPoint("LEFT", unitFrame, "LEFT", 0, 0)
+		firstSection:SetPoint("LEFT", unitFrame, "LEFT", PredictionWidth(config), 0)
 	end
 
 	firstSection:SetWidth(GetBarFirstSectionWidth())
 	firstSection:SetHeight(config.height)
 	firstSection:EnableMouse(false)
 	unitFrame.firstSection = firstSection
+	if PredictionWidth(config) > 0 then
+		local side = config.invertbars and "LEFT" or "RIGHT"
+		local edge = config.invertbars and "RIGHT" or "LEFT"
+		local gap = config.invertbars and 2 or -2
+		if config.showdotskull and GetUnitField then
+			local skull = firstSection:CreateTexture(nil, "OVERLAY")
+			local size = math.min(config.height, 20)
+			skull:SetWidth(size)
+			skull:SetHeight(size)
+			skull:SetTexture("Interface\\AddOns\\DoesItDie\\Textures\\Skull.tga")
+			skull:SetPoint(side, firstSection, edge, gap, 0)
+			skull:Hide()
+			unitFrame.dotSkull = skull
+		end
+		if config.showdotdamage then
+			local label = firstSection:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+			SafeSetFont(label, GetUIFont(), math.min(config.height, 11), "OUTLINE")
+			label:SetTextColor(1, .78, .25)
+			label:SetPoint(side, unitFrame.dotSkull or firstSection, edge, gap, 0)
+			unitFrame.dotDamage = label
+		end
+	end
+	if config.showcc then
+		local marker = CreateFrame("Frame", nil, firstSection)
+		local side = config.invertbars and "RIGHT" or "LEFT"
+		local offset = config.showtargetindicator and ui.targetIndicatorSize or 0
+		marker:SetPoint(side, firstSection, side, config.invertbars and -offset or offset, 0)
+		local size = math.min(config.height, 24)
+		marker:SetWidth(size)
+		marker:SetHeight(size)
+		marker:EnableMouse(false)
+		marker.edge = marker:CreateTexture(nil, "BACKGROUND")
+		marker.edge:SetAllPoints(marker)
+		marker.icon = marker:CreateTexture(nil, "ARTWORK")
+		marker.icon:SetPoint("TOPLEFT", marker, "TOPLEFT", 2, -2)
+		marker.icon:SetPoint("BOTTOMRIGHT", marker, "BOTTOMRIGHT", -2, 2)
+		marker.icon:SetTexCoord(.08,.92,.08,.92)
+		marker.timer = marker:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		SafeSetFont(marker.timer, GetUIFont(), math.min(config.cursetimersize, size * .6), "OUTLINE")
+		marker.timer:SetAllPoints(marker)
+		marker:Hide()
+		unitFrame.cc = marker
+	end
 
 	-- create target indicator
 	if config.showtargetindicator then
@@ -492,7 +683,7 @@ local function CreateBarFirstSection(unitFrame, guid)
 			targetLeft:SetPoint("RIGHT", firstSection, "RIGHT", 0, 0)
 			targetLeft:SetTexture("Interface\\AddOns\\Cursive\\img\\target-right")
 		else
-			targetLeft:SetPoint("LEFT", unitFrame, "LEFT", 0, 0)
+			targetLeft:SetPoint("LEFT", firstSection, "LEFT", 0, 0)
 			targetLeft:SetTexture("Interface\\AddOns\\Cursive\\img\\target-left")
 		end
 		targetLeft:Hide()
@@ -521,7 +712,7 @@ local function CreateBarSecondSection(unitFrame, guid)
 
 	if config.invertbars then
 		-- When inverted, position relative to third section (which is created first)
-		secondSection:SetPoint("LEFT", unitFrame.thirdSection, "RIGHT", 0, 0)
+		secondSection:SetPoint("LEFT", unitFrame.thirdSection, "RIGHT", GetAuraGap(), 0)
 	else
 		-- Normal positioning relative to first section
 		secondSection:SetPoint("LEFT", unitFrame.firstSection, "RIGHT", 0, 0)
@@ -548,8 +739,13 @@ local function CreateBarSecondSection(unitFrame, guid)
 		healthBar:SetWidth(config.healthwidth)
 		healthBar:SetHeight(config.height)
 		unitFrame.healthBar = healthBar
+		local textLayer = CreateFrame("Frame", nil, healthBar)
+		textLayer:SetAllPoints(healthBar)
+		textLayer:SetFrameLevel(healthBar:GetFrameLevel() + 2)
+		textLayer:EnableMouse(false)
+		if config.shadedots and HasPredictions() then CreateDotShade(unitFrame) end
 
-		local hp = healthBar:CreateFontString(nil, "HIGH", "GameFontWhite")
+		local hp = textLayer:CreateFontString(nil, "HIGH", "GameFontWhite")
 		hp:SetPoint("TOPRIGHT", healthBar, "TOPRIGHT", -2, -2)
 		hp:SetWidth(30)
 		hp:SetHeight(config.height - 4)
@@ -558,7 +754,7 @@ local function CreateBarSecondSection(unitFrame, guid)
 		unitFrame.hpText = hp
 
 		if config.showunitname then
-			local name = healthBar:CreateFontString(nil, "HIGH", "GameFontWhite")
+			local name = textLayer:CreateFontString(nil, "HIGH", "GameFontWhite")
 			name:SetPoint("TOPLEFT", healthBar, "TOPLEFT", 2, -2)
 			name:SetPoint("BOTTOMRIGHT", hp, "BOTTOMLEFT", 2, 0)
 			SafeSetFont(name, GetUIFont(), config.textsize, "THINOUTLINE")
@@ -612,6 +808,7 @@ local function CreateBarThirdSection(unitFrame, guid)
 	thirdSection:SetHeight(config.height)
 	thirdSection:EnableMouse(false)
 	unitFrame.thirdSection = thirdSection
+	unitFrame.slotCount = config.maxcurses
 
 	-- display up to maxcurses curses
 	for i = 1, config.maxcurses do
@@ -621,11 +818,11 @@ local function CreateBarThirdSection(unitFrame, guid)
 
 		if config.invertbars then
 			-- When inverted, position from right to left
-			local rightOffset = i * ui.padding + ((i - 1) * config.curseiconsize)
+			local rightOffset = GetAuraIconOffset(i)
 			curse:SetPoint("RIGHT", thirdSection, "RIGHT", -rightOffset, 0)
 		else
 			-- Normal positioning from left to right
-			curse:SetPoint("LEFT", thirdSection, "LEFT", i * ui.padding + ((i - 1) * config.curseiconsize), 0)
+			curse:SetPoint("LEFT", thirdSection, "LEFT", GetAuraIconOffset(i), 0)
 		end
 
 		AddAuraBorder(curse, thirdSection)
@@ -643,14 +840,15 @@ local function CreateBarThirdSection(unitFrame, guid)
 	-- Ghost icons: faded icons showing missing curse/DoT(s) to cast on
 	-- this target. One frame per possible slot (same count as real curse
 	-- icons), so "show all missing" mode can display several at once.
-	-- Repositioned dynamically on each refresh to slot into wherever the
-	-- next real curse icon would actually go.
+	-- Ghost slots share the fixed positions of their corresponding DoTs.
 	unitFrame.ghostIcons = {}
 	for i = 1, config.maxcurses do
 		local ghost = thirdSection:CreateTexture(nil, "OVERLAY")
 		ghost:SetWidth(config.curseiconsize)
 		ghost:SetHeight(config.curseiconsize)
 		ghost:SetAlpha(config.ghosticonalpha)
+		ghost:SetAllPoints(unitFrame["curse" .. i])
+		ghost:SetDesaturated(config.ghosticongreyscale and true or false)
 		ghost:Hide()
 		AddAuraBorder(ghost, thirdSection)
 		unitFrame.ghostIcons[i] = ghost
@@ -658,12 +856,14 @@ local function CreateBarThirdSection(unitFrame, guid)
 
 	-- Shadow Vulnerability indicator: always claims slot 1 when enabled.
 	-- Dim (ghost-like) when inactive, brightens and flashes when actually
-	-- active -- position gets set dynamically on each refresh.
+	-- active.
 	local shadowVulnIcon = thirdSection:CreateTexture(nil, "OVERLAY")
 	shadowVulnIcon:SetWidth(config.curseiconsize)
 	shadowVulnIcon:SetHeight(config.curseiconsize)
 	shadowVulnIcon:SetTexture("Interface\\Icons\\Spell_Shadow_ShadowBolt")
 	shadowVulnIcon:SetAlpha(0.3)
+	local side = config.invertbars and "RIGHT" or "LEFT"
+	shadowVulnIcon:SetPoint(side, thirdSection, side, config.invertbars and -ui.padding or ui.padding, 0)
 
 	AddAuraBorder(shadowVulnIcon, thirdSection)
 	shadowVulnIcon.timer = thirdSection:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -675,6 +875,63 @@ local function CreateBarThirdSection(unitFrame, guid)
 
 	shadowVulnIcon:Hide()
 	unitFrame.shadowVulnIcon = shadowVulnIcon
+end
+
+local failureColors = {
+	RESIST={1,.22,.18}, MISS={1,.56,.12}, IMMUNE={.86,.5,1},
+	EVADE={.83,.83,.83}, REFLECT={1,.87,.15},
+}
+local function ShowFailure(host, label, texture, age)
+	local cfg, frame = Cursive.db.profile, host.failure
+	if not cfg.showfailures or not label or age >= cfg.failureduration then
+		if frame and frame.active then frame:Hide(); frame.active = nil end
+		return
+	end
+	if not frame then
+		frame = CreateFrame("Frame", nil, host)
+		host.failure = frame
+		frame:EnableMouse(false)
+		frame:SetFrameLevel(host.gcdBar:GetFrameLevel()+8)
+		frame:SetPoint("BOTTOM", host.gcdBar, "TOP", 0, 2)
+		frame:SetHeight(math.min(cfg.height,24))
+		frame.edge = frame:CreateTexture(nil,"BACKGROUND")
+		frame.edge:SetAllPoints(frame)
+		local bg = frame:CreateTexture(nil,"BORDER")
+		bg:SetPoint("TOPLEFT",frame,"TOPLEFT",1,-1)
+		bg:SetPoint("BOTTOMRIGHT",frame,"BOTTOMRIGHT",-1,1)
+		bg:SetTexture(.04,.02,.02,1)
+		frame.icon = frame:CreateTexture(nil,"ARTWORK")
+		frame.icon:SetPoint("LEFT",frame,"LEFT",2,0)
+		frame.icon:SetWidth(frame:GetHeight()-4)
+		frame.icon:SetHeight(frame:GetHeight()-4)
+		frame.text = frame:CreateFontString(nil,"OVERLAY","GameFontHighlight")
+		SafeSetFont(frame.text,GetUIFont(),math.min(10,cfg.height-2),"OUTLINE")
+		frame.text:SetPoint("LEFT",frame.icon,"RIGHT",3,0)
+	end
+	local color = failureColors[label] or failureColors.MISS
+	frame.edge:SetTexture(color[1],color[2],color[3],1)
+	frame.icon:SetTexture(texture or "Interface\\Icons\\INV_Misc_QuestionMark")
+	frame.icon:SetAlpha(cfg.failureflash and (.55+.45*math.abs(math.mod(age*6,2)-1)) or 1)
+	frame.text:SetText(cfg.failuretext and label or "")
+	frame.text:SetTextColor(color[1],color[2],color[3])
+	frame:SetWidth(frame:GetHeight() + (cfg.failuretext and frame.text:GetStringWidth()+6 or 0))
+	frame:SetAlpha(math.min(1,(cfg.failureduration-age)*4))
+	if not frame.active then frame:Show(); frame.active = true end
+end
+
+local function UpdateFailureAlert(now)
+	local curses, cfg = Cursive.curses, Cursive.db.profile
+	local guid = curses.lastFailureGuid
+	local failure = guid and curses.failures[guid]
+	if failure and now-failure.start >= cfg.failureduration then
+		for g, f in pairs(curses.failures) do
+			if now-f.start >= cfg.failureduration then curses.failures[g] = nil end
+		end
+		failure = nil
+	end
+	if not failure then curses.lastFailureGuid = nil end
+	local spell = failure and curses.trackedCurseIds[failure.id]
+	ShowFailure(ui.rootBarFrame, spell and failure.label, spell and spell.texture, failure and now-failure.start)
 end
 
 local function CreateBar(row, col, guid)
@@ -702,14 +959,12 @@ local function CreateBar(row, col, guid)
 		unitFrame.eliteDragon = dragon
 	end
 
-	unitFrame:SetScript("OnUpdate", ui.BarUpdate)
 
 	local config = Cursive.db.profile
 	local width = GetBarWidth()
 	unitFrame:SetWidth(width)
 	unitFrame:SetHeight(config.height)
 
-	local config = Cursive.db.profile
 	if config.invertbars then
 		-- Create sections in reverse order: 3 -> 2 -> 1
 		CreateBarThirdSection(unitFrame, guid)
@@ -755,7 +1010,8 @@ local function GetBarCords(row, col)
 end
 
 local function hasAnySpellId(guid, spellIds)
-	local auras = GetUnitField(guid, "aura")
+	local auras = Cursive.AuraFields(guid)
+	if not auras then return end
 	for i, spellId in pairs(auras) do
 		if spellIds[spellId] then
 			return spellId
@@ -792,7 +1048,7 @@ local function SafeUnitDebuff(guid, i)
 	if Cursive.db.profile.useclassicapi and C_UnitAuras and C_UnitAuras.UnitAura then
 		local _, targetGuid = UnitExists("target")
 		if guid == targetGuid then
-			local name, texture = C_UnitAuras.UnitAura("target", i, "HARMFUL")
+			local _, texture = C_UnitAuras.UnitAura("target", i, "HARMFUL")
 			return texture
 		end
 	end
@@ -807,9 +1063,18 @@ local function SafeUnitDebuff(guid, i)
 	return UnitDebuff(guid, i)
 end
 
-local function GetGhostTextures(guid)
+local textures = {}
+local function needsRefresh(guid, name, lead)
+	if not lead or lead <= 0 then return false end
+	local entries = Cursive.curses.guids[guid]
+	local data = entries and entries[name]
+	if not data or not data.currentPlayer or Cursive.curses.IsPending(guid, name) then return false end
+	local remaining = data.start + data.duration - GetTime()
+	return remaining > 0 and remaining <= lead
+end
+local function GetGhostTextures(guid, snapshot)
 	local config = Cursive.db.profile
-	local textures = {}
+	for i = table.getn(textures), 1, -1 do table.remove(textures) end
 
 	-- Curse check: specifically checks Curse of Agony via Cursive's own
 	-- tested HasCurse API, rather than a custom table check. This matters
@@ -821,7 +1086,7 @@ local function GetGhostTextures(guid)
 	-- not one of the curses that would normally redirect to it.
 	if config.showghostcurse then
 		local hasCurse = Cursive.curses:HasCurse(L["curse of agony"], guid, 0, 0)
-		if not hasCurse then
+		if not hasCurse or needsRefresh(guid, L["curse of agony"], config.ghostlead) then
 			table.insert(textures, GHOST_CURSE_FALLBACK_ICON)
 			if not config.showallmissingghosts then
 				return textures
@@ -829,24 +1094,12 @@ local function GetGhostTextures(guid)
 		end
 	end
 
-	-- DoT check: direct debuff scan via SuperWoW's GUID-based UnitDebuff,
-	-- since these aren't part of Cursive's own curse tracking. Each DoT
-	-- checked individually against its own toggle, since not everyone
-	-- runs all three (e.g. pure Affliction warlocks often skip Immolate).
 	for _, dot in ipairs(GHOST_DOT_ICONS) do
 		if config[dot.settingKey] then
-			local found = false
-			local i = 1
-			while true do
-				local tex = SafeUnitDebuff(guid, i)
-				if not tex then break end
-				if string.find(tex, dot.texture, 1, true) then
-					found = true
-					break
-				end
-				i = i + 1
-			end
-			if not found then
+			local name = L[string.lower(dot.name)]
+			local found = Cursive.curses:HasCurse(name, guid, 0, 0) or
+				Cursive.HasPersonalDot(snapshot, name, dot.texture)
+			if not found or needsRefresh(guid, name, config.ghostlead) then
 				table.insert(textures, "Interface\\Icons\\" .. dot.texture)
 				if not config.showallmissingghosts then
 					return textures
@@ -858,65 +1111,88 @@ local function GetGhostTextures(guid)
 	return textures -- empty if everything's up (or all checks disabled)
 end
 
-local function GetSortedCurses(guidCurses)
-	-- Collect keys
-	local curseNames = {}
-	for key in pairs(guidCurses) do
-		table.insert(curseNames, key)
-	end
-
-	if Cursive.db.profile.curseordering == L["Order applied"] then
-		table.sort(curseNames, function(a, b)
-			return guidCurses[a].start < guidCurses[b].start
-		end)
-	elseif Cursive.db.profile.curseordering == L["Expiring soonest -> latest"] then
-		table.sort(curseNames, function(a, b)
-			return Cursive.curses:TimeRemaining(guidCurses[a]) < Cursive.curses:TimeRemaining(guidCurses[b])
-		end)
-	elseif Cursive.db.profile.curseordering == L["Expiring latest -> soonest"] then
-		table.sort(curseNames, function(a, b)
-			return Cursive.curses:TimeRemaining(guidCurses[a]) > Cursive.curses:TimeRemaining(guidCurses[b])
-		end)
-	end
-
-	local i = 0
-	return function()
-		i = i + 1
-		local key = curseNames[i]
-		if key then
-			return key, guidCurses[key]
+-- Rendering is synchronous. Reuse scratch space and sample each timer once
+-- so sorting cannot retrigger Dark Harvest checks or compare changing times.
+local sortedNames, remainingByName, starts = {}, {}, {}
+local function earlier(a,b) return starts[a] < starts[b] end
+local function sooner(a,b) return remainingByName[a] < remainingByName[b] end
+local function later(a,b) return remainingByName[a] > remainingByName[b] end
+local function GetSortedCurses(guidCurses, bar)
+	local names = bar and bar.sortedNames or sortedNames
+	if bar and not bar.sortedNames then names = {}; bar.sortedNames = names end
+	local count = 0
+	for name, data in pairs(guidCurses) do
+		local remaining = Cursive.curses:TimeRemaining(data)
+		if remaining >= 0 then
+			count = count + 1
+			remainingByName[name], starts[name] = remaining, data.start
+		else
+			remainingByName[name] = nil
 		end
 	end
+	local rebuild = count ~= table.getn(names)
+	if not rebuild then
+		for i=1,count do
+			if not guidCurses[names[i]] or not remainingByName[names[i]] then rebuild = true; break end
+		end
+	end
+	if rebuild then
+		for i=table.getn(names),1,-1 do table.remove(names) end
+		for name in pairs(guidCurses) do
+			if remainingByName[name] then table.insert(names,name) end
+		end
+	end
+	if count < 2 then return names end
+	local order = Cursive.db.profile.curseordering
+	local compare
+	if order == L["Order applied"] then compare = earlier
+	elseif order == L["Expiring soonest -> latest"] then compare = sooner
+	elseif order == L["Expiring latest -> soonest"] then compare = later end
+	if compare then
+		for i=2,count do
+			if compare(names[i],names[i-1]) then table.sort(names,compare); break end
+		end
+	end
+	return names
 end
 
-local function DisplayGuid(guid)
-	if not ui.unitFrames[ui.col] then
-		ui.unitFrames[ui.col] = {}
+local ccTextures = {}
+local function ShowControl(marker, id, pulse, remaining)
+	if not id then
+		if marker.lastID then marker:Hide(); marker.lastID = nil end
+		return
 	end
-
-	local unitFrame
-	if ui.unitFrames[ui.col][ui.row] then
-		unitFrame = ui.unitFrames[ui.col][ui.row]
-		unitFrame.guid = guid
+	local seconds = not pulse and remaining and remaining > 0 and math.ceil(remaining) or nil
+	local changed = marker.lastID ~= id or marker.pulse ~= pulse
+	if not changed and not pulse and marker.seconds == seconds then return end
+	local wasHidden = not marker.lastID
+	marker.lastID, marker.pulse, marker.seconds = id, pulse, seconds
+	if not pulse and remaining and remaining > 0 then
+		marker.timer:SetText(math.ceil(remaining))
+		if remaining <= 3 then marker.timer:SetTextColor(1, .8, .1)
+		else marker.timer:SetTextColor(1, 1, 1) end
+		marker.timer:Show()
 	else
-		unitFrame = CreateBar(ui.row, ui.col, guid)
-		ui.unitFrames[ui.col][ui.row] = unitFrame
+		marker.timer:Hide()
 	end
-
-	local x, y = GetBarCords(ui.row, ui.col)
-
-	-- update position if required
-	local config = Cursive.db.profile
-	if not unitFrame.pos or unitFrame.pos ~= x .. y then
-		unitFrame:ClearAllPoints()
-		if config.expandupwards then
-			unitFrame:SetPoint("BOTTOMLEFT", ui.rootBarFrame, "BOTTOMLEFT", x, y)
-		else
-			unitFrame:SetPoint("TOPLEFT", ui.rootBarFrame, "TOPLEFT", x, y)
-		end
-		unitFrame.pos = x .. y
+	if not changed and not pulse then return end
+	if not ccTextures[id] then
+		local icon = GetSpellRecField(id, "spellIconID")
+		ccTextures[id] = (icon and GetSpellIconTexture(icon)) or "Interface\\Icons\\INV_Misc_QuestionMark"
 	end
+	if changed then marker.icon:SetTexture(ccTextures[id]) end
+	if pulse then
+		marker.edge:SetTexture(1, .8, .05, 1)
+		marker:SetAlpha(.35 + .65 * math.abs(math.mod(GetTime() * 3, 2) - 1))
+	else
+		marker:SetAlpha(1)
+		if id == 710 or id == 18647 then marker.edge:SetTexture(.78, .3, 1, 1)
+		else marker.edge:SetTexture(1, .12, .05, 1) end
+	end
+	if wasHidden then marker:Show() end
+end
 
+local function RenderAuras(unitFrame, guid, snapshot)
 	-- check for shared debuffs
 	for sharedDebuffKey, guids in pairs(Cursive.curses.sharedDebuffGuids) do
 		if guids[guid] then
@@ -942,96 +1218,63 @@ local function DisplayGuid(guid)
 	-- hiding entirely -- reuses the same flash-ticker infrastructure as
 	-- the (currently unused) curse-expiring flash.
 	if cfg.notifyshadowvuln then
-		local hasShadowVuln = false
-		local i = 1
-		while true do
-			local tex = SafeUnitDebuff(guid, i)
-			if not tex then break end
-			if string.find(tex, "Spell_Shadow_ShadowBolt", 1, true) then
-				hasShadowVuln = true
-				break
-			end
-			i = i + 1
-		end
+		local hasShadowVuln = snapshot.shadowStart
 		-- Preview mode: force the flashing state regardless of real debuff
 		-- presence while previewing a flash-speed change in settings.
 		if ui.shadowVulnPreviewUntil and GetTime() < ui.shadowVulnPreviewUntil then
 			hasShadowVuln = true
 		end
-		unitFrame.shadowVulnIcon:ClearAllPoints()
-		if cfg.invertbars then
-			unitFrame.shadowVulnIcon:SetPoint("RIGHT", unitFrame.thirdSection, "RIGHT", -(1 * ui.padding), 0)
-		else
-			unitFrame.shadowVulnIcon:SetPoint("LEFT", unitFrame.thirdSection, "LEFT", 1 * ui.padding, 0)
-		end
-		unitFrame.shadowVulnIcon:Show()
+		local shadow = unitFrame.shadowVulnIcon
+		if not shadow:IsShown() then shadow:Show() end
 		if hasShadowVuln then
-			if not unitFrame.shadowVulnActive then
-				-- Newly appeared -- start our own countdown, since this
-				-- client has no API for a third party's remaining aura
-				-- duration. Wowhead's classic spell page listed 12 seconds,
-				-- but real observed behavior showed the icon disappearing
-				-- ~3s before that countdown hit zero -- adjusted to 9s to
-				-- match what's actually been seen in practice (Wowhead's
-				-- value may reflect a different talent rank, or this
-				-- server's own tuning differs from stock classic data).
-				unitFrame.shadowVulnAppliedAt = GetTime()
+			local remaining = math.max(0, math.ceil((snapshot.shadowEnd or 0) - GetTime()))
+			if remaining ~= shadow.seconds then
+				if remaining > 0 then shadow.timer:SetText(remaining); shadow.timer:Show()
+				else shadow.timer:Hide() end
+				shadow.seconds = remaining
 			end
-			unitFrame.shadowVulnActive = true
-			local remaining = SHADOW_VULN_DURATION - (GetTime() - unitFrame.shadowVulnAppliedAt)
-			if remaining > 0 then
-				unitFrame.shadowVulnIcon.timer:SetText(math.ceil(remaining))
-				unitFrame.shadowVulnIcon.timer:Show()
-			else
-				unitFrame.shadowVulnIcon.timer:Hide()
-			end
-			ui.flashingCurseIcons[unitFrame.shadowVulnIcon] = cfg.shadowvulnflashspeed
-		else
-			unitFrame.shadowVulnActive = false
-			ui.flashingCurseIcons[unitFrame.shadowVulnIcon] = nil
-			unitFrame.shadowVulnIcon:SetAlpha(0.3)
-			unitFrame.shadowVulnIcon.timer:Hide()
+			SetFlash(shadow, cfg.shadowvulnflashspeed)
+		elseif shadow.seconds then
+			SetFlash(shadow, nil)
+			shadow.seconds = nil
+			shadow:SetAlpha(.3)
+			shadow.timer:Hide()
 		end
-	else
+	elseif unitFrame.shadowVulnIcon:IsShown() then
 		unitFrame.shadowVulnIcon:Hide()
 		unitFrame.shadowVulnIcon.timer:Hide()
-		unitFrame.shadowVulnActive = false
-		ui.flashingCurseIcons[unitFrame.shadowVulnIcon] = nil
-	end
-
-	-- make sure old curses are hidden
-	for i = 1, Cursive.db.profile.maxcurses do
-		local curse = unitFrame["curse" .. i]
-		curse:Hide()
-		curse.timer:Hide()
-		ui.flashingCurseIcons[curse] = nil
-		curse:SetAlpha(1)
+		unitFrame.shadowVulnIcon.seconds = nil
+		unitFrame.shadowVulnIcon:SetAlpha(.3)
+		SetFlash(unitFrame.shadowVulnIcon, nil)
 	end
 
 	local guidCurses = Cursive.curses.guids[guid]
 	if guidCurses then
-		for curseName, curseData in GetSortedCurses(guidCurses) do
+		for _, curseName in ipairs(GetSortedCurses(guidCurses, unitFrame)) do
+			local curseData = guidCurses[curseName]
 			if curseNumber > Cursive.db.profile.maxcurses then
 				break
 			end
 
-			local remaining = Cursive.curses:TimeRemaining(curseData)
+			local remaining = remainingByName[curseName]
 			local curse = unitFrame["curse" .. curseNumber]
 			if remaining >= 0 then
-        curse:SetTexture(Cursive.curses.trackedCurseIds[curseData.spellID].texture)
-
-        if curseData["currentPlayer"] == false then
-          curse:SetDesaturated(true); -- desaturate if not applied by current player
-          curse:SetAlpha(Cursive.db.profile.othercursealpha or 1)
-        else
-          curse:SetDesaturated(false); -- saturate if applied by current player
-          curse:SetAlpha(1)
+        if curse.lastID ~= curseData.spellID then
+          curse:SetTexture(Cursive.curses.trackedCurseIds[curseData.spellID].texture)
+          curse.lastID = curseData.spellID
+        end
+        local other = curseData.currentPlayer == false
+        if curse.other ~= other then
+          curse:SetDesaturated(other)
+          curse.other = other
         end
 
         -- curse:SetTexCoord(.078, .92, .079, .937) rounded icons
-        curse.timer:SetText(remaining)
-        curse.timer:Show()
-        curse:Show()
+        if curse.lastRemaining ~= remaining then
+          curse.timer:SetText(remaining)
+          curse.lastRemaining = remaining
+        end
+        if not curse:IsShown() then curse.timer:Show(); curse:Show() end
 
       if remaining < 1 then
           if Cursive.curses:ShouldPlayExpiringSound(curseName, guid) then
@@ -1050,10 +1293,12 @@ local function DisplayGuid(guid)
         -- than gambling on 1/0 ever actually appearing before the curse
         -- disappears from the list entirely.
         if Cursive.db.profile.flashonexpiring and remaining <= 2 then
-          ui.flashingCurseIcons[curse] = 3
+          SetFlash(curse, 3)
+          curse.baseAlpha = nil
         else
-          ui.flashingCurseIcons[curse] = nil
-          curse:SetAlpha(1)
+          SetFlash(curse, nil)
+          local alpha = other and cfg.othercursealpha or 1
+          if curse.baseAlpha ~= alpha then curse:SetAlpha(alpha); curse.baseAlpha = alpha end
         end
 
         curseNumber = curseNumber + 1
@@ -1061,46 +1306,81 @@ local function DisplayGuid(guid)
 		end
 	end
 
-	-- Hide all ghost slots first, matching the same pattern used for real
-	-- curse icons above.
-	for i = 1, cfg.maxcurses do
-		if unitFrame.ghostIcons[i] then
-			unitFrame.ghostIcons[i]:Hide()
-		end
+	local slot = curseNumber
+	local control, pulse
+	if unitFrame.cc or cfg.showghostcurse or cfg.showghostcorruption or cfg.showghostimmolate or cfg.showghostsiphonlife then
+		control, pulse = Cursive.ControlWarning(guid, GetTime(), snapshot)
 	end
-
-	if cfg.showghostcurse or cfg.showghostcorruption or cfg.showghostimmolate or cfg.showghostsiphonlife then
-		local ghostTextures = GetGhostTextures(guid)
-		local slot = curseNumber
+	if not (cfg.hidelethalghosts and unitFrame.lastLethal) and (not control or pulse) and (cfg.showghostcurse or cfg.showghostcorruption or cfg.showghostimmolate or cfg.showghostsiphonlife) then
+		local ghostTextures = GetGhostTextures(guid, snapshot)
 		for _, tex in ipairs(ghostTextures) do
 			if slot > cfg.maxcurses then
 				break
 			end
 			local ghostIcon = unitFrame.ghostIcons[slot]
-			ghostIcon:ClearAllPoints()
-			if cfg.invertbars then
-				local rightOffset = slot * ui.padding + ((slot - 1) * cfg.curseiconsize)
-				ghostIcon:SetPoint("RIGHT", unitFrame.thirdSection, "RIGHT", -rightOffset, 0)
-			else
-				ghostIcon:SetPoint("LEFT", unitFrame.thirdSection, "LEFT", slot * ui.padding + ((slot - 1) * cfg.curseiconsize), 0)
-			end
-			ghostIcon:SetTexture(tex)
-			ghostIcon:SetDesaturated(cfg.ghosticongreyscale and true or false)
-			ghostIcon:Show()
+			if ghostIcon.lastTexture ~= tex then ghostIcon:SetTexture(tex); ghostIcon.lastTexture = tex end
+			if not ghostIcon:IsShown() then ghostIcon:Show() end
 			slot = slot + 1
 		end
 	end
 
 	for i = 1, Cursive.db.profile.maxcurses do
-		UpdateAuraBorder(unitFrame["curse" .. i])
-		UpdateAuraBorder(unitFrame.ghostIcons[i])
+		local curse, ghost = unitFrame["curse" .. i], unitFrame.ghostIcons[i]
+		if (i >= curseNumber or (i == 1 and cfg.notifyshadowvuln)) and curse:IsShown() then
+			curse:Hide(); curse.timer:Hide(); SetFlash(curse, nil)
+		end
+		if (i < curseNumber or i >= slot) and ghost:IsShown() then ghost:Hide() end
+		UpdateAuraBorder(curse)
+		UpdateAuraBorder(ghost)
 	end
 	UpdateAuraBorder(unitFrame.shadowVulnIcon)
-	if unitFrame.healthBar and Cursive.db.profile.healthborder then ThemeBorder(unitFrame.healthBar.border) end
-	unitFrame:Show()
-	ui.numDisplayed = ui.numDisplayed + 1
+	if unitFrame.cc then
+		local marker, now = unitFrame.cc, GetTime()
+		local id = control
+		local expires = id and not pulse and Cursive.ControlExpiration(guid, id, now)
+		if id and not pulse then expires = expires or snapshot.ccEnd end
+		ShowControl(marker, id, pulse, expires and expires - now)
+	end
+	if unitFrame.healthBar and cfg.healthborder then
+		local mode = ShaguTweaks and (ShaguTweaks.GoldMode and 2 or ShaguTweaks.DarkMode and 1) or 0
+		if unitFrame.healthMode ~= mode then ThemeBorder(unitFrame.healthBar.border); unitFrame.healthMode = mode end
+	end
+	-- Quiet rows can wait for an aura event or the next raw-field check.
+	-- Active timers, sounds and animations still run on every display pass.
+	local quiet = not control and not snapshot.shadowStart and
+		not (guidCurses and next(guidCurses)) and not (ui.shadowVulnPreviewUntil and ui.shadowVulnPreviewUntil > GetTime())
+	unitFrame.sleepUntil = quiet and (GetTime() + .25) or nil
+	unitFrame.auraRevision = snapshot.revision
+end
 
+local function DisplayGuid(guid)
+	local snapshot = Cursive.AuraSnapshot(guid)
 	local config = Cursive.db.profile
+	if not ui.unitFrames[ui.col] then ui.unitFrames[ui.col] = {} end
+	local unitFrame = ui.unitFrames[ui.col][ui.row]
+	if not unitFrame then
+		unitFrame = CreateBar(ui.row, ui.col, guid)
+		ui.unitFrames[ui.col][ui.row] = unitFrame
+	end
+	local x, y = GetBarCords(ui.row, ui.col)
+	if unitFrame.posX ~= x or unitFrame.posY ~= y or unitFrame.upwards ~= config.expandupwards then
+		unitFrame:ClearAllPoints()
+		local anchor = config.expandupwards and "BOTTOMLEFT" or "TOPLEFT"
+		unitFrame:SetPoint(anchor, ui.rootBarFrame, anchor, x, y)
+		unitFrame.posX, unitFrame.posY, unitFrame.upwards = x, y, config.expandupwards
+	end
+	local changed = unitFrame.guid ~= guid
+	unitFrame.guid = guid
+	if changed or unitFrame.auraRevision ~= snapshot.revision then unitFrame.nextPrediction = nil end
+	if config.hidelethalghosts then ui.BarUpdate(unitFrame, GetTime()) end
+	if changed or not unitFrame.sleepUntil or GetTime() >= unitFrame.sleepUntil or
+		unitFrame.auraRevision ~= snapshot.revision or
+		(Cursive.curses.guids[guid] and next(Cursive.curses.guids[guid])) then
+		RenderAuras(unitFrame, guid, snapshot)
+	end
+	if not unitFrame:IsShown() then unitFrame:Show() end
+	unitFrame.renderPass = ui.renderPass
+	ui.numDisplayed = ui.numDisplayed + 1
 
 	-- update row/col
 	ui.row = ui.row + 1
@@ -1140,6 +1420,7 @@ end
 -- Session-only samples reuse the real row construction and layout.
 function Cursive.SetTestMode(enabled)
 	Cursive.testMode = enabled and true or false
+	if ui.gcdTicker then ui.gcdTicker:Show() end
 	Cursive.ResetUnitFrames()
 end
 
@@ -1168,13 +1449,22 @@ local function RenderTestBars()
 				config.expandupwards and "BOTTOMLEFT" or "TOPLEFT", x, y)
 			if bar.nameText then bar.nameText:SetText(row == 1 and "Test: Defias Raider" or "Test: Training Dummy") end
 			if bar.hpText then bar.hpText:SetText("2453") end
+			if bar.dotDamage then bar.dotDamage:SetText(row == 1 and "2700" or "830") end
+			if bar.dotSkull and row == 1 then bar.dotSkull:Show() end
+			if bar.dotShade then ShadeDamage(bar, row == 1 and 2700 or 830, 2453, 2453, 4000) end
 			if bar.healthBar then
 				bar.healthBar:SetMinMaxValues(0, 4000)
 				bar.healthBar:SetValue(2453)
 				bar.healthBar:SetStatusBarColor(0.8, 0.2 + math.mod(row, 3) * 0.2, 0.2, 1)
 				if config.healthborder then ThemeBorder(bar.healthBar.border) end
 			end
-			if bar.icon then SetRaidTargetIconTexture(bar.icon, math.mod(row - 1, 8) + 1); bar.icon:Show() end
+			if bar.icon then
+				local index = (col - 1) * config.maxrow + row
+				if index <= 8 then
+					SetRaidTargetIconTexture(bar.icon, 9 - index)
+					bar.icon:Show()
+				else bar.icon:Hide() end
+			end
 			if bar.target_left then
 				if row == 1 then bar.target_left:Show() else bar.target_left:Hide() end
 			end
@@ -1192,7 +1482,7 @@ local function RenderTestBars()
 				local icon = bar["curse" .. i]
 				local slot = i + offset
 				if slot <= config.maxcurses then
-					local position = slot * ui.padding + (slot - 1) * config.curseiconsize
+					local position = GetAuraIconOffset(slot)
 					icon:ClearAllPoints()
 					icon:SetPoint(config.invertbars and "RIGHT" or "LEFT", bar.thirdSection,
 						config.invertbars and "RIGHT" or "LEFT", config.invertbars and -position or position, 0)
@@ -1207,13 +1497,39 @@ local function RenderTestBars()
 				UpdateAuraBorder(icon)
 			end
 			UpdateAuraBorder(bar.shadowVulnIcon)
+			if bar.cc then
+				local n = (col - 1) * config.maxrow + row
+				local duration = n == 1 and 20 or 30
+				ShowControl(bar.cc, n == 1 and 118 or (n <= 3 and 710), n == 3, duration - math.mod(now, duration))
+			end
 			bar:Show()
 		end
 	end
+	local cycle = math.mod(now, 2 * (config.failureduration + 1))
+	local miss = cycle >= config.failureduration + 1
+	ShowFailure(ui.rootBarFrame, miss and "MISS" or "RESIST", testIcons[1], math.mod(cycle, config.failureduration + 1))
 end
 
 local shouldDisplayGuids = {};
 local displayedGuids = {};
+local marks = {"mark1","mark2","mark3","mark4","mark5","mark6","mark7","mark8"}
+local function UpdateVisibleRows(now, layout)
+	ui.nextHealth = now + .05
+	for _, rows in pairs(ui.unitFrames) do
+		for _, bar in pairs(rows) do
+			if bar:IsShown() then
+				if layout and bar.renderPass ~= ui.renderPass then
+					bar:Hide()
+					bar.nextInfo, bar.sleepUntil = nil, nil
+					SetFlash(bar.shadowVulnIcon, nil)
+					for i=1,bar.slotCount do SetFlash(bar["curse"..i], nil) end
+				elseif not layout or not Cursive.db.profile.hidelethalghosts then
+					ui.BarUpdate(bar, now)
+				end
+			end
+		end
+	end
+end
 
 ui:SetAllPoints()
 ui:SetScript("OnUpdate", function()
@@ -1223,10 +1539,12 @@ ui:SetScript("OnUpdate", function()
 		return
 	end
 
-	if (this.tick or 1) > GetTime() then
+	local now = GetTime()
+	if (this.tick or 0) > now then
+		if not Cursive.testMode and ui.nextHealth and now >= ui.nextHealth then UpdateVisibleRows(now, false) end
 		return
 	else
-		this.tick = GetTime() + 0.1
+		this.tick = now + 0.1
 	end
 
 	if not ui.rootBarFrame then
@@ -1242,6 +1560,9 @@ ui:SetScript("OnUpdate", function()
 		RenderTestBars()
 		return
 	end
+	UpdateFailureAlert(now)
+	Cursive.FlushAuraEvents()
+	ui.renderPass = (ui.renderPass or 0) + 1
 
 	-- reset display data
 	ui.row = 1
@@ -1260,8 +1581,6 @@ ui:SetScript("OnUpdate", function()
 	end
 
 	-- run through all guids and fill with bars
-	local title_size = 12 + config.spacing
-
 	local topMaxHp = 0
 	local secondMaxHp = 0
 	local thirdMaxHp = 0
@@ -1272,15 +1591,14 @@ ui:SetScript("OnUpdate", function()
 
 	local numDisplayable = 0
 
-	local averageMaxHp = 0
-
 	local _, currentTargetGuid = UnitExists("target")
+	local target = currentTargetGuid or false
 
 	-- first consider raid marks
 	for i = 8, 1, -1 do
-		local _, guid = UnitExists("mark" .. i)
+		local _, guid = UnitExists(marks[i])
 		if guid then
-			if Cursive:ShouldDisplayGuid(guid) then
+			if Cursive:ShouldDisplayGuid(guid, target) then
 				numDisplayable = numDisplayable + 1
 
 				-- display guid
@@ -1297,9 +1615,9 @@ ui:SetScript("OnUpdate", function()
 
 	for guid, time in pairs(Cursive.core.guids) do
 		-- calculate shouldDisplay
-		local shouldDisplay = false
+		local shouldDisplay
 		if shouldDisplayGuids[guid] == nil then
-			shouldDisplay = Cursive:ShouldDisplayGuid(guid)
+			shouldDisplay = Cursive:ShouldDisplayGuid(guid, target)
 			shouldDisplayGuids[guid] = shouldDisplay
 
 			if shouldDisplay then
@@ -1334,19 +1652,19 @@ ui:SetScript("OnUpdate", function()
 	end
 
 	-- top max hp
-	if not ui.maxBarsDisplayed and numDisplayable > ui.numDisplayed and not displayedGuids[topMaxGuid] then
+	if topMaxGuid ~= 0 and not ui.maxBarsDisplayed and numDisplayable > ui.numDisplayed and not displayedGuids[topMaxGuid] then
 		displayedGuids[topMaxGuid] = true
 		DisplayGuid(topMaxGuid)
 	end
 
 	-- second max hp
-	if not ui.maxBarsDisplayed and numDisplayable > ui.numDisplayed and not displayedGuids[secondMaxGuid] then
+	if secondMaxGuid ~= 0 and not ui.maxBarsDisplayed and numDisplayable > ui.numDisplayed and not displayedGuids[secondMaxGuid] then
 		displayedGuids[secondMaxGuid] = true
 		DisplayGuid(secondMaxGuid)
 	end
 
 	-- third max hp
-	if not ui.maxBarsDisplayed and numDisplayable > ui.numDisplayed and not displayedGuids[thirdMaxGuid] then
+	if thirdMaxGuid ~= 0 and not ui.maxBarsDisplayed and numDisplayable > ui.numDisplayed and not displayedGuids[thirdMaxGuid] then
 		displayedGuids[thirdMaxGuid] = true
 
 		DisplayGuid(thirdMaxGuid)
@@ -1376,18 +1694,7 @@ ui:SetScript("OnUpdate", function()
 		DisplayGuid(currentTargetGuid)
 	end
 
-	-- hide any remaining unit frames
-	for col, rows in pairs(ui.unitFrames) do
-		for row, unitFrame in pairs(rows) do
-			if unitFrame:IsShown() then
-				if not displayedGuids[unitFrame.guid] then
-					unitFrame:Hide()
-				else
-					displayedGuids[unitFrame.guid] = nil -- avoid displaying duplicate rows
-				end
-			end
-		end
-	end
+	UpdateVisibleRows(now, true)
 
 end)
 
@@ -1399,6 +1706,9 @@ end)
 ui.gcdBarStart = nil
 ui.gcdBarDuration = nil
 
+local gcdTicker = CreateFrame("Frame", "CursiveGcdTicker", UIParent)
+ui.gcdTicker = gcdTicker
+gcdTicker:Hide()
 ui.StartGcdBar = function(duration)
 	if not ui.rootBarFrame or not ui.rootBarFrame.gcdBar then
 		return
@@ -1408,9 +1718,9 @@ ui.StartGcdBar = function(duration)
 	end
 	ui.gcdBarStart = GetTime()
 	ui.gcdBarDuration = duration
+	gcdTicker:Show()
 end
 
-local gcdTicker = CreateFrame("Frame", "CursiveGcdTicker", UIParent)
 ui.gcdPreviewUntil = nil
 
 -- Call this from any GCD bar setting's set() callback to show a temporary
@@ -1418,6 +1728,7 @@ ui.gcdPreviewUntil = nil
 -- actual GCD -- this lets color/size changes be seen immediately.
 function ui.PreviewGcdBar()
 	ui.gcdPreviewUntil = GetTime() + 4
+	gcdTicker:Show()
 end
 
 ui.shadowVulnPreviewUntil = nil
@@ -1440,18 +1751,23 @@ gcdTicker:SetScript("OnUpdate", function()
 	-- Preview mode: triggered directly by changing a GCD bar setting,
 	-- rather than trying to detect whether the options menu is open.
 	if (Cursive.testMode and bar.enabled) or (ui.gcdPreviewUntil and GetTime() < ui.gcdPreviewUntil) then
-		bar:SetMinMaxValues(0, 1)
-		bar:SetValue(0.6)
+		if not bar.preview then
+			bar.preview = true
+			bar:SetMinMaxValues(0, 1)
+			bar:SetValue(0.6)
+		end
 		if not bar:IsShown() then
 			bar:Show()
 		end
 		return
 	end
 
+	bar.preview = nil
 	if not bar.enabled or not ui.gcdBarStart then
 		if bar:IsShown() then
 			bar:Hide()
 		end
+		gcdTicker:Hide()
 		return
 	end
 
@@ -1464,6 +1780,7 @@ gcdTicker:SetScript("OnUpdate", function()
 		end
 	else
 		ui.gcdBarStart = nil
+		gcdTicker:Hide()
 		if bar:IsShown() then
 			bar:Hide()
 		end
@@ -1777,6 +2094,7 @@ local function CreateSacrificeBar()
 	end)
 
 	bar:Hide()
+	bar:SetScript("OnUpdate", ui.SacrificeGlow)
 	ui.sacrificeBar = bar
 	return bar
 end
@@ -1852,31 +2170,21 @@ end)
 -- Runs every frame (unthrottled), separate from the main 0.5s update
 -- above, since a visible pulse needs much more frequent updates than the
 -- bar's actual data does.
-local sacrificeGlowTicker = CreateFrame("Frame", "CursiveSacrificeGlowTicker", UIParent)
-sacrificeGlowTicker:SetScript("OnUpdate", function()
-	local bar = ui.sacrificeBar
-	if not bar or not bar:IsShown() then return end
+ui.SacrificeGlow = function()
+	local bar = this
 	local r = bar.borderR or 0.5
 	local g = bar.borderG or 0.5
 	local b = bar.borderB or 0.5
 	local alpha = 0.5 + 0.5 * math.sin(GetTime() * 4)
 	bar:SetBackdropBorderColor(r, g, b, alpha)
-end)
+end
 
 -- Flashes any icon currently registered, via a smooth alpha oscillation.
 -- Single shared ticker for all rows rather than one per icon. Registry
 -- values are a speed multiplier (falls back to 3 if just `true`), so
 -- different icons can flash at different rates using the same ticker.
-local flashTicker = CreateFrame("Frame", "CursiveFlashTicker", UIParent)
 flashTicker:SetScript("OnUpdate", function()
-	local any = false
-	for icon in pairs(ui.flashingCurseIcons) do
-		any = true
-		break
-	end
-	if not any then
-		return
-	end
+	if not next(ui.flashingCurseIcons) then flashTicker:Hide(); return end
 	local now = GetTime()
 	for icon, speed in pairs(ui.flashingCurseIcons) do
 		local s = (type(speed) == "number") and speed or 3
@@ -1884,13 +2192,6 @@ flashTicker:SetScript("OnUpdate", function()
 		icon:SetAlpha(alpha)
 	end
 end)
-
--------------------------------------------------------------------------------
--- Standalone settings window (alternative to the Dewdrop dropdown menu).
--- Generic renderer reads the EXISTING Ace2-style options table (Cursive.
--- cmdtable) directly rather than hand-transcribing every setting, so it
--- automatically stays in sync with whatever settings.lua defines.
--------------------------------------------------------------------------------
 
 local settingsWindow = nil
 
@@ -1943,7 +2244,7 @@ local function MakeToggleWidget(parent, entry, yOff)
 	label:SetPoint("Left", cb, "Right", 2, 0)
 	label:SetWidth(230)
 	label:SetJustifyH("Left")
-	label:SetText(entry.name or "")
+	label:SetText(entry.guiName or entry.name or "")
 
 	return 24
 end
@@ -2058,6 +2359,7 @@ local function MakeSelectWidget(parent, entry, yOff)
 	btnText:SetText(FindLabel(CallGetSet(entry, false)))
 
 	local dropdown = nil
+	btn:SetScript("OnHide", function() if dropdown then dropdown:Hide() end end)
 
 	local function CreateDropdown()
 		local dd = CreateFrame("Frame", nil, UIParent)
@@ -2140,22 +2442,26 @@ local function MakeSelectWidget(parent, entry, yOff)
 	return 24
 end
 
-local function RenderOptionsInto(parent, argsTable, yStart)
-	local sorted = {}
-	for k, v in pairs(argsTable) do
-		table.insert(sorted, { key = k, entry = v })
-	end
-	table.sort(sorted, function(a, b)
-		return (a.entry.order or 999) < (b.entry.order or 999)
-	end)
-
-	local y = yStart
-	for _, item in ipairs(sorted) do
-		local entry = item.entry
-		if (not entry.name or entry.name == "") and entry.type ~= "group" then
-			entry.name = item.key
-		end
-		if entry.type == "toggle" then
+local function RenderOptionsInto(parent, options, keys, y)
+	for key in string.gfind(keys, "%S+") do
+		local entry = options[key]
+		if entry.type == "execute" then
+			local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+			button:SetWidth(160)
+			button:SetHeight(22)
+			button:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, y - 2)
+			if key == "testmode" then
+				button:SetText(Cursive.testMode and "Stop Test Mode" or "Start Test Mode")
+				button:SetScript("OnClick", function()
+					entry.func()
+					button:SetText(Cursive.testMode and "Stop Test Mode" or "Start Test Mode")
+				end)
+			else
+				button:SetText(entry.name)
+				button:SetScript("OnClick", entry.func)
+			end
+			y = y - 30
+		elseif entry.type == "toggle" then
 			y = y - MakeToggleWidget(parent, entry, y)
 		elseif entry.type == "range" then
 			y = y - MakeRangeWidget(parent, entry, y)
@@ -2163,14 +2469,21 @@ local function RenderOptionsInto(parent, argsTable, yStart)
 			y = y - MakeColorWidget(parent, entry, y)
 		elseif entry.type == "select" then
 			y = y - MakeSelectWidget(parent, entry, y)
-		elseif entry.type == "header" then
-			y = y - MakeHeaderWidget(parent, entry.name or "", y)
-		elseif entry.type == "group" then
-			y = y - 8
-			y = y - MakeHeaderWidget(parent, "== " .. (entry.name or item.key) .. " ==", y)
-			if entry.args then
-				y = RenderOptionsInto(parent, entry.args, y)
-			end
+		elseif key == "curseordering" then
+			local choices = {}
+			for i, value in ipairs(entry.validate) do choices[i] = {label=value, value=value} end
+			y = y - MakeSelectWidget(parent, {name=entry.name, get=entry.get, set=entry.set, options=choices}, y)
+		elseif entry.type == "text" then
+			y = y - MakeHeaderWidget(parent, entry.name, y)
+			local box = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
+			box:SetWidth(238)
+			box:SetHeight(20)
+			box:SetPoint("TOPLEFT",parent,"TOPLEFT",14,y)
+			box:SetAutoFocus(false)
+			box:SetText(entry.get() or "")
+			box:SetScript("OnEnterPressed",function() entry.set(this:GetText()); this:ClearFocus() end)
+			box:SetScript("OnEscapePressed",function() this:SetText(entry.get() or ""); this:ClearFocus() end)
+			y = y - 30
 		end
 	end
 	return y
@@ -2182,7 +2495,7 @@ function ui.CreateSettingsWindow()
 	end
 
 	local f = CreateFrame("Frame", "CursiveSettingsWindow", UIParent)
-	f:SetWidth(320)
+	f:SetWidth(444)
 	f:SetHeight(480)
 	f:SetPoint("Center", UIParent, "Center", 0, 0)
 	f:SetBackdrop({
@@ -2229,7 +2542,7 @@ function ui.CreateSettingsWindow()
 	title:SetPoint("Left", titleBar, "Left", 8, 0)
 	f.titleText = title
 	local versionStr = GetAddOnMetadata("Cursive", "Version") or "?"
-	title:SetText("Cursive — Settings (v"..versionStr..")")
+	title:SetText("Cursive v"..versionStr)
 
 	local closeBtn = CreateFrame("Button", nil, titleBar)
 	closeBtn:SetWidth(16) closeBtn:SetHeight(16)
@@ -2297,7 +2610,7 @@ function ui.CreateSettingsWindow()
 	ApplyPreviewFont(GetUIFont())
 
 	local scrollFrame = CreateFrame("ScrollFrame", "CursiveSettingsScrollFrame", f, "UIPanelScrollFrameTemplate")
-	scrollFrame:SetPoint("TopLeft", f, "TopLeft", 16, -116)
+	scrollFrame:SetPoint("TopLeft", f, "TopLeft", 140, -116)
 	scrollFrame:SetPoint("BottomRight", f, "BottomRight", -32, 16)
 
 	local content = CreateFrame("Frame", nil, scrollFrame)
@@ -2305,8 +2618,72 @@ function ui.CreateSettingsWindow()
 	content:SetHeight(1)
 	scrollFrame:SetScrollChild(content)
 
-	local finalY = RenderOptionsInto(content, Cursive.cmdtable.args, -4)
-	content:SetHeight(math.abs(finalY) + 30)
+	local options = {}
+	for key, entry in pairs(Cursive.cmdtable.args) do
+		if entry.type == "group" then
+			for k,v in pairs(entry.args) do options[k] = v end
+		else options[key] = entry end
+	end
+	local sections = {
+		{"General", "uifont testmode enabled classicmenu menuopacity useclassicapi showtitle showbackdrop clickthrough resetframe"},
+		{"Layout", "scale maxrow maxcol maxcurses spacing expandupwards invertbars alwaysshowcurrenttarget"},
+		{"Health bars", "showhealthbar showunitname barwidth barheight textsize modernhealth healthborder showelitedragon bartexture"},
+		{"Icons & timers", "showtargetindicator showraidicons raidiconsize showcc curseiconsize cursetimersize aurahorizontaloffset auraspacing auraborder curseordering curseshowdecimals othercursealpha"},
+		{"DoesItDie", "shadedots hideshaderaid hideshadeparty showdotdamage showdotskull hidedotmarksraid hidedotmarksparty hidelethalghosts skiplethalmulticurse"},
+		{"Ghost icons", "showghostcurse showghostcorruption showghostimmolate showghostsiphonlife showallmissingghosts ghostlead ghostalpha ghostgreyscale"},
+		{"Alerts", "flashonexpiring notifyshadowvuln shadowvulnflashspeed showfailures failuretext failureflash failuresound failureduration"},
+		{"Target filters", "incombat hostile attackable range raidmark hascurse player notplayer notignored ignorelist sharedFaerieFire"},
+		{"GCD & shield", "showgcdbar gcdbarwidth gcdbarheight gcdbarcolor sacrificebarwidth sacrificebarheight sacrificebarcolor sacrificebarvertical"},
+		{"Minimap", "minimapAttach icon text colorText detachTooltip lockTooltip hide"},
+	}
+	local selected
+	local function selectSection(button)
+		if selected then
+			selected.page:Hide()
+			selected.highlight:Hide()
+			selected.label:SetTextColor(.82,.82,.88)
+		end
+		selected = button
+		if not button.page then
+			local page = CreateFrame("Frame", nil, content)
+			page:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
+			page:SetWidth(272)
+			local heading = button.section[1]
+			if heading == "DoesItDie" then
+				heading = heading .. (HasPredictions() and "  |cff8ee296Detected|r" or "  |cffffbb55Not detected|r")
+			end
+			local y = -4 - MakeHeaderWidget(page, heading, -4)
+			y = RenderOptionsInto(page, options, button.section[2], y)
+			page:SetHeight(math.abs(y)+12)
+			button.page = page
+		end
+		button.label:SetTextColor(1,.83,.28)
+		button.highlight:Show()
+		button.page:Show()
+		content:SetHeight(math.max(scrollFrame:GetHeight(),button.page:GetHeight()))
+		scrollFrame:SetVerticalScroll(0)
+	end
+	local function onSectionClick() selectSection(this) end
+	for i,section in ipairs(sections) do
+		local b = CreateFrame("Button",nil,f)
+		b.section = section
+		b:SetWidth(115)
+		b:SetHeight(27)
+		b:SetPoint("TOPLEFT",f,"TOPLEFT",14,-116-(i-1)*30)
+		b.highlight = b:CreateTexture(nil,"BACKGROUND")
+		b.highlight:SetAllPoints(b)
+		b.highlight:SetTexture(.45,.25,.66,.48)
+		b.highlight:Hide()
+		local hover = b:CreateTexture(nil,"HIGHLIGHT")
+		hover:SetAllPoints(b)
+		hover:SetTexture(1,1,1,.1)
+		b.label = b:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+		b.label:SetPoint("LEFT",b,"LEFT",7,0)
+		b.label:SetText(section[1])
+		b.label:SetTextColor(.82,.82,.88)
+		b:SetScript("OnClick",onSectionClick)
+		if i == 1 then selectSection(b) end
+	end
 
 	Cursive.ApplyMenuStyle()
 	settingsWindow = f

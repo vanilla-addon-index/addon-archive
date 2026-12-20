@@ -1,0 +1,9 @@
+{
+  "id": "473008611",
+  "tag": "v3.3.3",
+  "name": "v3.3.3",
+  "body": "# [Super]CleveRoidMacros\r\n\r\n## [v3.3.3](https://github.com/brues-code/SuperCleveRoidMacros/tree/v3.3.3) (2026-12-07)\r\n[Full Changelog](https://github.com/brues-code/SuperCleveRoidMacros/compare/v3.3.2...v3.3.3) [Previous Releases](https://github.com/brues-code/SuperCleveRoidMacros/releases)\r\n\r\n- Add 1H/2H weapon types to [equipped]  \r\n    2HSwords, 1HAxes and the rest pick one handedness where Swords, Axes and Maces match both; 1H and 2H match any main-hand weapon of that handedness. FishingPoles fills the last missing weapon subclass.  \r\n- Read spell usability from C\\_Spell.IsSpellUsable  \r\n    Button usability/oom and [usable]/[nousable] on spells now take the  \r\n    engine verdict from ClassicAPI instead of nampower's IsSpellUsable.  \r\n    Drops the hand-rolled mana fallback, CheckSpellUsable, and the unused  \r\n    NampowerAPI.IsSpellUsable wrapper.  \r\n",
+  "published": "2026-12-07T23:10:09Z",
+  "prerelease": false,
+  "url": "https://github.com/brues-code/SuperCleveRoidMacros/releases/tag/v3.3.3"
+}

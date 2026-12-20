@@ -3,7 +3,10 @@
 
     ClassicAPI is a client mod (sibling to Nampower/SuperWoW) that backports the
     modern C_* API into the 1.12.1 Lua environment. It is a HARD REQUIREMENT of
-    this addon (ClassicAPI v1.18.0+, whose C_Spell.IsSpellInRange gates on the target;
+    this addon (ClassicAPI v1.22.0+, which added C_Spell.IsSpellReactiveReady
+    and PLAYER_IN_COMBAT_CHANGED;
+    v1.21.0 added WEAPON_ENCHANT_CHANGED;
+    v1.18.10 added UNIT_TARGET; v1.18.0 made C_Spell.IsSpellInRange gate on the target;
     v1.17.0 made GetSpellInfo castTime the player's;
     v1.15.10 added PLAYER_SWING; v1.15.8 scoped
     GetMouseButtonClicked to the click dispatch; v1.15.0 added
@@ -27,7 +30,8 @@
       powering the [magic]/[curse]/[disease]/[poison]/[dispellable] conditionals.
     - GetUnitSpeed / IsFalling: the [moving] conditional.
     - PLAYER_SWING: the attack timers (Conditionals.lua) behind [swingtimer],
-      [rangedtimer], [noslamclip], [nonextslamclip] and [norangedclip].
+      [rangedtimer], [noslamclip], [slamdelay], [nonextslamclip] and
+      [norangedclip].
 ]]
 
 local _G = _G or getfenv(0)
@@ -42,11 +46,6 @@ local API = CleveRoids.ClassicAPI
 --------------------------------------------------------------------------------
 -- VERSION DETECTION
 --------------------------------------------------------------------------------
-
--- Returns the encoded version number (X*10000 + Y*100 + Z), or 0 if absent.
-function API.GetVersionNumber()
-    return CLASSIC_API_VERSION or 0
-end
 
 -- Returns the loaded version as major, minor, patch (0, 0, 0 if absent).
 function API.GetVersion()
@@ -131,69 +130,9 @@ end
 -- scale used by the [moving] conditional.
 local BASE_RUN_SPEED = 7.0
 
--- Current speed of `unit` in yards/second (0 when stationary or the token
--- doesn't resolve).
-function API.GetUnitCurrentSpeed(unit)
-    return GetUnitSpeed(unit or "player") or 0
-end
-
 -- Player's current speed as a percentage of normal run speed (100 = run).
 function API.GetPlayerSpeedPercent()
-    return (API.GetUnitCurrentSpeed("player") / BASE_RUN_SPEED) * 100
-end
-
--- True if the player is mid-jump or falling. GetUnitSpeed's currentSpeed is
--- horizontal-only, so this catches vertical movement it would report as 0.
-function API.IsPlayerFalling()
-    return IsFalling()
-end
-
---------------------------------------------------------------------------------
--- Action
---------------------------------------------------------------------------------
-
--- Action descriptor for a 1-based action-bar slot: actionType, id, subType.
---   actionType: "spell" (id = spellID) | "macro" (id = macroSlot) |
---               "item" (id = itemID, or nil for a bag-instance item)
---   nil for an empty slot.
-function API.GetActionInfo(slot)
-    return GetActionInfo(slot)
-end
-
---------------------------------------------------------------------------------
--- Container
---------------------------------------------------------------------------------
-
--- Base itemID in (bagID, slot), or nil for an empty/invalid slot. Same value
--- the "item:(%d+)" parse of GetContainerItemLink yields, but resolved straight
--- from the CGItem -- no link string built, no Lua pattern match.
-function API.GetContainerItemID(bagID, slot)
-    return C_Container.GetContainerItemID(bagID, slot)
-end
-
--- Base itemID equipped in `unit`'s 1-based inventory `slot` (1-19), or nil for
--- an empty slot / NPC unit. Same arg shape as GetInventoryItemLink and the same
--- value its "item:(%d+)" parse yields, resolved straight from the item instance.
-function API.GetInventoryItemID(unit, slot)
-    return GetInventoryItemID(unit, slot)
-end
-
---------------------------------------------------------------------------------
--- Item Set
---------------------------------------------------------------------------------
-
--- ItemSet.dbc ID that `itemID` belongs to, or nil if it isn't part of a set
--- (or isn't cached yet). Reads the item's m_itemSet field directly -- no
--- Reliquary, no per-set ItemID[] scan.
-function API.GetItemSetIDByID(itemID)
-    return C_Item.GetItemSetIDByID(itemID)
-end
-
--- Table describing an ItemSet.dbc row, or nil if `setID` doesn't resolve:
---   { setID, name (localized), requiredSkill, requiredSkillRank,
---     items = { itemID, ... }, bonuses = { { spellID, threshold }, ... } }
-function API.GetItemSetInfo(setID)
-    return C_Item.GetItemSetInfo(setID)
+    return ((GetUnitSpeed("player") or 0) / BASE_RUN_SPEED) * 100
 end
 
 --------------------------------------------------------------------------------
@@ -212,6 +151,15 @@ function API.IsEquipmentSetEquipped(name)
     if not setID then return false end
     local _, _, _, isEquipped = C_EquipmentSet.GetEquipmentSetInfo(setID)
     return isEquipped and true or false
+end
+
+-- Icon of the saved equipment set named `name` (exact, case-sensitive), or nil
+-- for an unknown name.
+function API.GetEquipmentSetIcon(name)
+    local setID = C_EquipmentSet.GetEquipmentSetID(name)
+    if not setID then return nil end
+    local _, icon = C_EquipmentSet.GetEquipmentSetInfo(setID)
+    return icon
 end
 
 --------------------------------------------------------------------------------
@@ -246,64 +194,8 @@ function API.GetEnchantName(enchantID)
 end
 
 --------------------------------------------------------------------------------
--- Loss Of Control
---------------------------------------------------------------------------------
-
--- Locked spell-school mask for the player's active SCHOOL_INTERRUPT lockouts
--- (Counterspell / Kick / Pummel / Earth Shock), plus the seconds until they all
--- clear -- 0 and nil when nothing is kicked. Read from C_LossOfControl, which
--- synthesizes the lockout from the server's own SMSG_SPELL_COOLDOWN packet -- a
--- state no debuff scan can see. Player-only (vanilla LoC is local-only).
---
--- The mask ORs every locked school, since two can be locked at once (one per
--- cooldown packet). schoolMask narrows it to those schools, which is how one
--- school's own remaining time is read rather than the aggregate.
---
--- Goes straight at the lockout state: no table per call and none of the debuff
--- scan C_LossOfControl.GetActiveLossOfControlData pays for, so [locked] costs
--- nothing to re-evaluate every frame.
-function API.GetSchoolLockout(schoolMask)
-    return C_LossOfControl.GetSchoolLockout(schoolMask)
-end
-
---------------------------------------------------------------------------------
 -- Spell
 --------------------------------------------------------------------------------
-
--- WoW SpellMechanic enum ID for a spell, read straight from Spell.dbc -- covers
--- every spell the client knows, not just the spellbook (1=Charm, 5=Fear,
--- 7=Root, 12=Stun, 17=Polymorph, ...). Returns (mechanicID, enUS name); the ID
--- is 0 for a known spell with no mechanic, and the whole call is nil for an
--- invalid spell ID. Replaces hand-maintained spellID -> mechanic tables.
-function API.GetSpellMechanicByID(spellID)
-    return C_Spell.GetSpellMechanicByID(spellID)
-end
-
--- Per-effect SpellMechanic ids (Spell.dbc EffectMechanic[3]) as {m1, m2, m3},
--- or nil for an invalid spell / 0 for an effect with no mechanic. Complements
--- GetSpellMechanicByID, which only reads the spell-level Mechanic field: vanilla
--- stores some mechanics on an effect instead (e.g. Rake's bleed is effect-level,
--- so GetSpellMechanicByID returns 0 but this returns {0,15,0}). Nil-guarded so an
--- older ClassicAPI build without the function degrades gracefully.
-function API.GetSpellEffectMechanics(spellID)
-    return C_Spell.GetSpellEffectMechanics(spellID)
-end
-
--- Flat spell-damage bonus (spell power) for a magic school, as a number.
--- school is 1-based: 1=Physical, 2=Holy, 3=Fire, 4=Nature, 5=Frost, 6=Shadow,
--- 7=Arcane. Reads the same client field nampower's GetSpellPower does -- exact,
--- with gear/enchants/buffs/talents/set bonuses baked in.
-function API.GetSpellBonusDamage(school)
-    return GetSpellBonusDamage(school)
-end
-
--- Flat healing bonus (+healing), as a number. Vanilla has no healing-done field,
--- so ClassicAPI derives it from gear/enchant/buff MOD_HEALING_DONE plus
--- stat-conversion talents (e.g. Spiritual Guidance) -- exact, not a holy-damage
--- proxy.
-function API.GetSpellBonusHealing()
-    return GetSpellBonusHealing()
-end
 
 -- Whether `unit` is in range of `spell`: true, false, or nil when the check does
 -- not apply -- a rangeless spell (self buff, Arcane Explosion), an absent unit,
@@ -311,123 +203,9 @@ end
 -- friend, the wrong creature type). The engine's own range check, the one the
 -- action-button range coloring uses, so melee reach and min range match the
 -- client. `spell` is a spellID or a spellbook name, optionally with "(Rank N)";
--- `unit` is any token or GUID string.
---
--- C_Spell raises on a string that is not a unit token (an @Name target), as
--- UnitExists does, so IsUnitToken screens those out first.
+-- `unit` is any token or GUID string; @Name targets are resolved to one first
+-- (CleveRoids.ResolveUnit).
 function API.IsSpellInRange(spell, unit)
-    if not spell or not IsUnitToken(unit) then return nil end
+    if not spell or not unit then return nil end
     return C_Spell.IsSpellInRange(spell, unit)
-end
-
--- Spell haste for `unit` as a percentage: 0 unhasted, positive when casts are
--- sped up, negative while slowed (Curse of Tongues). 0 for a unit that doesn't
--- resolve. Vanilla has no haste API at all -- ClassicAPI derives this from the
--- UNIT_MOD_CAST_SPEED descriptor field the server folds into the cast time, so
--- it's exact and needs no nampower GetUnitField dependency.
-function API.UnitSpellHaste(unit)
-    return UnitSpellHaste(unit)
-end
-
---------------------------------------------------------------------------------
--- Unit Health
---------------------------------------------------------------------------------
-
--- Health deficit (max - current) for `unit` in one call.
-function API.UnitHealthMissing(unit)
-    return UnitHealthMissing(unit)
-end
-
---------------------------------------------------------------------------------
--- Unit Power
---------------------------------------------------------------------------------
-
--- Current power for a specific Enum.PowerType (0=Mana, 1=Rage, 2=Focus,
--- 3=Energy, 4=Happiness), or the unit's primary power when powerType is omitted.
--- Display-divided (rage reads 0..100).
-function API.UnitPower(unit, powerType)
-    return UnitPower(unit, powerType)
-end
-
-function API.UnitPowerMax(unit, powerType)
-    return UnitPowerMax(unit, powerType)
-end
-
--- Power deficit (max - current) for the type / primary power, in one call.
-function API.UnitPowerMissing(unit, powerType)
-    return UnitPowerMissing(unit, powerType)
-end
-
--- Unit's primary power type as an integer (0=Mana .. 4=Happiness).
-function API.UnitPowerType(unit)
-    return UnitPowerType(unit)
-end
-
---------------------------------------------------------------------------------
--- State
---------------------------------------------------------------------------------
-
--- True if the player is in Stealth (Rogue) or Prowl (Druid).
-function API.IsStealthed()
-    return IsStealthed()
-end
-
--- True if the player is currently swimming.
-function API.IsSwimming()
-    return IsSwimming() and true or false
-end
-
--- True if the player is currently mounted.
-function API.IsMounted()
-    return IsMounted() and true or false
-end
-
--- True if the player is under a WMO roof (building, cave, instance interior).
--- Live engine geometry query, not zone-based; nil (-> false) pre-world.
-function API.IsIndoors()
-    return IsIndoors() and true or false
-end
-
--- True if the player is outdoors (open sky / not inside a WMO interior).
--- Exact complement of IsIndoors for a resolvable player.
-function API.IsOutdoors()
-    return IsOutdoors() and true or false
-end
-
--- Player's stand state: 0 = standing, non-zero = sitting/sleeping/kneeling/etc.
--- (see UnitStandState). Player-only.
-function API.GetPlayerStandState()
-    return UnitStandState("player") or 0
-end
-
---------------------------------------------------------------------------------
--- Cursor
---------------------------------------------------------------------------------
-
-function API.GetCursorInfo()
-    return GetCursorInfo()
-end
-
--- Tri-state check of whether the cursor holds the item with `itemID`:
---   true  -> cursor holds exactly that item
---   false -> cursor holds a DIFFERENT item
---   nil   -> can't tell (cursor empty / not an item / itemID unknown)
--- Callers should only act on an explicit `false`, leaving the nil case to the
--- existing CursorHasItem() behavior.
-function API.CursorHoldsItemID(itemID)
-    if not itemID then return nil end
-    local kind, id = GetCursorInfo()
-    if kind ~= "item" then return nil end
-    if not id then return nil end
-    return id == itemID
-end
-
---------------------------------------------------------------------------------
--- NamePlate
---------------------------------------------------------------------------------
-
--- 1-based table of GUID strings (0x... format) for every unit with an allocated
--- nameplate, including default vanilla nameplates. Order isn't stable.
-function API.GetNamePlateGUIDs()
-    return C_NamePlate.GetNamePlateGUIDs()
 end

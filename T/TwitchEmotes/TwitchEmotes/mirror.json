@@ -9,31 +9,31 @@
     "url": "https://github.com/brues-code/TwitchEmotes",
     "api": "https://api.github.com/repos/brues-code/TwitchEmotes"
   },
-  "commit": "3f1e198e4e8a728c3fa7c8eda8c46a4ffb2744b3",
+  "commit": "8115879c4f5b272913960c6b00d1130084a1fcaa",
   "sourceFiles": {
     ".gitattributes.upstream": {
-      "sha256": "d8fb0de4792538f93822b2c0d235604921299d5e54a3d6ec7a6cb34536e8bf1e",
-      "bytes": 68
+      "sha256": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
+      "bytes": 66
     },
     ".github/workflows/mirror-release.yml": {
-      "sha256": "37d56fb4f12770549de71469ef02b67412a2cb39c3a06ade9ba2fbba836f1ad2",
-      "bytes": 7459
+      "sha256": "5ed11bc1c6b5390c81ee9b1aa1de01e1e7174ae87c7d66f4a44693206c5be19a",
+      "bytes": 7279
     },
     ".github/workflows/release.yml": {
-      "sha256": "5ec0c4e318fffbf37739600e971c0ee058e4d6865adaeafaf230468d2915b367",
-      "bytes": 407
+      "sha256": "b3cde7179186599579f9e6cb7f46feaf59c012e2e642b089a3f4d558624e6bdc",
+      "bytes": 384
     },
     ".luarc.json": {
-      "sha256": "bfb5ff1eb1e85fcfad54657f2efc5ce1fbb045177073c975dc92aee8c9074722",
-      "bytes": 337
+      "sha256": "52c9b59773f312d6ab296a0f07cea122f4144ad8eee75582a472533f21050d43",
+      "bytes": 314
     },
     ".pkgmeta": {
-      "sha256": "12cad9e1d34951cd133ced16f52f8d4c2309a27131d35a655cafd85fb4790f83",
-      "bytes": 96
+      "sha256": "d422b9458982a8316270b4cebbd5938f056c0b52606d271a9acbd4850aeb4bd8",
+      "bytes": 90
     },
     "CAPI_Warning.lua": {
-      "sha256": "e1feefd84cd7e568be2468ea6263babbc7149ac8e7cdbc8cfb6f92df3707b2dd",
-      "bytes": 1238
+      "sha256": "81e53d284b29c2db6c2d21009fa6fc173dc51dfb0819db501b39d39c2ab09c9c",
+      "bytes": 1200
     },
     "Emotes/1337.tga": {
       "sha256": "130b017b042aa6665855690c77b1d3f12ed53534006db5e35772a53e2ffc4278",
@@ -16988,242 +16988,250 @@
       "bytes": 4140
     },
     "Emotes.lua": {
-      "sha256": "44a7715835dd9f91f35725887860042a9847bf5d5d672302a1f57566528ed712",
-      "bytes": 534841
+      "sha256": "8f81d72b4d66cad40d81f403832eafb164fb4e96770f4cd6cadd95e46e6457a0",
+      "bytes": 525744
     },
     "Libs/AceConfig-3.0/AceConfig-3.0.lua": {
-      "sha256": "bc4b9cff4e37dc236ab52f704e7b7209b50609b5941d4913eff592558f02b2e9",
-      "bytes": 2612
+      "sha256": "8bcd61cf6a8f58f5933bf0bb12dbdf815b23ec6ce6116b196c335396d58fdc63",
+      "bytes": 2543
     },
     "Libs/AceConfig-3.0/AceConfig-3.0.xml": {
-      "sha256": "edbd83772e15d26a318137bc9bcd3e027a109897a3aca60182fd192ae2e7312d",
-      "bytes": 480
+      "sha256": "72e34a78a8f8d0377d4e62cc33d8bacff42f4871d4f04f58ebc169b92c0ae347",
+      "bytes": 473
     },
     "Libs/AceConfig-3.0/AceConfigCmd-3.0/AceConfigCmd-3.0.lua": {
-      "sha256": "039497be9c01f1aee3a361de43ab8e01fca38c422f2e0cad03e836de2e817a09",
-      "bytes": 26545
+      "sha256": "e8d46471c4e7c99f13759d6c946b2c11ed0926afab3eaa9cbb1eed79f5bc04ff",
+      "bytes": 25683
     },
     "Libs/AceConfig-3.0/AceConfigCmd-3.0/AceConfigCmd-3.0.xml": {
-      "sha256": "356cb017a78284e76ff62b6f677a2f380b9cad4d5fb2034a7eeaac8316d20a13",
-      "bytes": 218
+      "sha256": "db2f8281fbed72fe1ac5f65a4e063011f45aff4d4841b8dd2aad0d50a0813164",
+      "bytes": 215
     },
     "Libs/AceConfig-3.0/AceConfigDialog-3.0/AceConfigDialog-3.0.lua": {
-      "sha256": "bac7d0002d90de5a4a819a184e7e36064e5f2bf54a8d09f4b403e5e4a647d7ac",
-      "bytes": 59375
+      "sha256": "c3601dc3a322d3c32bbc5035aa5a41d1d107fa837dd2f873d1312d44e46d1cf8",
+      "bytes": 57417
     },
     "Libs/AceConfig-3.0/AceConfigDialog-3.0/AceConfigDialog-3.0.xml": {
-      "sha256": "c2af74760e12602c51534d43f8bc741f5be981c7da66cdffb5282aef2e2f0812",
-      "bytes": 221
+      "sha256": "c10388710651ef39d7c8e5920e9ef232b8bb9abcc3eb8fbf179ba9ac1c77e413",
+      "bytes": 218
     },
     "Libs/AceConfig-3.0/AceConfigRegistry-3.0/AceConfigRegistry-3.0.lua": {
-      "sha256": "9d771bbdc699be4bed9597bdf363755d7c4df4f0020d0ad3455377106d1004d8",
-      "bytes": 12757
+      "sha256": "f25cc7ca666503be29b4de1aa0ed9dca8b37b2c683da0ccd7bfbae1713c92a11",
+      "bytes": 12405
     },
     "Libs/AceConfig-3.0/AceConfigRegistry-3.0/AceConfigRegistry-3.0.xml": {
-      "sha256": "3a49acf5f0158fd769a2f461f6176a5cd126da6fed33e38f0a10a2ad12d9cd2d",
-      "bytes": 223
+      "sha256": "9ef73f2e0598eb51564f53b71d66179768a950cce0d6602746070556e3a25fed",
+      "bytes": 220
     },
     "Libs/AceConsole-3.0/AceConsole-3.0.lua": {
-      "sha256": "d2562fec8a441eb69076bb709d60881a001f75233b392fa7d7334618b8017c9b",
-      "bytes": 9546
+      "sha256": "e9610685c7c1dfd34bfbc3e5dda113f688b59955dc4016b4db88b91a34233ba0",
+      "bytes": 9276
     },
     "Libs/AceConsole-3.0/AceConsole-3.0.xml": {
-      "sha256": "00f05946fcbb73fb31ad17effb9aa2fb2b42e0d4b1eebcb546c8104f0e2bb68f",
-      "bytes": 216
+      "sha256": "19b0494a1f16f9d7147cf0e0f601aa4e0fbaa61490037af0e8969fabcc2f185b",
+      "bytes": 213
     },
     "Libs/AceCore-3.0/AceCore-3.0.lua": {
-      "sha256": "98645dfb145be122b6524540c7101fe88100b8dde97b4cfdfd605825bb67ebf2",
-      "bytes": 6068
+      "sha256": "94119d72f612da9cb6c01d391d17e8e8a3e62d5c52d7ed9263bd5c42424e34f2",
+      "bytes": 5863
     },
     "Libs/AceCore-3.0/AceCore-3.0.xml": {
-      "sha256": "cebf9f06f52b3a1e76bcf40d69814fa702889efed5642d9b5677cf90760dad89",
-      "bytes": 213
+      "sha256": "419199448cc39d247d0d2edbeb62c47383344e65a26fb001d6571c5eed0db5e4",
+      "bytes": 210
     },
     "Libs/AceGUI-3.0/AceGUI-3.0.lua": {
-      "sha256": "f65c77575e4b79b15f4a9c062478f542bb2afc7e45e20c83b8e313010cc6a341",
-      "bytes": 24311
+      "sha256": "85957e83cf422c0c1f772082207a385cb3feaaa33c6a187b0c7dce5bf3a6b360",
+      "bytes": 23502
     },
     "Libs/AceGUI-3.0/AceGUI-3.0.xml": {
-      "sha256": "0674b707a7aa0f3868fcc4fbc96241dbf5733f447110cdd19c484d07b1952fef",
-      "bytes": 214
+      "sha256": "b4dc3024bcc93d6cc967fd8ecacb591e0cf8e3a8019e625d9af28d32671e9db9",
+      "bytes": 210
     },
     "Libs/AceGUI-3.0/widgets/AceGUIContainer-BlizOptionsGroup.lua": {
-      "sha256": "c1ced33f46d308c5a0ef379ea48672dcdfbacabb68d89cc3cae11c7cdf5b26ad",
-      "bytes": 3712
+      "sha256": "140a2d986173e93d563265c89822c99f4d3916da0154811591e4b66498ea1ffa",
+      "bytes": 3574
     },
     "Libs/AceGUI-3.0/widgets/AceGUIContainer-DropDownGroup.lua": {
-      "sha256": "bbf7ecb0a79e680017be2cc6194f350db87e7e5c24d9e6f4ccf300c19381bc0e",
-      "bytes": 4680
+      "sha256": "db42875db6aaad9485139db4106b9ef6f1dc4dcddd9c4975f30e4c9b52d359a6",
+      "bytes": 4523
     },
     "Libs/AceGUI-3.0/widgets/AceGUIContainer-Frame.lua": {
-      "sha256": "10f0ddf1d933740b0c16caa863ffbf1f4a9ba95326bff64adc5d900b522a1c1c",
-      "bytes": 9130
+      "sha256": "2823affb1a044b181f945796a2a74d7d384b5136505da47396fd03659192e66b",
+      "bytes": 8827
     },
     "Libs/AceGUI-3.0/widgets/AceGUIContainer-InlineGroup.lua": {
-      "sha256": "92f7407b7d489a7a4eb4485309698a3eabb1aa6607a91c30be6900a078b35ef8",
-      "bytes": 3069
+      "sha256": "227c929c04640e8fc805128b7d7ed76ab3544c8e43657afedd3c3b08dc65e7d8",
+      "bytes": 2966
     },
     "Libs/AceGUI-3.0/widgets/AceGUIContainer-ScrollFrame.lua": {
-      "sha256": "4acb6b3996e164d8ac75d92b837e61f60c26e3eb18d1df38c0c7247c38dd914d",
-      "bytes": 6901
+      "sha256": "d0b4b2ade60dc1c2dfce0ce699b8114deae9a4a3a72118bdf24cfa8a47e086a0",
+      "bytes": 6688
     },
     "Libs/AceGUI-3.0/widgets/AceGUIContainer-SimpleGroup.lua": {
-      "sha256": "4694e8b2047da47ee34f395d6d7ca0c2124c9835576df6a07f8fd93166388c14",
-      "bytes": 1959
+      "sha256": "d65968489c0fa5749d2e35be69c60d0dd7969189aa14a9031f0654715625d214",
+      "bytes": 1890
     },
     "Libs/AceGUI-3.0/widgets/AceGUIContainer-TabGroup.lua": {
-      "sha256": "ac8c25f0c163f775cab29b82d84f2b3635d2e7c84d38d28cb8e36fc2d6069ccb",
-      "bytes": 11654
+      "sha256": "a542df89f6b687920d894187bc7f2558addb41fadd9b6cfef5d484a9d4a7709c",
+      "bytes": 11276
     },
     "Libs/AceGUI-3.0/widgets/AceGUIContainer-TreeGroup.lua": {
-      "sha256": "c0a478eb5f84a807d0d27fa9eebc1e06be2d7fd10d06b316f4a35fbc60857894",
-      "bytes": 22372
+      "sha256": "a345bbf78d3b5358fbe5722be27f5b39f337c498e7e7c6007c03ecf4d061b818",
+      "bytes": 21603
     },
     "Libs/AceGUI-3.0/widgets/AceGUIContainer-Window.lua": {
-      "sha256": "92335bf698160180891c61953fa63f7e1e0987759b58e0d1eb30b2acae1693b1",
-      "bytes": 10021
+      "sha256": "645a3782c4950852a99a852326312d1a4a1fbbddb88f73c659afb34be526c509",
+      "bytes": 9690
     },
     "Libs/AceGUI-3.0/widgets/AceGUIWidget-Button.lua": {
-      "sha256": "7c38922676b2cb5bf0cc3122cf16d4a5950cd6ba69be593a3383b95af4dd62d0",
-      "bytes": 2907
+      "sha256": "8d76121d8ee1e3c908616f738c66fa760e4adefcc5e9945daab4634a6019fb34",
+      "bytes": 2801
     },
     "Libs/AceGUI-3.0/widgets/AceGUIWidget-CheckBox.lua": {
-      "sha256": "666824cd8543244d2d629171ad6a601cc55732331ab06ca3395ec5c3f26ab30c",
-      "bytes": 8209
+      "sha256": "158bdb67d89e9f83e58c03bb4fe1d54bc891fb10b8a105ace6794a94be4d9493",
+      "bytes": 7913
     },
     "Libs/AceGUI-3.0/widgets/AceGUIWidget-ColorPicker.lua": {
-      "sha256": "f39de30ad66232a674d51633b9c29515286efea5c8f635350987222c5684a277",
-      "bytes": 5554
+      "sha256": "5b1d2d19e9b4445f8cefc22bb7c8773e44c084c9dfc577112f716bee847fda7a",
+      "bytes": 5367
     },
     "Libs/AceGUI-3.0/widgets/AceGUIWidget-DropDown-Items.lua": {
-      "sha256": "b8a4e20a0714777e2b302a8f7d549d07074d9c459309834ba8637fce1c34f919",
-      "bytes": 10616
+      "sha256": "8e0e613e59ed23212a4f04c61534dce88b57e3e5112141acdd4a5bd444820e32",
+      "bytes": 10159
     },
     "Libs/AceGUI-3.0/widgets/AceGUIWidget-DropDown.lua": {
-      "sha256": "ad27661ea5df28d216cc8ca06ec4c3506df3e785b020cfa7e853480d0b17f57f",
-      "bytes": 19019
+      "sha256": "52f63f301861a1c8c26ad6a9a2450aa426fdefe533139fa1f5bb0844c7b12340",
+      "bytes": 18293
     },
     "Libs/AceGUI-3.0/widgets/AceGUIWidget-EditBox.lua": {
-      "sha256": "e28f448714671678f2c007130eeec6f234a0807d0879da5aa16265950723ea0c",
-      "bytes": 11159
+      "sha256": "cef72990394b273eebe5d755637b84048b5765f0ee9d6981a2f429eeb3c5bb89",
+      "bytes": 10792
     },
     "Libs/AceGUI-3.0/widgets/AceGUIWidget-Heading.lua": {
-      "sha256": "d1bcabfa0ba6f635060e8f6062eeedd5d001d013c7d6cddd65efd3abc2880b71",
-      "bytes": 2302
+      "sha256": "4d434b42a09c600c36cd0d2a92342a650b02d2146e7aa12d6fa4b5bdb30709fa",
+      "bytes": 2224
     },
     "Libs/AceGUI-3.0/widgets/AceGUIWidget-Icon.lua": {
-      "sha256": "95965bb0e37b4ae1471b7a4e5182ffac4a65b311138dedcd2fe31abc84c54544",
-      "bytes": 3950
+      "sha256": "a7e02f49101583fd1503b5ee2b100d161eae09dd764ba6dea1b690119a73c644",
+      "bytes": 3811
     },
     "Libs/AceGUI-3.0/widgets/AceGUIWidget-InteractiveLabel.lua": {
-      "sha256": "82b6bc62e9826118ef8ace041edabb54b616513feba14f7c8fb8123b3a965bf3",
-      "bytes": 2937
+      "sha256": "fef392a477e42f455f61277dfbd19a01eb7250449e5e75f8a4ce4eb6e54590ae",
+      "bytes": 2837
     },
     "Libs/AceGUI-3.0/widgets/AceGUIWidget-Keybinding.lua": {
-      "sha256": "1150f9c4c7c69e0976c5f556a9c01ab4e6ad5648ad1632191a7ccb3f4fbb3d38",
-      "bytes": 7615
+      "sha256": "6a3b0ba2465ea666d3fa02c300c27bee3d8c6378f9b7b756fd4196a1b08acbf5",
+      "bytes": 7356
     },
     "Libs/AceGUI-3.0/widgets/AceGUIWidget-Label.lua": {
-      "sha256": "6117ef76b5aa1d791126693b4e86388d622ecda1cd61b268343bd919ca8a5801",
-      "bytes": 4608
+      "sha256": "72b5e2440993abe8e5ae7ce7bbf934480cba2305b175293cfa9434a9a4011efb",
+      "bytes": 4443
     },
     "Libs/AceGUI-3.0/widgets/AceGUIWidget-MultiLineEditBox.lua": {
-      "sha256": "b21d2a5a0d06d33bd390b27e6dbdb841f003635d7ad149e6e6d47a2d7e29f7b9",
-      "bytes": 14544
+      "sha256": "d269e922f352724ec55d04c2403037fc6ab2aaff5ae0fa7b4472214a1b516e79",
+      "bytes": 14069
     },
     "Libs/AceGUI-3.0/widgets/AceGUIWidget-Slider.lua": {
-      "sha256": "cb0b8a86ec2a874cb2d6f8e0cfe4d2fec71785786dcf7a25fc7ec66c9d4dad63",
-      "bytes": 8382
+      "sha256": "f5c09e81ac1c20c2350462ee5be4d0e7665c1f11de3169e06fdcd22958bd9e5b",
+      "bytes": 8097
     },
     "Libs/AceGUI-3.0/widgets/widgets.xml": {
-      "sha256": "20034dab26cf33cfaec224ee36993d011016db98dbabd762919974277cae74b1",
-      "bytes": 1269
+      "sha256": "bebbe2b2ca5b35e701307b498a8d717e6e4c822a1316e8c720784c6e974f2575",
+      "bytes": 1242
     },
     "Libs/AceHook-3.0/AceHook-3.0.lua": {
-      "sha256": "30cb675b868c75f47b62f2fe0d58482ed4a915eb80579f4bb3f28895eacd15f8",
-      "bytes": 20660
+      "sha256": "1ec5bedbef9519a7fd126abd07e49e1e4ef6268fbf7601ea8a4664bf8417b203",
+      "bytes": 20120
     },
     "Libs/AceHook-3.0/AceHook-3.0.xml": {
-      "sha256": "7f61b277580c753dba119f9de6e7c930d8c62658c115a07580feea792330cde2",
-      "bytes": 213
+      "sha256": "85bcbb10046c613cd86cbd99b8e3cb645cbb05982480af7e3a667a101a56bc04",
+      "bytes": 210
     },
     "Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua": {
-      "sha256": "706d98abfcfb207a4af207f650e873da69e92bc05b70a281c3d81d400c301eee",
-      "bytes": 10022
+      "sha256": "75cc380a1b0035a2d3de506ed269fbec951be6219e994d702067ed3bc95dcd64",
+      "bytes": 9742
     },
     "Libs/libdatabroker-1-1/Changelog-libdatabroker-1-1-v1.1.4.txt": {
-      "sha256": "865988dc448e25f9e59c78ee682e66e49747727c749f567d6e7010b4d83348c3",
-      "bytes": 1186
+      "sha256": "3ca37744bde7dbc2888a442953a8da7ce0fcb85b04782ddcf43c33593e2f061d",
+      "bytes": 1153
     },
     "Libs/libdatabroker-1-1/LibDataBroker-1.1.lua": {
-      "sha256": "d79b3eada649684543bbbc3c511c2515e16d644f198fa991a201ee64d045b0f2",
-      "bytes": 3229
+      "sha256": "f3d4758f2060215492c9764b1d7dc2a336826d4cd253cd54ff9ff7c6d78f04e2",
+      "bytes": 3139
     },
     "Libs/libdatabroker-1-1/README.textile": {
-      "sha256": "904bb730b5895eb99a5161ba645e7672b9ad9eef2c606b2b307f802c959f289a",
-      "bytes": 1050
+      "sha256": "1824b7091f7535e822d3fc0138013e0370eb894efcf7cc2ef1babb81f7997fcf",
+      "bytes": 1037
     },
     "Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua": {
-      "sha256": "de9d75d0adb2de495bc71916dd62222f0586cbafa90dd81969a0c0c7c7f13e19",
-      "bytes": 14348
+      "sha256": "bedf722ab33d0d480adb5759a87c8c633a5644564bdd57adf248dd41aacff6f8",
+      "bytes": 13861
     },
     "Libs/LibStub/LibStub.lua": {
-      "sha256": "a72d0bb8f06c37a022a4e1e15d2356798c40295b30ed817daeb8b3aee624d68c",
-      "bytes": 1495
+      "sha256": "d024dc95604e228e94a4406c2582a0ae571d829be78cd81658dcd5d44ad0eaef",
+      "bytes": 1462
     },
     "README.md": {
-      "sha256": "241b09fdad13f63bb149dd8a7fbd44bfa484e5ce569ae32ccb14a7963cf71db5",
-      "bytes": 1936
+      "sha256": "d626b8abad8b7e46d9830abb7f905ac96009c0a539ceb7b2cd59316e6d0f281f",
+      "bytes": 1894
     },
     "tools/add_emote.py": {
-      "sha256": "13f43fb7209313bfa26043135d2e63f3ff1fafcf4acc76a7c59913f9ccaac16f",
-      "bytes": 14170
+      "sha256": "d547b3b50cfbf5155bfd6286a188f6b03732659d30a4accdf0cf589de67e6615",
+      "bytes": 13851
     },
     "TwitchEmotes_ClassicAPI.toc": {
-      "sha256": "6634829a4ba2479e438845dcb265d2ead5c492779299c6b8906bf173fb083e11",
-      "bytes": 1005
+      "sha256": "5cc36dbe131075606efa6d93717b0a9983d957effee11d4ab1349b09d5c7884e",
+      "bytes": 977
     },
     "TwitchEmotes.lua": {
-      "sha256": "14145f03545fde8d238bd5fd1674a467a90128cb17f0adf94ad5a84b82a6d57c",
-      "bytes": 52913
+      "sha256": "8846bb10277306249887dbc4def3430ba9fcaa3a522282470641d15fa3ab9dde",
+      "bytes": 52280
     },
     "TwitchEmotes.toc": {
-      "sha256": "359ff558acd95a5e3dc68d0dcd3640647ee71e1cdf55269d9153403cc77bb630",
-      "bytes": 282
+      "sha256": "8161fce0cfc364c0259b71514f0e2350fa2c42100809fb4f78bacc617851148c",
+      "bytes": 274
     },
     "TwitchEmotesAnimator.lua": {
-      "sha256": "e125c410e936a9b5cf469c5378194541614fbcaaca26fe53b75b5919b319ab19",
-      "bytes": 6339
+      "sha256": "856dcd7d34595fba97884078a40413188301d0c5d72eae895cf8acd5efe820aa",
+      "bytes": 7413
     },
     "TwitchEmotesAutoComplete.lua": {
-      "sha256": "672a1fcc1550dece02be031dc6c05d903b01bf721e077c8c03c41a0d97965e8b",
-      "bytes": 9702
+      "sha256": "afaf08aa7825cd3f6134a85f722ed515a895cb864b9171f153efa7bf91427ab5",
+      "bytes": 9431
     },
     "TwitchEmotesStats.lua": {
-      "sha256": "98f9bcabf7b8c6eb379c70594b9eaae5d63dad061cda0fe432518d0b60585ca0",
-      "bytes": 11276
+      "sha256": "f671dc86ef782da02da4b7e4d6922d74ffe9f75ab39904f103d191cb6c9c0e26",
+      "bytes": 10965
     }
   },
   "symlinks": {},
   "releases": {
-    "388652252": {
-      "tag": "v6",
-      "folder": "v6--388652252",
+    "462548632": {
+      "tag": "v8",
+      "folder": "v8--462548632",
       "assets": {
-        "564056896": {
-          "sha256": "5bbd68c9684ae5f522f53f7af61a6d70e636b41e37045a8d3b420ea4ece3f4da",
-          "bytes": 15424995,
-          "id": "564056896",
-          "name": "TwitchEmotes-v6-classic.zip",
-          "url": "https://github.com/brues-code/TwitchEmotes/releases/download/v6/TwitchEmotes-v6-classic.zip",
-          "path": "releases/v6--388652252/assets/TwitchEmotes-v6-classic.zip"
+        "809321002": {
+          "sha256": "122bc22fd9ca5789c0b2fb2d7ac264137ed243f115b6c9d94bce3b78dfcb4485",
+          "bytes": 16311511,
+          "id": "809321002",
+          "name": "TwitchEmotes-v8-classic.zip",
+          "url": "https://github.com/brues-code/TwitchEmotes/releases/download/v8/TwitchEmotes-v8-classic.zip",
+          "path": "releases/v8--462548632/assets/TwitchEmotes-v8-classic.zip"
+        },
+        "809321047": {
+          "sha256": "c3513ff2697c87954f1aca054ac971b51f33c3796cf7851dd4223d085e5bd765",
+          "bytes": 161,
+          "id": "809321047",
+          "name": "release.json",
+          "url": "https://github.com/brues-code/TwitchEmotes/releases/download/v8/release.json",
+          "path": "releases/v8--462548632/assets/release.json"
         }
       },
       "source": {
-        "sha256": "c44f2a36a825c55010c4dbfa13802745094ddd7fbca45e7d425da63823d94d03",
-        "bytes": 14698535,
-        "path": "releases/v6--388652252/upstream-source.tar.gz",
-        "url": "https://api.github.com/repos/brues-code/TwitchEmotes/tarball/v6"
+        "sha256": "93b8d0650165d0056f313a8d7f28147db7a879c8461ea83ff9db8c7880fa2324",
+        "bytes": 15592051,
+        "path": "releases/v8--462548632/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/brues-code/TwitchEmotes/tarball/v8"
       }
     }
   }

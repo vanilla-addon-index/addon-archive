@@ -13,6 +13,9 @@
 CombatLedger = CombatLedger or {}
 local CL = CombatLedger
 
+-- Use the stock template without taking ownership of Blizzard's shared tooltip.
+CL.Tooltip = CreateFrame("GameTooltip", "CombatLedgerTooltip", UIParent, "GameTooltipTemplate")
+
 -- Key Bindings panel labels for Bindings.xml's toggle action.
 BINDING_HEADER_COMBATLEDGER_TITLE = "CombatLedger"
 BINDING_NAME_COMBATLEDGER_TOGGLE = "Toggle CombatLedger windows"
@@ -99,17 +102,31 @@ function CL.GetLayout(key)
     return CombatLedgerDB.layout[key]
 end
 
+local ANCHOR_POINTS = {
+    TOPLEFT = true, TOP = true, TOPRIGHT = true,
+    LEFT = true, CENTER = true, RIGHT = true,
+    BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true,
+}
+
+local function ValidOffset(value)
+    return type(value) == "number" and value - value == 0
+end
+
+local function ValidAnchor(point, relPoint, x, y)
+    return ANCHOR_POINTS[point] and ANCHOR_POINTS[relPoint] and ValidOffset(x) and ValidOffset(y)
+end
+
 function CL.SaveLayout(key, frame)
     EnsureLayoutTable()
     local point, _, relPoint, x, y = frame:GetPoint(1)
-    CombatLedgerDB.layout[key] = {
-        width = frame:GetWidth(),
-        height = frame:GetHeight(),
-        point = point or "CENTER",
-        relPoint = relPoint or "CENTER",
-        x = x or 0,
-        y = y or 0,
-    }
+    local saved = CombatLedgerDB.layout[key] or {}
+    saved.width, saved.height = frame:GetWidth(), frame:GetHeight()
+    local valid = ValidAnchor(point, relPoint, x, y)
+    if valid then
+        saved.point, saved.relPoint, saved.x, saved.y = point, relPoint, x, y
+    end
+    CombatLedgerDB.layout[key] = saved
+    return valid
 end
 
 -- Applies a saved layout if one exists (returns true); otherwise leaves
@@ -130,8 +147,10 @@ function CL.ApplyLayout(key, frame, minW, minH, maxW, maxH)
         if maxH and h > maxH then h = maxH end
         frame:SetHeight(h)
     end
-    frame:ClearAllPoints()
-    frame:SetPoint(saved.point or "CENTER", UIParent, saved.relPoint or "CENTER", saved.x or 0, saved.y or 0)
+    if ValidAnchor(saved.point, saved.relPoint, saved.x, saved.y) then
+        frame:ClearAllPoints()
+        frame:SetPoint(saved.point, UIParent, saved.relPoint, saved.x, saved.y)
+    end
     return true
 end
 
@@ -149,9 +168,12 @@ function CL.GetWindowState(id)
     return CombatLedgerDB.windows[id]
 end
 
-function CL.SaveWindowState(id, mode, segment, threatFilter)
+function CL.SaveWindowState(id, mode, segment, threatFilter, historyId, manualInCombat)
     EnsureWindowsTable()
-    CombatLedgerDB.windows[id] = { mode = mode, segment = segment, threatFilter = threatFilter }
+    CombatLedgerDB.windows[id] = {
+        mode = mode, segment = segment, threatFilter = threatFilter,
+        historyId = historyId, manualInCombat = manualInCombat,
+    }
 end
 
 function CL.ForgetWindowState(id)
@@ -899,14 +921,29 @@ end
 -- Debug logging to CL.LOG_FILENAME (/cl debug). Off by default.
 CL.debug = false
 
+local tooltipSkinned = false
+local function SkinTooltip()
+    if tooltipSkinned or not pfUI or not pfUI.api or not pfUI_config then return end
+    if pfUI_config.disabled and pfUI_config.disabled.skin_Tooltips == "1" then return end
+    local api = pfUI.api
+    if not (api.CreateBackdrop and api.CreateBackdropShadow) then return end
+    -- The template uses the same font objects that pfUI configures globally.
+    -- Apply the backdrop and shadow from pfUI's tooltip skin to our frame.
+    local config = pfUI_config.tooltip
+    api.CreateBackdrop(CL.Tooltip, nil, nil, config and tonumber(config.alpha))
+    api.CreateBackdropShadow(CL.Tooltip)
+    tooltipSkinned = true
+end
+
 -- The persisted debug flag is restored on PLAYER_ENTERING_WORLD
 -- (SavedVariables aren't loaded yet when this file runs). Core loads
 -- first, so this handler runs before any other file's handler for the
 -- same event and debug output covers login too.
-local debugRestoreFrame = CreateFrame("Frame")
-debugRestoreFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-debugRestoreFrame:SetScript("OnEvent", function()
+local worldFrame = CreateFrame("Frame")
+worldFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+worldFrame:SetScript("OnEvent", function()
     CL.debug = (CombatLedgerDB.settings.debug == true)
+    SkinTooltip()
 end)
 
 -- Test mode (session only): windows show fabricated data for previewing

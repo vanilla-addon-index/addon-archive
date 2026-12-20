@@ -75,7 +75,7 @@ end
 
 Cursive.filter = filter
 
-function Cursive:ShouldDisplayGuid(guid)
+function Cursive:ShouldDisplayGuid(guid, targetGuid)
 	-- never display units that don't exist
 	if not UnitExists(guid) then
 		return false
@@ -86,7 +86,10 @@ function Cursive:ShouldDisplayGuid(guid)
 		return false
 	end
 
-	local _, targetGuid = UnitExists("target")
+	if targetGuid == nil then
+		local _, current = UnitExists("target")
+		targetGuid = current
+	end
 
 	-- always show target if attackable
 	if (targetGuid == guid) and filter.attackable(guid) then

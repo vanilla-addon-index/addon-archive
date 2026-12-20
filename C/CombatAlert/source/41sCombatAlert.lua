@@ -1590,11 +1590,13 @@ end
 -- Minimap button
 -- ============================================================
 
-local minimapButton = CreateFrame("Button", "FortyOneSCombatAlertMinimapButton", Minimap)
+local minimapButton = CreateFrame("Button", "FortyOneSCombatAlertMinimapButton", UIParent)
 minimapButton:SetWidth(32)
 minimapButton:SetHeight(32)
 minimapButton:SetFrameStrata("HIGH")
-minimapButton:SetPoint("CENTER", UIParent, "CENTER")
+minimapButton:SetClampedToScreen(true)
+minimapButton:EnableMouse(true)
+minimapButton:RegisterForClicks("LeftButtonUp")
 
 local minimapIcon = minimapButton:CreateTexture(nil, "BORDER")
 minimapIcon:SetTexture("Interface\\Icons\\Ability_Warrior_RallyingCry")
@@ -1608,32 +1610,102 @@ minimapBorder:SetWidth(52)
 minimapBorder:SetHeight(52)
 minimapBorder:SetPoint("TOPLEFT", minimapButton, "TOPLEFT")
 
-local function UpdateMinimapButtonPosition(angle)
-    local defaultAngle = math.rad(280)
-    local x = math.cos(angle or defaultAngle) * 80
-    local y = math.sin(angle or defaultAngle) * 80
-    -- angle = angle or FortyOneSCombatAlertDB.minimapAngle or (math.pi * 0.75)
-
-    minimapButton:ClearAllPoints()
-    minimapButton:SetPoint("CENTER", Minimap, "CENTER", x, y)
-    FortyOneSCombatAlertDB.minimapAngle = angle
+local function isBagged()
+    for _, name in ipairs(MBB_Buttons or {}) do
+        if name == "FortyOneSCombatAlertMinimapButton" then return true end
+    end
+    return false
 end
 
+local registeredInclude
+local function registerWithButtonBag()
+    if type(MBB_Include) ~= "table" or registeredInclude == MBB_Include then return end
+    registeredInclude = MBB_Include
+    local included = false
+    for _, name in ipairs(MBB_Include) do
+        if name == "FortyOneSCombatAlertMinimapButton" then included = true; break end
+    end
+    if not included then table.insert(MBB_Include, "FortyOneSCombatAlertMinimapButton") end
+
+    if type(MBB_CallBack) == "table" and not MBB_CallBack.FortyOneSCombatAlertMinimapButton then
+        MBB_CallBack.FortyOneSCombatAlertMinimapButton = function()
+            -- Preserve MBB's Ctrl-right-click and keep left clicks on release for dragging.
+            minimapButton:RegisterForClicks("LeftButtonUp", "RightButtonDown")
+        end
+    end
+end
+
+local function relativeScale()
+    return minimapButton:GetEffectiveScale() / UIParent:GetEffectiveScale()
+end
+
+local function place()
+    if isBagged() then return end
+    local position = FortyOneSCombatAlertDB and FortyOneSCombatAlertDB.minimapPosition
+    minimapButton:SetParent(UIParent)
+    minimapButton:SetScale(1)
+    minimapButton:SetUserPlaced(false)
+    minimapButton:ClearAllPoints()
+    if type(position) == "table" and type(position.x) == "number" and type(position.y) == "number" then
+        local x,y=position.x,position.y
+        if position.space=="screenFraction" then
+            x=x*UIParent:GetWidth();y=y*UIParent:GetHeight()
+        end
+        minimapButton:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x,y)
+    else
+        minimapButton:SetPoint("TOP", Minimap, "BOTTOM", 0, -8)
+    end
+end
+
+local restoreAt
+local moving, offsetX, offsetY
+local suppressClick
+local function dragUpdate()
+    if not moving or isBagged() then return end
+    local x,y=GetCursorPosition()
+    local scale=UIParent:GetEffectiveScale()
+    FortyOneSCombatAlertDB.minimapPosition={
+        space="screenFraction",
+        x=(x/scale+offsetX-(UIParent:GetLeft() or 0))/UIParent:GetWidth(),
+        y=(y/scale+offsetY-(UIParent:GetBottom() or 0))/UIParent:GetHeight()
+    }
+    place()
+end
+local function stopDrag()
+    if not moving then return end
+    dragUpdate()
+    moving=nil
+    minimapButton:SetScript("OnUpdate",nil)
+    minimapButton:SetUserPlaced(false)
+end
 minimapButton:RegisterForDrag("LeftButton")
 minimapButton:SetMovable(true)
-minimapButton:SetScript("OnDragStart", function()
-    this:SetScript("OnUpdate", function()
-        local cursorX, cursorY = GetCursorPosition()
-        local scale = UIParent:GetEffectiveScale()
-        local centerX, centerY = Minimap:GetCenter()
-        UpdateMinimapButtonPosition(math.atan2((cursorY / scale) - centerY,
-            (cursorX / scale) - centerX))
-    end)
+minimapButton:SetScript("OnDragStart",function()
+    if isBagged() then return end
+    GameTooltip:Hide()
+    local x,y=GetCursorPosition()
+    local cx,cy=minimapButton:GetCenter()
+    if not cx or not cy then return end
+    local scale=UIParent:GetEffectiveScale()
+    local ratio=relativeScale()
+    offsetX=cx*ratio-x/scale
+    offsetY=cy*ratio-y/scale
+    restoreAt=nil
+    moving=true;suppressClick=true
+    minimapButton:SetScript("OnUpdate",dragUpdate)
 end)
-minimapButton:SetScript("OnDragStop", function()
-    this:SetScript("OnUpdate", nil)
-end)
+minimapButton:SetScript("OnDragStop",stopDrag)
+minimapButton:SetScript("OnHide",stopDrag)
+minimapButton:SetScript("OnMouseDown",function() suppressClick=nil end)
+
+local function UpdateMinimapButtonPosition()
+    registerWithButtonBag()
+    place()
+end
+
 minimapButton:SetScript("OnClick", function()
+    if suppressClick then suppressClick=nil;return end
+    if arg1 and arg1 ~= "LeftButton" then return end
     if config:IsShown() then
         config:Hide()
     else
@@ -1643,12 +1715,28 @@ end)
 minimapButton:SetScript("OnEnter", function()
     GameTooltip:SetOwner(this, "ANCHOR_LEFT")
     GameTooltip:SetText("41's Combat Alert")
-    GameTooltip:AddLine("Click to open settings.", 1, 1, 1)
+    GameTooltip:AddLine(isBagged() and "Left-click: settings. Ctrl-right-click: unbag." or "Left-click: settings. Drag: move anywhere.", 1, 1, 1)
     GameTooltip:Show()
 end)
 minimapButton:SetScript("OnLeave", function()
     GameTooltip:Hide()
 end)
+
+minimapButton:RegisterEvent("ADDON_LOADED")
+local restoreFrame=CreateFrame("Frame")
+restoreFrame:SetScript("OnUpdate",function()
+    if restoreAt and GetTime()>=restoreAt then
+        restoreAt=nil
+        if not moving then place() end
+    end
+end)
+minimapButton:RegisterEvent("PLAYER_ENTERING_WORLD")
+minimapButton:SetScript("OnEvent",function()
+    registerWithButtonBag()
+    if event=="PLAYER_ENTERING_WORLD" then restoreAt=GetTime()+2 end
+end)
+registerWithButtonBag()
+place()
 
 SLASH_FORTYONESCOMBATALERT1="/foca"
 
