@@ -311,7 +311,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [BossAlert](B/BossAlert/) | Boss Mods | 1 | mirrored |
 | [BuffCounter](B/BuffCounter/) | Buffs & Debuffs | 1 | mirrored |
 | [BuffHook](B/BuffHook/) | Buffs & Debuffs | 1 | mirrored |
-| [BuffReminder](B/BuffReminder/) | Buffs & Debuffs | 1 | mirrored |
+| [BuffReminder](B/BuffReminder/) | Buffs & Debuffs | 2 | mirrored |
 | [carinachut](C/carinachut/) | Chat & Social | 1 | mirrored |
 | [CasterStats](C/CasterStats/) | UI & Appearance | 1 | mirrored |
 | [Channelmonitor](C/Channelmonitor/) | Chat & Social | 1 | mirrored |
@@ -943,7 +943,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [WhoList_Fix](W/WhoList_Fix/) | Miscellaneous | 1 | mirrored |
 | [WIM](W/WIM/) | Chat & Social | 2 | mirrored |
 | [WowLuaVanilla](W/WowLuaVanilla/) | Libraries | 1 | mirrored |
-| [XiaoMount](X/XiaoMount/) | Miscellaneous | 1 | mirrored |
+| [XiaoMount](X/XiaoMount/) | Miscellaneous | 2 | mirrored |
 | [XToLevel-Classic](X/XToLevel-Classic/) | Quests & Leveling | 1 | mirrored |
 | [YAHTTurtle.](Y/YAHTTurtle/) | Class | 1 | mirrored |
 | [ZeroDB](Z/ZeroDB/) | Miscellaneous | 1 | mirrored |
@@ -1095,5 +1095,6 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [TitanPanel](T/TitanPanel/) | UI & Appearance | 1 | mirrored |
 | [TickSpark](T/TickSpark/) | Class | 1 | mirrored |
 | [SHRaidOrganizer](S/SHRaidOrganizer/) | Raid & Party | 1 | mirrored |
+| [OctoFaDF](O/OctoFaDF/) | Unit Frames | 1 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.

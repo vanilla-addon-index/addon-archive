@@ -51,7 +51,7 @@
 | [BossAlert](BossAlert/) | Boss Mods | 1 | mirrored |
 | [BuffCounter](BuffCounter/) | Buffs & Debuffs | 1 | mirrored |
 | [BuffHook](BuffHook/) | Buffs & Debuffs | 1 | mirrored |
-| [BuffReminder](BuffReminder/) | Buffs & Debuffs | 1 | mirrored |
+| [BuffReminder](BuffReminder/) | Buffs & Debuffs | 2 | mirrored |
 | [BlizzMo](BlizzMo/) | Miscellaneous | 1 | mirrored |
 | [BigWigs](BigWigs/) | Boss Mods | 5 | mirrored |
 | [BigTimer](BigTimer/) | Boss Mods | 1 | mirrored |

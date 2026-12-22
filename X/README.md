@@ -9,5 +9,5 @@
 | [XTranqManager](XTranqManager/) | Class | 1 | mirrored |
 | [XtraUnitFrame](XtraUnitFrame/) | Unit Frames | 1 | mirrored |
 | [XLootAddOns](XLootAddOns/) | UI & Appearance | 1 | mirrored |
-| [XiaoMount](XiaoMount/) | Miscellaneous | 1 | mirrored |
+| [XiaoMount](XiaoMount/) | Miscellaneous | 2 | mirrored |
 | [XToLevel-Classic](XToLevel-Classic/) | Quests & Leveling | 1 | mirrored |

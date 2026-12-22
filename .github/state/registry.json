@@ -9302,6 +9302,25 @@
           },
           "status": "mirrored",
           "error": null,
+          "active": false,
+          "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://github.com/opcow/BuffReminder/tree/master",
+          "folder": "BuffReminder",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "opcow",
+            "repo": "BuffReminder",
+            "name": "BuffReminder",
+            "ref": "master",
+            "subpath": "",
+            "url": "https://github.com/opcow/BuffReminder",
+            "api": "https://api.github.com/repos/opcow/BuffReminder"
+          },
+          "status": "mirrored",
+          "error": null,
           "active": true,
           "license": "Unspecified"
         }
@@ -27214,7 +27233,7 @@
           },
           "status": "mirrored",
           "error": null,
-          "active": true,
+          "active": false,
           "license": "Unspecified"
         }
       ],
@@ -27263,6 +27282,25 @@
             "owner": "Kmschr",
             "repo": "XiaoMount",
             "name": "XiaoMount",
+            "url": "https://github.com/Kmschr/XiaoMount",
+            "api": "https://api.github.com/repos/Kmschr/XiaoMount"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": false,
+          "license": "MIT"
+        },
+        {
+          "originalUrl": "https://github.com/Kmschr/XiaoMount/tree/turtle",
+          "folder": "XiaoMount",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Kmschr",
+            "repo": "XiaoMount",
+            "name": "XiaoMount",
+            "ref": "turtle",
+            "subpath": "",
             "url": "https://github.com/Kmschr/XiaoMount",
             "api": "https://api.github.com/repos/Kmschr/XiaoMount"
           },
@@ -32134,6 +32172,33 @@
       "active": true,
       "kind": "Raid & Party",
       "site": "https://vanilla-addon-index.github.io/addon/shraidorganizer"
+    },
+    {
+      "id": 1183,
+      "name": "OctoFaDF",
+      "folder": "O/OctoFaDF",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Tinman/OctoFaDF",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Tinman",
+            "repo": "OctoFaDF",
+            "name": "OctoFaDF",
+            "url": "https://octowow.st/git/Tinman/OctoFaDF",
+            "api": "https://octowow.st/git/api/v1/repos/Tinman/OctoFaDF"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Unit Frames",
+      "site": "https://vanilla-addon-index.github.io/addon/octofadf"
     }
   ],
   "archiveTitle": "Addon archive",

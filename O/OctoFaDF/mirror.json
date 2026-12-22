@@ -1,0 +1,33 @@
+{
+  "upstream": "https://octowow.st/git/Tinman/OctoFaDF",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Tinman",
+    "repo": "OctoFaDF",
+    "name": "OctoFaDF",
+    "url": "https://octowow.st/git/Tinman/OctoFaDF",
+    "api": "https://octowow.st/git/api/v1/repos/Tinman/OctoFaDF"
+  },
+  "commit": "a65a40c927b1d1d3b95d9725b201449dc91716bb",
+  "sourceFiles": {
+    "Data.lua": {
+      "sha256": "62571794bcfec1e52cdfb94f858488a2dfa6a37fe150c515c7e0041b733a796b",
+      "bytes": 13529
+    },
+    "OctoFaDF.lua": {
+      "sha256": "6b903046b7770b6a7093ed9841d221df5d917ed5740d4b457005e64cd1607373",
+      "bytes": 31708
+    },
+    "OctoFaDF.toc": {
+      "sha256": "22bb1c2d13a93094c821e7de769ed69a6c875ad09fa8dc06c7245e9ce0eba197",
+      "bytes": 299
+    },
+    "README.md": {
+      "sha256": "5392ed3888d0b9e2bd9de00815688530402bb81070d0a4336a1758c396337b56",
+      "bytes": 2038
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: OctoFaDF
+## Notes: Target armor, resistances and the debuffs you choose to track. Right-click the frame or /adf for options. Inspired by aDF by Atreyyo.
+## Author: Tin
+## Version: 1.2.0
+## SavedVariables: OctoFaDFDB
+## AllowLoadGameType: camelot
+
+Data.lua
+OctoFaDF.lua
