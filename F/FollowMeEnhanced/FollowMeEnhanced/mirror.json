@@ -1,0 +1,45 @@
+{
+  "upstream": "https://octowow.st/git/Timeless/FollowMeEnhanced",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Timeless",
+    "repo": "FollowMeEnhanced",
+    "name": "FollowMeEnhanced",
+    "url": "https://octowow.st/git/Timeless/FollowMeEnhanced",
+    "api": "https://octowow.st/git/api/v1/repos/Timeless/FollowMeEnhanced"
+  },
+  "commit": "eafadd6bb1a07d00cf04a0527f9bdddb19e6d90e",
+  "sourceFiles": {
+    ".gitattributes.upstream": {
+      "sha256": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
+      "bytes": 66
+    },
+    "FollowMeEnhanced.lua": {
+      "sha256": "746e704106c3b7a3f3809421c1cad633f017c934e9c93435b0140e959d5778bb",
+      "bytes": 11264
+    },
+    "FollowMeEnhanced.toc": {
+      "sha256": "8b1658377378f30ee9db4d6fe90103a460d260c2a225bfd12c7706d0890b79ad",
+      "bytes": 314
+    },
+    "FollowMeEnhanced.xml": {
+      "sha256": "ca64f8317bbf9d6871db0a23d0ea2748218ab81a1abc50eb6f2535dce2909b3c",
+      "bytes": 431
+    },
+    "FollowMeEnhancedUI.lua": {
+      "sha256": "991e164e2b2c32aa73be841eefd7bb9c0be326acb5c8fffd787a73acf378a163",
+      "bytes": 5637
+    },
+    "localization.lua": {
+      "sha256": "cd657108b46f0dee6b7349685c6624928a828b0c664b2328a419309c4145f8b0",
+      "bytes": 1962
+    },
+    "ReadMe.txt": {
+      "sha256": "7a47e6bfff5c8ed57ee89b2049c9057c80dab97400648f710e1d37be8b8caa04",
+      "bytes": 5477
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

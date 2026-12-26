@@ -1,0 +1,73 @@
+{
+  "upstream": "https://octowow.st/git/Timeless/SimpleActionSets",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Timeless",
+    "repo": "SimpleActionSets",
+    "name": "SimpleActionSets",
+    "url": "https://octowow.st/git/Timeless/SimpleActionSets",
+    "api": "https://octowow.st/git/api/v1/repos/Timeless/SimpleActionSets"
+  },
+  "commit": "ad0c486a813987be274a28c14a2b4ba7a32cfa8a",
+  "sourceFiles": {
+    ".gitignore.upstream": {
+      "sha256": "8fdf21d2124e9e1497c332631b1cdae3b9431bb111c7ba87c922af455a5c3a79",
+      "bytes": 324
+    },
+    "Bindings.xml": {
+      "sha256": "a07ec7c6426ae14ed1abd4362d3050ee04986422b1c7b30c7eef3eec4067b44f",
+      "bytes": 179
+    },
+    "localization.lua": {
+      "sha256": "52518784dd6268297ed72247409c1f868451f42fcae1e8fea71d8059704a9db1",
+      "bytes": 9823
+    },
+    "README.md": {
+      "sha256": "56781da8158fffce79beb9557957ebeec8f7290ba8c56a9b20a7ebb002d2507a",
+      "bytes": 5753
+    },
+    "sas.tga": {
+      "sha256": "501bf39652af559790f21959f8cd4716a64399a7096f37a04b9040fcfa7a8677",
+      "bytes": 4140
+    },
+    "SimpleActionSets_Brainwasher.lua": {
+      "sha256": "b925ac4ff1e77eadc6e00123392a4a20c33346c198035bc42c9ae2ed82c500f1",
+      "bytes": 10136
+    },
+    "SimpleActionSets_Hooks.lua": {
+      "sha256": "be38c6f7beea5f208c0541a02160372381cc77e25b2340f19ba9c86904f3c782",
+      "bytes": 9291
+    },
+    "SimpleActionSets_Profiles.lua": {
+      "sha256": "fcd9b539e70fc09f8748c9896529c0482836471ef4aa18fa99d799039c233f73",
+      "bytes": 26587
+    },
+    "SimpleActionSets.lua": {
+      "sha256": "72622ed5848d390096183396ca7cad4e2b2323d4ce7cfa5661430015485a5c02",
+      "bytes": 79456
+    },
+    "SimpleActionSets.toc": {
+      "sha256": "aaa2d6cd37982b913d4146dc4ed2a2ec18f2f5b0e6909f90e0ea2fbb880aef77",
+      "bytes": 414
+    },
+    "SimpleActionSets.txt": {
+      "sha256": "48a9bd70b6bfe4d9efa3b32808e8104c3d7f402a8208686b3b30deae9414699b",
+      "bytes": 76
+    },
+    "SimpleActionSets.xml": {
+      "sha256": "604c14edeb4547baa1887a0b5c251e73266f9f7a716ea7d93a5a25f1be423a4b",
+      "bytes": 54955
+    },
+    "ss.png": {
+      "sha256": "515e37cb5190d8c767d0413b54b430014e64d4e12e0ba54b62399ce548b456f4",
+      "bytes": 263316
+    },
+    "tests/profiles.lua": {
+      "sha256": "032fc90c74c4a8883e27da74303a25c9c0e68b99dca68ee7264a468ec043a738",
+      "bytes": 27855
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

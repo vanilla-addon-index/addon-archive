@@ -1,0 +1,42 @@
+## Interface: 11200
+## Title: Priest Companion
+## Notes: Priest utilities, healing trackers and announcements for Vanilla WoW
+## Author: Timeless
+## Version: 0.8.0
+## SavedVariables: PriestCompanionDB
+## SavedVariablesPerCharacter: PriestCompanionCharDB
+
+Core\Bootstrap.lua
+Core\Capabilities.lua
+
+PriestCompanion.lua
+
+Data\HealingSpells.lua
+
+Core\PrayerTracker.lua
+Core\Announcer.lua
+Core\FearWardAssistant.lua
+Core\ManaAnnouncer.lua
+Core\AggroAnnouncer.lua
+Core\ResurrectionAssistant.lua
+Core\ShieldTracker.lua
+Core\SchoolAbsorbs.lua
+Core\AutoMana.lua
+
+UI\OptionState.lua
+UI\FloatingWindow.lua
+UI\MainFrame.lua
+UI\OptionsPanel.lua
+UI\EnvironmentPanel.lua
+UI\AnnouncerPanel.lua
+UI\ManaAnnouncerPanel.lua
+UI\AggroAnnouncerPanel.lua
+UI\ToolsPanel.lua
+UI\ResurrectionAssistantOptionsPanel.lua
+UI\PrayerTrackerOptionsPanel.lua
+UI\ResurrectionAssistant.lua
+UI\PrayerTracker.lua
+UI\ShieldTracker.lua
+UI\AutoManaPanel.lua
+UI\FearWardAssistant.lua
+UI\MinimapButton.lua

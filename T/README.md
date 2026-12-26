@@ -49,7 +49,7 @@
 | [TWOwenWilson](TWOwenWilson/) | Combat | 1 | mirrored |
 | [TWPulse](TWPulse/) | Action Bars | 2 | mirrored |
 | [TWSunders](TWSunders/) | Chat & Social | 1 | mirrored |
-| [TWThreat-Octo](TWThreat-Octo/) | Combat | 1 | mirrored |
+| [TWThreat](TWThreat-Octo/) | Combat | 2 | mirrored |
 | [T-RestedXP](T-RestedXP/) | Quests & Leveling | 1 | mirrored |
 | [TankBuddyEnh](TankBuddyEnh/) | Raid & Party | 1 | mirrored |
 | [TurtleRestedXP](TurtleRestedXP/) | Quests & Leveling | 1 | mirrored |

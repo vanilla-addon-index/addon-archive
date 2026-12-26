@@ -1,0 +1,9 @@
+## Interface: 11200
+## Title: FollowMe Enhanced v1.3.0
+## Version: 1.3.0
+## Notes: Allows authorized players to put you on auto-follow.
+## Author: Lyriane of EU-Alleria (Enhanced); Kinyen (original FollowMe)
+## SavedVariables: FollowMe_Options
+FollowMeEnhanced.xml
+localization.lua
+FollowMeEnhancedUI.lua

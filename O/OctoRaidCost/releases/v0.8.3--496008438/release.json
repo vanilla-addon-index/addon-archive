@@ -1,0 +1,9 @@
+{
+  "id": "496008438",
+  "tag": "v0.8.3",
+  "name": "OctoRaidCost v0.8.3",
+  "body": "Extract the OctoRaidCost folder into Interface/AddOns and restart WoW. Nampower is required.\n\nAnalyzer: https://thetimel3ss.github.io/OctoRaidCost/\n\nNo Python installation is required. See CHANGELOG.md for changes.\n",
+  "published": "2026-12-24T11:15:34Z",
+  "prerelease": false,
+  "url": "https://github.com/thetimel3ss/OctoRaidCost/releases/tag/v0.8.3"
+}

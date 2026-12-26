@@ -21,7 +21,7 @@
 | [FadeFrameUI](FadeFrameUI/) | UI & Appearance | 1 | mirrored |
 | [FeralFire](FeralFire/) | Class | 1 | mirrored |
 | [FlyerTimer](FlyerTimer/) | Boss Mods | 1 | mirrored |
-| [Flyout](Flyout/) | Action Bars | 1 | mirrored |
+| [Flyout](Flyout/) | Action Bars | 2 | mirrored |
 | [FocusFrameTargetCastbar](FocusFrameTargetCastbar/) | Unit Frames | 1 | mirrored |
 | [FonzAppraiser](FonzAppraiser/) | Auction & Economy | 1 | mirrored |
 | [FrameFade](FrameFade/) | Unit Frames | 1 | mirrored |
@@ -37,7 +37,7 @@
 | [FishInfo2](FishInfo2/) | Professions | 1 | mirrored |
 | [FishSwap](FishSwap/) | Professions | 1 | mirrored |
 | [Flamestriker](Flamestriker/) | Class | 1 | mirrored |
-| [FollowMeEnhanced](FollowMeEnhanced/) | Miscellaneous | 1 | mirrored |
+| [FollowMeEnhanced](FollowMeEnhanced/) | Miscellaneous | 2 | mirrored |
 | [FuBarPopulation](FuBarPopulation/) | UI & Appearance | 1 | mirrored |
 | [FubarPortalsFu](FubarPortalsFu/) | UI & Appearance | 1 | mirrored |
 | [FubarPossessionsFu](FubarPossessionsFu/) | UI & Appearance | 1 | mirrored |

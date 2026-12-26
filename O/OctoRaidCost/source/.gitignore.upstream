@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+
+# Local research, documentation and scratch tools
+/docs/
+
+# Generated publication artifacts
+/_site/
+/package/
+/*.zip
+
+# Local browser test outputs
+/tests/artifacts/

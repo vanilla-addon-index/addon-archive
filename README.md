@@ -67,7 +67,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [AutoDot](A/AutoDot/) | Action Bars | 1 | mirrored |
 | [AutoExpEnable](A/AutoExpEnable/) | Quests & Leveling | 1 | mirrored |
 | [Autohump](A/Autohump/) | Chat & Social | 1 | mirrored |
-| [AutoLFM](A/AutoLFM/) | Chat & Social | 1 | mirrored |
+| [AutoLFM](A/AutoLFM/) | Chat & Social | 2 | mirrored |
 | [AutoLock](A/AutoLock/) | Class | 1 | mirrored |
 | [AutoMana](A/AutoMana/) | Combat | 1 | mirrored |
 | [AutoMarker](A/AutoMarker/) | Raid & Party | 2 | mirrored |
@@ -267,7 +267,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [QuestShell](Q/QuestShell/) | Quests & Leveling | 1 | mirrored |
 | [QuestTracker](Q/QuestTracker/) | Quests & Leveling | 1 | mirrored |
 | [Quiver](Q/Quiver/) | Class | 2 | mirrored |
-| [RABuffs](R/RABuffs/) | Buffs & Debuffs | 1 | mirrored |
+| [RABuffs](R/RABuffs/) | Buffs & Debuffs | 2 | mirrored |
 | [RaidCalendar](R/RaidCalendar/) | Raid & Party | 1 | mirrored |
 | [RaidMemberExport](R/RaidMemberExport/) | Raid & Party | 1 | mirrored |
 | [RaidRollBuddy](R/RaidRollBuddy/) | Loot Distribution | 1 | mirrored |
@@ -372,7 +372,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [FadeFrameUI](F/FadeFrameUI/) | UI & Appearance | 1 | mirrored |
 | [FeralFire](F/FeralFire/) | Class | 1 | mirrored |
 | [FlyerTimer](F/FlyerTimer/) | Boss Mods | 1 | mirrored |
-| [Flyout](F/Flyout/) | Action Bars | 1 | mirrored |
+| [Flyout](F/Flyout/) | Action Bars | 2 | mirrored |
 | [FocusFrameTargetCastbar](F/FocusFrameTargetCastbar/) | Unit Frames | 1 | mirrored |
 | [FonzAppraiser](F/FonzAppraiser/) | Auction & Economy | 1 | mirrored |
 | [FrameFade](F/FrameFade/) | Unit Frames | 1 | mirrored |
@@ -527,7 +527,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [ShieldBuddy](S/ShieldBuddy/) | Class | 1 | mirrored |
 | [ShowChests](S/ShowChests/) | Map & Minimap | 1 | mirrored |
 | [SilverDragon](S/SilverDragon/) | Map & Minimap | 1 | mirrored |
-| [SimpleActionSets](S/SimpleActionSets/) | Action Bars | 2 | mirrored |
+| [SimpleActionSets](S/SimpleActionSets/) | Action Bars | 3 | mirrored |
 | [SimpleAuras](S/SimpleAuras/) | Buffs & Debuffs | 1 | mirrored |
 | [SimpleBars](S/SimpleBars/) | Unit Frames | 1 | mirrored |
 | [SimpleRaidTargetIcons](S/SimpleRaidTargetIcons/) | Raid & Party | 1 | mirrored |
@@ -618,7 +618,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [TWOwenWilson](T/TWOwenWilson/) | Combat | 1 | mirrored |
 | [TWPulse](T/TWPulse/) | Action Bars | 2 | mirrored |
 | [TWSunders](T/TWSunders/) | Chat & Social | 1 | mirrored |
-| [TWThreat-Octo](T/TWThreat-Octo/) | Combat | 1 | mirrored |
+| [TWThreat](T/TWThreat-Octo/) | Combat | 2 | mirrored |
 | [UberBanish](U/UberBanish/) | Class | 1 | mirrored |
 | [UITweaks](U/UITweaks/) | UI & Appearance | 1 | mirrored |
 | [UltimaMacros](U/UltimaMacros/) | Macros | 1 | mirrored |
@@ -681,7 +681,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [oCB(SuperWoW)](O/oCB(SuperWoW)/) | Combat | 1 | mirrored |
 | [PaladinLibramSwap](P/PaladinLibramSwap/) | Class | 1 | mirrored |
 | [pfQuest-icons](P/pfQuest-icons/) | Map & Minimap | 1 | mirrored |
-| [pfUI-addonskinner](P/pfUI-addonskinner/) | UI & Appearance | 1 | mirrored |
+| [pfUI-addonskinner](P/pfUI-addonskinner/) | UI & Appearance | 2 | mirrored |
 | [pfUI-chatscrollbutton](P/pfUI-chatscrollbutton/) | Chat & Social | 1 | mirrored |
 | [pfUI-CustomMedia](P/pfUI-CustomMedia/) | Unit Frames | 1 | mirrored |
 | [pfUI-eliteoverlay](P/pfUI-eliteoverlay/) | Unit Frames | 1 | mirrored |
@@ -756,7 +756,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [FishInfo2](F/FishInfo2/) | Professions | 1 | mirrored |
 | [FishSwap](F/FishSwap/) | Professions | 1 | mirrored |
 | [Flamestriker](F/Flamestriker/) | Class | 1 | mirrored |
-| [FollowMeEnhanced](F/FollowMeEnhanced/) | Miscellaneous | 1 | mirrored |
+| [FollowMeEnhanced](F/FollowMeEnhanced/) | Miscellaneous | 2 | mirrored |
 | [FuBarPopulation](F/FuBarPopulation/) | UI & Appearance | 1 | mirrored |
 | [FubarPortalsFu](F/FubarPortalsFu/) | UI & Appearance | 1 | mirrored |
 | [FubarPossessionsFu](F/FubarPossessionsFu/) | UI & Appearance | 1 | mirrored |
@@ -792,7 +792,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Immersion](I/Immersion/) | UI & Appearance | 1 | mirrored |
 | [InnerFireWatch](I/InnerFireWatch/) | Buffs & Debuffs | 1 | mirrored |
 | [Inspect](I/Inspect/) | Libraries | 1 | mirrored |
-| [InstanceJournal](I/InstanceJournal/) | UI & Appearance | 1 | mirrored |
+| [InstanceJournal](I/InstanceJournal/) | UI & Appearance | 2 | mirrored |
 | [InstanceTimers](I/InstanceTimers/) | Miscellaneous | 1 | mirrored |
 | [IntelliSense](I/IntelliSense/) | Chat & Social | 1 | mirrored |
 | [Interruptor](I/Interruptor/) | Chat & Social | 1 | mirrored |
@@ -1096,5 +1096,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [TickSpark](T/TickSpark/) | Class | 1 | mirrored |
 | [SHRaidOrganizer](S/SHRaidOrganizer/) | Raid & Party | 1 | mirrored |
 | [OctoFaDF](O/OctoFaDF/) | Unit Frames | 1 | mirrored |
+| [OctoRaidCost](O/OctoRaidCost/) | Raid & Party | 1 | mirrored |
+| [PriestCompanion](P/PriestCompanion/) | Class | 1 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.

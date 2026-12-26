@@ -1,0 +1,13 @@
+## Interface: 11200
+## Version: 0.47b
+## Author: Brodrick (aka Kirov)
+## Title: SimpleActionSets
+## Notes: Allows all existing actions to be saved to a set which can be changed to later.
+## SavedVariables: SAS_Saved, SAS_POS, SAS_OFFSET
+## OptionalDeps: SuperMacro
+localization.lua
+SimpleActionSets.lua
+SimpleActionSets_Profiles.lua
+SimpleActionSets_Brainwasher.lua
+SimpleActionSets_Hooks.lua
+SimpleActionSets.xml

@@ -23,3 +23,4 @@
 | [OctoPad](OctoPad/) | UI & Appearance | 1 | mirrored |
 | [Octo-Details](Octo-Details/) | Combat | 1 | mirrored |
 | [OctoFaDF](OctoFaDF/) | Unit Frames | 1 | mirrored |
+| [OctoRaidCost](OctoRaidCost/) | Raid & Party | 1 | mirrored |

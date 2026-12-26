@@ -1,0 +1,12 @@
+## Interface: 11200
+## Title: OctoRaidCost
+## Notes: Auction prices for Chronicle raid consumable cost analysis. Requires Nampower.
+## Author: Timeless
+## Version: 0.8.3
+## OptionalDeps: aux-addon
+## SavedVariables: OctoRaidCostDB
+Catalog.lua
+Recipes.lua
+OctoRaidCost.lua
+Export.lua
+UI.lua

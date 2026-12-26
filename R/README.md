@@ -2,7 +2,7 @@
 
 | Addon | Kind | Components | Status |
 |---|---|---:|---|
-| [RABuffs](RABuffs/) | Buffs & Debuffs | 1 | mirrored |
+| [RABuffs](RABuffs/) | Buffs & Debuffs | 2 | mirrored |
 | [RaidCalendar](RaidCalendar/) | Raid & Party | 1 | mirrored |
 | [RaidMemberExport](RaidMemberExport/) | Raid & Party | 1 | mirrored |
 | [RaidRollBuddy](RaidRollBuddy/) | Loot Distribution | 1 | mirrored |

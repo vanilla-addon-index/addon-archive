@@ -1,0 +1,165 @@
+{
+  "upstream": "https://github.com/thetimel3ss/PriestCompanion",
+  "source": {
+    "kind": "repository",
+    "host": "github.com",
+    "owner": "thetimel3ss",
+    "repo": "PriestCompanion",
+    "name": "PriestCompanion",
+    "url": "https://github.com/thetimel3ss/PriestCompanion",
+    "api": "https://api.github.com/repos/thetimel3ss/PriestCompanion"
+  },
+  "commit": "8077e8ea86173d0b308c8e1583a45cde990fb975",
+  "sourceFiles": {
+    ".gitignore.upstream": {
+      "sha256": "c6fcc4f24b7ec4ddff2a2b419cc8c5b93aec3c131321c4c7a665af48f088dc22",
+      "bytes": 167
+    },
+    "CHANGELOG.md": {
+      "sha256": "3ccb4e0faa40b9f9348e6edd4c494f1ef1b94e6b3b68e97a65990d63e5b8b5f1",
+      "bytes": 100304
+    },
+    "Core/AggroAnnouncer.lua": {
+      "sha256": "273c32ea4d9599f09fb539a73710d9b589c92201b1140fdb724d54232a5e96c3",
+      "bytes": 20195
+    },
+    "Core/Announcer.lua": {
+      "sha256": "aa6c8ce96e2503a0795aa92a55b818c1e78ab5b9553e1ff7a5fa958c460abf72",
+      "bytes": 37019
+    },
+    "Core/AutoMana.lua": {
+      "sha256": "462045dd6594deaf79519cd8449479a027ba65ae41b732a8fe9a5e31f658a520",
+      "bytes": 30740
+    },
+    "Core/Bootstrap.lua": {
+      "sha256": "6b4dbef24ebb08dbc94db62a62b101ea478dfe8a4b08238f63d97a86b4206db6",
+      "bytes": 559
+    },
+    "Core/Capabilities.lua": {
+      "sha256": "64fadd346c21426c2b58713371274ad35f108dd76f85e2470b73ddb1d78593a1",
+      "bytes": 5388
+    },
+    "Core/ClassicAPI.lua": {
+      "sha256": "6bdc7fcc3e4c9bb1bc3fd19afb765b22f30e134c6bc8b4d684046a7777affead",
+      "bytes": 838
+    },
+    "Core/FearWardAssistant.lua": {
+      "sha256": "ae9335691f4d2bda15cf84e4208e99e9254f6ce11cb27ef76c1313c8d962f5da",
+      "bytes": 14679
+    },
+    "Core/ManaAnnouncer.lua": {
+      "sha256": "9e232b851a62ece62badbdcfcec089e31336489d8f8e70d1081cc529b755f48c",
+      "bytes": 13426
+    },
+    "Core/PrayerTracker.lua": {
+      "sha256": "afb47d9256c84211d4ea5fa4b282d43ba1bc0cb7d171b1164ce18e4ba2e3a191",
+      "bytes": 34281
+    },
+    "Core/ResurrectionAssistant.lua": {
+      "sha256": "ea8e38321b185e9207f5df8b6becd2f63fe7590f4c1c22dc17b7939b36639635",
+      "bytes": 30595
+    },
+    "Core/SchoolAbsorbs.lua": {
+      "sha256": "8188db1472c9dd6420734763db13d417ff5f5ea5ad8fd845b45a35b53c2b8528",
+      "bytes": 12175
+    },
+    "Core/ShieldTracker.lua": {
+      "sha256": "4090fcdcea8f0f7a2fa64887762827e2d8d0e28e36b3a9284ad1179d41eca11f",
+      "bytes": 27091
+    },
+    "Data/HealingSpells.lua": {
+      "sha256": "17982e3d045ef3f4d8e340247a1ab999a33cfb4bf3abb2533106eef8e3103b4a",
+      "bytes": 913
+    },
+    "PriestCompanion_ClassicAPI.toc": {
+      "sha256": "3c7803e95cd19893b3b5ee08fee6922a2d2580ddc38e500f960764555c08bdf6",
+      "bytes": 981
+    },
+    "PriestCompanion.lua": {
+      "sha256": "b7ffcc527a60c0390aadc3886ed1fff78272dfb82a748876ff950ed22d9dccb6",
+      "bytes": 4303
+    },
+    "PriestCompanion.toc": {
+      "sha256": "768b4907a4a8983c98ce2cac98a1e243327ddb4e21030daa0650f5a42e6d0ba8",
+      "bytes": 961
+    },
+    "README.md": {
+      "sha256": "35408967f6955bc473129d1ff729c3168d867caf003505c3e5aa8e8431a4e47c",
+      "bytes": 9217
+    },
+    "ROADMAP.md": {
+      "sha256": "83fa3d9f00b858069c2d452df6bfbb60a390f4d7b02f7cbcdae917c74be556d5",
+      "bytes": 65326
+    },
+    "UI/AggroAnnouncerPanel.lua": {
+      "sha256": "0d4a08184cf0713d8056a5d039b6a68981bfc7bd39b28fc341178782a87e2263",
+      "bytes": 13753
+    },
+    "UI/AnnouncerPanel.lua": {
+      "sha256": "64349b6f0fbc40b66d254902364cd5e321c80a71155c21cb91130a508fd2f14f",
+      "bytes": 27686
+    },
+    "UI/AutoManaPanel.lua": {
+      "sha256": "b8e2f4129d49037e5d2466134918a178741416b528c0b1c30b81e8abd6e2ffc7",
+      "bytes": 22619
+    },
+    "UI/EnvironmentPanel.lua": {
+      "sha256": "dfd6d2f8b6e2b7d160e28523d947b6ab072458ade261382fc9313d8ee214dfb8",
+      "bytes": 11476
+    },
+    "UI/FearWardAssistant.lua": {
+      "sha256": "de6b2546da5951ec0f26cae21c005db8d3df651203e4baa7b12dd935eb907f51",
+      "bytes": 13615
+    },
+    "UI/FloatingWindow.lua": {
+      "sha256": "979930b66a54dcbcea0ef7fcc6ea50ce0e837ba45088cffdf470287856abf3da",
+      "bytes": 406
+    },
+    "UI/MainFrame.lua": {
+      "sha256": "5cad72deae40f5128bb3df62585b12ad29ce37728bc1a46e0f12b73881e4580d",
+      "bytes": 3500
+    },
+    "UI/ManaAnnouncerPanel.lua": {
+      "sha256": "5fa853642e2a274c25252fccfdc3fe480c617bbe4a7c0cc853d5d52d8fea2229",
+      "bytes": 13790
+    },
+    "UI/MinimapButton.lua": {
+      "sha256": "9b77e937d5ad2a41e0e95b56c2255032c3f44e1a9f37fa466e2c4cb9c64e4739",
+      "bytes": 14586
+    },
+    "UI/OptionsPanel.lua": {
+      "sha256": "2d9273d8742d7a24cab2132d11749e27557a8b1ae65420ced5024cc1aaf0f15f",
+      "bytes": 10009
+    },
+    "UI/OptionState.lua": {
+      "sha256": "02e28cc9b2f809901cc7922a69bc4872d83c327acb3da297cb9dc7526a2a86ed",
+      "bytes": 1496
+    },
+    "UI/PrayerTracker.lua": {
+      "sha256": "ee6e9c37efaeb7842ab4b0ddab6b14f3d23a5ff2088723dfe5ec8882da21e7a3",
+      "bytes": 19276
+    },
+    "UI/PrayerTrackerOptionsPanel.lua": {
+      "sha256": "1b9cd6ee2cc81e713306be1f89cc917293a7f64acaff0cc38c0f6249275805c3",
+      "bytes": 16399
+    },
+    "UI/ResurrectionAssistant.lua": {
+      "sha256": "b64c381c0e62d0ba15c1ef177bec0882f56a5e0f3bfdfe148053bc914d10167f",
+      "bytes": 16666
+    },
+    "UI/ResurrectionAssistantOptionsPanel.lua": {
+      "sha256": "29abf402c8d8dd5a78193499d65112291c6b34d48e7c105d8fd0a8386836806d",
+      "bytes": 13520
+    },
+    "UI/ShieldTracker.lua": {
+      "sha256": "b566e411e7968feb5f1787d69603048afcec008d3f1318787b96091ae906f57f",
+      "bytes": 16185
+    },
+    "UI/ToolsPanel.lua": {
+      "sha256": "9dbb7484167a8ecc041ff2530d375512a8f0c0632b0ce84ccc9a09ec1ada24fc",
+      "bytes": 6375
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

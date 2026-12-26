@@ -34,7 +34,7 @@
 | [ShieldBuddy](ShieldBuddy/) | Class | 1 | mirrored |
 | [ShowChests](ShowChests/) | Map & Minimap | 1 | mirrored |
 | [SilverDragon](SilverDragon/) | Map & Minimap | 1 | mirrored |
-| [SimpleActionSets](SimpleActionSets/) | Action Bars | 2 | mirrored |
+| [SimpleActionSets](SimpleActionSets/) | Action Bars | 3 | mirrored |
 | [SimpleAuras](SimpleAuras/) | Buffs & Debuffs | 1 | mirrored |
 | [SimpleBars](SimpleBars/) | Unit Frames | 1 | mirrored |
 | [SimpleRaidTargetIcons](SimpleRaidTargetIcons/) | Raid & Party | 1 | mirrored |

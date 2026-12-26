@@ -1,0 +1,8 @@
+<Bindings>
+	<Binding name="SAS_PROFILE_PREVIOUS" header="SAS">
+		SAS_CycleProfile(-1)
+	</Binding>
+	<Binding name="SAS_PROFILE_NEXT">
+		SAS_CycleProfile(1)
+	</Binding>
+</Bindings>

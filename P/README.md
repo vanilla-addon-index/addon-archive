@@ -31,7 +31,7 @@
 | [pwscounter](pwscounter/) | Class | 1 | mirrored |
 | [PaladinLibramSwap](PaladinLibramSwap/) | Class | 1 | mirrored |
 | [pfQuest-icons](pfQuest-icons/) | Map & Minimap | 1 | mirrored |
-| [pfUI-addonskinner](pfUI-addonskinner/) | UI & Appearance | 1 | mirrored |
+| [pfUI-addonskinner](pfUI-addonskinner/) | UI & Appearance | 2 | mirrored |
 | [pfUI-chatscrollbutton](pfUI-chatscrollbutton/) | Chat & Social | 1 | mirrored |
 | [pfUI-CustomMedia](pfUI-CustomMedia/) | Unit Frames | 1 | mirrored |
 | [pfUI-eliteoverlay](pfUI-eliteoverlay/) | Unit Frames | 1 | mirrored |
@@ -85,3 +85,4 @@
 | [pfUI-ReadyCheck](pfUI-ReadyCheck/) | Raid & Party | 1 | mirrored |
 | [pfUI-ThreatPlates](pfUI-ThreatPlates--1145/) | Unit Frames | 1 | mirrored |
 | [pfUI-TotemBar](pfUI-TotemBar/) | Class | 1 | mirrored |
+| [PriestCompanion](PriestCompanion/) | Class | 1 | mirrored |

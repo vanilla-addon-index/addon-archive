@@ -1,0 +1,306 @@
+{
+  "upstream": "https://github.com/thetimel3ss/OctoRaidCost",
+  "source": {
+    "kind": "repository",
+    "host": "github.com",
+    "owner": "thetimel3ss",
+    "repo": "OctoRaidCost",
+    "name": "OctoRaidCost",
+    "url": "https://github.com/thetimel3ss/OctoRaidCost",
+    "api": "https://api.github.com/repos/thetimel3ss/OctoRaidCost"
+  },
+  "commit": "cc7f9822e7df73818ea4037665560a81d52278a2",
+  "sourceFiles": {
+    ".github/workflows/pages.yml": {
+      "sha256": "c8d246d87290aa6f420b1558575bdd807457784949edad45b3f4c44b4ec6bcbf",
+      "bytes": 1972
+    },
+    ".github/workflows/release.yml": {
+      "sha256": "542602a11179a5804013134da410eaab561bba30aa9e3b5587c962ba7762e75d",
+      "bytes": 1262
+    },
+    ".github/workflows/tests.yml": {
+      "sha256": "62634e91b2146d16757f78aae1c9f996c1702a9db3573add02a5c661fe68b5a2",
+      "bytes": 585
+    },
+    ".gitignore.upstream": {
+      "sha256": "7defe28afc5050a86eba3cc07460cd9afccb394a5a84df23fdb4f0638673b44a",
+      "bytes": 185
+    },
+    ".nojekyll": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "analyzer/app.js": {
+      "sha256": "49d50869e40a4853fd1a7f4f91c6f55e6364fe6528bca767826b2aece45cc4d4",
+      "bytes": 46431
+    },
+    "analyzer/chronicle-cache.js": {
+      "sha256": "e3e98c62752260650ef25079981ec18867facf511ea19b68d87574bb8ea0f988",
+      "bytes": 3108
+    },
+    "analyzer/chronicle-source.js": {
+      "sha256": "17e405fa33ab646a3109914b7dbb7445ef9329f1a6e76b987ad49e3014fcb62a",
+      "bytes": 1206
+    },
+    "analyzer/chronicle.js": {
+      "sha256": "344f14cdd432faa6de4e065bce93b16c06709fd8032d57d22a8dc122bd218711",
+      "bytes": 11972
+    },
+    "analyzer/dashboard.css": {
+      "sha256": "db11e5943635f467032ff9cb229960fd3d0b69b892d307b8f51f675e5bf11e2b",
+      "bytes": 19594
+    },
+    "analyzer/dashboard.js": {
+      "sha256": "790d8cb3b0ea2b203cfa0e1019e857864b0e13378fa940739d84fa26c4c95fe2",
+      "bytes": 5630
+    },
+    "analyzer/data-source.js": {
+      "sha256": "91085209dee8135ea3c65ee81fa35f91ecefbd4f315d3c906b1d435ad3f15762",
+      "bytes": 1159
+    },
+    "analyzer/favicon.png": {
+      "sha256": "20e61d5a2fd46842c123f8808c690f48a2dc757b98dafceb3fdf89343822e890",
+      "bytes": 1813
+    },
+    "analyzer/favicon.svg": {
+      "sha256": "4f64ab53b3bd0c702e0e7ead81fe1d8020c3cc11082ee8adc8616a605427c906",
+      "bytes": 363
+    },
+    "analyzer/icons.js": {
+      "sha256": "2c52f399c7a75fb0d4862d914d6f3287eaf7c2d0d301489e8267aa396d5bc8bb",
+      "bytes": 2792681
+    },
+    "analyzer/ICONS.md": {
+      "sha256": "3b5121b27219021046fa94f5b88eb452bb2b26d6bb4229918b98482b209b5913",
+      "bytes": 28360
+    },
+    "analyzer/index.html": {
+      "sha256": "08d890a7b1ecf0ae0281ca0099657acfe160213f416158f8994fbf6ccd837a8a",
+      "bytes": 14909
+    },
+    "analyzer/model.js": {
+      "sha256": "e76a109cff7a59faeb8cd03a5dfa14b63a239fc08fe89ec2f4561281d6e30a6d",
+      "bytes": 14425
+    },
+    "analyzer/price-data.js": {
+      "sha256": "cc5fca680e5e1ac68e5eced130e35e4b1cf8eb31531984e534f3909d500915b8",
+      "bytes": 2007
+    },
+    "analyzer/report-store.js": {
+      "sha256": "cc636c63c81157bd98330a2a65d31598a35323e8f7b03870f7775291e80f7d08",
+      "bytes": 1321
+    },
+    "analyzer/report.css": {
+      "sha256": "994b66057e714096e04cf9a7367f8caec4b5c8e9baa48184b784691bb59e28c1",
+      "bytes": 12239
+    },
+    "analyzer/shared-data.js": {
+      "sha256": "a75424f52f4c498b1a21927718ef0c989e578fa171c934de74f9dd976ef5dd8e",
+      "bytes": 2836
+    },
+    "analyzer/style.css": {
+      "sha256": "90245f0d7e49505f8723da59bc97eafd515936a3e852b86bd21a6d3f2245236a",
+      "bytes": 7024
+    },
+    "analyzer/worker.js": {
+      "sha256": "1a531d3f3fcc4016a63819c0f28ae802e9475c45141153b4c7a9fa595ce3f30b",
+      "bytes": 2420
+    },
+    "Catalog.lua": {
+      "sha256": "5ba15b24fb293f593d1a7685822f45f1267a7c2415efb991a91ffdea1e492009",
+      "bytes": 53246
+    },
+    "CHANGELOG.md": {
+      "sha256": "7247ad423b5fe1d81df25bf19375ff9a08e643b35ae5f9ec0bcfe3f278b5173e",
+      "bytes": 18691
+    },
+    "Export.lua": {
+      "sha256": "fc461aea906121d99c9a9230ac4a5e13d940530ad74476975a48edecf140d438",
+      "bytes": 5543
+    },
+    "index.html": {
+      "sha256": "8fa4f76d90709ec07f28a0db27cdc617f6c9c29e1017affd784ea997cc9d7c16",
+      "bytes": 424
+    },
+    "ItemNames.lua": {
+      "sha256": "3d53a6a3924dc36fed7da36df0daa4b477f850b100924460691419ea416a425b",
+      "bytes": 7522
+    },
+    "OctoRaidCost.lua": {
+      "sha256": "0d4a9581cb29931e31565fcf0d264d7c6258863b7a7dff66836eb1629c940120",
+      "bytes": 15735
+    },
+    "OctoRaidCost.toc": {
+      "sha256": "716d4a976a3183d50d2aab7812bcb6f41b1a06315a3c5c44d3dba60d3e36bb14",
+      "bytes": 290
+    },
+    "README.md": {
+      "sha256": "65796a72caf273a3d8d57342d51bd5f3aaefcadeb748072741eda758a16625fc",
+      "bytes": 22793
+    },
+    "Recipes.lua": {
+      "sha256": "9781bbd48dc61b87952f32d2b056fd9804be3a7078670cf7aaaddd5db1447ee7",
+      "bytes": 70722
+    },
+    "tests/README.md": {
+      "sha256": "864b44b68e1f1de822be15e31ce067a66ffc7b10cacbf6d4bf407289115da4a5",
+      "bytes": 3545
+    },
+    "tests/reference_analyzer/chronicle.py": {
+      "sha256": "612ea3d6315c9d73b2e9822df833e744c11634c54c15269aed3637422e18dba3",
+      "bytes": 10090
+    },
+    "tests/reference_analyzer/lua_catalog.py": {
+      "sha256": "fd435cdfad81ac093aa3988d26eafed37d6300018fd6612590a6409b9bee6207",
+      "bytes": 3722
+    },
+    "tests/reference_analyzer/price_files.py": {
+      "sha256": "96969e444486506441903640df72782aecc3b517a4166415c77a6f6d791f3e0d",
+      "bytes": 1542
+    },
+    "tests/reference_analyzer/server.py": {
+      "sha256": "290292d13a770572b1adc92ff873b8ea902faf0ec68fa3315b836a872126ff39",
+      "bytes": 3440
+    },
+    "tests/reference_analyzer/start.py": {
+      "sha256": "8a208b784692a118a83d90eecde2ca3b02aee3749b7607f931ba3b53a44d5349",
+      "bytes": 1937
+    },
+    "tests/regression/browser_smoke.py": {
+      "sha256": "aff0e042760b92ac4ff4b9af5c45d7a842e0271c08b85a98368088ba97e89f1c",
+      "bytes": 16494
+    },
+    "tests/regression/fixtures/alegria-precombat.json": {
+      "sha256": "24e7a46e263070fcab62bf471ecad6edfcc31bfe0e6ac8831994b893c95e28ce",
+      "bytes": 3927
+    },
+    "tests/regression/fixtures/remaining-recipes.json": {
+      "sha256": "fd872655f968a4685ef361c81402ad53b14fc6f9f806c9c1832d30e1f2bb63f2",
+      "bytes": 38266
+    },
+    "tests/regression/scanner.lua": {
+      "sha256": "b650de0c7b256675039763bd57c43803c222f6d7454df51aea452b6242f6aaae",
+      "bytes": 36935
+    },
+    "tests/regression/test_active_estimates.cjs": {
+      "sha256": "69b683da3ddc29e197221cd08368302df7e2f99fa812c266525a8a77d5e0cfd4",
+      "bytes": 3466
+    },
+    "tests/regression/test_added_consumables.cjs": {
+      "sha256": "55b373f8632aba820d8393cb707631e96d614154fd2d0e7b0da7f33836febe4e",
+      "bytes": 2578
+    },
+    "tests/regression/test_analyzer.cjs": {
+      "sha256": "3a65d4c018558e7d5d9254e673994881fa50eb939b61dc2bbde1d4ed06e1a15c",
+      "bytes": 14446
+    },
+    "tests/regression/test_browser_parity.py": {
+      "sha256": "3084bd52389ae04ad5c4d2d76f955653abe3ef52b0f756a4f0a110e6503737b9",
+      "bytes": 2698
+    },
+    "tests/regression/test_browser_wire.cjs": {
+      "sha256": "9a7d8372d6f652d995627aa606ae7ba5b8080e6732a21d313173456933e6d461",
+      "bytes": 2084
+    },
+    "tests/regression/test_chronicle_cache.cjs": {
+      "sha256": "6d80b35e8e5c833243204f3fe78a49aca090005bc45007efb477c88c6a23d4e7",
+      "bytes": 2169
+    },
+    "tests/regression/test_chronicle.py": {
+      "sha256": "ac096f361fb2b4b9ac9f8e14542d4747513168307e1a599ca2a3bc601f49de0e",
+      "bytes": 5853
+    },
+    "tests/regression/test_healing_visuals.cjs": {
+      "sha256": "3b7573edf1c461e085839f02d69761301a29c519d476fe39d73804f181659e15",
+      "bytes": 3939
+    },
+    "tests/regression/test_honeycomb_spiced.cjs": {
+      "sha256": "3009b2ff9f83137f76acf8de55dd9af4c2e10a777fafd773c1a452e8a8c7e621",
+      "bytes": 2542
+    },
+    "tests/regression/test_identified_effects.cjs": {
+      "sha256": "36de2055a810c59a1d22a8d5a80ece954b4c9ea402129ab32b7b82edee87e53c",
+      "bytes": 3593
+    },
+    "tests/regression/test_launcher.py": {
+      "sha256": "eeff3521bd903efaefc3a0cce595acb4846e02c751e868cf44f4b680aaf8796d",
+      "bytes": 1855
+    },
+    "tests/regression/test_lua_catalog.py": {
+      "sha256": "a0b5e54c74505d6b7bb35fcc109a1acd97e30bd4a86f3c118bcbbbe8cfd5b4cd",
+      "bytes": 8081
+    },
+    "tests/regression/test_mana_preference.cjs": {
+      "sha256": "2aa72b2f1d3b4f2b688c5a462ccdbd9bc23c285578836fc2826570ef90501eba",
+      "bytes": 2312
+    },
+    "tests/regression/test_model.cjs": {
+      "sha256": "8c3700f396d3a4e9088603641fc2fe804103ded68c4792b3edb561c021a9a0e0",
+      "bytes": 18945
+    },
+    "tests/regression/test_multiserver.cjs": {
+      "sha256": "2acd9d8c94c40819d163c048806bdf33b74eeaff64d6131b9ea7b896f7d6005e",
+      "bytes": 3098
+    },
+    "tests/regression/test_new_consumables.cjs": {
+      "sha256": "97046acae8315e18d9f9304045b437e83a939b4f7262d8f657783a59023a7491",
+      "bytes": 2339
+    },
+    "tests/regression/test_popular_recipes.cjs": {
+      "sha256": "09cbd2aab68232aba705cee07b2e0b4cd74f125d0d26afb0e81a7c6104cf5b3b",
+      "bytes": 2319
+    },
+    "tests/regression/test_price_files.py": {
+      "sha256": "81ce25f7732ecfcc554597955ec62063abe3eae3671eb72c3608bac033fff797",
+      "bytes": 1927
+    },
+    "tests/regression/test_remaining_recipes.cjs": {
+      "sha256": "c9748b54690464765ff9cbaebffec77aa06509341302e18110ca2af5f8a65c1c",
+      "bytes": 3437
+    },
+    "tests/regression/test_report_assets.cjs": {
+      "sha256": "37ea412ab8d22d96af22a5e19f2297395cb809e68d314b644c2a9321d295a8a6",
+      "bytes": 1142
+    },
+    "tests/regression/test_saptas.cjs": {
+      "sha256": "3f1d8847cf7318da9ece953c94176dce045cab70f9da4472a015d666ba4651fd",
+      "bytes": 2908
+    },
+    "tests/regression/test_scanner.py": {
+      "sha256": "3092d7c9f6b5520224881065db7bb375a7aa1ca6da10b36bf96851ef922e5bcd",
+      "bytes": 2291
+    },
+    "tests/run.py": {
+      "sha256": "df629afc98ba0306988702701243d1caa7a47a4c4a97d331233284c0998c7e57",
+      "bytes": 1723
+    },
+    "UI.lua": {
+      "sha256": "ac38a78fb932f570892eb0e479ccab0b666b0d017485801592b69ab42fb8afde",
+      "bytes": 13709
+    }
+  },
+  "symlinks": {},
+  "releases": {
+    "496008438": {
+      "tag": "v0.8.3",
+      "folder": "v0.8.3--496008438",
+      "assets": {
+        "934059051": {
+          "sha256": "09dcee5fa879736b6f44a10db47d8a28f1ab42f654b346cb850844c812bf37bc",
+          "bytes": 40502,
+          "id": "934059051",
+          "name": "OctoRaidCost.zip",
+          "url": "https://github.com/thetimel3ss/OctoRaidCost/releases/download/v0.8.3/OctoRaidCost.zip",
+          "path": "releases/v0.8.3--496008438/assets/OctoRaidCost.zip"
+        }
+      },
+      "source": {
+        "sha256": "6f0b1104dd56138413bde5584df1197474a2e65ad1da3901ec2406abf3e6f05a",
+        "bytes": 2220885,
+        "path": "releases/v0.8.3--496008438/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/thetimel3ss/OctoRaidCost/tarball/v0.8.3"
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "upstream": "https://octowow.st/git/Timeless/Rabuffs",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Timeless",
+    "repo": "Rabuffs",
+    "name": "Rabuffs",
+    "url": "https://octowow.st/git/Timeless/Rabuffs",
+    "api": "https://octowow.st/git/api/v1/repos/Timeless/Rabuffs"
+  },
+  "commit": "c43bb8eff1713c8f3d51e299634f0a371cf350b4",
+  "sourceFiles": {
+    "bar.tga": {
+      "sha256": "62962f135eb32047647ca5230646c832e9bdcc4fc508254c62cdb142712cfabc",
+      "bytes": 3090
+    },
+    "localization_en.lua": {
+      "sha256": "c3a36f4706447c913176507754dc21b85155a6f848b9c4427e83ea6807bded5d",
+      "bytes": 25708
+    },
+    "RABuffs_buffs.lua": {
+      "sha256": "8b7c50c7de331d7debad3cea9799b632097bbb2a9219a40712416f1451049530",
+      "bytes": 55265
+    },
+    "RABuffs_core.lua": {
+      "sha256": "138fb315fe5a5ae078e900d87394749e77363fe8ac4d6835e546008578ba45ef",
+      "bytes": 33206
+    },
+    "RABuffs_ctra.lua": {
+      "sha256": "df15493f59112911be7a5252539374d36139ec9a287f732f961fbb0b412fc44e",
+      "bytes": 3241
+    },
+    "RABuffs_net.lua": {
+      "sha256": "ff227152f969ebd22e401d2dcd9fc42ed8148f9fb5aa5230535dd62b6d4b4896",
+      "bytes": 7558
+    },
+    "RABuffs_queries.lua": {
+      "sha256": "ff3235b4c5912cabf1beea145aa15a09724d4d04423f1e37b7ebedc39c872da9",
+      "bytes": 42669
+    },
+    "RABuffs_strings.lua": {
+      "sha256": "1e9725b9271ec869793433478df1908816f375538afd3ab6d609d8d62f26e41b",
+      "bytes": 4482
+    },
+    "RABuffs_ui.lua": {
+      "sha256": "4795cce9fbc29168f145055f625c38e06d10b1e59e16ceaf0a601ec047ec9e0f",
+      "bytes": 23033
+    },
+    "RABuffs_vui.lua": {
+      "sha256": "445a5f47161516a641628db1fe5c0c9df2e13bb9e9c87ba3e14dfec09c00ed3d",
+      "bytes": 53662
+    },
+    "RABuffs.toc": {
+      "sha256": "fcd6df86fab479f9265975cf3b10ac9048a593b4878ba52159bfd470b954afde",
+      "bytes": 425
+    },
+    "RABuffs.xml": {
+      "sha256": "2cd2dcb45506e91a89c09fee30adf311707505ac2cb84f192ca95112ff415d79",
+      "bytes": 61294
+    },
+    "README.md": {
+      "sha256": "50c40340ce7dd651eded665f220c11395605efa5466e94fcad992a9b0f505524",
+      "bytes": 4912
+    },
+    "ss.png": {
+      "sha256": "8078bd49d9cd183d24457217f27387d3191063cee55c188208abc0b6da0916ba",
+      "bytes": 140116
+    },
+    "ss2.png": {
+      "sha256": "01206238f2e458d084265395126543ff87df915787411c5ba9beef161c4e0058",
+      "bytes": 295020
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

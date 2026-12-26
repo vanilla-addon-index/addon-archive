@@ -56,7 +56,7 @@
 | [AutoDot](AutoDot/) | Action Bars | 1 | mirrored |
 | [AutoExpEnable](AutoExpEnable/) | Quests & Leveling | 1 | mirrored |
 | [Autohump](Autohump/) | Chat & Social | 1 | mirrored |
-| [AutoLFM](AutoLFM/) | Chat & Social | 1 | mirrored |
+| [AutoLFM](AutoLFM/) | Chat & Social | 2 | mirrored |
 | [AutoLock](AutoLock/) | Class | 1 | mirrored |
 | [AutoMana](AutoMana/) | Combat | 1 | mirrored |
 | [AutoMarker](AutoMarker/) | Raid & Party | 2 | mirrored |

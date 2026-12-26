@@ -1688,6 +1688,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Timeless/AutoLFM",
+          "folder": "AutoLFM",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Timeless",
+            "repo": "AutoLFM",
+            "name": "AutoLFM",
+            "url": "https://octowow.st/git/Timeless/AutoLFM",
+            "api": "https://octowow.st/git/api/v1/repos/Timeless/AutoLFM"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -7927,6 +7944,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Timeless/Rabuffs",
+          "folder": "Rabuffs",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Timeless",
+            "repo": "Rabuffs",
+            "name": "Rabuffs",
+            "url": "https://octowow.st/git/Timeless/Rabuffs",
+            "api": "https://octowow.st/git/api/v1/repos/Timeless/Rabuffs"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -10984,6 +11018,23 @@
             "name": "Flyout",
             "url": "https://github.com/lookino/Flyout",
             "api": "https://api.github.com/repos/lookino/Flyout"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "MIT"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Timeless/Flyout",
+          "folder": "Flyout",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Timeless",
+            "repo": "Flyout",
+            "name": "Flyout",
+            "url": "https://octowow.st/git/Timeless/Flyout",
+            "api": "https://octowow.st/git/api/v1/repos/Timeless/Flyout"
           },
           "status": "mirrored",
           "error": null,
@@ -15367,6 +15418,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Timeless/SimpleActionSets",
+          "folder": "SimpleActionSets--Timeless",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Timeless",
+            "repo": "SimpleActionSets",
+            "name": "SimpleActionSets",
+            "url": "https://octowow.st/git/Timeless/SimpleActionSets",
+            "api": "https://octowow.st/git/api/v1/repos/Timeless/SimpleActionSets"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -18077,7 +18145,7 @@
     },
     {
       "id": 631,
-      "name": "TWThreat-Octo",
+      "name": "TWThreat",
       "folder": "T/TWThreat-Octo",
       "components": [
         {
@@ -18096,11 +18164,28 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/TWThreat",
+          "folder": "TWThreat",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "TWThreat",
+            "name": "TWThreat",
+            "url": "https://octowow.st/git/Hapto/TWThreat",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/TWThreat"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
       "kind": "Combat",
-      "site": "https://vanilla-addon-index.github.io/addon/twthreat-octo"
+      "site": "https://vanilla-addon-index.github.io/addon/twthreat-octowow-st"
     },
     {
       "id": 632,
@@ -19934,6 +20019,23 @@
             "name": "pfUI-addonskinner",
             "url": "https://github.com/jrc13245/pfUI-addonskinner",
             "api": "https://api.github.com/repos/jrc13245/pfUI-addonskinner"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Timeless/pfUI-addonskinner",
+          "folder": "pfUI-addonskinner",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Timeless",
+            "repo": "pfUI-addonskinner",
+            "name": "pfUI-addonskinner",
+            "url": "https://octowow.st/git/Timeless/pfUI-addonskinner",
+            "api": "https://octowow.st/git/api/v1/repos/Timeless/pfUI-addonskinner"
           },
           "status": "mirrored",
           "error": null,
@@ -21994,6 +22096,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Timeless/FollowMeEnhanced",
+          "folder": "FollowMeEnhanced",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Timeless",
+            "repo": "FollowMeEnhanced",
+            "name": "FollowMeEnhanced",
+            "url": "https://octowow.st/git/Timeless/FollowMeEnhanced",
+            "api": "https://octowow.st/git/api/v1/repos/Timeless/FollowMeEnhanced"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -22978,6 +23097,23 @@
             "name": "InstanceJournal",
             "url": "https://github.com/Arthur-Helias/InstanceJournal",
             "api": "https://api.github.com/repos/Arthur-Helias/InstanceJournal"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unlicense"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/Timeless/InstanceJournal",
+          "folder": "InstanceJournal--Timeless",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Timeless",
+            "repo": "InstanceJournal",
+            "name": "InstanceJournal",
+            "url": "https://octowow.st/git/Timeless/InstanceJournal",
+            "api": "https://octowow.st/git/api/v1/repos/Timeless/InstanceJournal"
           },
           "status": "mirrored",
           "error": null,
@@ -32199,6 +32335,60 @@
       "active": true,
       "kind": "Unit Frames",
       "site": "https://vanilla-addon-index.github.io/addon/octofadf"
+    },
+    {
+      "id": 1207,
+      "name": "OctoRaidCost",
+      "folder": "O/OctoRaidCost",
+      "components": [
+        {
+          "originalUrl": "https://github.com/thetimel3ss/OctoRaidCost",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "thetimel3ss",
+            "repo": "OctoRaidCost",
+            "name": "OctoRaidCost",
+            "url": "https://github.com/thetimel3ss/OctoRaidCost",
+            "api": "https://api.github.com/repos/thetimel3ss/OctoRaidCost"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Raid & Party",
+      "site": "https://vanilla-addon-index.github.io/addon/octoraidcost"
+    },
+    {
+      "id": 1209,
+      "name": "PriestCompanion",
+      "folder": "P/PriestCompanion",
+      "components": [
+        {
+          "originalUrl": "https://github.com/thetimel3ss/PriestCompanion",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "thetimel3ss",
+            "repo": "PriestCompanion",
+            "name": "PriestCompanion",
+            "url": "https://github.com/thetimel3ss/PriestCompanion",
+            "api": "https://api.github.com/repos/thetimel3ss/PriestCompanion"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Class",
+      "site": "https://vanilla-addon-index.github.io/addon/priestcompanion"
     }
   ],
   "archiveTitle": "Addon archive",
