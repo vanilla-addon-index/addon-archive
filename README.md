@@ -959,7 +959,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Chronometer](C/Chronometer/) | Combat | 2 | mirrored |
 | [DiscordActionBars](D/DiscordActionBars/) | Action Bars | 2 | mirrored |
 | [DPSMate](D/DPSMate/) | Combat | 2 | mirrored |
-| [FishingBuddy](F/FishingBuddy/) | Professions | 3 | mirrored |
+| [FishingBuddy](F/FishingBuddy/) | Professions | 4 | mirrored |
 | [FuBar](F/FuBar/) | UI & Appearance | 2 | mirrored |
 | [ImprovedErrorFrame](I/ImprovedErrorFrame/) | Miscellaneous | 1 | mirrored |
 | [ItemRack](I/ItemRack/) | Bags & Inventory | 2 | mirrored |
@@ -1098,5 +1098,6 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [OctoFaDF](O/OctoFaDF/) | Unit Frames | 1 | mirrored |
 | [OctoRaidCost](O/OctoRaidCost/) | Raid & Party | 1 | mirrored |
 | [PriestCompanion](P/PriestCompanion/) | Class | 1 | mirrored |
+| [UBER](U/UBER/) | Class | 2 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.

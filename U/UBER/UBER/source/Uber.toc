@@ -1,0 +1,16 @@
+## Interface: 11200
+## Title: UBER
+## Notes: Ride-share for portals and summons. List a ride, a mage or warlock claims it, and both rate each other afterwards. Type /uber.
+## Author: Fayz
+## Version: 0.1.0
+## SavedVariables: UberDB
+## SavedVariablesPerCharacter: UberCharDB
+
+Core.lua
+Skin.lua
+Comm.lua
+Rides.lua
+Ratings.lua
+Review.lua
+UI.lua
+Minimap.lua

@@ -45,7 +45,7 @@
 | [FuBarZepMaster](FuBarZepMaster/) | UI & Appearance | 1 | mirrored |
 | [FullSack](FullSack/) | Tooltip | 1 | mirrored |
 | [Fury](Fury/) | Class | 1 | mirrored |
-| [FishingBuddy](FishingBuddy/) | Professions | 3 | mirrored |
+| [FishingBuddy](FishingBuddy/) | Professions | 4 | mirrored |
 | [FuBar](FuBar/) | UI & Appearance | 2 | mirrored |
 | [Freewood-OctoWoW-Codex](Freewood-OctoWoW-Codex/) | Miscellaneous | 1 | mirrored |
 | [Freewood-OctoWoW-Core](Freewood-OctoWoW-Core/) | Miscellaneous | 1 | mirrored |

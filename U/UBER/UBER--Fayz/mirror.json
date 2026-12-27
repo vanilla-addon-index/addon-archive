@@ -1,0 +1,77 @@
+{
+  "upstream": "https://octowow.st/git/Fayz/UBER",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Fayz",
+    "repo": "UBER",
+    "name": "UBER",
+    "url": "https://octowow.st/git/Fayz/UBER",
+    "api": "https://octowow.st/git/api/v1/repos/Fayz/UBER"
+  },
+  "commit": "ffc21ed62bb58d64a37cef04ecfd2e2feab8b225",
+  "sourceFiles": {
+    ".github/workflows/mirror-sync.yml": {
+      "sha256": "394e443b6b7a611b7f785dc1256040dcdc52554dd5d04c8e4848d0ed7bf1d6f9",
+      "bytes": 348
+    },
+    "Comm.lua": {
+      "sha256": "3d7fe88c8a7e533fe8380e5bb99d63505323e5cbb4b2645cf48fabb006c56946",
+      "bytes": 7208
+    },
+    "Core.lua": {
+      "sha256": "5aff17391915fa50e7edb52020c45ae6882724f4f7dffea7495b1b17f1daca72",
+      "bytes": 9222
+    },
+    "Minimap.lua": {
+      "sha256": "16be3881f28fdcf3ba2fa4ce079162c19844ea59693241f70b9809cc8052a038",
+      "bytes": 3264
+    },
+    "Ratings.lua": {
+      "sha256": "6cfd2777734e239c33f26934f69219a7befe9dec68db400b1e850af2d85c13f2",
+      "bytes": 10188
+    },
+    "README.md": {
+      "sha256": "d8b79a948fd42c47f46b8e6e8cb75ffe97fde2d319e581f5b9e6c9e2dc36ffcb",
+      "bytes": 2152
+    },
+    "Review.lua": {
+      "sha256": "4a53d08eba7d8ece715e281d44486b24aaed4368fb7c595a8e8f76ae7db6b4fb",
+      "bytes": 9270
+    },
+    "Rides.lua": {
+      "sha256": "602659a5745db379dbc070f343defcf0b9ae0f4744b4e53cf7eed7c6ee5ab81e",
+      "bytes": 21195
+    },
+    "Skin.lua": {
+      "sha256": "f5be25588ea9982abece177e71e8f94ccf96c6bf2ea66ffffad616c2402cba82",
+      "bytes": 11339
+    },
+    "Textures/Logo.tga": {
+      "sha256": "528981f1d1135c7e4c5c8e6e1f434f2fe266701c9e3c435635713ba817eebbbc",
+      "bytes": 262188
+    },
+    "Textures/SizeGrabber-Down.tga": {
+      "sha256": "8ad47ceb56ded219ac3d013efe8ed7f6f2550fde84314cbe78eba0a02dfca43e",
+      "bytes": 1042
+    },
+    "Textures/SizeGrabber-Highlight.tga": {
+      "sha256": "7f7a4f115a5fcb087ae976d76237d865a81cb25c86b43436220bd4a00daa84ca",
+      "bytes": 1042
+    },
+    "Textures/SizeGrabber-Up.tga": {
+      "sha256": "2b24dc4cf9fc841cc492a9dc20d713495c92edc5ee5103dcb318065f9d2e557c",
+      "bytes": 1042
+    },
+    "Uber.toc": {
+      "sha256": "a432d407b04f4088edb996dbc6ea49dd6fec32d0ea6e1cf7245a50f430a0cb72",
+      "bytes": 354
+    },
+    "UI.lua": {
+      "sha256": "d476448ecb76d5fa7632fa0814fe28d5c3f4520ef1397cf0bd4ff7017258b44c",
+      "bytes": 31298
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

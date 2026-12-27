@@ -13,3 +13,4 @@
 | [Unitscan](Unitscan/) | Miscellaneous | 3 | mirrored |
 | [unitscan-turtle-hc](unitscan-turtle-hc/) | Hardcore | 1 | mirrored |
 | [UnitXP_SP3_Addon](UnitXP_SP3_Addon/) | Miscellaneous | 1 | mirrored |
+| [UBER](UBER/) | Class | 2 | mirrored |
