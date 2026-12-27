@@ -28,6 +28,16 @@ local collect = collectgarbage
 local run, last
 local frame = CreateFrame("Frame")
 
+function M.SetCollectionEnabled(enabled)
+  local db = GentleGCMemoryDB
+  if type(db) ~= "table" then return end
+  db.collectionDisabled = not enabled or nil
+  if not enabled and M.measuring then
+    db.measureNext = true
+    M.measuring, run = false, nil
+  end
+end
+
 local function Live()
   collect()
   return (gcinfo())
@@ -45,6 +55,12 @@ local function Signature()
 end
 
 local function Start(db)
+  if db.collectionDisabled then return end
+  if type(DucielPerf_GetGCStats) == "function" then
+    local stats = {}
+    DucielPerf_GetGCStats(stats)
+    if stats.loading == 1 then return end
+  end
   local sig = Signature()
   local reason
   if db.measureNext then

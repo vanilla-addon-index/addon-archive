@@ -1,4 +1,5 @@
 local root=(arg[1] or '.')..'/'
+local target='original'
 local function Check(supported,animated)
  local module,frames,updates=nil,{},0
  local methods={}
@@ -60,6 +61,31 @@ local function Check(supported,animated)
  ActionButton1:Show();a.button.scripts.OnShow();assert(a.glow.shown)
  actions[13]={'item',1};this=ActionButton1;refresh();this=nil;assert(not a.glow.shown)
  GetMacroSpell=function() return nil end;emit('UPDATE_MACROS');assert(not b.glow.shown)
+ local extra=new()
+ extra.stExtraActionButton=true
+ extra.actionKind,extra.actionID='spell',20
+ ShaguTweaks.RegisterExtraActionProc(extra)
+ local extraState=module.states[4]
+ assert(extraState.glow.shown)
+ extra.actionID=99
+ ShaguTweaks.UpdateExtraActionProc(extra)
+ assert(not extraState.glow.shown)
+ if C_Spell then
+  extra.actionID=7887
+  ShaguTweaks.UpdateExtraActionProc(extra)
+  assert(extraState.glow.shown)
+  target='different'
+  local reads=updates
+  emit('SPELL_UPDATE_USABLE')
+  assert(not extraState.glow.shown)
+  assert(updates==reads+1,'usable events resolve macro slots only')
+ end
 end
 Check(false,true);Check(true,true);Check(true,false)
+UnitGUID=function() return target end
+C_Spell={
+ GetSpellName=function(id) if id==7384 or id==7887 then return 'Overpower' end return 'Other'..id end,
+ IsSpellReactiveReady=function(id) return true, id==7887 and 'original' or nil end,
+}
+Check(true,false)
 print('Proc highlights: capability guard, existing procs, ranks/macros, event-only changes, paging, visibility, native animation/static fallback and idempotence passed')

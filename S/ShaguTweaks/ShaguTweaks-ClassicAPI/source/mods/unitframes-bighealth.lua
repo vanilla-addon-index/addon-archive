@@ -1,20 +1,16 @@
 local T = ShaguTweaks.T
 local hooksecurefunc = hooksecurefunc or ShaguTweaks.hooksecurefunc
 
-local playerModule = ShaguTweaks:register({
-  title = T["Unit Frame Big Health for Player"],
-  description = T["Enlarges the player health bar and colors it by class. Also applies the class color to the Personal Resource Display health bar when enabled."],
+local module = ShaguTweaks:register({
+  title = T["Unit Frame Big Health"],
+  description = T["Enlarges the health bar on the player frame, the target frame, or both."],
   expansions = { ["vanilla"] = true },
   category = T["Unit Frames"],
-  enabled = nil,
-})
-
-local targetModule = ShaguTweaks:register({
-  title = T["Unit Frame Big Health for Target"],
-  description = T["Increases the healthbar of the target unitframe."],
-  expansions = { ["vanilla"] = true },
-  category = T["Unit Frames"],
-  enabled = nil,
+  enabled = true,
+  key = "unitFrameBigHealth",
+  labels = { T["Disabled"], T["Target"], T["Player"], T["Both"] },
+  values = { "disabled", "target", "player", "both" },
+  default = "disabled",
 })
 
 local addonpath
@@ -34,13 +30,13 @@ local function Enable(player, target)
   local eliteTexture = addonpath .. "\\img\\UI-TargetingFrame-Elite"
   local rareTexture = addonpath .. "\\img\\UI-TargetingFrame-Rare"
 
-  -- Darkened UI and Big Health can be enabled in either order because modules
-  -- are initialized from an unordered table. If Darkened UI ran first, Big
+  -- Dark and Big Health can be enabled in either order because modules
+  -- are initialized from an unordered table. If Dark ran first, Big
   -- Health replaces the already-darkened textures with fresh bright ones.
   -- Apply the configured dark tint directly to our replacement textures so the
   -- result is deterministic without adding any permanent OnUpdate work.
   local function ApplyDarkModeTextures()
-    -- Darkened UI or Golden UI publish their texture tint here, with the
+    -- Dark or Bronze publish their texture tint here, with the
     -- /st overwrites already applied.
     local color = ShaguTweaks.UITint
     if not color then return end
@@ -50,8 +46,9 @@ local function Enable(player, target)
     local b = tonumber(color.b) or color.b
     local a = tonumber(color.a) or color.a or 1
 
-    if player and PlayerFrameTexture then PlayerFrameTexture:SetVertexColor(r, g, b, a) end
     if player and PlayerStatusTexture then PlayerStatusTexture:SetVertexColor(r, g, b, a) end
+    if ShaguTweaks.UIBorderOverride then return end
+    if player and PlayerFrameTexture then PlayerFrameTexture:SetVertexColor(r, g, b, a) end
     if target and TargetFrameTexture then TargetFrameTexture:SetVertexColor(r, g, b, a) end
   end
 
@@ -141,7 +138,9 @@ local function Enable(player, target)
     local playerSetStatusBarColor = PlayerFrameHealthBar.SetStatusBarColor
     local targetSetStatusBarColor = TargetFrameHealthBar.SetStatusBarColor
 
+    local classHealth = ShaguTweaks_config.unitFrameClassColors == "health"
     local function ApplyPlayerHealthColor()
+      if classHealth then return end
       if not PlayerFrameNameBackground or not playerSetStatusBarColor then return end
       local r, g, b = PlayerFrameNameBackground:GetVertexColor()
       -- Resource hiding sets this color-source texture's alpha to zero. Its
@@ -150,6 +149,7 @@ local function Enable(player, target)
     end
 
     local function ApplyTargetHealthColor()
+      if classHealth and UnitIsPlayer("target") then return end
       if not TargetFrameNameBackground or not targetSetStatusBarColor then return end
       local r, g, b = TargetFrameNameBackground:GetVertexColor()
       targetSetStatusBarColor(TargetFrameHealthBar, r, g, b, 1)
@@ -184,5 +184,9 @@ local function Enable(player, target)
   end)
 end
 
-playerModule.enable = function() Enable(true, false) end
-targetModule.enable = function() Enable(false, true) end
+module.enable = function()
+  local mode = ShaguTweaks_config.unitFrameBigHealth
+  local player = mode == "player" or mode == "both"
+  local target = mode == "target" or mode == "both"
+  if player or target then Enable(player, target) end
+end

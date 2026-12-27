@@ -22882,8 +22882,8 @@
             "url": "https://github.com/zirtox1992/HideErrorFrame",
             "api": "https://api.github.com/repos/zirtox1992/HideErrorFrame"
           },
-          "status": "mirrored",
-          "error": null,
+          "status": "error",
+          "error": "HTTP 404: https://api.github.com/repos/zirtox1992/HideErrorFrame",
           "active": true,
           "license": "Unspecified"
         }
@@ -24303,8 +24303,8 @@
             "url": "https://github.com/zirtox1992/NameChangeScript",
             "api": "https://api.github.com/repos/zirtox1992/NameChangeScript"
           },
-          "status": "mirrored",
-          "error": null,
+          "status": "error",
+          "error": "HTTP 404: https://api.github.com/repos/zirtox1992/NameChangeScript",
           "active": true,
           "license": "Unspecified"
         }

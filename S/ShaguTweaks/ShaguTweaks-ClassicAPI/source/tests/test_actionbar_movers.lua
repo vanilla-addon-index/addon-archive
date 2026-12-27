@@ -83,7 +83,7 @@ local function Check(reduced,actionOption,nativeEvents,timer)
  function ReputationWatchBar_Update()
   ReputationWatchBar:ClearAllPoints();ReputationWatchBar:SetPoint('TOPLEFT',MainMenuExpBar,'TOPLEFT',0,8)
  end
- local config={['Reduced Actionbar Size']=reduced and 1 or 0,ActionBarPositions={}}
+ local config={['Reduced Action Bar Size']=reduced and 1 or 0,ActionBarPositions={}}
  ShaguTweaks_config=config
  dofile(root..'mods/actionbar-move.lua')
  local baseline=table.getn(frames)
@@ -227,7 +227,6 @@ end
 Check(false,true,true,true)
 Check(true,false,true,true)
 Check(true,true,true,true)
-Check(true,true,false,false)
 print('Action movers: reduced-layout prerequisite, single combined option, outline drag, saved-anchor protection, dependent pinning, reset, hidden progress/mouseover markers and idle setup passed')
 -- A detached progress bar must not pull Reduced Actionbar's automatic stack
 -- along with it. Execute that module's actual layout callback in isolation.
@@ -245,3 +244,28 @@ relayout();assert(MultiBarBottomLeft.point[2]==ReputationWatchBar)
 moved.ReputationWatchBar=true;relayout();assert(MultiBarBottomLeft.point[2]==MainMenuExpBar)
 moved.MainMenuExpBar=true;relayout();assert(MultiBarBottomLeft.point[2]==MainMenuBar)
 print('Reduced Actionbar: detached progress bars no longer become automatic action-stack anchors')
+
+local env = dofile(root..'tests/fixtures/module_mock.lua')()
+local api = env.ShaguTweaks.API
+api.modifierstate, api.regionmouseover = true, true
+local alt
+api.AreMoveModifiersDown = function() return alt end
+env.ShaguTweaks_config = { ['Reduced Action Bar Size'] = 1 }
+for _, panel in ipairs({
+  { file = 'reduced-actionbar-bags.lua', frame = 'ShaguTweaksReducedActionBarBags' },
+  { file = 'reduced-actionbar-micromenu.lua', frame = 'ShaguTweaksReducedActionBarMicroMenu' },
+}) do
+  env.Load(root..'mods/'..panel.file)
+  env.module:enable()
+  local frame = assert(env[panel.frame])
+  frame.StartMoving = function(self) self.moving = true end
+  frame.StopMovingOrSizing = function(self) self.moving = false end
+  alt = false
+  env.Invoke(frame, 'OnDragStart')
+  assert(not frame.moving)
+  alt = true
+  env.Invoke(frame, 'OnDragStart')
+  assert(frame.moving)
+  env.Invoke(frame, 'OnDragStop')
+  assert(not frame.moving)
+end

@@ -1,6 +1,39 @@
 # ClassicAPI integration updates
 
-## Current integration (3.8.3, 2026-11-05)
+## Current integration (3.11.5): ClassicAPI 1.25.3 minimum
+
+ShaguTweaks requires a loaded ClassicAPI DLL of **1.25.3** or newer
+(`CLASSIC_API_VERSION >= 12503`) plus the core timer, event-validation and
+nameplate APIs. Below that, `main.lua` prints an update message and no module
+loads, so modules may assume every function and event that 1.25.3 registers.
+
+The audit compared every ClassicAPI function, frame method and event that
+ShaguTweaks checks against the v1.25.3 source
+([brues-code/ClassicAPI `f10428b`](https://github.com/brues-code/ClassicAPI/tree/v1.25.3)).
+All of them are registered there. As a result:
+
+- The version gates for 1.12.2, 1.12.5, 1.17.1 and 1.23 are removed.
+- Lua polling fallbacks are removed from castbars, swing timer, energy/mana
+  tick, loss of control, totem timers, range color, class portraits, the focus
+  frame, improved roll frames, item colors and the frame movers. Each now uses
+  only native events, duration objects and `C_Timer`.
+- Roster, modifier-key and item-info fallbacks are removed, as are the legacy
+  Macro Icons scanner and the Macro Tweaks `#showtooltip` chat filter.
+- Per-module "API missing" guards are removed.
+
+Still checked on purpose:
+
+- Optional SuperWoW data.
+- Methods on individual Cooldown/StatusBar objects, because stock Vanilla
+  cooldowns can still be Models.
+- Turtle/Vanilla frames such as `ShoppingTooltip1`.
+- The `countdownForCooldowns` CVar.
+- Per-event `IsEventValid` loops over event lists.
+
+The `ShaguTweaks.API` wrapper layer stays as the single place that calls
+ClassicAPI.
+
+## 3.8.3 integration (2026-11-05, superseded by the section above)
 
 The [ClassicAPI/pfUI overlap review](CLASSICAPI_PFUI_REVIEW_382.md) pins current
 source revisions and records optional recoloring improvements. Its energy/mana

@@ -16,8 +16,17 @@ module.enable = function(self)
   local maxLength = 15
   local cache = {}
 
+  -- Lua 5.0 strings are byte-oriented. Continuation bytes belong to
+  -- the preceding character, both for the length limit and the initial.
+  local function TooLong(name)
+    if string.len(name) <= maxLength then return false end
+    local _, continuations = string.gsub(name, "[\128-\191]", "")
+    return string.len(name) - continuations > maxLength
+  end
+
   local function AbbrevWord(word)
-    return string.sub(word, 1, 1) .. ". "
+    local _, last = string.find(word, "^.[\128-\191]*")
+    return string.sub(word, 1, last) .. ". "
   end
 
   local function GetShortName(unit)
@@ -34,11 +43,11 @@ module.enable = function(self)
 
     local short = name
 
-    if strlen(short) > maxLength then
+    if TooLong(short) then
       short = string.gsub(short, "^(%S+) ", AbbrevWord)
     end
 
-    if strlen(short) > maxLength then
+    if TooLong(short) then
       short = string.gsub(short, "(%S+) ", AbbrevWord)
     end
 
@@ -84,22 +93,12 @@ module.enable = function(self)
     end
   end
 
-  local function EventValid(name)
-    return API.eventutils
-      and _G.C_EventUtils
-      and _G.C_EventUtils.IsEventValid
-      and _G.C_EventUtils.IsEventValid(name)
-  end
-
   local events = CreateFrame("Frame")
   events:RegisterEvent("PLAYER_ENTERING_WORLD")
   events:RegisterEvent("PLAYER_TARGET_CHANGED")
 
-  local hasUnitTarget = EventValid("UNIT_TARGET")
-  local hasUnitName = EventValid("UNIT_NAME_UPDATE")
-
-  if hasUnitTarget then events:RegisterEvent("UNIT_TARGET") end
-  if hasUnitName then events:RegisterEvent("UNIT_NAME_UPDATE") end
+  API.RegisterUnitEvent(events, "UNIT_TARGET", "target")
+  events:RegisterEvent("UNIT_NAME_UPDATE")
 
   events:SetScript("OnEvent", function()
     if event == "PLAYER_ENTERING_WORLD" or event == "PLAYER_TARGET_CHANGED" then
@@ -115,32 +114,6 @@ module.enable = function(self)
       end
     end
   end)
-
-  -- Vanilla has no UNIT_TARGET event for target-of-target changes. Prefer the
-  -- ClassicAPI native ticker so Lua only runs at the required 250 ms cadence,
-  -- instead of entering a Lua OnUpdate handler every rendered frame. Keep the
-  -- old throttled path only for older environments without C_Timer.NewTicker.
-  if not hasUnitTarget then
-    local function UpdateTargetTargetFallback()
-      if UnitName("targettarget") then
-        UpdateTargetTarget()
-      end
-    end
-
-    if _G.C_Timer and type(_G.C_Timer.NewTicker) == "function" then
-      _G.C_Timer.NewTicker(.25, UpdateTargetTargetFallback)
-    else
-      local fallback = CreateFrame("Frame")
-      fallback.elapsed = 0
-
-      fallback:SetScript("OnUpdate", function()
-        this.elapsed = this.elapsed + (arg1 or 0)
-        if this.elapsed < .25 then return end
-        this.elapsed = 0
-        UpdateTargetTargetFallback()
-      end)
-    end
-  end
 
   UpdateTarget()
   UpdateTargetTarget()

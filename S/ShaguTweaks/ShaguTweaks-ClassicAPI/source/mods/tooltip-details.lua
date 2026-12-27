@@ -147,6 +147,7 @@ local function UpdateTooltipContents()
         SetTooltipBarColor(color.r, color.g, color.b, 1)
         GameTooltipStatusBar.bg:SetVertexColor(
           color.r * 0.15, color.g * 0.15, color.b * 0.15, 0.8)
+        GameTooltipTextLeft1:SetTextColor(color.r, color.g, color.b)
       end
     end
 
@@ -243,7 +244,7 @@ local module = ShaguTweaks:register({
   title = T["Tooltip Details"],
   description = T["Enriches unit tooltips with health, class color, guild name, rank, and current target."],
   expansions = { ["vanilla"] = true },
-  category = T["Tooltip & Items"],
+  category = T["Tooltip"],
   enabled = true,
   order = 50,
 })
@@ -255,10 +256,6 @@ local backdrop = {
 }
 
 module.enable = function(self)
-  -- Tooltip Details intentionally requires the native ClassicAPI tooltip
-  -- identity + OnTooltipSetUnit path. Do not fall back to Vanilla name scans.
-  if not API.tooltipsetunit then return end
-
   GameTooltipStatusBar:SetHeight(10)
   GameTooltipStatusBar:ClearAllPoints()
   GameTooltipStatusBar:SetPoint("BOTTOMLEFT", GameTooltip, "TOPLEFT", 4, 2)
@@ -307,12 +304,57 @@ module.enable = function(self)
       end)
   end
 
+  local retarget, watchedGUID, useGUIDEvents
+  local function StopWatchingTarget()
+    if not watchedGUID then return end
+    watchedGUID = nil
+    if useGUIDEvents then retarget:UnregisterGUIDEvent("UNIT_TARGET")
+    else retarget:UnregisterEvent("UNIT_TARGET") end
+    retarget:Hide()
+  end
+
+  if GameTooltip.GetUnit and GameTooltip.SetUnit then
+    retarget = CreateFrame("Frame")
+    useGUIDEvents = retarget.RegisterGUIDEvent and retarget.UnregisterGUIDEvent
+    retarget:Hide()
+    retarget:SetScript("OnEvent", function()
+      if watchedGUID and (arg1 == watchedGUID
+        or not useGUIDEvents and arg1 and API.UnitGUID(arg1) == watchedGUID) then
+        retarget:Show()
+      end
+    end)
+    retarget:SetScript("OnUpdate", function()
+      retarget:Hide()
+      if not watchedGUID or not GameTooltip:IsShown()
+        or API.GetTooltipUnitGUID(GameTooltip) ~= watchedGUID then return end
+      -- Use the original tooltip token so a fading mouseover is never revived.
+      local _, unit = GameTooltip:GetUnit()
+      if unit and API.UnitGUID(unit) == watchedGUID then GameTooltip:SetUnit(unit) end
+    end)
+    GameTooltip:HookScript("OnHide", StopWatchingTarget)
+  end
+
   -- ClassicAPI fires this after the native unit-tooltip builder completes.
-  -- This replaces OnShow + UPDATE_MOUSEOVER_UNIT identity refreshes.
-  GameTooltip:HookScript("OnTooltipSetUnit", UpdateTooltip)
+  GameTooltip:HookScript("OnTooltipSetUnit", function()
+    UpdateTooltip()
+    if not retarget then return end
+    local guid = API.GetTooltipUnitGUID(GameTooltip)
+    if guid == watchedGUID then return end
+    StopWatchingTarget()
+    if not guid then return end
+    watchedGUID = guid
+    if useGUIDEvents then
+      retarget:RegisterGUIDEvent("UNIT_TARGET", guid)
+    else
+      retarget:RegisterEvent("UNIT_TARGET")
+    end
+  end)
   -- OnTooltipCleared fires for every new Set* path, not only when the frame
   -- hides, so unit-only state cannot leak into a following item/spell tooltip.
-  GameTooltip:HookScript("OnTooltipCleared", ResetTooltipState)
+  GameTooltip:HookScript("OnTooltipCleared", function()
+    StopWatchingTarget()
+    ResetTooltipState()
+  end)
 
   -- StatusBar already has a native value-change script, so health text can be
   -- event-driven too. No permanent OnUpdate is needed.

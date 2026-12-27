@@ -76,11 +76,7 @@ local function Check(nativeTimer)
  -- Disabling visuals before a deferred reply prevents repainting.
  live[a]=800;paint(a,800,opts);qualities[800]=2;reply(800,true)
  local before=refreshes;engine.borders=false;flush();assert(refreshes==before)
- -- Older clients retain their ordinary refresh behavior without this event.
- env.C_EventUtils.IsEventValid=function()return false end
- engine.borders=true;paint(a,900,opts);assert(not events.events.GET_ITEM_INFO_RECEIVED)
  -- The same retry works when only rarity glows are enabled.
- env.C_EventUtils.IsEventValid=function()return true end
  engine.borders=false;engine.glows=true
  function a:CreateTexture()
   local texture={}
@@ -101,5 +97,5 @@ local function Check(nativeTimer)
  qualities[1000]=4;reply(1000,1);flush()
  assert(a.ShaguTweaks_itemRarityGlow.visible and a.ShaguTweaks_itemRarityGlow.r==.4)
 end
-Check(true);Check(false)
-print('Item cache retry: cold/warm data, shared replies, live slot identities, removed/hidden items, failed replies, coalescing, disabled visuals and timer fallback passed')
+Check(true)
+print('Item cache retry: cold/warm data, shared replies, live slot identities, removed/hidden items, failed replies, coalescing and disabled visuals passed')

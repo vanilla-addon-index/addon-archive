@@ -120,7 +120,7 @@ Q[8791] = {
     RequiredFaction = {IF.Alliance, IF.Horde},
     RewardExperience = 9950,
     RewardCoin = 59700,
-    RewardReputations = {{Name = IR.CenarionCircle, Amount = 200}, {Name = IR.BroodOfNozdormu, Amount = 200}},
+    RewardReputations = {{Name = IR.CenarionCircle, Amount = 350}, {Name = IR.BroodOfNozdormu, Amount = 500}},
     RewardItems = {{IJDB.I[21504]}, {IJDB.I[21507]}, {IJDB.I[21505]}, {IJDB.I[21506]}}
 }
 
@@ -3556,8 +3556,22 @@ Q[4742] = {
     EndingPoints = {NPC[10299]},
     RequiredFaction = {IF.Alliance, IF.Horde},
     RewardExperience = 8300,
-    RewardCoin = 49800,
-    RequiredQuests = {Q[5001]}
+    RewardCoin = 49800
+}
+
+Q[4743] = {
+    Id = "4743",
+    Name = IJ_QUEST_NAME_4743,
+    Objective = IJ_QUEST_OBJECTIVE_4743,
+    RequiredLevel = 57,
+    Level = 60,
+    StartingPoints = {NPC[10299]},
+    EndingPoints = {NPC[10299]},
+    RequiredFaction = {IF.Alliance, IF.Horde},
+    RewardExperience = 9950,
+    RewardCoin = 59700,
+    RewardItems = {{IJDB.I[12344]}},
+    RequiredQuests = {Q[4742]}
 }
 
 Q[4981] = {
@@ -4377,7 +4391,8 @@ Q[7463] = {
     RequiredFaction = {IF.Alliance, IF.Horde},
     RewardExperience = 6600,
     RewardCoin = 39600,
-    RewardReputations = {{Name = IR.Shendralar, Amount = 200}}
+    RewardReputations = {{Name = IR.Shendralar, Amount = 200}},
+    RewardSpells = {{Id = "10140", Icon = "INV_Drink_18", Name = IJ_QUEST_REWARD_SPELL_10140}}
 }
 
 Q[7581] = {
@@ -6706,6 +6721,7 @@ Q[7631] = {
     RequiredFaction = {IF.Alliance, IF.Horde},
     RewardExperience = 6600,
     RewardCoin = 39600,
+    RewardSpells = {{Id = "23161", Icon = "Ability_Mount_Dreadsteed", Name = IJ_QUEST_REWARD_SPELL_23161}},
     RequiredQuests = {Q[7629]}
 }
 
@@ -7387,6 +7403,7 @@ Q[7604] = {
     Objective = IJ_QUEST_OBJECTIVE_7604,
     RequiredLevel = 60,
     Level = 60,
+    StartingPoints = {{IJDB.I[18628]}},
     EndingPoints = {NPC[12944]},
     RequiredFaction = {IF.Alliance, IF.Horde},
     RewardExperience = 6600,
@@ -7455,21 +7472,6 @@ Q[9120] = {
     RewardItems = {{IJDB.I[23206]}, {IJDB.I[23207]}}
 }
 
-Q[9232] = {
-    Id = "9232",
-    Name = IJ_QUEST_NAME_9232,
-    Objective = IJ_QUEST_OBJECTIVE_9232,
-    RequiredLevel = 60,
-    Level = 60,
-    IsSharable = true,
-    StartingPoints = {NPC[16376]},
-    EndingPoints = {NPC[16376]},
-    RequiredFaction = {IF.Alliance, IF.Horde},
-    RewardExperience = 6600,
-    RewardReputations = {{Name = IR.ArgentDawn, Amount = 200}},
-    RewardItems = {{IJDB.I[22700]}, {IJDB.I[22699]}, {IJDB.I[22702]}, {IJDB.I[22701]}}
-}
-
 Q[9122] = {
     Id = "9122",
     Name = IJ_QUEST_NAME_9122,
@@ -7525,6 +7527,22 @@ Q[9033] = {
     RequiredQuests = {Q[9123], Q[9122], Q[9121]}
 }
 
+Q[9232] = {
+    Id = "9232",
+    Name = IJ_QUEST_NAME_9232,
+    Objective = IJ_QUEST_OBJECTIVE_9232,
+    RequiredLevel = 60,
+    Level = 60,
+    IsSharable = true,
+    StartingPoints = {NPC[16376]},
+    EndingPoints = {NPC[16376]},
+    RequiredFaction = {IF.Alliance, IF.Horde},
+    RewardExperience = 6600,
+    RewardReputations = {{Name = IR.ArgentDawn, Amount = 200}},
+    RewardItems = {{IJDB.I[22700]}, {IJDB.I[22699]}, {IJDB.I[22702]}, {IJDB.I[22701]}},
+    RequiredQuests = {Q[9033]}
+}
+
 Q[9229] = {
     Id = "9229",
     Name = IJ_QUEST_NAME_9229,
@@ -7536,7 +7554,8 @@ Q[9229] = {
     RequiredFaction = {IF.Alliance, IF.Horde},
     RewardExperience = 6600,
     RewardCoin = 39600,
-    RewardReputations = {{Name = IR.ArgentDawn, Amount = 200}}
+    RewardReputations = {{Name = IR.ArgentDawn, Amount = 200}},
+    RequiredQuests = {Q[9033]}
 }
 
 Q[9230] = {
@@ -8394,6 +8413,7 @@ Q[41353] = {
     Objective = IJ_QUEST_OBJECTIVE_41353,
     RequiredLevel = 60,
     Level = 62,
+    StartingPoints = {{IJDB.I[41403]}},
     EndingPoints = {NPC[62007]},
     RequiredFaction = {IF.Alliance, IF.Horde},
     RewardExperience = 1200,
@@ -12102,6 +12122,38 @@ Q[41812] = {
     RewardItems = {{IJDB.I[41919]}}
 }
 
+Q[7582] = {
+    Id = "7582",
+    Name = IJ_QUEST_NAME_7582,
+    Objective = IJ_QUEST_OBJECTIVE_7582,
+    RequiredLevel = 60,
+    Level = 60,
+    IsSharable = true,
+    StartingPoints = {NPC[14463]},
+    EndingPoints = {NPC[14463]},
+    RequiredClass = {IMCL.Warlock},
+    RequiredFaction = {IF.Alliance, IF.Horde},
+    RewardExperience = 6600,
+    RewardCoin = 39600
+}
+
+Q[7583] = {
+    Id = "7583",
+    Name = IJ_QUEST_NAME_7583,
+    Objective = IJ_QUEST_OBJECTIVE_7583,
+    RequiredLevel = 60,
+    Level = 60,
+    StartingPoints = {NPC[14463]},
+    EndingPoints = {NPC[14463]},
+    RequiredClass = {IMCL.Warlock},
+    RequiredFaction = {IF.Alliance, IF.Horde},
+    RewardExperience = 6600,
+    RewardCoin = 39600,
+    RewardItems = {{IJDB.I[18602]}},
+    RewardSpells = {{Id = "18540", Icon = "Spell_Shadow_AntiMagicShell", Name = IJ_QUEST_REWARD_SPELL_18540}},
+    RequiredQuests = {Q[7581], Q[7582]}
+}
+
 Q[70000] = {
     Id = "70000",
     Name = IJ_QUEST_NAME_70000,
@@ -12110,6 +12162,7 @@ Q[70000] = {
     Level = 60,
     StartingPoints = {NPC[1498], NPC[2708]},
     EndingPoints = {NPC[8379]},
+    RequiredClass = {IMCL.Mage},
     RequiredFaction = {IF.Alliance, IF.Horde},
     RewardCoin = 6400,
     RequiredQuests = {Q[7463]}
@@ -12123,10 +12176,40 @@ Q[70001] = {
     Level = 60,
     StartingPoints = {NPC[8379]},
     EndingPoints = {NPC[8379]},
+    RequiredClass = {IMCL.Mage},
     RequiredFaction = {IF.Alliance, IF.Horde},
     RewardCoin = 6400,
     RewardItems = {{IJDB.I[83002]}},
     RequiredQuests = {Q[70000]}
+}
+
+Q[70002] = {
+    Id = "70002",
+    Name = IJ_QUEST_NAME_70002,
+    Objective = IJ_QUEST_OBJECTIVE_70002,
+    RequiredLevel = 60,
+    Level = 60,
+    StartingPoints = {NPC[5675], NPC[6122]},
+    EndingPoints = {NPC[14463]},
+    RequiredClass = {IMCL.Warlock},
+    RequiredFaction = {IF.Alliance, IF.Horde},
+    RewardCoin = 6400,
+    RequiredQuests = {Q[7583]}
+}
+
+Q[70003] = {
+    Id = "70003",
+    Name = IJ_QUEST_NAME_70003,
+    Objective = IJ_QUEST_OBJECTIVE_70003,
+    RequiredLevel = 60,
+    Level = 60,
+    StartingPoints = {NPC[14463]},
+    EndingPoints = {NPC[14463]},
+    RequiredClass = {IMCL.Warlock},
+    RequiredFaction = {IF.Alliance, IF.Horde},
+    RewardCoin = 6400,
+    RewardItems = {{IJDB.I[83003]}},
+    RequiredQuests = {Q[70002]}
 }
 
 Q[40828] = {
@@ -12382,42 +12465,6 @@ Q[41015] = {
     RewardExperience = 7800,
     RewardCoin = 46800,
     RewardItems = {{IJDB.I[61731]}}
-}
-
-Q[41084] = {
-    Id = "41084",
-    Name = IJ_QUEST_NAME_41084,
-    Objective = IJ_QUEST_OBJECTIVE_41084,
-    RequiredLevel = 55,
-    Level = 60,
-    StartingPoints = {NPC[61322]},
-    EndingPoints = {NPC[61328]},
-    RequiredFaction = {IF.Alliance, IF.Horde},
-    RequiredQuests = {Q[41083]}
-}
-
-Q[41085] = {
-    Id = "41085",
-    Name = IJ_QUEST_NAME_41085,
-    Objective = IJ_QUEST_OBJECTIVE_41085,
-    RequiredLevel = 55,
-    Level = 60,
-    StartingPoints = {NPC[61328]},
-    EndingPoints = {NPC[61328]},
-    RequiredFaction = {IF.Alliance, IF.Horde},
-    RequiredQuests = {Q[41084]}
-}
-
-Q[41086] = {
-    Id = "41086",
-    Name = IJ_QUEST_NAME_41086,
-    Objective = IJ_QUEST_OBJECTIVE_41086,
-    RequiredLevel = 55,
-    Level = 60,
-    StartingPoints = {NPC[61328]},
-    EndingPoints = {NPC[61322]},
-    RequiredFaction = {IF.Alliance, IF.Horde},
-    RequiredQuests = {Q[41085]}
 }
 
 Q[41369] = {
@@ -12750,6 +12797,347 @@ Q[41978] = {
     RewardCoin = 13200,
     RewardReputations = {{Name = IR.ThunderBluff, Amount = 400}},
     RewardItems = {{IJDB.I[42264]}, {IJDB.I[42265]}}
+}
+
+Q[7647] = {
+    Id = "7647",
+    Name = IJ_QUEST_NAME_7647,
+    Objective = IJ_QUEST_OBJECTIVE_7647,
+    RequiredLevel = 60,
+    Level = 60,
+    StartingPoints = {NPC[928]},
+    RequiredClass = {IMCL.Paladin},
+    RequiredFaction = {IF.Alliance},
+    RewardExperience = 9950,
+    RewardCoin = 59700,
+    RewardReputations = {{Name = IR.Stormwind, Amount = 500}},
+    RewardSpells = {{Id = "23214", Icon = "Ability_Mount_Charger", Name = IJ_QUEST_REWARD_SPELL_23214}}
+}
+
+Q[7668] = {
+    Id = "7668",
+    Name = IJ_QUEST_NAME_7668,
+    Objective = IJ_QUEST_OBJECTIVE_7668,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[13417]},
+    EndingPoints = {NPC[13417]},
+    RequiredClass = {IMCL.Shaman},
+    RequiredFaction = {IF.Horde},
+    RewardExperience = 9950,
+    RewardCoin = 59700,
+    RewardItems = {{IJDB.I[18807]}},
+    RewardReputations = {{Name = IR.DarkspearTrolls, Amount = 500}, {Name = IR.Orgrimmar, Amount = 500}, {Name = IR.ThunderBluff, Amount = 500}, {Name = IR.Undercity, Amount = 500}}
+}
+
+Q[40100] = {
+    Id = "40100",
+    Name = IJ_QUEST_NAME_40100,
+    Objective = IJ_QUEST_OBJECTIVE_40100,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[5387]},
+    EndingPoints = {NPC[60400]},
+    RequiredFaction = {IF.Alliance},
+    RewardExperience = 660
+}
+
+Q[40101] = {
+    Id = "40101",
+    Name = IJ_QUEST_NAME_40101,
+    Objective = IJ_QUEST_OBJECTIVE_40101,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[60400]},
+    EndingPoints = {NPC[60400]},
+    RequiredFaction = {IF.Alliance},
+    RewardExperience = 6600,
+    RequiredQuests = {Q[40100]}
+}
+
+Q[40102] = {
+    Id = "40102",
+    Name = IJ_QUEST_NAME_40102,
+    Objective = IJ_QUEST_OBJECTIVE_40102,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[60400]},
+    EndingPoints = {NPC[5387]},
+    RequiredFaction = {IF.Alliance},
+    RewardExperience = 660,
+    RewardCoin = 15000,
+    RewardReputations = {{Name = IR.Ironforge, Amount = 100}},
+    RequiredQuests = {Q[40101]}
+}
+
+Q[40103] = {
+    Id = "40103",
+    Name = IJ_QUEST_NAME_40103,
+    Objective = IJ_QUEST_OBJECTIVE_40103,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[5387]},
+    EndingPoints = {NPC[5387]},
+    RequiredFaction = {IF.Alliance},
+    RewardExperience = 6600,
+    RewardCoin = 30000,
+    RewardReputations = {{Name = IR.Ironforge, Amount = 150}},
+    RequiredQuests = {Q[40102]}
+}
+
+Q[40104] = {
+    Id = "40104",
+    Name = IJ_QUEST_NAME_40104,
+    Objective = IJ_QUEST_OBJECTIVE_40104,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[5387]},
+    EndingPoints = {NPC[60403]},
+    RequiredFaction = {IF.Alliance},
+    RewardExperience = 660,
+    RequiredQuests = {Q[40103]}
+}
+
+Q[40105] = {
+    Id = "40105",
+    Name = IJ_QUEST_NAME_40105,
+    Objective = IJ_QUEST_OBJECTIVE_40105,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[60403]},
+    EndingPoints = {NPC[5387]},
+    RequiredFaction = {IF.Alliance},
+    RewardExperience = 6600,
+    RewardCoin = 30000,
+    RewardReputations = {{Name = IR.Ironforge, Amount = 150}},
+    RequiredQuests = {Q[40104]}
+}
+
+Q[40106] = {
+    Id = "40106",
+    Name = IJ_QUEST_NAME_40106,
+    Objective = IJ_QUEST_OBJECTIVE_40106,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[5387]},
+    EndingPoints = {NPC[142343]},
+    RequiredFaction = {IF.Alliance},
+    RewardExperience = 660,
+    RequiredQuests = {Q[40105]}
+}
+
+Q[40107] = {
+    Id = "40107",
+    Name = IJ_QUEST_NAME_40107,
+    Objective = IJ_QUEST_OBJECTIVE_40107,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[142343]},
+    EndingPoints = {NPC[5387]},
+    RequiredFaction = {IF.Alliance},
+    RewardExperience = 9950,
+    RewardCoin = 50000,
+    RewardReputations = {{Name = IR.Ironforge, Amount = 250}},
+    RequiredQuests = {Q[40106]}
+}
+
+Q[40108] = {
+    Id = "40108",
+    Name = IJ_QUEST_NAME_40108,
+    Objective = IJ_QUEST_OBJECTIVE_40108,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[3978]},
+    EndingPoints = {NPC[60408]},
+    RequiredFaction = {IF.Horde},
+    RewardExperience = 660
+}
+
+Q[40109] = {
+    Id = "40109",
+    Name = IJ_QUEST_NAME_40109,
+    Objective = IJ_QUEST_OBJECTIVE_40109,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[60408]},
+    EndingPoints = {NPC[60408]},
+    RequiredFaction = {IF.Horde},
+    RewardExperience = 6600,
+    RequiredQuests = {Q[40108]}
+}
+
+Q[40110] = {
+    Id = "40110",
+    Name = IJ_QUEST_NAME_40110,
+    Objective = IJ_QUEST_OBJECTIVE_40110,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[60408]},
+    EndingPoints = {NPC[3978]},
+    RequiredFaction = {IF.Horde},
+    RewardExperience = 660,
+    RewardCoin = 15000,
+    RewardReputations = {{Name = IR.ThunderBluff, Amount = 100}},
+    RequiredQuests = {Q[40109]}
+}
+
+Q[40111] = {
+    Id = "40111",
+    Name = IJ_QUEST_NAME_40111,
+    Objective = IJ_QUEST_OBJECTIVE_40111,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[3978]},
+    EndingPoints = {NPC[3978]},
+    RequiredFaction = {IF.Horde},
+    RewardExperience = 6600,
+    RewardCoin = 30000,
+    RewardReputations = {{Name = IR.ThunderBluff, Amount = 150}},
+    RequiredQuests = {Q[40110]}
+}
+
+Q[40112] = {
+    Id = "40112",
+    Name = IJ_QUEST_NAME_40112,
+    Objective = IJ_QUEST_OBJECTIVE_40112,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[3978]},
+    EndingPoints = {NPC[60410]},
+    RequiredFaction = {IF.Horde},
+    RewardExperience = 660,
+    RequiredQuests = {Q[40111]}
+}
+
+Q[40113] = {
+    Id = "40113",
+    Name = IJ_QUEST_NAME_40113,
+    Objective = IJ_QUEST_OBJECTIVE_40113,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[60410]},
+    EndingPoints = {NPC[3978]},
+    RequiredFaction = {IF.Horde},
+    RewardExperience = 6600,
+    RewardCoin = 30000,
+    RewardReputations = {{Name = IR.ThunderBluff, Amount = 150}},
+    RequiredQuests = {Q[40112]}
+}
+
+Q[40114] = {
+    Id = "40114",
+    Name = IJ_QUEST_NAME_40114,
+    Objective = IJ_QUEST_OBJECTIVE_40114,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[3978]},
+    EndingPoints = {NPC[142343]},
+    RequiredFaction = {IF.Horde},
+    RewardExperience = 660,
+    RequiredQuests = {Q[40113]}
+}
+
+Q[40115] = {
+    Id = "40115",
+    Name = IJ_QUEST_NAME_40115,
+    Objective = IJ_QUEST_OBJECTIVE_40115,
+    RequiredLevel = 58,
+    Level = 60,
+    StartingPoints = {NPC[142343]},
+    EndingPoints = {NPC[3978]},
+    RequiredFaction = {IF.Horde},
+    RewardExperience = 9950,
+    RewardCoin = 50000,
+    RewardReputations = {{Name = IR.Ironforge, Amount = 250}},
+    RequiredQuests = {Q[40114]}
+}
+
+Q[41935] = {
+    Id = "41935",
+    Name = IJ_QUEST_NAME_41935,
+    Objective = IJ_QUEST_OBJECTIVE_41935,
+    RequiredLevel = 60,
+    Level = 60,
+    StartingPoints = {{IJDB.I[42178]}},
+    EndingPoints = {NPC[15481]},
+    RequiredFaction = {IF.Alliance, IF.Horde},
+    RewardExperience = 2300
+}
+
+Q[41936] = {
+    Id = "41936",
+    Name = IJ_QUEST_NAME_41936,
+    Objective = IJ_QUEST_OBJECTIVE_41936,
+    RequiredLevel = 60,
+    Level = 60,
+    StartingPoints = {{IJDB.I[42180]}},
+    EndingPoints = {NPC[14463]},
+    RequiredFaction = {IF.Alliance, IF.Horde},
+    RewardExperience = 2300
+}
+
+Q[41345] = {
+    Id = "41345",
+    Name = IJ_QUEST_NAME_41345,
+    Objective = IJ_QUEST_OBJECTIVE_41345,
+    RequiredLevel = 58,
+    Level = 58,
+    StartingPoints = {NPC[2020105]},
+    EndingPoints = {NPC[2020105]},
+    RequiredFaction = {IF.Alliance, IF.Horde}
+}
+
+Q[41346] = {
+    Id = "41346",
+    Name = IJ_QUEST_NAME_41346,
+    Objective = IJ_QUEST_OBJECTIVE_41346,
+    RequiredLevel = 58,
+    Level = 58,
+    StartingPoints = {NPC[2020106]},
+    EndingPoints = {NPC[2020106]},
+    RequiredFaction = {IF.Alliance, IF.Horde},
+    RewardItems = {{IJDB.I[56085]}}
+}
+
+-- Synthetic quests group world boss summoning quests in the journal.
+Q["ostarius_summoning"] = {
+    Id = "ostarius_summoning",
+    Name = IJ_DB_RAID_WORLD_BOSS_NAME_80935,
+    Objective = IJ_QUEST_OBJECTIVE_OSTARIUS_SUMMONING,
+    RequiredLevel = 58,
+    Level = 60,
+    EndingPoints = Q[40107].StartingPoints,
+    RequiredQuests = {Q[40107], Q[40115]}
+}
+
+Q["azuregos_summoning"] = {
+    Id = "azuregos_summoning",
+    Name = IJ_DB_RAID_WORLD_BOSS_NAME_6109,
+    Objective = IJ_QUEST_OBJECTIVE_41935,
+    RequiredLevel = 60,
+    Level = 60,
+    EndingPoints = Q[41935].EndingPoints,
+    RequiredQuests = {Q[41935]}
+}
+
+Q["kazzak_summoning"] = {
+    Id = "kazzak_summoning",
+    Name = IJ_DB_RAID_WORLD_BOSS_NAME_12397,
+    Objective = IJ_QUEST_OBJECTIVE_41936,
+    RequiredLevel = 60,
+    Level = 60,
+    EndingPoints = Q[41936].EndingPoints,
+    RequiredQuests = {Q[41936]}
+}
+
+Q["clackora_summoning"] = {
+    Id = "clackora_summoning",
+    Name = IJ_DB_RAID_WORLD_BOSS_NAME_59963,
+    Objective = IJ_QUEST_OBJECTIVE_CLACKORA_SUMMONING,
+    RequiredLevel = 58,
+    Level = 58,
+    EndingPoints = Q[41345].EndingPoints,
+    RequiredQuests = {Q[41346], Q[41345]}
 }
 
 IJDB.Q = Q

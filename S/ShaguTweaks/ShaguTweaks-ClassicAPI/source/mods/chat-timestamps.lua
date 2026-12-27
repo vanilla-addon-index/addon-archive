@@ -27,6 +27,16 @@ module.enable = function(self)
     local right = string.sub(bracket, 2, 2) or ""
     local format = clock == 24 and "%H:%M:%S" or "%I:%M:%S %p"
     local color = rgbhex({ rgb.r, rgb.g, rgb.b, rgb.a })
+    local second, prefix
+
+    local function GetPrefix()
+      local now = time()
+      if now ~= second then
+        second = now
+        prefix = color .. left .. date(format, now) .. right .. "|r "
+      end
+      return prefix
+    end
 
     local function InstallTimestampHooks()
       for i = 1, NUM_CHAT_WINDOWS do
@@ -36,7 +46,7 @@ module.enable = function(self)
           frame.AddMessage = function(self, msg, a1, a2, a3, a4, a5)
             if not msg then return end
 
-            msg = color .. left .. date(format) .. right .. "|r " .. msg
+            msg = GetPrefix() .. msg
             self:ShaguTweaksExtrasTimestampAddMessage(msg, a1, a2, a3, a4, a5)
           end
         end

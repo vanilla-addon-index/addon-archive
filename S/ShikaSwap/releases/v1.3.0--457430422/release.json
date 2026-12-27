@@ -1,0 +1,9 @@
+{
+  "id": "457430422",
+  "tag": "v1.3.0",
+  "name": "ShikaSwap 1.3.0",
+  "body": "Réécriture complète de LibramSwap : profils par spécialité (dont Necroladin), menu /ssw, trace persistante, compteurs, correctif du verrou Final Judgement. Dézipper dans Interface\\AddOns\\ (dossier ShikaSwap). L'ancien code est sur la branche legacy-libramswap. Testé hors jeu (160+30 tests), pas encore vérifié en combat réel.",
+  "published": "2026-11-24T22:54:03Z",
+  "prerelease": false,
+  "url": "https://github.com/ShikawaLePaladin/ShikaSwap/releases/tag/v1.3.0"
+}

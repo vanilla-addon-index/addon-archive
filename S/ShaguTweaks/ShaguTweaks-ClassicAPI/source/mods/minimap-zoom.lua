@@ -26,15 +26,20 @@ local function FixLFTButtonDrag()
   end)
 end
 
+local defaultSize = 144
+local sizeSlider = { key = "minimap.scaleSize", label = T["Minimap Scale"], min = 100, max = 250, default = defaultSize }
+
 local module = ShaguTweaks:register({
-  title = T["Enlarged Minimap"],
-  description = T["Increases the minimap size and shifts buff icons left to prevent overlap."],
+  title = T["Minimap Scale"],
+  description = T["Sets the size of the minimap and its attached controls. 144 is the default size."],
   expansions = { ["vanilla"] = true },
   category = T["Minimap & World Map"],
-  enabled = false,
+  section = T["Minimap"],
+  enabled = true,
   order = 73,
+  slider = sizeSlider,
   config = {
-    ["minimap.scale"] = 1.2,
+    [sizeSlider.key] = defaultSize,
   }
 })
 
@@ -138,9 +143,10 @@ ShaguTweaks.ScheduleMinimapClamp = function()
 end
 
 module.enable = function(self)
-  local scale = module.config["minimap.scale"]
-  if scale < 1.0 then scale = 1.0 end
-  if scale > 2.0 then scale = 2.0 end
+  local size = tonumber(self.config[sizeSlider.key]) or defaultSize
+  size = math.max(sizeSlider.min, math.min(sizeSlider.max, math.floor(size + .5)))
+  if size == defaultSize then return end
+  local scale = size / defaultSize
 
   if MinimapCluster.SetClampedToScreen then
     MinimapCluster:SetClampedToScreen(true)
@@ -149,6 +155,7 @@ module.enable = function(self)
   MinimapCluster:SetScale(scale)
   FixLFTButtonDrag()
   ShaguTweaks.ScheduleMinimapClamp()
+  if scale < 1 then return end
 
   -- BuffFrame is anchored to UIParent TOPRIGHT/TOPRIGHT x=-205 y=-13 by vanilla.
   -- The stock BuffFrame_Enchant_OnUpdate re-anchors BuffFrame on every frame,
@@ -185,7 +192,7 @@ module.enable = function(self)
 
     -- Manually moved aura groups always win. While a group is actively being
     -- dragged, do not write any anchor for it; once released, enforce the
-    -- saved user position instead of the Enlarged Minimap default.
+    -- saved user position instead of the default offset for a larger map.
     if buffsManual then
       if not buffsDragging then
         EnsureMovedPosition(BuffButton0, "BuffButton0")

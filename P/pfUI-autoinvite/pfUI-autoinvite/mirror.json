@@ -9,8 +9,12 @@
     "url": "https://octowow.st/git/Hapto/pfUI-autoinvite",
     "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-autoinvite"
   },
-  "commit": "6bb4e3ec48ee736ea59ab4a00ddcab74ce86cf63",
+  "commit": "1f6b969d92af3901276ed53f4c8f73260cf9fdc6",
   "sourceFiles": {
+    ".forgejo/workflows/copy-release.yml": {
+      "sha256": "67fa9cbb032432566b34a7d3f6c6dab677322c6e77fc9ada3e0ff838dfac9bbc",
+      "bytes": 3510
+    },
     "pfUI-autoinvite-config.lua": {
       "sha256": "2f70bc18ed40c8c8316d27d74e09bf70a5b54ca3380c91a2d82542aaca3ef200",
       "bytes": 1547
@@ -32,8 +36,8 @@
       "bytes": 388
     },
     "README.md": {
-      "sha256": "3dc653804c7f38591df909cd2f942b265c8bcddc282e43eb82b9c726f5330ffa",
-      "bytes": 1487
+      "sha256": "9d725faa1a1f384d5c3eb155700c46bb3e02ae708dcaf51c581989174dc5b206",
+      "bytes": 1488
     },
     "settings.png": {
       "sha256": "f9ea8b6c3e02970ef2c217fa08a25e6d43e6ebde674aabde5fc76d469f2a6ef2",

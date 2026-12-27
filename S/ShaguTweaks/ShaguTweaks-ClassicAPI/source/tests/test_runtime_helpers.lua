@@ -13,17 +13,10 @@ C_Timer={After=function(delay,callback) assert(delay==0);table.insert(pending,ca
 ShaguTweaks={GetGlobalEnv=function() return getfenv(0) end}
 dofile(root..'api.lua')
 local API=ShaguTweaks.API
--- All eight merged-key combinations, then left/right ClassicAPI state with
--- conflicting vanilla keys: native state must win.
-local shift,control,alt=false,false,false
-IsShiftKeyDown=function() return shift end
-IsControlKeyDown=function() return control end
-IsAltKeyDown=function() return alt end
-for s=0,1 do for c=0,1 do for a=0,1 do
- shift,control,alt=s==1,c==1,a==1
- assert(API.AreMoveModifiersDown()==(shift and control and alt))
-end end end
-API.modifierkeys=true
+-- Left/right ClassicAPI state with conflicting vanilla keys: native state wins.
+IsShiftKeyDown=function() return true end
+IsControlKeyDown=function() return true end
+IsAltKeyDown=function() return true end
 local left,right={false,false,false},{false,false,false}
 IsLeftShiftKeyDown=function() return left[1] end
 IsRightShiftKeyDown=function() return right[1] end
@@ -44,16 +37,10 @@ local function callback() count=count+1 end
 -- Independent requests wait through world entry and first update, then each
 -- receives exactly one native deferred callback. Idle drivers retain no scripts.
 local first=API.AfterWorldReady(callback)
-local second=API.AfterWorldReady(callback,true)
+local second=API.AfterWorldReady(callback)
 assert(count==0 and first.events.PLAYER_ENTERING_WORLD and not first.scripts.OnUpdate)
 first.scripts.OnEvent();second.scripts.OnEvent();assert(count==0)
 first.scripts.OnUpdate();second.scripts.OnUpdate()
 idle(first);idle(second);assert(count==0 and table.getn(pending)==2)
 pending[1]();pending[2]();assert(count==2)
-API.timer=false
-first=API.AfterWorldReady(callback);second=API.AfterWorldReady(callback,true)
-first.scripts.OnEvent();second.scripts.OnEvent()
-first.scripts.OnUpdate();idle(first);assert(count==3)
-second.scripts.OnUpdate();assert(count==3 and second.shown and second.scripts.OnUpdate)
-second.scripts.OnUpdate();idle(second);assert(count==4)
-print('Runtime helpers: modifier combinations/native left-right precedence, independent one-shot startup timing, fallback extra frame and idle cleanup passed')
+print('Runtime helpers: native left-right modifier state, independent one-shot startup timing and idle cleanup passed')

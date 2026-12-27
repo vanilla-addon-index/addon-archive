@@ -8,7 +8,7 @@ local module = ShaguTweaks:register({
   title = T["Cursor Tooltip"],
   description = T["Attaches default tooltips to the cursor."],
   expansions = { ["vanilla"] = true, ["tbc"] = nil },
-  category = T["Tooltip & Items"],
+  category = T["Tooltip"],
   enabled = nil,
 })
 

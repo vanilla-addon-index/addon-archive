@@ -1,11 +1,13 @@
 local _G = ShaguTweaks.GetGlobalEnv()
 local T = ShaguTweaks.T
+local API = ShaguTweaks.API
 
 local module = ShaguTweaks:register({
-  title = T["WorldMap Class Colors"],
+  title = T["World Map Class Colors"],
   description = T["Show class colored circles on world and battlefield map."],
   expansions = { ["vanilla"] = true },
   category = T["Minimap & World Map"],
+  section = T["World Map"],
   enabled = true,
 })
 
@@ -111,13 +113,11 @@ local function UpdateMapColors()
   this.elapsed = (this.elapsed or UPDATE_INTERVAL) + arg1
   if this.elapsed < UPDATE_INTERVAL then return end
   this.elapsed = 0
-  local partyRefreshed = false
 
   local buttons = this.buttons
   for i = 1, table.getn(buttons) do
     local frame = _G[buttons[i][1]]
     if frame and frame:IsVisible() then
-      if not partyRefreshed then RefreshPartyNames(); partyRefreshed = true end
       UpdateIcon(frame, buttons[i][2])
     end
   end
@@ -136,6 +136,16 @@ local function AttachUpdater(map, prefix)
 end
 
 module.enable = function(self)
+  RefreshPartyNames()
+  local roster = CreateFrame("Frame")
+  roster:RegisterEvent("GROUP_ROSTER_UPDATE")
+  roster:RegisterEvent("UNIT_NAME_UPDATE")
+  roster:RegisterEvent("PLAYER_ENTERING_WORLD")
+  roster:SetScript("OnEvent", function()
+    if event ~= "UNIT_NAME_UPDATE" or (type(arg1) == "string" and string.find(arg1, "^party[1-4]$")) then
+      RefreshPartyNames()
+    end
+  end)
   AttachUpdater(_G.WorldMapFrame, "WorldMap")
 
   -- The battlefield minimap is a load-on-demand Blizzard addon.

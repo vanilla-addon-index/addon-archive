@@ -2,12 +2,10 @@
 --
 -- One icon per active totem (Fire, Earth, Water, Air) with the time left.
 -- Left-click targets the totem, hovering shows its tooltip. The data comes
--- from ClassicAPI's totem APIs. Native duration timers animate where available;
--- older builds use a light update only while a totem is up.
+-- from ClassicAPI's totem APIs.
 
 local _G = ShaguTweaks.GetGlobalEnv()
 local T = ShaguTweaks.T
-local API = ShaguTweaks.API
 
 local module = ShaguTweaks:register({
   title = T["Totem Timers"],
@@ -19,7 +17,6 @@ local module = ShaguTweaks:register({
 
 local SIZE = 34
 local GAP = 4
-local THROTTLE = .1
 local POSITION_KEY = "TotemTimersPosition"
 
 -- slot 1 Fire, 2 Earth, 3 Water, 4 Air
@@ -38,10 +35,10 @@ local PREVIEW_ICONS = {
 }
 
 -- One table for state: Lua 5.0 allows only 32 upvalues per function.
-local S = { unlocked = false, elapsed = 0, buttons = {} }
+local S = { unlocked = false, buttons = {} }
 
 local function Supported()
-  return type(_G.GetTotemInfo) == "function" and type(_G.GetTotemTimeLeft) == "function"
+  return type(_G.GetTotemInfo) == "function" and type(_G.GetTotemDuration) == "function"
 end
 
 local function FormatTime(seconds)
@@ -53,7 +50,7 @@ end
 
 local function StopButton(b)
   if b.expiry then b.expiry:Cancel(); b.expiry = nil end
-  if b.binding then b.binding:Disable(); b.bar:SetMinMaxValues(0, 1); b.bar:SetValue(1) end
+  b.binding:Disable(); b.bar:SetMinMaxValues(0, 1); b.bar:SetValue(1)
   b.active = nil
 end
 
@@ -70,36 +67,6 @@ local function Layout()
   return shown
 end
 
--- Redraw the time and bar of the visible buttons; returns how many are up.
-local function UpdateTimes()
-  local active = 0
-  for slot = 1, 4 do
-    local b = S.buttons[slot]
-    if b:IsShown() and not S.unlocked then
-      local left = _G.GetTotemTimeLeft(slot) or 0
-      if left > 0 then
-        active = active + 1
-        b.time:SetText(FormatTime(left))
-        if left <= 5 then
-          b.time:SetTextColor(1, .2, .2)
-        elseif left <= 10 then
-          b.time:SetTextColor(1, .9, .2)
-        else
-          b.time:SetTextColor(1, 1, 1)
-        end
-        if b.duration and b.duration > 0 then
-          b.bar:SetWidth(math.max(1, SIZE * math.min(left / b.duration, 1)))
-        end
-      else
-        -- duration ran out, the creature is about to go
-        b.time:SetText("")
-        b.bar:SetWidth(1)
-      end
-    end
-  end
-  return active
-end
-
 -- Re-read the four slots. Active totem = start time above 0; "have a totem"
 -- is also true when you only carry the totem tool.
 local function Refresh()
@@ -109,43 +76,32 @@ local function Refresh()
   for slot = 1, 4 do
     local b = S.buttons[slot]
     local have, name, start, duration, icon = _G.GetTotemInfo(slot)
-    local nativeDuration = S.native and _G.GetTotemDuration(slot)
-    if start and start > 0 and (not nativeDuration or nativeDuration:GetRemainingDuration() > 0) then
+    local nativeDuration = start and start > 0 and _G.GetTotemDuration(slot)
+    local left = nativeDuration and nativeDuration:GetRemainingDuration()
+    if left and left > 0 then
       any = true
-      b.duration = duration
       if icon and icon ~= "" then b.icon:SetTexture(icon) end
       b:Show()
-      if S.native then
-        StopButton(b)
-        b.active = true
-        b.bar:SetWidth(SIZE)
-        b.bar:SetTimerDuration(nativeDuration, _G.Enum.StatusBarInterpolation.Immediate,
-          _G.Enum.StatusBarTimerDirection.RemainingTime)
-        b.binding:SetDuration(nativeDuration)
-        b.binding:Enable()
-        b.expiry = _G.C_Timer.NewTimer(nativeDuration:GetRemainingDuration(), b.expire)
-      end
+      StopButton(b)
+      b.active = true
+      b.bar:SetWidth(SIZE)
+      b.bar:SetTimerDuration(nativeDuration, _G.Enum.StatusBarInterpolation.Immediate,
+        _G.Enum.StatusBarTimerDirection.RemainingTime)
+      b.binding:SetDuration(nativeDuration)
+      b.binding:Enable()
+    b.expiry = _G.C_Timer.NewTimer(left, b.expire)
     else
       StopButton(b)
-      b.duration = nil
       b:Hide()
     end
   end
 
   if any then
     Layout()
-    if not S.native then UpdateTimes() end
     if not S.frame:IsShown() then S.frame:Show() end
   else
     S.frame:Hide()
   end
-end
-
-local function OnUpdate()
-  S.elapsed = S.elapsed + (arg1 or 0)
-  if S.elapsed < THROTTLE then return end
-  S.elapsed = 0
-  UpdateTimes()
 end
 
 local function RestorePosition()
@@ -217,20 +173,17 @@ local function CreateButton(slot)
   b.bar:SetHeight(3)
   b.bar:SetPoint("TOPLEFT", b, "BOTTOMLEFT", 0, -2)
   b.bar:SetStatusBarColor(SLOT_COLORS[slot][1], SLOT_COLORS[slot][2], SLOT_COLORS[slot][3])
-  if S.native and type(b.bar.SetTimerDuration) ~= "function" then S.native = false end
-  if S.native then
-    b.binding = _G.C_DurationUtil.CreateDurationTextBinding()
-    b.binding:SetFontString(b.time)
-    b.binding:SetFormatter(S.formatter)
-    b.binding:SetExpiredText("")
-    b.binding:SetUpdateInterval(.1)
-    b.expire = function()
-      b.expiry = nil
-      StopButton(b)
-      b:Hide()
-      for i = 1, 4 do if S.buttons[i].active then return end end
-      if not S.unlocked then S.frame:Hide() end
-    end
+  b.binding = _G.C_DurationUtil.CreateDurationTextBinding()
+  b.binding:SetFontString(b.time)
+  b.binding:SetFormatter(S.formatter)
+  b.binding:SetExpiredText("")
+  b.binding:SetUpdateInterval(.1)
+  b.expire = function()
+    b.expiry = nil
+    StopButton(b)
+    b:Hide()
+    for i = 1, 4 do if S.buttons[i].active then return end end
+    if not S.unlocked then S.frame:Hide() end
   end
 
   b:RegisterForClicks("LeftButtonUp")
@@ -264,19 +217,15 @@ local function CreateTimers()
   f:Hide()
   S.frame = f
 
-  S.native = API.durationtimers and type(_G.GetTotemDuration) == "function"
-    and _G.Enum.StatusBarTimerDirection.RemainingTime ~= nil
-  if S.native then
-    local down = _G.Enum.NumericRuleFormatRounding.Down
-    S.formatter = _G.C_StringUtil.CreateNumericRuleFormatter()
-    S.formatter:SetBreakpoints({
-      { threshold = 0, step = 1, rounding = down, format = "|cffff3333%d" },
-      { threshold = 5.000001, step = 1, rounding = down, format = "|cffffe633%d" },
-      { threshold = 10.000001, step = 1, rounding = down, format = "|cffffffff%d" },
-      { threshold = 60, format = "|cffffffff%d:%02d", components = {
-        { div = 60, step = 1, rounding = down }, { mod = 60, step = 1, rounding = down } } },
-    })
-  end
+  local down = _G.Enum.NumericRuleFormatRounding.Down
+  S.formatter = _G.C_StringUtil.CreateNumericRuleFormatter()
+  S.formatter:SetBreakpoints({
+    { threshold = 0, step = 1, rounding = down, format = "|cffff3333%d" },
+    { threshold = 5.000001, step = 1, rounding = down, format = "|cffffe633%d" },
+    { threshold = 10.000001, step = 1, rounding = down, format = "|cffffffff%d" },
+    { threshold = 60, format = "|cffffffff%d:%02d", components = {
+      { div = 60, step = 1, rounding = down }, { mod = 60, step = 1, rounding = down } } },
+  })
 
   for slot = 1, 4 do CreateButton(slot) end
 
@@ -294,8 +243,6 @@ local function CreateTimers()
     RestorePosition()
   end)
 
-  -- Only older builds need a Lua animation loop while a totem is out.
-  if not S.native then f:SetScript("OnUpdate", OnUpdate) end
 
   S.events = CreateFrame("Frame")
   S.events:SetScript("OnEvent", function()

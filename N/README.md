@@ -11,7 +11,7 @@
 | [NoToggle](NoToggle/) | Combat | 1 | mirrored |
 | [NugComboBar](NugComboBar/) | Class | 1 | mirrored |
 | [NotChatLootBidder](NotChatLootBidder/) | Loot Distribution | 1 | mirrored |
-| [NameChangeScript](NameChangeScript/) | Miscellaneous | 1 | mirrored |
+| [NameChangeScript](NameChangeScript/) | Miscellaneous | 1 | error |
 | [Nauticus](Nauticus/) | Map & Minimap | 1 | mirrored |
 | [NewLevelFrame](NewLevelFrame/) | UI & Appearance | 1 | mirrored |
 | [Nitro](Nitro/) | Miscellaneous | 1 | mirrored |

@@ -16,18 +16,47 @@ MAX_PARTY_MEMBERS=0
 local deferred
 function CreateFrame() return {SetScript=function(self,event,callback) if callback then deferred={frame=self,callback=callback} end end,Hide=function() end} end
 function UnitClass() return 'Warlock','WARLOCK' end
+function UnitExists() return true end
 function TargetFrame_CheckFaction() end
 local function texture()
- return {SetTexture=function(self,p) self.path=p end,SetVertexColor=function(self,r,g,b,a) self.r=r end}
+ return {
+  SetTexture=function(self,p) self.path=p end,
+  SetTexCoord=function(self,...) self.coords=arg end,
+  SetVertexColor=function(self,r,g,b,a) self.r=r end,
+ }
 end
-PlayerFrameNameBackground=texture(); TargetFrameNameBackground=texture()
-PlayerFrameHealthBar={SetStatusBarTexture=function(self,p) self.path=p end,GetStatusBarColor=function() return 1,1,1,1 end,SetStatusBarColor=function() end}
-dofile(root..'mods/unitframes-classcolor.lua')
-modules['Modern Class Colors']:enable()
-this=deferred.frame; deferred.callback(); this=nil
+PlayerFrameHealthBar={color={0,1,0,1}}
+function PlayerFrameHealthBar:SetStatusBarTexture(path) self.path=path;self.color={1,1,1,1} end
+function PlayerFrameHealthBar:GetStatusBarColor() return unpack(self.color) end
+function PlayerFrameHealthBar:SetStatusBarColor(r,g,b,a) self.color={r,g,b,a} end
 local expected='Interface\\AddOns\\ShaguTweaks\\img\\BlizzardRetailBar'
-assert(PlayerFrameNameBackground.path==expected and TargetFrameNameBackground.path==expected and PlayerFrameHealthBar.path==expected)
-print('Lua 5.0: matching modern name/health artwork passed')
+local function checkNameArt(mode, playerStrip, playerModern, targetModern)
+ ShaguTweaks_config={unitFrameBigHealth=mode}
+ PlayerFrameNameBackground=playerStrip and texture() or nil
+ TargetFrameNameBackground=texture()
+ TargetFrameNameBackground:SetVertexColor(.4,.7,.1,1)
+ dofile(root..'mods/unitframes-classcolor.lua')
+ modules['Modern Class Colors']:enable()
+ assert(modules['Modern Class Colors'].category=='Interface')
+ assert(string.find(modules['Modern Class Colors'].description,'tooltips',1,true))
+ this=deferred.frame; deferred.callback(); this=nil
+ if playerStrip then
+  assert(PlayerFrameNameBackground.path==(playerModern and expected or nil))
+  assert(PlayerFrameNameBackground.r==.53)
+ end
+ assert(TargetFrameNameBackground.path==(targetModern and expected or nil))
+ if targetModern then
+  assert(table.concat(TargetFrameNameBackground.coords,',')=='0,1,0,1')
+ end
+ assert(TargetFrameNameBackground.r==.4 and PlayerFrameHealthBar.path==expected)
+ assert(PlayerFrameHealthBar.color[1]==0 and PlayerFrameHealthBar.color[2]==1)
+end
+checkNameArt('disabled',false,false,true)
+checkNameArt('disabled',true,true,true)
+checkNameArt('player',true,false,true)
+checkNameArt('target',true,true,false)
+checkNameArt('both',true,false,false)
+print('Modern name artwork: standard name strips only, including target without player class colors')
 
 local function healthBar()
  return { SetStatusBarColor=function(self,r,g,b) self.color={r,g,b} end }
@@ -85,14 +114,53 @@ PlayerFrame={name=name,CreateTexture=function()
  return strip
 end}
 TargetFrame={name=name}
-TargetFrameNameBackground.Hide=function() end
-for _,hide in ipairs({0,1}) do
- ShaguTweaks_config={["Player's Name No Class Color"]=hide}
- modules['Unit Frame Class Colors']:enable()
- assert((PlayerFrameNameBackground.hidden or false)==(hide==1))
- assert(PlayerFrameNameBackground.r==.53)
-end
+TargetFrameNameBackground.Hide=function(self) self.hidden=true end
+TargetFrameNameBackground.Show=function(self) self.hidden=false end
+assert(not modules["Player's Name No Class Color"])
+ShaguTweaks_config={unitFrameClassColors='name'}
+modules['Unit Frame Class Colors']:enable()
+assert(not PlayerFrameNameBackground.hidden and PlayerFrameNameBackground.r==.53)
+assert(not TargetFrameNameBackground.hidden)
+ShaguTweaks.ModernClassColors=nil
+TargetFrame_CheckFaction()
+assert(TargetFrameNameBackground.hidden)
 print('Player name and pet options: hidden name strip keeps its class tint for Big Health, pet bars follow their owners')
+
+-- Health Bar mode starts without the name hooks and leaves native NPC colors intact.
+TargetFrame_CheckFaction=function() end
+PlayerFrameNameBackground=nil
+PlayerFrameHealthBar=healthBar()
+TargetFrameHealthBar=healthBar()
+PartyMemberFrame1HealthBar=healthBar()
+for _,bar in ipairs({PlayerFrameHealthBar,TargetFrameHealthBar,PartyMemberFrame1HealthBar}) do
+ function bar:GetStatusBarColor() return unpack(self.color) end
+ bar:SetStatusBarColor(0,1,0)
+end
+units.party1='HUNTER'
+function UnitClass(unit)
+ local class=unit=='target' and units[targetUnit] or units[unit]
+ return class,class
+end
+function UnitIsPlayer(unit) return unit=='party1' and units.party1~=nil or unit=='target' and targetUnit=='party1' end
+RAID_CLASS_COLORS={WARLOCK={r=.5,g=.5,b=.8},HUNTER={r=.6,g=.8,b=.4}}
+targetUnit='party1'
+local healthColorModule=modules['Unit Frame Class Colors']
+ShaguTweaks_config={unitFrameClassColors='disabled'}
+healthColorModule:enable()
+assert(PlayerFrameHealthBar.color[2]==1 and TargetFrameHealthBar.color[2]==1)
+ShaguTweaks_config={unitFrameClassColors='health'}
+healthColorModule:enable()
+assert(not PlayerFrameNameBackground)
+assert(PlayerFrameHealthBar.color[3]==.8 and TargetFrameHealthBar.color[1]==.6 and PartyMemberFrame1HealthBar.color[1]==.6)
+TargetFrameHealthBar:SetStatusBarColor(.1,.2,.3)
+assert(TargetFrameHealthBar.color[1]==.6)
+targetUnit='npc';TargetFrame_CheckFaction()
+assert(TargetFrameHealthBar.color[1]==.1 and TargetFrameHealthBar.color[3]==.3)
+units.party1=nil;event='PARTY_MEMBERS_CHANGED';scripts.OnEvent()
+assert(PartyMemberFrame1HealthBar.color[2]==1)
+ShaguTweaks.ModernClassColors={WARLOCK={r=.53,g=.53,b=.93}}
+event='PLAYER_ENTERING_WORLD';scripts.OnEvent()
+assert(PlayerFrameHealthBar.color[3]==.93)
 
 -- Hiding the player name never affects the grouped player frame.
 dofile(root..'mods/unitframes-hide-player-name.lua')
@@ -109,11 +177,12 @@ assert(not string.find(toc,'unitframes-hide-player-portrait.lua',1,true))
 assert(not string.find(toc,'unitframes-standalone-player.lua',1,true))
 file=assert(io.open(root..'main.lua'));local source=file:read('*a');file:close()
 local first=assert(string.find(source,'  -- Gold numbers belong',1,true))
-local last=assert(string.find(source,'  -- Split the former shared setting',first,true))
+local last=assert(string.find(source,'  -- Recover the dropdown choice',first,true))
 local retire=assert(loadstring(string.sub(source,first,last-1)))
-ShaguTweaks_config={['Hide Player Portrait']=1,['Unit Frame Health Colors']=1,
+ShaguTweaks_config={['Hide Player Portrait']=1,['Unit Frame Health Colors']=1,["Player's Name No Class Color"]=1,
  ['Hide Player Frame Resources']=1,['Personal Resource Display']=1}
 retire()
 assert(not ShaguTweaks_config['Hide Player Portrait'] and not ShaguTweaks_config['Unit Frame Health Colors'])
+assert(not ShaguTweaks_config["Player's Name No Class Color"])
 assert(ShaguTweaks_config['Hide Player Frame Resources']==1 and ShaguTweaks_config['Personal Resource Display']==1)
 print('Removed player options: absent from manifest and saved toggles retired without changing current options')

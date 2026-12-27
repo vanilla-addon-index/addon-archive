@@ -381,17 +381,7 @@ local function Setup()
     UpdateMarkers()
   end)
   S.events:RegisterEvent("PLAYER_ENTERING_WORLD")
-  if API.modifierstate then
-    S.events:RegisterEvent("MODIFIER_STATE_CHANGED")
-  else
-    S.events.elapsed = 0
-    S.events:SetScript("OnUpdate", function()
-      this.elapsed = this.elapsed + (arg1 or 0)
-      if this.elapsed < .1 then return end
-      this.elapsed = 0
-      UpdateMarkers()
-    end)
-  end
+  S.events:RegisterEvent("MODIFIER_STATE_CHANGED")
   UpdateMarkers()
 end
 
@@ -402,9 +392,9 @@ local function Schedule()
 end
 
 local function ReducedEnabled()
-  local enabled = ShaguTweaks_config[T["Reduced Actionbar Size"]]
+  local enabled = ShaguTweaks_config[T["Reduced Action Bar Size"]]
   if enabled == nil then
-    local reduced = ShaguTweaks.mods[T["Reduced Actionbar Size"]]
+    local reduced = ShaguTweaks.mods[T["Reduced Action Bar Size"]]
     enabled = reduced and reduced.enabled and 1 or 0
   end
   return enabled == 1

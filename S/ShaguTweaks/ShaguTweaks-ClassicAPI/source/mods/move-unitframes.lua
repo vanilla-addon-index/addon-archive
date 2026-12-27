@@ -7,20 +7,21 @@ local T = ShaguTweaks.T
 local API = ShaguTweaks.API
 
 local module = ShaguTweaks:register({
-  title = T["Movable Unit Frames"],
-  description = T["Player, Target, Party, Minimap, Clock, Timer, Buffs, Weapon Buffs and Debuffs can be moved while <Ctrl>, <Shift> and <Alt> are pressed together. Right-click a frame to reset its position."],
+  title = T["Movable Interface"],
+  description = T["Hold Ctrl+Shift+Alt to move unit frames, the minimap, buffs and loot roll frames. Right-click a movable frame or outline to reset its position."],
   expansions = { ["vanilla"] = true },
-  category = T["Unit Frames"],
+  category = T["Interface"],
   enabled = true,
 })
 
 module.enable = function(self)
   ShaguTweaks_config = ShaguTweaks_config or {}
+  ShaguTweaks.EnableLootFrameMover()
   ShaguTweaks_config["MoveUnitframes"] = ShaguTweaks_config["MoveUnitframes"] or {}
 
   local movedb = ShaguTweaks_config["MoveUnitframes"]
 
-  -- Shared live state lets other modules (notably Enlarged Minimap) respect
+  -- Shared live state lets other modules (notably Minimap Scale) respect
   -- manually positioned aura anchors without fighting the mover while dragging.
   ShaguTweaks.MovableUnitFramesState = ShaguTweaks.MovableUnitFramesState or {
     manual = {},
@@ -55,7 +56,7 @@ module.enable = function(self)
   local unlocked = false
   local states = {}
   local defaultPoints = {}
-  local grid
+  local grid, clockHandle
 
   -- Player/Target keep the original ShaguTweaks user-placed behavior.
   -- The formerly-Extended frames use ShaguTweaks_config so their positions
@@ -72,6 +73,10 @@ module.enable = function(self)
       name = "TargetFrame", clamp = true, persist = false,
       defaultPoint = { "TOPLEFT", "UIParent", "TOPLEFT", 250, -4 },
       defaultUnclamped = true,
+    },
+    {
+      name = "ShaguTweaksFocusFrame", clamp = true, persist = true,
+      defaultPoint = { "TOPLEFT", "UIParent", "CENTER", 187.5, 175 }, -- in .8-scaled units
     },
     {
       name = "PartyMemberFrame1", persist = true,
@@ -95,7 +100,7 @@ module.enable = function(self)
     },
     {
       name = "MinimapClock", persist = true, clamp = true,
-      manualGroup = "clock", suppressMouseDown = true,
+      manualGroup = "clock", suppressMouseDown = true, clockReadouts = true,
       defaultPoint = { "BOTTOM", "MinimapCluster", "BOTTOM", 8, 18 },
     },
     {
@@ -417,13 +422,33 @@ module.enable = function(self)
     return grid
   end
 
+  local function GetClockHandle(clock)
+    local fps, latency = _G.ShaguTweaksMinimapFPS, _G.ShaguTweaksMinimapLatency
+    if not fps or not fps:IsVisible() then fps = nil end
+    if not latency or not latency:IsVisible() then latency = nil end
+    if not fps and not latency then return clock end
+    if not clockHandle then
+      clockHandle = CreateFrame("Frame", "ShaguTweaksClockMoveHandle", UIParent)
+      clockHandle:SetFrameStrata("DIALOG")
+      clockHandle:Hide()
+    end
+    -- The readouts are anchored to the clock. Move the clock through one
+    -- shared handle so they follow it and all three use its saved position.
+    clockHandle:ClearAllPoints()
+    clockHandle:SetPoint("TOPLEFT", fps or clock, "TOPLEFT")
+    clockHandle:SetPoint("BOTTOMRIGHT", latency or clock, "BOTTOMRIGHT")
+    return clockHandle
+  end
+
   local function UnlockTarget(index, target)
+    if target.cursorDrag and ShaguTweaks.PlayerAuras and ShaguTweaks.PlayerAuras.active then return end
     local handle, moveFrame = Resolve(target)
     if not handle or not moveFrame then return end
 
     states[index] = states[index] or {}
     local state = states[index]
     if state.active then return end
+    if target.clockReadouts then handle = GetClockHandle(moveFrame) end
 
     state.active = true
     state.dragged = false
@@ -539,6 +564,7 @@ module.enable = function(self)
 
       SetDragging(target, false)
     end)
+    if handle == clockHandle then handle:Show() end
   end
 
   local function LockTarget(index, target)
@@ -603,6 +629,7 @@ module.enable = function(self)
       if state.mouseEnabled ~= nil then
         handle:EnableMouse(state.mouseEnabled)
       end
+      if handle == clockHandle then handle:Hide() end
     end
 
     state.active = false
@@ -641,9 +668,7 @@ module.enable = function(self)
   local events = CreateFrame("Frame")
   events:RegisterEvent("PLAYER_ENTERING_WORLD")
 
-  if API.modifierstate then
-    events:RegisterEvent("MODIFIER_STATE_CHANGED")
-  end
+  events:RegisterEvent("MODIFIER_STATE_CHANGED")
 
   events:SetScript("OnEvent", function()
     if event == "PLAYER_ENTERING_WORLD" then
@@ -655,17 +680,6 @@ module.enable = function(self)
     UpdateLockState()
   end)
 
-  -- ClassicAPI supplies MODIFIER_STATE_CHANGED. Only old/fallback clients use
-  -- a small throttled key-state check.
-  if not API.modifierstate then
-    events.elapsed = 0
-    events:SetScript("OnUpdate", function()
-      this.elapsed = this.elapsed + (arg1 or 0)
-      if this.elapsed < .10 then return end
-      this.elapsed = 0
-      UpdateLockState()
-    end)
-  end
 
   -- Capture clean pre-move anchors before this module applies any saved
   -- positions. This preserves compatible addon/Turtle layouts when possible.

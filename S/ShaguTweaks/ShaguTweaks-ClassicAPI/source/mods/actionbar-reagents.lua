@@ -11,11 +11,18 @@ local module = ShaguTweaks:register({
   enabled = nil,
 })
 
+local function GetFirstReagent(spellID)
+  local reagents = API.GetSpellReagents(spellID)
+  local reagent = reagents and reagents[1]
+  return reagent and reagent.itemID
+end
+
 module.enable = function(self)
   if self.counter then return end
   local reagent_slots = { }
   local reagent_counts = { }
   local macro_slots = { }
+  local dirtySlots = {}
   local bars = { "Action", "BonusAction", "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarLeft", "MultiBarRight" }
 
   local reagentcounter = CreateFrame("Frame", "ShaguTweaksReagentCount", UIParent)
@@ -39,12 +46,12 @@ module.enable = function(self)
     if needed == watchingMacros then return end
     watchingMacros = needed
     for _, name in ipairs(macroEvents) do
-      if needed and API.eventutils and _G.C_EventUtils.IsEventValid(name) then
+      if needed and _G.C_EventUtils.IsEventValid(name) then
         macroEventSet[name] = true
         if name == "UNIT_AURA" or name == "UNIT_DISPLAYPOWER" then
           API.RegisterUnitEvent(reagentcounter, name, "player")
         else reagentcounter:RegisterEvent(name) end
-      elseif not needed then
+      elseif macroEventSet[name] then
         reagentcounter:UnregisterEvent(name)
         macroEventSet[name] = nil
       end
@@ -58,6 +65,16 @@ module.enable = function(self)
     if (event == "UNIT_AURA" or event == "UNIT_DISPLAYPOWER") and arg1 ~= "player" then return end
     this.pending = true
     if macroEventSet[event] then
+      this.macros = true
+    elseif event == "ACTIONBAR_SLOT_CHANGED" then
+      local slot = tonumber(arg1)
+      if slot and slot >= 1 and slot <= 120 and slot == math.floor(slot) then
+        dirtySlots[slot] = true
+      else
+        this.rescan = true
+      end
+    elseif event == "ACTIONBAR_PAGE_CHANGED" or event == "UPDATE_BONUS_ACTIONBAR" then
+      -- Paging changes which slots are shown, and can change macro conditions.
       this.macros = true
     elseif event ~= "BAG_UPDATE" then
       this.rescan = true
@@ -79,12 +96,16 @@ module.enable = function(self)
         reagentcounter.ScanSlot(slot)
       end
       WatchMacros()
-    elseif this.macros then
-      -- A native macro can resolve to another spell without being edited.
-      -- Re-evaluate only known macro actions, not all 120 action slots.
-      for slot in pairs(macro_slots) do reagentcounter.ScanSlot(slot) end
-      WatchMacros()
+    else
+      for slot in pairs(dirtySlots) do reagentcounter.ScanSlot(slot) end
+      if this.macros then
+        for slot in pairs(macro_slots) do
+          if not dirtySlots[slot] then reagentcounter.ScanSlot(slot) end
+        end
+      end
     end
+    for slot in pairs(dirtySlots) do dirtySlots[slot] = nil end
+    WatchMacros()
 
     -- Count only reagents referenced by active actions. ClassicAPI reads the
     -- inventory directly, avoiding a Lua bag scan for every reagent.
@@ -139,13 +160,33 @@ module.enable = function(self)
 
     if not spellID then return end
 
-    local reagents = API.GetSpellReagents(spellID)
-    local reagent = reagents and reagents[1]
-    if not reagent or not reagent.itemID then return end
-
     -- The action button only has one count field. Preserve the historical
     -- behavior by showing the first reagent's owned stack count.
-    reagent_slots[slot] = reagent.itemID
+    reagent_slots[slot] = GetFirstReagent(spellID)
+  end
+
+  function ShaguTweaks.GetExtraActionReagentCount(button, spellID, counts)
+    if button.reagentSpellID ~= spellID then
+      button.reagentSpellID = spellID
+      button.reagentItemID = GetFirstReagent(spellID)
+    end
+    local itemID = button.reagentItemID
+    if not itemID then return end
+    if counts and counts[itemID] ~= nil then return counts[itemID] end
+    local count = API.GetItemCount(itemID, false, false) or 0
+    if counts then counts[itemID] = count end
+    return count
+  end
+
+  if ShaguTweaks.ForEachExtraActionButton then
+    ShaguTweaks.ForEachExtraActionButton(function(button)
+      if button.actionKind ~= "spell" then return end
+      local count = ShaguTweaks.GetExtraActionReagentCount(button, button.actionID)
+      if count then
+        button.displayCount = count
+        button.count:SetText(count)
+      end
+    end)
   end
 
   -- The stock UI clears the Count fontstring on non-consumable actions whenever

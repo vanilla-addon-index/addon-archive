@@ -1,5 +1,5 @@
 local root=(arg[1] or '.')..'/'
-local function Check(native,methodAvailable,class)
+local function Check(native,methodAvailable,class,style)
  class=class or 'HUNTER'
  local now,keys=0,false
  local frames,modules,timers={},{},{}
@@ -31,6 +31,11 @@ local function Check(native,methodAvailable,class)
  function methods:SetTimerDuration(duration) self.nativeTimer=duration end
  function methods:ClearAllPoints() self.point=nil end
  function methods:GetLeft() return 20 end
+ function methods:GetWidth()return self.width or 195 end
+ function methods:GetHeight()return self.height or 13 end
+ function methods:SetWidth(v)self.width=v end
+ function methods:SetHeight(v)self.height=v end
+ function methods:GetFrameLevel()return 1 end
  function methods:GetBottom() return 40 end
  CreateFrame=object
  UIParent=object('Frame');CastingBarFrame=object('StatusBar')
@@ -78,11 +83,17 @@ local function Check(native,methodAvailable,class)
  ShaguTweaks.API.AreMoveModifiersDown=function() return keys end
  assert((ShaguTweaks.API.durationtimers and true or false)==native)
  function ShaguTweaks:register(m) modules[m.title]=m;return m end
+ dofile(root..'mods/castbar-style.lua')
+ ShaguTweaks_config={castbarStyle=style}
  dofile(root..'mods/swing-timer.lua')
  modules['Swing Timer']:enable();modules['Wand Timer']:enable()
  local mh,oh,ra=ShaguTweaksSwingTimer_mainhand,ShaguTweaksSwingTimer_offhand,ShaguTweaksSwingTimer_ranged
  -- All timer variants, including previews created before the palette, use
  -- the same theme colors without changing the progress fill or weapon icon.
+ if style=='tooltip' then
+  assert(mh.rim and not mh.border and mh.icon.width==23 and mh.icon.texture.width==19 and mh.icon.point[5]==0 and mh.spark.width==26 and mh.spark.point[5]==0)
+  return
+ end
  for _,palette in ipairs({{r=.3,g=.3,b=.3,a=.9},{r=1,g=.78,b=.4,a=1},{r=1,g=1,b=1,a=1}})do
   ShaguTweaks.UITint=palette
   ShaguTweaks.UIBorder={r=palette.r*.8,g=palette.g*.8,b=palette.b*.8,a=palette.a}
@@ -99,6 +110,8 @@ local function Check(native,methodAvailable,class)
   this=bar;bar.scripts.OnShow();this=nil
   assert(bar.border.tint[1]==1 and bar.icon.borderColor[1]==1)
  end
+ assert(mh.border.width==256 and mh.icon.width==28 and mh.icon.texture.width==24 and mh.icon.point[4]==-10 and mh.icon.point[5]==2)
+ assert(mh.spark.width==32 and mh.spark.point[5]==2 and mh.text and not mh.rim)
  local listener,driver
  for _,frame in ipairs(frames) do
   if frame.events.PLAYER_SWING then listener=frame end
@@ -155,15 +168,15 @@ local function Check(native,methodAvailable,class)
   assert(mh.binding.enabled and mh.nativeTimer and mh.spark.point[2]==mh:GetStatusBarTexture())
   emit('PLAYER_DEAD')
   assert(not mh.active and not ra.active and not mh.binding.enabled and not ra.binding.enabled)
+  keys=true;emit('MODIFIER_STATE_CHANGED');keys=false;emit('MODIFIER_STATE_CHANGED')
+  assert(mh.spark.point[2]==mh:GetStatusBarTexture(),'an idle preview restores the spark')
   advance(5);assert(not mh.active and not ra.active)
   emit('START_AUTOREPEAT_SPELL');emit('PLAYER_SWING',.1,3)
   advance(.3);assert(ra.active);emit('STOP_AUTOREPEAT_SPELL');assert(not ra.active)
   for _,frame in ipairs(frames) do assert(not frame.scripts.OnUpdate) end
- else
-  this=driver;arg1=.05;driver.scripts.OnUpdate();assert(mh.lastTenth==9)
-  emit('PLAYER_DEAD');assert(not mh.active)
  end
 end
-Check(true,true);Check(false,true);Check(true,false)
+Check(true,true)
 Check(true,true,'DRUID')
-print('Swing timers: native fill/text ownership, no Lua driver, reset cancellation, grace/stop, Hunter/range colors, preview suspension, death and older API/method fallbacks passed')
+Check(true,true,nil,'tooltip')
+print('Swing timers: native fill/text ownership, no Lua driver, reset cancellation, grace/stop, Hunter/range colors, preview suspension and death passed')

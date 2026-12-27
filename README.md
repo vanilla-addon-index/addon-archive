@@ -784,7 +784,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [HCDeaths](H/HCDeaths/) | Hardcore | 1 | mirrored |
 | [HCWarn](H/HCWarn/) | Hardcore | 1 | mirrored |
 | [ShaguTweaksmoremods](S/ShaguTweaksmoremods/) | Miscellaneous | 1 | mirrored |
-| [HideErrorFrame](H/HideErrorFrame/) | Miscellaneous | 1 | mirrored |
+| [HideErrorFrame](H/HideErrorFrame/) | Miscellaneous | 1 | error |
 | [HordeIronfoe](H/HordeIronfoe/) | Miscellaneous | 1 | mirrored |
 | [HunterAggroMeter](H/HunterAggroMeter/) | Class | 1 | mirrored |
 | [IBDF](I/IBDF/) | Class | 1 | mirrored |
@@ -833,7 +833,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [Mule](M/Mule/) | Bags & Inventory | 1 | mirrored |
 | [MusicExpanded](M/MusicExpanded/) | Miscellaneous | 1 | mirrored |
 | [MuteCities](M/MuteCities/) | Miscellaneous | 1 | mirrored |
-| [NameChangeScript](N/NameChangeScript/) | Miscellaneous | 1 | mirrored |
+| [NameChangeScript](N/NameChangeScript/) | Miscellaneous | 1 | error |
 | [Nauticus](N/Nauticus/) | Map & Minimap | 1 | mirrored |
 | [NewLevelFrame](N/NewLevelFrame/) | UI & Appearance | 1 | mirrored |
 | [Nitro](N/Nitro/) | Miscellaneous | 1 | mirrored |

@@ -14,7 +14,7 @@ local swing = ShaguTweaks:register({
   title = T["Swing Timer"],
   description = T["Shows main-hand and off-hand swing timers above the cast bar, with the weapon's icon. Hold <Ctrl>, <Shift> and <Alt> to move each bar on its own; right-click a bar to reset it."],
   expansions = { ["vanilla"] = true },
-  category = T["Action Bar"],
+  category = T["Interface"],
   enabled = false,
 })
 
@@ -22,14 +22,13 @@ local wand = ShaguTweaks:register({
   title = T["Wand Timer"],
   description = T["Shows the time until your next wand shot (or Auto Shot) above the cast bar, with the weapon's icon."],
   expansions = { ["vanilla"] = true },
-  category = T["Action Bar"],
+  category = T["Interface"],
   enabled = false,
 })
 
 local WIDTH, HEIGHT = 195, 13
 local SPACING = 24      -- one bar plus its cast bar border
 local GRACE = .15       -- bridge the frame or two until the next PLAYER_SWING
-local THROTTLE = .02
 local AUTOSHOT_WINDUP = .5
 
 local COLORS = {
@@ -55,7 +54,7 @@ local PREVIEW = { mainhand = T["Main Hand"], offhand = T["Off Hand"], ranged = T
 local S = {
   melee = false, ranged = false,
   autoattack = false, autorepeat = false, combat = false,
-  hunter = false, preview = false, elapsed = 0,
+  hunter = false, preview = false,
   far = {},
   bars = {},
   -- Heroic Strike / Cleave / Maul queue
@@ -122,13 +121,6 @@ local function ReconcileQueue()
   end
 
   if S.queuedSeen then ClearQueue() end
-end
-
-local function Supported()
-  if not _G.C_SwingTimer or not _G.Enum or not _G.Enum.PlayerSwingType then return end
-  local utils = _G.C_EventUtils
-  if utils and utils.IsEventValid and not utils.IsEventValid("PLAYER_SWING") then return end
-  return true
 end
 
 local ModifiersDown = ShaguTweaks.API.AreMoveModifiersDown
@@ -198,17 +190,15 @@ end
 local function SetProgress(bar, progress, r, g, b)
   bar:SetValue(progress)
   bar:SetStatusBarColor(r, g, b)
-  bar.spark:SetPoint("CENTER", bar, "LEFT", progress * WIDTH, 2)
+  bar.spark:SetPoint("CENTER", bar, "LEFT", progress * WIDTH, bar.sparkY)
 end
 
 local function StopBar(bar)
   if bar.wake then bar.wake:Cancel(); bar.wake = nil end
   if bar.windupWake then bar.windupWake:Cancel(); bar.windupWake = nil end
-  if bar.binding then bar.binding:Disable() end
+  bar.binding:Disable()
   bar.active = false
   bar.inWindup = false
-  bar.timer = 0
-  bar.graceAt = nil
   if not S.preview then bar:Hide() end
 end
 
@@ -231,7 +221,6 @@ local function UpdateColors()
 end
 
 local function StopWaitingBars()
-  if not S.native then return end
   local changed = false
   for i = 1, 3 do
     local bar = S.bars[ORDER[i]]
@@ -249,32 +238,27 @@ local function StartBar(bar, remaining)
   -- remaining can be shorter than the weapon speed (parry haste, Auto Shot
   -- wind-up): keep the full swing as the bar length and start part-way.
   bar.max = math.max(bar.speed, remaining)
-  bar.timer = remaining
-  bar.graceAt = nil
   bar.active = true
   bar.graced = nil
   bar.inWindup = bar.key == "ranged" and S.hunter and remaining > 0 and remaining <= AUTOSHOT_WINDUP
   UpdateIcon(bar)
 
-  if S.native then
-    if bar.wake then bar.wake:Cancel() end
-    if bar.windupWake then bar.windupWake:Cancel(); bar.windupWake = nil end
-    bar.duration:SetTimeFromEnd(GetTime() + remaining, bar.max)
-    bar:SetTimerDuration(bar.duration, _G.Enum.StatusBarInterpolation.Immediate,
-      _G.Enum.StatusBarTimerDirection.ElapsedTime)
-    bar.binding:Enable()
-    bar.wake = _G.C_Timer.NewTimer(remaining, bar.due)
-    if bar.key == "ranged" and S.hunter and remaining > AUTOSHOT_WINDUP then
-      bar.windupWake = _G.C_Timer.NewTimer(remaining - AUTOSHOT_WINDUP, bar.windup)
-    end
-    UpdateColors()
+  if bar.wake then bar.wake:Cancel() end
+  if bar.windupWake then bar.windupWake:Cancel(); bar.windupWake = nil end
+  bar.duration:SetTimeFromEnd(GetTime() + remaining, bar.max)
+  bar:SetTimerDuration(bar.duration, _G.Enum.StatusBarInterpolation.Immediate,
+    _G.Enum.StatusBarTimerDirection.ElapsedTime)
+  bar.binding:Enable()
+  bar.wake = _G.C_Timer.NewTimer(remaining, bar.due)
+  if bar.key == "ranged" and S.hunter and remaining > AUTOSHOT_WINDUP then
+    bar.windupWake = _G.C_Timer.NewTimer(remaining - AUTOSHOT_WINDUP, bar.windup)
   end
+  UpdateColors()
 
   if not bar:IsShown() then
     bar:Show()
     Layout()
   end
-  if not S.native then S.driver:Show() end
 end
 
 local function ResetAll()
@@ -282,70 +266,8 @@ local function ResetAll()
   Layout()
 end
 
-local function Tick(bar, delta, now)
-  if not bar.active then return end
-
-  bar.timer = bar.timer - delta
-  if bar.timer <= 0 then
-    bar.timer = 0
-    -- Keep a full bar while auto-attack or Shoot is still on (the target may
-    -- just be out of reach); hide it once the attacks stopped.
-    local running = bar.key == "ranged" and S.autorepeat or (bar.key ~= "ranged" and S.autoattack and S.combat)
-    if not bar.graceAt then
-      bar.graceAt = now + GRACE
-    elseif now >= bar.graceAt and not running then
-      StopBar(bar)
-      Layout()
-      return
-    end
-  end
-
-  local r, g, b = unpack(COLORS[bar.key])
-  if bar.key == "mainhand" and S.queued then
-    ReconcileQueue()
-    if S.queued then r, g, b = unpack(COLORS[S.queued]) end
-  end
-  if bar.key == "ranged" and S.hunter and bar.timer > 0 and bar.timer <= AUTOSHOT_WINDUP then
-    r, g, b = unpack(COLORS.windup)
-  end
-  if S.far[bar.swingType] then
-    r, g, b = unpack(COLORS.far)
-  end
-
-  SetProgress(bar, 1 - bar.timer / bar.max, r, g, b)
-
-  local tenth = math.floor(bar.timer * 10)
-  if bar.lastTenth ~= tenth then
-    bar.lastTenth = tenth
-    bar.text:SetText(string.format("%.1f", tenth / 10))
-  end
-end
-
-local function OnUpdate()
-  S.elapsed = S.elapsed + arg1
-  if S.elapsed < THROTTLE then return end
-  local delta = S.elapsed
-  S.elapsed = 0
-
-  local now = GetTime()
-  local any = false
-  for i = 1, 3 do
-    local bar = S.bars[ORDER[i]]
-    Tick(bar, delta, now)
-    any = any or bar.active
-  end
-
-  if not any then this:Hide() end
-end
-
--- Classic cast bar look: dark background, UI-StatusBar fill, the cast bar
--- border and spark, and an icon frame like Improved Castbar's.
-local function ApplyBarTheme(bar)
-  local tint, edge = ShaguTweaks.UITint, ShaguTweaks.UIBorder
-  bar.border:SetVertexColor(tint and tint.r or 1, tint and tint.g or 1,
-    tint and tint.b or 1, tint and tint.a or 1)
-  bar.icon:SetBackdropBorderColor(edge and edge.r or 1, edge and edge.g or 1,
-    edge and edge.b or 1, edge and edge.a or 1)
+local function ThemeBar(bar)
+  ShaguTweaks.ThemeCastbar(bar, bar.icon)
 end
 
 local function CreateBar(key)
@@ -361,60 +283,43 @@ local function CreateBar(key)
   bar.bg:SetAllPoints(bar)
   bar.bg:SetTexture(0, 0, 0, .5)
 
-  -- The StatusBar fill uses ARTWORK; keep the rim above it at every progress.
-  bar.border = bar:CreateTexture(nil, "OVERLAY")
-  bar.border:SetTexture("Interface\\CastingBar\\UI-CastingBar-Border")
-  bar.border:SetWidth(256)
-  bar.border:SetHeight(64)
-  bar.border:SetPoint("TOP", bar, "TOP", 0, 28)
-
-  bar.spark = bar:CreateTexture(nil, "OVERLAY")
-  bar.spark:SetTexture("Interface\\CastingBar\\UI-CastingBar-Spark")
-  bar.spark:SetBlendMode("ADD")
-  bar.spark:SetWidth(32)
-  bar.spark:SetHeight(32)
-  bar.spark:SetPoint("CENTER", bar, "LEFT", 0, 2)
+  ShaguTweaks.StyleCastbar(bar)
+  bar.spark = ShaguTweaks.CreateCastbarSpark(bar)
 
   bar.text = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  bar.text:SetPoint("CENTER", bar, "CENTER", 0, 3)
+  ShaguTweaks.PlaceCastbarText(bar.text, bar, 3)
 
   -- As in pfUI, native duration objects own the fill and countdown. The
   -- spark follows the native fill texture without a Lua position updater.
-  if S.native and type(bar.SetTimerDuration) ~= "function" then S.native = false end
-  if S.native then
-    bar.duration = _G.C_DurationUtil.CreateDuration()
-    bar.binding = _G.C_DurationUtil.CreateDurationTextBinding()
-    bar.binding:SetFontString(bar.text)
-    bar.binding:SetDuration(bar.duration)
-    bar.binding:SetFormatter(S.formatter)
-    bar.binding:SetExpiredText("0.0")
+  bar.duration = _G.C_DurationUtil.CreateDuration()
+  bar.binding = _G.C_DurationUtil.CreateDurationTextBinding()
+  bar.binding:SetFontString(bar.text)
+  bar.binding:SetDuration(bar.duration)
+  bar.binding:SetFormatter(S.formatter)
+  bar.binding:SetExpiredText("0.0")
+  bar.binding:Disable()
+  bar.spark:ClearAllPoints()
+  bar.spark:SetPoint("CENTER", bar:GetStatusBarTexture(), "RIGHT", 0, bar.sparkY)
+  -- Allocate callbacks once per bar, not on every swing reset.
+  bar.grace = function()
+    bar.wake = nil
+    bar.graced = true
+    if not Running(bar) then StopBar(bar); Layout() end
+  end
+  bar.due = function()
+    bar.inWindup = false
     bar.binding:Disable()
-    bar.spark:ClearAllPoints()
-    bar.spark:SetPoint("CENTER", bar:GetStatusBarTexture(), "RIGHT", 0, 2)
-    -- Allocate callbacks once per bar, not on every swing reset.
-    bar.grace = function()
-      bar.wake = nil
-      bar.graced = true
-      if not Running(bar) then StopBar(bar); Layout() end
-    end
-    bar.due = function()
-      bar.inWindup = false
-      bar.binding:Disable()
-      if not S.preview then bar.text:SetText("0.0") end
-      bar.wake = _G.C_Timer.NewTimer(GRACE, bar.grace)
-      UpdateColors()
-    end
-    bar.windup = function()
-      bar.windupWake = nil
-      bar.inWindup = true
-      UpdateColors()
-    end
+    if not S.preview then bar.text:SetText("0.0") end
+    bar.wake = _G.C_Timer.NewTimer(GRACE, bar.grace)
+    UpdateColors()
+  end
+  bar.windup = function()
+    bar.windupWake = nil
+    bar.inWindup = true
+    UpdateColors()
   end
 
   bar.icon = CreateFrame("Frame", nil, bar)
-  bar.icon:SetPoint("RIGHT", bar, "LEFT", -10, 2)
-  bar.icon:SetWidth(28)
-  bar.icon:SetHeight(28)
   bar.icon:SetBackdrop({
     edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
     tile = true, tileSize = 8, edgeSize = 12,
@@ -423,13 +328,12 @@ local function CreateBar(key)
 
   bar.icon.texture = bar.icon:CreateTexture(nil, "BACKGROUND")
   bar.icon.texture:SetPoint("CENTER", 0, 0)
-  bar.icon.texture:SetWidth(24)
-  bar.icon.texture:SetHeight(24)
   bar.icon.texture:SetTexCoord(.08, .92, .08, .92)
-  ApplyBarTheme(bar)
+  ShaguTweaks.PlaceCastbarIcon(bar.icon, bar.icon.texture, bar, 28, 10)
+  ThemeBar(bar)
   -- Modules initialize in arbitrary order. Read the final palette when a real
   -- timer or mover preview appears, without an idle update or recolor scan.
-  bar:SetScript("OnShow", function() ApplyBarTheme(this) end)
+  bar:SetScript("OnShow", function() ThemeBar(this) end)
 
   -- Each bar is dragged on its own while the preview is up.
   bar:SetMovable(true)
@@ -452,7 +356,7 @@ local function CreateBar(key)
   bar.key = key
   bar.slot = SLOTS[key]
   bar.swingType = _G.Enum.PlayerSwingType[key == "mainhand" and "MainHand" or key == "offhand" and "OffHand" or "Ranged"]
-  bar.speed, bar.timer, bar.max = 0, 0, 1
+  bar.speed, bar.max = 0, 1
 
   return bar
 end
@@ -466,18 +370,19 @@ local function SetPreview(on)
   for i = 1, 3 do
     local bar = S.bars[ORDER[i]]
     bar:EnableMouse(on)
-    if not on then bar:StopMovingOrSizing() end
+    if not on then
+      bar:StopMovingOrSizing()
+      bar.spark:ClearAllPoints()
+      bar.spark:SetPoint("CENTER", bar:GetStatusBarTexture(), "RIGHT", 0, bar.sparkY)
+    end
     if on and Wanted(bar) then
-      if bar.binding then bar.binding:Disable(); bar:SetMinMaxValues(0, 1) end
+      bar.binding:Disable(); bar:SetMinMaxValues(0, 1)
       UpdateIcon(bar)
       local r, g, b = unpack(COLORS[bar.key])
       SetProgress(bar, 1, r, g, b)
       bar.text:SetText(PREVIEW[bar.key])
-      bar.lastTenth = nil
       bar:Show()
-    elseif S.native and bar.active then
-      bar.spark:ClearAllPoints()
-      bar.spark:SetPoint("CENTER", bar:GetStatusBarTexture(), "RIGHT", 0, 2)
+    elseif bar.active then
       bar:SetTimerDuration(bar.duration, _G.Enum.StatusBarInterpolation.Immediate,
         _G.Enum.StatusBarTimerDirection.ElapsedTime)
       if bar.duration:GetRemainingDuration() > 0 then bar.binding:Enable()
@@ -488,7 +393,7 @@ local function SetPreview(on)
   end
 
   Layout()
-  if S.native then UpdateColors() end
+  UpdateColors()
 end
 
 -- Keep the bars where they are when something they were stacked on (the cast
@@ -520,27 +425,17 @@ end
 
 local function CreateCore()
   if S.container then return true end
-  if not Supported() then return end
 
   S.container = CreateFrame("Frame", "ShaguTweaksSwingTimer", UIParent)
   S.container:SetWidth(WIDTH)
   S.container:SetHeight(HEIGHT)
   S.container:EnableMouse(false)
 
-  S.native = API.durationtimers and true or false
-  if S.native then
-    S.formatter = _G.C_StringUtil.CreateNumericRuleFormatter()
-    S.formatter:AddBreakpoint({ threshold = 0, step = .1,
-      rounding = _G.Enum.NumericRuleFormatRounding.Down, format = "%.1f" })
-  end
+  S.formatter = _G.C_StringUtil.CreateNumericRuleFormatter()
+  S.formatter:AddBreakpoint({ threshold = 0, step = .1,
+    rounding = _G.Enum.NumericRuleFormatRounding.Down, format = "%.1f" })
 
   for i = 1, 3 do S.bars[ORDER[i]] = CreateBar(ORDER[i]) end
-
-  if not S.native then
-    S.driver = CreateFrame("Frame", nil, UIParent)
-    S.driver:Hide()
-    S.driver:SetScript("OnUpdate", OnUpdate)
-  end
 
   S.events = CreateFrame("Frame")
   S.events:SetScript("OnEvent", function()
@@ -602,8 +497,8 @@ local function CreateCore()
       -- a queued attack by pressing it again or pressing Escape.
       ReconcileQueue()
 
-    elseif event == "PLAYER_EQUIPMENT_CHANGED" or event == "UNIT_INVENTORY_CHANGED" then
-      if event == "PLAYER_EQUIPMENT_CHANGED" and arg1 ~= 16 and arg1 ~= 17 and arg1 ~= 18 then return end
+    elseif event == "PLAYER_EQUIPMENT_CHANGED" then
+      if arg1 ~= 16 and arg1 ~= 17 and arg1 ~= 18 then return end
       UpdateSpeeds()
       for i = 1, 3 do
         local bar = S.bars[ORDER[i]]
@@ -625,7 +520,7 @@ local function CreateCore()
       UpdateSpeeds()
       RestorePosition()
     end
-    if S.native then StopWaitingBars(); UpdateColors() end
+    StopWaitingBars(); UpdateColors()
   end)
 
   local events = {
@@ -634,22 +529,10 @@ local function CreateCore()
     "START_AUTOREPEAT_SPELL", "STOP_AUTOREPEAT_SPELL",
     "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
     "PLAYER_DEAD", "PLAYER_ENTERING_WORLD", "MODIFIER_STATE_CHANGED",
-    -- ClassicAPI v1.18.14+; the 1.12 combat events above cover older versions
     "START_AUTOATTACK", "STOP_AUTOATTACK",
   }
-  local utils = _G.C_EventUtils
-  for i = 1, table.getn(events) do
-    if not utils or not utils.IsEventValid or utils.IsEventValid(events[i]) then
-      S.events:RegisterEvent(events[i])
-    end
-  end
-
-  -- ClassicAPI's per-slot equipment event when present, else the 1.12 one
-  if utils and utils.IsEventValid and utils.IsEventValid("PLAYER_EQUIPMENT_CHANGED") then
-    S.events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-  else
-    S.events:RegisterEvent("UNIT_INVENTORY_CHANGED")
-  end
+  for i = 1, table.getn(events) do S.events:RegisterEvent(events[i]) end
+  S.events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 
   local _, class = UnitClass("player")
   S.hunter = class == "HUNTER"

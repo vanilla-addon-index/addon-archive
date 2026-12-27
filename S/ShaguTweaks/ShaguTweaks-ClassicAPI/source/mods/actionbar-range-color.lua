@@ -5,11 +5,36 @@ local API = ShaguTweaks.API
 
 local module = ShaguTweaks:register({
     title = T["Range Color"],
-    description = T["Action buttons will be colored red when out of range."],
+    description = T["Choose how native and extra action buttons look when out of range."],
     expansions = { ["vanilla"] = true },
     category = T["Action Bar"],
-    enabled = nil,
+    enabled = true,
+    key = "rangeColorMode",
+    labels = { T["Disabled"], T["Faded"], T["Red"], T["Dark Red"] },
+    values = { "disabled", "faded", "red", "dark-red" },
+    default = "disabled",
 })
+
+local mode
+local function PaintRange(button, icon, outOfRange, r, g, b)
+    local overlay = button.shaguRangeOverlay
+    if outOfRange and mode == "red" then
+        if not overlay then
+            overlay = button:CreateTexture(nil, "ARTWORK")
+            overlay:SetPoint("TOPLEFT", icon, "TOPLEFT", 1, -1)
+            overlay:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", -1, 1)
+            overlay:SetTexture(1, .06, .04, .53)
+            button.shaguRangeOverlay = overlay
+        end
+        overlay:Show()
+    elseif overlay then overlay:Hide() end
+
+    if outOfRange then
+        if mode == "faded" then r, g, b = r * .55, g * .55, b * .55
+        elseif mode == "dark-red" then r, g, b = .85, .18, .18 end
+    end
+    icon:SetVertexColor(r, g, b, 1)
+end
 
 -- Modern APIs return booleans; legacy range APIs return 1/0/nil.
 -- In Lua, numeric zero is truthy, so normalize both contracts explicitly.
@@ -18,68 +43,54 @@ local function NormalizeRange(value)
     if value == false or value == 0 then return 0 end
 end
 
-local function GetActionRange(action)
-    if not UnitExists("target") then return nil end
-
-    if API and API.GetActionInfo then
-        local actionType, id = API.GetActionInfo(action)
-        if actionType == "spell" and id and API.spellrange
-            and API.IsSpellInRange then
-            -- ClassicAPI's check is geometric: it does not reject the wrong
-            -- faction. A friendly buff should not turn red against an enemy.
-            local spells = _G.C_Spell
-            if spells then
-                if type(spells.IsSpellHelpful) == "function"
-                    and spells.IsSpellHelpful(id) and type(UnitCanAssist) == "function"
-                    and not UnitCanAssist("player", "target") then return nil end
-                if type(spells.IsSpellHarmful) == "function"
-                    and spells.IsSpellHarmful(id) and type(UnitCanAttack) == "function"
-                    and not UnitCanAttack("player", "target") then return nil end
-            end
-            -- nil is authoritative: self/rangeless spells have no range to
-            -- fail. Never turn it into an old action-slot false result.
-            return NormalizeRange(API.IsSpellInRange(id, "target"))
-        elseif actionType == "item" and id and API.itemrange
-            and API.IsItemInRange then
-            return NormalizeRange(API.IsItemInRange(id, "target"))
-        end
-    end
-
-    -- Macros, unresolved actions and clients without the native capability
-    -- retain the action-slot compatibility fallback.
-    return NormalizeRange(IsActionInRange(action))
+local function CanTargetSpell(id)
+    local spells = _G.C_Spell
+    if not spells then return true end
+    if spells.IsSpellHelpful and spells.IsSpellHelpful(id)
+        and UnitCanAssist and not UnitCanAssist("player", "target") then return false end
+    if spells.IsSpellHarmful and spells.IsSpellHarmful(id)
+        and UnitCanAttack and not UnitCanAttack("player", "target") then return false end
+    return true
 end
 
-local RANGE_INTERVAL = TOOLTIP_UPDATE_TIME or 0.2
+local function GetResolvedRange(kind, id)
+    if kind == "spell" and id and API.spellrange and API.IsSpellInRange then
+        if CanTargetSpell(id) then return NormalizeRange(API.IsSpellInRange(id, "target")) end
+    elseif kind == "item" and id and API.itemrange and API.IsItemInRange then
+        return NormalizeRange(API.IsItemInRange(id, "target"))
+    end
+end
 
--- Newer ClassicAPI owns the range sampling; Lua reacts only to slot changes.
 local function EnableNativeRange()
     local actionbar = _G.C_ActionBar
-    if not actionbar or type(actionbar.EnableActionRangeCheck) ~= "function"
-        or not API.eventutils or not _G.C_EventUtils.IsEventValid("ACTION_RANGE_CHECK_UPDATE") then return false end
-    local states, byButton, ranges = {}, {}, {}
-    local function Paint(state)
-        local button = state.button
-        local slot = state.slot
-        if not slot then return end
-        local icon = state.icon
-        if not icon then return end
-        local result = ranges[slot]
+    local states, byButton, bySlot, ranges = {}, {}, {}, {}
+    local function GetTint(slot, usability)
         -- Keep invalid-faction spells neutral, as the old module did.
-        local kind, id = API.GetActionInfo(slot)
-        local spells = _G.C_Spell
-        if result == 0 and kind == "spell" and spells then
-            if (spells.IsSpellHelpful and spells.IsSpellHelpful(id) and not UnitCanAssist("player", "target"))
-                or (spells.IsSpellHarmful and spells.IsSpellHarmful(id) and not UnitCanAttack("player", "target")) then result = nil end
+        local outOfRange = ranges[slot] == 0
+        if outOfRange then
+            local kind, id = API.GetActionInfo(slot)
+            outOfRange = kind ~= "spell" or CanTargetSpell(id)
         end
-        if result == 0 then
-            icon:SetVertexColor(button.r or .85, button.g or .18, button.b or .18, button.a or 1)
+        local usable, noMana
+        if usability then
+            usable, noMana = usability.usable, usability.noMana
         else
-            local usable, noMana = IsUsableAction(slot)
-            if usable and usable ~= 0 then icon:SetVertexColor(1, 1, 1, 1)
-            elseif noMana and noMana ~= 0 then icon:SetVertexColor(.5, .5, 1, 1)
-            else icon:SetVertexColor(.4, .4, .4, 1) end
+            usable, noMana = IsUsableAction(slot)
         end
+        if NormalizeRange(usable) == 1 then return outOfRange, 1, 1, 1 end
+        if NormalizeRange(noMana) == 1 then return outOfRange, .5, .5, 1 end
+        return outOfRange, .4, .4, .4
+    end
+    local function Paint(state, outOfRange, r, g, b)
+        local button, icon = state.button, state.icon
+        if not icon then return end
+        PaintRange(button, icon, outOfRange, r, g, b)
+    end
+    local function PaintSlot(slot, usability)
+        local subscribers = bySlot[slot]
+        if not subscribers or not next(subscribers) then return end
+        local outOfRange, r, g, b = GetTint(slot, usability)
+        for state in pairs(subscribers) do Paint(state, outOfRange, r, g, b) end
     end
     local function Sync(state)
         local slot = state.button:IsVisible() and ActionButton_GetPagedID(state.button) or nil
@@ -87,13 +98,24 @@ local function EnableNativeRange()
         if slot ~= state.slot then
             local old = state.slot
             state.slot = slot
-            if old then actionbar.EnableActionRangeCheck(old, false) end
+            if old then
+                local subscribers = bySlot[old]
+                subscribers[state] = nil
+                if not next(subscribers) then
+                    ranges[old] = nil
+                    actionbar.EnableActionRangeCheck(old, false)
+                end
+            end
             if slot then
-                ranges[slot] = nil
-                actionbar.EnableActionRangeCheck(slot, true)
+                local subscribers = bySlot[slot] or {}
+                local first = not next(subscribers)
+                bySlot[slot] = subscribers
+                subscribers[state] = true
+                if first then actionbar.EnableActionRangeCheck(slot, true) end
             end
         end
-        Paint(state)
+        if slot then Paint(state, GetTint(slot))
+        elseif state.button.shaguRangeOverlay then state.button.shaguRangeOverlay:Hide() end
     end
     local function ButtonChanged()
         local state = byButton[this]
@@ -104,6 +126,9 @@ local function EnableNativeRange()
     end
     local listener = CreateFrame("Frame")
     listener:RegisterEvent("ACTION_RANGE_CHECK_UPDATE")
+    if _G.C_EventUtils.IsEventValid("ACTION_USABLE_CHANGED") then
+        listener:RegisterEvent("ACTION_USABLE_CHANGED")
+    end
     listener:RegisterEvent("PLAYER_ENTERING_WORLD")
     listener:RegisterEvent("PLAYER_TARGET_CHANGED")
     listener:RegisterEvent("ACTIONBAR_PAGE_CHANGED")
@@ -111,8 +136,15 @@ local function EnableNativeRange()
     listener:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
     listener:SetScript("OnEvent", function()
         if event == "ACTION_RANGE_CHECK_UPDATE" then
-            ranges[arg1] = arg3 and NormalizeRange(arg2) or nil
-            for _, state in ipairs(states) do if state.slot == arg1 then Paint(state) end end
+            local subscribers = bySlot[arg1]
+            if subscribers and next(subscribers) then
+                ranges[arg1] = NormalizeRange(arg3) == 1 and NormalizeRange(arg2) or nil
+                PaintSlot(arg1)
+            end
+        elseif event == "ACTION_USABLE_CHANGED" then
+            -- ClassicAPI reuses this payload. Read it synchronously.
+            if type(arg1) ~= "table" then return end
+            for _, change in ipairs(arg1) do PaintSlot(change.slot, change) end
         else
             -- Unchanged native results do not fire again: retain their cached state.
             AllChanged()
@@ -134,51 +166,12 @@ local function EnableNativeRange()
     hooksecurefunc("ActionButton_Update", ButtonChanged)
     hooksecurefunc("ActionButton_UpdateUsable", ButtonChanged)
     AllChanged()
-    return true
 end
 
 module.enable = function(self)
-    if EnableNativeRange() then return end
-    hooksecurefunc("ActionButton_OnUpdate", function(elapsed)
-        -- Blizzard sets rangeTimer only for actions that have a range. Use our
-        -- own countdown instead of sharing it: decrementing rangeTimer here and
-        -- testing "<= 0.2" ran this check on every frame for every ranged
-        -- button, and kept Blizzard's own range check from ever firing.
-        if this.rangeTimer then
-            local timer = (this.shaguRangeTimer or 0) - (elapsed or 0)
-            if timer > 0 then
-                this.shaguRangeTimer = timer
-            else
-                this.shaguRangeTimer = RANGE_INTERVAL
-                local action = ActionButton_GetPagedID(this)
-                local inRange = GetActionRange(action)
-                -- Look the icon up once instead of building its name each time.
-                local icon = this.shaguRangeIcon
-                if not icon then
-                    icon = _G[this:GetName() .. "Icon"]
-                    this.shaguRangeIcon = icon
-                end
-
-                if icon then
-                    if inRange == 0 then
-                        if not this.a then
-                            this.r, this.g, this.b, this.a = 0.85, 0.18, 0.18, 1
-                        end
-                        icon:SetVertexColor(this.r, this.g, this.b, this.a)
-                    else
-                        -- Restore the normal usability tint even if the old
-                        -- red action is now unusable or short of mana.
-                        local usable, noMana = IsUsableAction(action)
-                        if usable and usable ~= 0 then
-                            icon:SetVertexColor(1, 1, 1, 1)
-                        elseif noMana and noMana ~= 0 then
-                            icon:SetVertexColor(0.5, 0.5, 1, 1)
-                        else
-                            icon:SetVertexColor(0.4, 0.4, 0.4, 1)
-                        end
-                    end
-                end
-            end
-        end
-    end, true)
+    mode = ShaguTweaks_config.rangeColorMode
+    if mode ~= "faded" and mode ~= "red" and mode ~= "dark-red" then return end
+    ShaguTweaks.GetExtraActionRange = GetResolvedRange
+    ShaguTweaks.PaintExtraActionRange = PaintRange
+    EnableNativeRange()
 end

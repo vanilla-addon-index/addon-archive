@@ -45,16 +45,44 @@ end
 libcast.db = {}
 if needsCustomHunter then libcast.db[player] = {} end
 
+local remoteCount = 0
+
+function libcast:RemoveRemote(key)
+  if self.db[key] and key ~= player then
+    self.db[key] = nil
+    remoteCount = remoteCount - 1
+  end
+end
+
+function libcast:GetOrCreateRemote(guid)
+  local cast = self.db[guid]
+  if cast then return cast end
+  if remoteCount >= 128 then
+    local earliest, expiry
+    for key, entry in pairs(self.db) do
+      if key ~= player then
+        local ending = entry.start + entry.casttime / 1000
+        if not expiry or ending < expiry then earliest, expiry = key, ending end
+      end
+    end
+    self:RemoveRemote(earliest)
+  end
+  cast = {}
+  self.db[guid] = cast
+  remoteCount = remoteCount + 1
+  return cast
+end
+
 function libcast:Prune(now)
   for key, cast in pairs(self.db) do
-    if key ~= player and (not cast.start or not cast.casttime or cast.start + cast.casttime/1000 <= now) then self.db[key] = nil end
+    if key ~= player and (not cast.start or not cast.casttime or cast.start + cast.casttime/1000 <= now) then self:RemoveRemote(key) end
   end
 end
 local function ReadCached(key, channel)
   local cast = key and libcast.db[key]
   if not cast or not cast.cast or not cast.start or not cast.casttime then return end
   if cast.start + cast.casttime/1000 <= GetTime() then
-    if key == player then cast.cast = nil else libcast.db[key] = nil end
+    if key == player then cast.cast = nil else libcast:RemoveRemote(key) end
     return
   end
   if (cast.channel and true or false) ~= channel then return end

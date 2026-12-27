@@ -37,7 +37,8 @@ GetPlayerBuffID=function() end;CombatLogAdd=function() end
 local metadataCalls=0
 SpellInfo=function(id) metadataCalls=metadataCalls+1;return 'Spell '..id,'rank','icon' end
 UNKNOWN='Unknown';ShaguTweaks_config={['Enemy Castbars']=1};modules['Enemy Castbars']={enabled=true}
-dofile(root..'mods/superwow.lua');local mod=modules['Super WoW Compatibility']
+dofile(root..'mods/superwow.lua');local mod=modules.SuperWoW
+assert(mod.enabled and mod.clientMod.detected and not mod.clientMod.version)
 mod:enable();local count=table.getn(frames);mod:enable();assert(table.getn(frames)==count)
 local listener=mod.listener
 local changes=0;lib.OnRemoteChanged=function() changes=changes+1 end
@@ -60,12 +61,26 @@ emit('TargetGUID','FAIL',101,0);assert(lib.db.TargetGUID)
 emit('TargetGUID','FAIL',202,0);assert(not lib.db.TargetGUID and changes==2)
 emit('TargetGUID','CHANNEL',202,0);assert(not lib.db.TargetGUID)
 emit('TargetGUID','CHANNEL',202,5000);now=16;assert(not query('target') and not lib.db.TargetGUID)
-for i=1,160 do emit('Remote'..i,'CHANNEL',202,5000) end
+-- At a fixed timestamp there is no periodic prune. Only overflow needs
+-- a traversal to find the earliest expiry.
+local originalPairs, traversals = pairs, 0
+pairs = function(t)
+  if t == lib.db then traversals = traversals + 1 end
+  return originalPairs(t)
+end
+emit('Remote1','CHANNEL',202,5000)
+traversals = 0
+for i=2,128 do emit('Remote'..i,'CHANNEL',202,5000) end
+assert(traversals == 0)
+emit('Remote129','CHANNEL',202,5000)
+assert(traversals == 1)
+pairs = originalPairs
+for i=130,160 do emit('Remote'..i,'CHANNEL',202,5000) end
 local n=0;for key in pairs(lib.db) do n=n+1 end;assert(n==128)
 assert(not listener.scripts.OnUpdate)
 now=22;emit('Fresh','CHANNEL',202,1000);n=0;for key in pairs(lib.db) do n=n+1 end;assert(n==1)
 ShaguTweaks_config['Enemy Castbars']=0;dofile(root..'mods/superwow.lua');count=table.getn(frames)
-modules['Super WoW Compatibility']:enable();assert(table.getn(frames)==count)
+modules.SuperWoW:enable();assert(table.getn(frames)==count)
 -- Keep Hunter custom cast timing/stop behavior isolated from other classes.
 class='HUNTER';now=30;UnitBuff=function() return nil end;GetNetStats=function() return 0,0,0 end
 dofile(root..'libs/libcast.lua');lib=ShaguTweaks.libcast

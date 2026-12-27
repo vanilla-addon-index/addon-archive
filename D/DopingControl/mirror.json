@@ -9,11 +9,11 @@
     "url": "https://octowow.st/git/ShempError/DopingControl",
     "api": "https://octowow.st/git/api/v1/repos/ShempError/DopingControl"
   },
-  "commit": "755194d1cb03e316e2eef1703134b897d9b32754",
+  "commit": "5c7e4aea825015081b63b7bc7ff46d743fcd67d1",
   "sourceFiles": {
     "CHANGELOG.md": {
-      "sha256": "285126af262aaff617a8f9b3f1ac235dea4bd8c9ae6bd2e47124222003394dce",
-      "bytes": 22748
+      "sha256": "fae4bd609bf99945cb324ba03a418d6d1844e8b5e6bf9c6dea593126a6ecaae0",
+      "bytes": 23466
     },
     "core/config.lua": {
       "sha256": "1f4bae49eeb18c40c919431cbff9284720fc0f86834e90f7f57219f1ac179497",
@@ -32,8 +32,8 @@
       "bytes": 15566
     },
     "core/model.lua": {
-      "sha256": "bcfab8c865f8acfdf61790ee0e9843019b9fef6867e3a32c7c5b79f06ec0f05d",
-      "bytes": 84038
+      "sha256": "1b3cf02aa3981ca77dcd009d1049d1a5419643db6e48c73566a0f3462a2c9641",
+      "bytes": 84643
     },
     "core/probe.lua": {
       "sha256": "2b32391769fef26b5539d89727f3ed64029d98692f4fde42ea724baf4187c7ca",
@@ -52,8 +52,8 @@
       "bytes": 6069
     },
     "data/consumables.lua": {
-      "sha256": "f76850e2d48b921e5add03c1695f5f61814509035c56d6a66eab4edaf00246b5",
-      "bytes": 28562
+      "sha256": "6062b0475525650fdfe8de8c4b5019d3273e274a3b35b183b00ab8ede86b26e2",
+      "bytes": 30800
     },
     "data/enchants.lua": {
       "sha256": "a7c5afe15fc78e9277b31bdc234f4c59ccb8b591a5fc3a14b8e2f2765e7fd236",
@@ -76,7 +76,7 @@
       "bytes": 8596
     },
     "DopingControl.toc": {
-      "sha256": "52d821d17b21737f64b98f6a83a82920100721af4984868a15f889f48edc9387",
+      "sha256": "c8f5363a2fddd052b1ecb9cbabc3cb377529a22f6ea9bab029326b5eed3f3d3c",
       "bytes": 678
     },
     "features/minimap.lua": {
@@ -88,8 +88,8 @@
       "bytes": 1067
     },
     "README.md": {
-      "sha256": "a06ea306b6b1a01e31bf01f8edf8b42ca12b2bc9b5d5cb2dbf753ff5cf45b100",
-      "bytes": 23878
+      "sha256": "ec625cd735d05bcc23a8b03908f70f2befd626da6195f29605c06fa8a8fdc850",
+      "bytes": 24272
     },
     "scan/addons.lua": {
       "sha256": "73a96163aa6b5d48fde026410646ab0d3f62990a7f323452e489a075cd41f3a9",

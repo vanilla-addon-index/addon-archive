@@ -21,7 +21,14 @@ HQ.MapId = IMI.HateforgeQuarry
 HQ.IconScale = 0.9
 HQ.MinLevel = 51
 HQ.MaxLevel = 60
-HQ.Entrances = {[1] = {MapContinentId = IMI.EasternKingdoms, MapZoneId = IZI.BurningSteppes, MapCoordinateX = 97.5, MapCoordinateY = 59.1}}
+HQ.Entrances = {
+    [1] = {
+        MapContinentId = IMI.EasternKingdoms, 
+        MapZoneId = IZI.BurningSteppes, 
+        MapCoordinateX = 97.5, 
+        MapCoordinateY = 59.1
+    }
+}
 HQ.Bosses = {
     [1] = { -- NOTE: Missing abilities
         Id = "60735",
@@ -39,7 +46,7 @@ HQ.Bosses = {
             [5] = {IJDB.I[60569], DropChance = 20},
             [6] = {IJDB.I[60570], DropChance = 15},
             [7] = {IJDB.I[51217], DropChance = 5},
-            [8] = {IJDB.I[70226], DropChance = 2}
+            [8] = {IJDB.I[70226], DropChance = 1.2}
         }
     },
     [2] = { -- NOTE: Missing abilities
@@ -58,11 +65,11 @@ HQ.Bosses = {
             [5] = {IJDB.I[60545], DropChance = 20},
             [6] = {IJDB.I[60539], DropChance = 15},
             [7] = {IJDB.I[51217], DropChance = 5},
-            [8] = {IJDB.I[70226], DropChance = 2},
-            [9] = {IJDB.I[13325], DropChance = 1}
+            [8] = {IJDB.I[70226], DropChance = 1.2},
+            [9] = {IJDB.I[13325], DropChance = 0.025}
         }
     },
-    [3] = { -- NOTE: Missing abilities
+    [3] = {
         Id = "60829",
         Portrait = IMP .. IMPD .. instanceMediaAcronym .. "corrosis" .. IMPP,
         Frame = IMP .. IMPD .. instanceMediaAcronym .. "corrosis" .. IMPF,
@@ -70,7 +77,29 @@ HQ.Bosses = {
         Story = IJ_DB_DUNGEON_HQ_BOSS_STORY_60829,
         MapCoordinateX = 72.7,
         MapCoordinateY = 73.3,
-        Loot = {[1] = {IJDB.I[80670], DropChance = 20}, [2] = {IJDB.I[80671], DropChance = 20}, [3] = {IJDB.I[80674], DropChance = 20}, [4] = {IJDB.I[80673], DropChance = 20}, [5] = {IJDB.I[80672], DropChance = 20}}
+        Abilities = {
+            [1] = {
+                Id = "21971",
+                Icon = "Spell_Nature_CorrosiveBreath",
+                Name = IJ_DB_DUNGEON_HQ_BOSS_60829_ABILITY_NAME_21971,
+                Effect = IJ_DB_DUNGEON_HQ_BOSS_60829_ABILITY_EFFECT_21971,
+                Flags = {IMAF.Poison}
+            },
+            [2] = {
+                Id = "24099",
+                Icon = "Spell_Nature_CorrosiveBreath",
+                Name = IJ_DB_DUNGEON_HQ_BOSS_60829_ABILITY_NAME_24099,
+                Effect = IJ_DB_DUNGEON_HQ_BOSS_60829_ABILITY_EFFECT_24099,
+                Flags = {IMAF.Poison}
+            }
+        },
+        Loot = {
+            [1] = {IJDB.I[80670], DropChance = 20}, 
+            [2] = {IJDB.I[80671], DropChance = 20}, 
+            [3] = {IJDB.I[80674], DropChance = 20}, 
+            [4] = {IJDB.I[80673], DropChance = 20}, 
+            [5] = {IJDB.I[80672], DropChance = 20}
+        }
     },
     [4] = { -- NOTE: Missing abilities
         Id = "60734",
@@ -88,7 +117,7 @@ HQ.Bosses = {
             [5] = {IJDB.I[60564], DropChance = 20},
             [6] = {IJDB.I[60560], DropChance = 15},
             [7] = {IJDB.I[51217], DropChance = 5},
-            [8] = {IJDB.I[70226], DropChance = 2}
+            [8] = {IJDB.I[70226], DropChance = 1.2}
         }
     },
     [5] = { -- NOTE: Missing abilities
@@ -103,7 +132,7 @@ HQ.Bosses = {
             [1] = {IJDB.I[51217], DropChance = 100},
             [2] = {IJDB.I[51045], DropChance = 25},
             [3] = {IJDB.I[51046], DropChance = 25},
-            [4] = {IJDB.I[60551], DropChance = 2},
+            [4] = {IJDB.I[60551], DropChance = 1.2},
             [5] = {IJDB.I[70226], DropChance = 3},
             [6] = {IJDB.I[60550], DropChance = 20},
             [7] = {IJDB.I[60549], DropChance = 20},

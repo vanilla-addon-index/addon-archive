@@ -9,7 +9,6 @@ setmetatable(reference,{__index=getfenv(0)})
 local chunk=assert(loadstring(string.sub(helpers,a,b+3)));setfenv(chunk,reference);chunk()
 local env=setmetatable({},{__index=getfenv(0)});env._G=env
 local frames,formatted,cvar,now={},0,'1',101
-local nativeFactory
 local function newFrame(parent)
  local f={parent=parent,scripts={},visible=true,alpha=1}
  function f:GetParent()return self.parent end
@@ -57,10 +56,9 @@ env.C_StringUtil={CreateNumericRuleFormatter=function()
  end
  return formatter
 end}
-nativeFactory=env.C_StringUtil.CreateNumericRuleFormatter
 local set
 env.hooksecurefunc=function(name,callback)assert(name=='CooldownFrame_SetTimer');set=callback end
-env.ShaguTweaks={T={},API={nativecooldowns=false},GetGlobalEnv=function()return env end,GetExpansion=function()return 'vanilla' end,
+env.ShaguTweaks={T={},API={},GetGlobalEnv=function()return env end,GetExpansion=function()return 'vanilla' end,
  TimeConvert=reference.ShaguTweaks.TimeConvert,register=function(_,module)env.module=module;return module end}
 local load=assert(loadfile(root..'mods/cooldown-numbers.lua'));setfenv(load,env);load();env.module:enable()
 local parent=newFrame();parent.height=18
@@ -112,7 +110,7 @@ now=121;tick(model.cooldowntext,.1);assert(not model.cooldowntext.visible)
 local cycle=2^32/1000;now=1;set(model,cycle-2,10,1);tick(model.cooldowntext,.1)
 assert(model.cooldowntext.text.value==reference.ShaguTweaks.TimeConvert(7))
 -- Native numeric children optimize legacy Models without changing their sweep.
-env.ShaguTweaks.API.nativecooldowns=true;env.createNative=native
+env.createNative=native
 local legacy=newFrame(parent);set(legacy,1,20,1)
 local numbers=legacy.stCountdownNativeFrame
 assert(numbers and not legacy.cooldowntext and not numbers.scripts.OnUpdate)
@@ -130,12 +128,6 @@ legacy.noCooldownCount=true;set(legacy,1,20,1);assert(not numbers.visible)
 local attempts=0;env.createNative=function()attempts=attempts+1;error('unsupported frame')end
 local unsupported=newFrame(parent);set(unsupported,1,20,1);set(unsupported,1,20,1)
 assert(unsupported.cooldowntext.visible and attempts==1)
-env.ShaguTweaks.API.nativecooldowns=false
--- Missing formatter APIs retain one renderer, suppressing native duplicates.
-env.C_StringUtil.CreateNumericRuleFormatter=nil
-local older=native();set(older,1,20,1)
-assert(older.hidden and older.cooldowntext.visible)
-env.C_StringUtil.CreateNumericRuleFormatter=nativeFactory
 set(model,1,1,1);assert(not model.cooldowntext.visible)
 model.noCooldownCount=true;set(model,1,20,1);assert(not model.cooldowntext.visible)
-print('Cooldown numbers: shared native formatter, TimeConvert boundaries, global-CVar ownership/live changes, foreign flags, GCDs, legacy/older API fallback, alpha/expiry and clock wrap passed')
+print('Cooldown numbers: shared native formatter, TimeConvert boundaries, global-CVar ownership/live changes, foreign flags, GCDs, legacy Model fallback, alpha/expiry and clock wrap passed')

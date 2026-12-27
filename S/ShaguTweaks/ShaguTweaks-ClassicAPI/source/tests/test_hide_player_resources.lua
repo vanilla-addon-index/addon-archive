@@ -40,6 +40,7 @@ local function Check(big,timer,hidden,hideName,maskAvailable)
  function methods:SetTexCoord(a,b,c,d) self.uv={a,b,c,d} end
  function methods:GetTexCoord() return 1,0,1,.78125,.09375,0,.09375,.78125 end
  function methods:SetVertexColor(r,g,b,a) self.color={r,g,b,a} end
+ function methods:SetDesaturated(value) self.desaturated=value end
  function methods:GetVertexColor() return 1,.78,.4,1 end
  function methods:SetDrawLayer(layer) self.layer=layer end
  function methods:SetAlpha(alpha) self.alpha=alpha end
@@ -71,6 +72,7 @@ local function Check(big,timer,hidden,hideName,maskAvailable)
  function UnitClass() return 'Warlock','WARLOCK' end
  function UnitLevel() return 60 end
  ShaguTweaks.ModernClassColors={WARLOCK={r=.53,g=.53,b=.93}}
+ if big then ShaguTweaks.UIBorderOverride={r=.58,g=.51,b=.79,a=1} end
  PlayerLevelText=new('FontString','PlayerLevelText',PlayerFrame)
  PlayerLevelText.centerX=117;PlayerLevelText.centerY=496
  PlayerFrame.name=new('FontString','PlayerName',PlayerFrame)
@@ -95,7 +97,7 @@ local function Check(big,timer,hidden,hideName,maskAvailable)
  PlayerFrame_UpdateStatus=noop
  local clicked,clickFrame
  PlayerFrame_OnClick=function(button) clicked=button;clickFrame=this end
- ShaguTweaks_config={['Hide Player Frame Resources']=1,['Hide Player Name']=hideName and 1 or 0,['Unit Frame Big Health for Player']=big and 1 or 0,
+ ShaguTweaks_config={['Hide Player Frame Resources']=1,['Hide Player Name']=hideName and 1 or 0,unitFrameBigHealth=big and 'player' or 'disabled',
   PlayerFrameResources=big and {Name={x=420,y=520}} or nil}
  local originalHealth,originalMana,originalPortrait=PlayerFrameHealthBar,PlayerFrameManaBar,PlayerPortrait
  dofile(root..'mods/unitframes-hide-player-name.lua')
@@ -105,7 +107,7 @@ local function Check(big,timer,hidden,hideName,maskAvailable)
  modules['Hide Player Frame Resources']:enable()
  local ready=frames[table.getn(frames)]
  fire(ready,'OnEvent');fire(ready,'OnUpdate')
- if timer then assert(table.getn(pending)==1);pending[1]() else fire(ready,'OnUpdate') end
+ assert(table.getn(pending)==1);pending[1]()
  local layout=ShaguTweaks.PlayerFrameResourcesLayout
  assert(layout.name.visible==(not hideName))
  assert(PlayerFrameGroupIndicator.alpha==(hideName and 0 or 1))
@@ -133,6 +135,8 @@ local function Check(big,timer,hidden,hideName,maskAvailable)
  end
  assert(layout.portrait.art.width==40 and layout.portrait.art.height==(maskAvailable==false and 72 or 36) and layout.portrait.artRight.height==36)
  assert(layout.portrait.artBottomRight.height==36)
+ assert(layout.portrait.art.color[2]==(big and .51 or .78))
+ assert((layout.portrait.art.desaturated or false)==big)
  if maskAvailable==false then
   assert(not layout.portrait.badge.visible and not layout.portrait.artBottomLeft)
  else
@@ -164,5 +168,5 @@ local function Check(big,timer,hidden,hideName,maskAvailable)
  PlayerFrameTexture:SetAlpha(1);assert(PlayerFrameTexture.alpha==0)
  PlayerFrame_UpdateStatus();assert(PlayerStatusTexture.width==72)
 end
-Check(false,true,false,false);Check(true,true,true,true);Check(false,false,false,true);Check(true,false,false,false);Check(false,true,false,false,false)
+Check(false,true,false,false);Check(true,true,true,true);Check(false,true,false,true);Check(true,true,false,false);Check(false,true,false,false,false)
 print('Hide resources: native bars/events retained, portrait/mask fallback, independent saved name movement/reset/clicks, hidden drag cleanup and raid group hiding passed')

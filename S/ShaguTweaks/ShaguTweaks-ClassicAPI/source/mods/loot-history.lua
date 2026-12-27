@@ -4,12 +4,13 @@
 
 local _G = ShaguTweaks.GetGlobalEnv()
 local T = ShaguTweaks.T
+local API = ShaguTweaks.API
 
 local module = ShaguTweaks:register({
   title = T["Loot History"],
   description = T["Adds /loothistory: a window with the need, greed and pass rolls of recent group loot and who won each item. Requires ClassicAPI."],
   expansions = { ["vanilla"] = true },
-  category = T["Loot"],
+  category = T["Loot & Items"],
   enabled = true,
 })
 
@@ -27,20 +28,9 @@ local ROLL_TEX = {
 local WINMARK = "Interface\\Buttons\\UI-CheckBox-Check"
 local QUESTIONMARK = "Interface\\Icons\\INV_Misc_QuestionMark"
 
-local function Supported()
-  local lh = _G.C_LootHistory
-  return type(lh) == "table" and type(lh.GetNumItems) == "function"
-    and type(lh.GetItem) == "function" and type(lh.GetPlayerInfo) == "function"
-end
-
 -- name, quality and icon of an item link; nil while it is not cached yet.
 local function ItemVisual(link)
-  local name, quality, texture, _
-  if _G.C_Item and type(_G.C_Item.GetItemInfo) == "function" then
-    name, _, quality, _, _, _, _, _, _, texture = _G.C_Item.GetItemInfo(link)
-  else
-    name, _, quality, _, _, _, _, _, texture = _G.GetItemInfo(link)
-  end
+  local name, _, quality, _, _, _, _, _, _, texture = _G.C_Item.GetItemInfo(link)
   return name, quality, texture
 end
 
@@ -67,6 +57,7 @@ local function ShouldDisplayPlayer(isDone, roll, isMe)
 end
 
 local frame, scroll, rows, empty
+local focusRollID
 local expanded = {} -- keyed on the stable rollID
 local list = {}
 local pendingItems
@@ -81,11 +72,12 @@ end
 
 local function BuildList()
   local lh = _G.C_LootHistory
-  local n = 0
+  local n, focusIndex = 0, nil
 
   for i = 1, lh.GetNumItems() do
     local rollID, _, numPlayers, isDone = lh.GetItem(i)
     n = n + 1
+    if focusRollID and rollID == focusRollID then focusIndex = n end
     list[n] = list[n] or {}
     list[n].item, list[n].player = i, nil
 
@@ -102,7 +94,7 @@ local function BuildList()
   end
 
   for i = n + 1, table.getn(list) do list[i] = nil end
-  return n
+  return n, focusIndex
 end
 
 local function ShowItemRow(row, index)
@@ -191,8 +183,15 @@ Update = function()
   if not frame or not frame:IsShown() then return end
 
   pendingItems = nil
-  local total = BuildList()
+  local total, focusIndex = BuildList()
   FauxScrollFrame_Update(scroll, total, ROWS, ROW_H)
+  if focusIndex then
+    focusRollID = nil
+    local offset = math.min(focusIndex - 1, math.max(0, total - ROWS))
+    local scrollbar = _G["ShaguTweaksLootHistoryScrollScrollBar"]
+    scroll.offset = offset
+    if scrollbar then scrollbar:SetValue(offset * ROW_H) end
+  end
   local offset = FauxScrollFrame_GetOffset(scroll) or 0
 
   for i = 1, ROWS do
@@ -339,12 +338,9 @@ local function CreateWindow()
   clear:SetPoint("BOTTOMRIGHT", -16, 14)
   clear:SetText(T["Clear"])
   clear:SetScript("OnClick", function()
-    if type(_G.C_LootHistory.Clear) == "function" then
-      _G.C_LootHistory.Clear()
-    end
+    _G.C_LootHistory.Clear()
     Update()
   end)
-  if type(_G.C_LootHistory.Clear) ~= "function" then clear:Hide() end
 
   scroll = CreateFrame("ScrollFrame", "ShaguTweaksLootHistoryScroll", frame, "FauxScrollFrameTemplate")
   scroll:SetPoint("TOPLEFT", 18, -32)
@@ -360,7 +356,18 @@ local function CreateWindow()
   empty:SetPoint("CENTER", 0, 0)
   empty:SetText(T["No loot rolls yet."])
 
-  frame:SetScript("OnShow", Update)
+  local appliedTint, appliedBorder
+  frame:SetScript("OnShow", function()
+    local tint, border = ShaguTweaks.UITint, ShaguTweaks.UIBorder
+    if border and (tint ~= appliedTint or border ~= appliedBorder) then
+      frame:SetBackdropBorderColor(border.r, border.g, border.b, border.a or 1)
+      if tint then header:SetVertexColor(tint.r, tint.g, tint.b, tint.a or 1) end
+      if ShaguTweaks.DarkenFrame then ShaguTweaks.DarkenFrame(scroll) end
+      appliedTint, appliedBorder = tint, border
+    end
+    Update()
+  end)
+  frame:SetScript("OnHide", function() focusRollID = nil end)
 
   -- Only redraw while the window is open; the history itself is kept by
   -- ClassicAPI (last 128 items, through /reload, cleared at logout).
@@ -375,10 +382,6 @@ local function CreateWindow()
 end
 
 local function Toggle()
-  if not Supported() then
-    DEFAULT_CHAT_FRAME:AddMessage("|cffffcc00ShaguTweaks:|r " .. T["Loot History requires ClassicAPI."])
-    return
-  end
   if not frame then CreateWindow() end
   if frame:IsShown() then frame:Hide() else frame:Show() end
 end
@@ -390,4 +393,24 @@ module.enable = function(self)
   SLASH_SHAGULOOTHISTORY1 = "/loothistory"
   SlashCmdList["SHAGULOOTHISTORY"] = Toggle
   ShaguTweaks.ToggleLootHistory = Toggle
+end
+
+local autoOpen = ShaguTweaks:register({
+  title = T["Loot History Auto-Open"],
+  description = T["Opens Loot History at new bind-on-pickup rolls. Requires Loot History and a supported ClassicAPI version."],
+  expansions = { ["vanilla"] = true },
+  category = T["Loot & Items"],
+  enabled = nil,
+})
+
+autoOpen.enable = function(self)
+  local listener = CreateFrame("Frame")
+  listener:RegisterEvent("LOOT_HISTORY_AUTO_SHOW")
+  listener:SetScript("OnEvent", function()
+    if not arg1 or ShaguTweaks.ToggleLootHistory ~= Toggle or SlashCmdList["PFLOOTHISTORY"] then return end
+    if not frame then CreateWindow() end
+    focusRollID = arg1
+    expanded[focusRollID] = true
+    if frame:IsShown() then Update() else frame:Show() end
+  end)
 end

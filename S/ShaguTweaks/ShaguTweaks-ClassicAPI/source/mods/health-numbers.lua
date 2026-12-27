@@ -372,7 +372,7 @@ end
 
 -- Kept separate from Modern Class Colors so either texture style can use white.
 local whiteNumbers = ShaguTweaks:register({
-  title = T["White Unit Frame Numbers"],
+  title = T["Unit Frame White Numbers"],
   description = T["Use white instead of the default gold for health, percentage and power numbers. Requires Real Health Numbers."],
   expansions = { ["vanilla"] = true },
   category = T["Unit Frames"],

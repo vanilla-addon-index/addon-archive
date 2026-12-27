@@ -20,8 +20,7 @@ module.enable = function(self)
   tick.spark:SetBlendMode("ADD")
   tick.spark:SetPoint("CENTER", tick:GetStatusBarTexture(), "RIGHT", 0, 0)
   tick.spark:Hide()
-  local native = API.durationtimers and type(tick.SetTimerDuration) == "function"
-  if native then tick.duration = _G.C_DurationUtil.CreateDuration() end
+  tick.duration = _G.C_DurationUtil.CreateDuration()
   local function CancelWake()
     if tick.wake then tick.wake:Cancel(); tick.wake = nil end
   end
@@ -66,12 +65,10 @@ module.enable = function(self)
     if not start then tick.start = nil; tick.spark:Hide(); return end
     tick.start, tick.period = start, duration
     tick.spark:Show()
-    if native then
-      tick.duration:SetTimeFromStart(start, duration)
-      tick:SetTimerDuration(tick.duration, _G.Enum.StatusBarInterpolation.Immediate,
-        _G.Enum.StatusBarTimerDirection.ElapsedTime)
-      tick.wake = _G.C_Timer.NewTimer(math.max(.001, start + duration - now), Wrap)
-    end
+    tick.duration:SetTimeFromStart(start, duration)
+    tick:SetTimerDuration(tick.duration, _G.Enum.StatusBarInterpolation.Immediate,
+      _G.Enum.StatusBarTimerDirection.ElapsedTime)
+    tick.wake = _G.C_Timer.NewTimer(math.max(.001, start + duration - now), Wrap)
   end
   local function Visible()
     if tick.mode == 3 or (tick.mode == 0 and
@@ -81,16 +78,6 @@ module.enable = function(self)
     else tick:Hide() end
   end
   tick:SetScript("OnHide", CancelWake)
-  if not native then
-    tick:SetScript("OnUpdate", function()
-      if not tick.start then return end
-      local now = GetTime()
-      if now >= tick.start + tick.period then Sweep() end
-      if tick.start and tick.spark:IsShown() then
-        tick:SetValue(math.max(0, math.min(1, (now - tick.start) / tick.period)))
-      end
-    end)
-  end
   ShaguTweaks.HookScript(PlayerFrameManaBar, "OnSizeChanged", SizeSpark)
   ShaguTweaks.HookScript(tick, "OnShow", Sweep)
   local function ArmRule(spellID)
@@ -167,16 +154,11 @@ module.enable = function(self)
     ShaguTweaks.HookScript(tick, "OnHide", Visibility)
     ShaguTweaks.hooksecurefunc(tick.spark, "Show", Visibility)
     ShaguTweaks.hooksecurefunc(tick.spark, "Hide", Visibility)
-    if native then
-      ShaguTweaks.hooksecurefunc(tick, "SetTimerDuration", function(bar, duration, interpolation, direction)
-        copy:SetTimerDuration(duration, interpolation, direction)
-      end)
-      if tick.start then copy:SetTimerDuration(tick.duration, _G.Enum.StatusBarInterpolation.Immediate,
-        _G.Enum.StatusBarTimerDirection.ElapsedTime) end
-    else
-      ShaguTweaks.hooksecurefunc(tick, "SetValue", function(bar, value) copy:SetValue(value) end)
-      copy:SetValue(tick:GetValue() or 0)
-    end
+    ShaguTweaks.hooksecurefunc(tick, "SetTimerDuration", function(bar, duration, interpolation, direction)
+      copy:SetTimerDuration(duration, interpolation, direction)
+    end)
+    if tick.start then copy:SetTimerDuration(tick.duration, _G.Enum.StatusBarInterpolation.Immediate,
+      _G.Enum.StatusBarTimerDirection.ElapsedTime) end
     Resize(); Visibility()
   end
   local display = ShaguTweaks.PersonalResourceDisplay
@@ -198,9 +180,9 @@ module.enable = function(self)
     end
     ShaguTweaks.HookScript(parent, "OnSizeChanged", Resize)
     Resize()
-    local duration = native and _G.C_DurationUtil.CreateDuration()
+    local duration = _G.C_DurationUtil.CreateDuration()
     local phase, last, start, period, wake
-    local Refresh, Animate
+    local Refresh
     local function Cancel()
       if wake then wake:Cancel(); wake = nil end
     end
@@ -208,17 +190,14 @@ module.enable = function(self)
     Refresh = function()
       Cancel()
       local now = GetTime()
-      if not parent:IsVisible() then spark:Hide(); bar:SetScript("OnUpdate", nil); return end
+      if not parent:IsVisible() then spark:Hide(); return end
       if tick.ruleEnd and tick.ruleEnd > now then start, period = tick.ruleEnd - 5, 5
       elseif phase then start, period = phase + math.floor((now-phase)/2)*2, 2
-      else spark:Hide(); bar:SetScript("OnUpdate", nil); return end
+      else spark:Hide(); return end
       spark:Show()
-      if native then
-        duration:SetTimeFromStart(start, period)
-        bar:SetTimerDuration(duration, _G.Enum.StatusBarInterpolation.Immediate, _G.Enum.StatusBarTimerDirection.ElapsedTime)
-        wake = _G.C_Timer.NewTimer(math.max(.001, start+period-now), Wrap)
-      else bar:SetScript("OnUpdate", Animate)
-      end
+      duration:SetTimeFromStart(start, period)
+      bar:SetTimerDuration(duration, _G.Enum.StatusBarInterpolation.Immediate, _G.Enum.StatusBarTimerDirection.ElapsedTime)
+      wake = _G.C_Timer.NewTimer(math.max(.001, start+period-now), Wrap)
     end
     local function Sample()
       local value = source:GetValue()
@@ -226,17 +205,9 @@ module.enable = function(self)
       last = value
       Refresh()
     end
-    if not native then
-      Animate = function()
-        if spark:IsShown() and start then
-          if GetTime() >= start+period then Refresh() end
-          bar:SetValue(math.max(0, math.min(1, (GetTime()-start)/period)))
-        end
-      end
-    end
     ShaguTweaks.hooksecurefunc(source, "SetValue", Sample)
     ShaguTweaks.HookScript(parent, "OnShow", Refresh)
-    ShaguTweaks.HookScript(parent, "OnHide", function() Cancel(); phase, last = nil, nil; spark:Hide(); bar:SetScript("OnUpdate", nil) end)
+    ShaguTweaks.HookScript(parent, "OnHide", function() Cancel(); phase, last = nil, nil; spark:Hide() end)
     self.RefreshDruidManaTick = Refresh
     Sample()
   end

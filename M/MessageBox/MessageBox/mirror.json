@@ -9,8 +9,12 @@
     "url": "https://octowow.st/git/Hapto/MessageBox",
     "api": "https://octowow.st/git/api/v1/repos/Hapto/MessageBox"
   },
-  "commit": "444bf384d4dde09d0f8e441c6ec5f01cb01c7641",
+  "commit": "14161b83149f9f7c099ea4554048628d94bfefeb",
   "sourceFiles": {
+    ".forgejo/workflows/copy-release.yml": {
+      "sha256": "67fa9cbb032432566b34a7d3f6c6dab677322c6e77fc9ada3e0ff838dfac9bbc",
+      "bytes": 3510
+    },
     "Bindings.xml": {
       "sha256": "4bbb1fda9e54914e10152ccb848d62aa0a725b5f322aa5d9914eb7dfbd292bcb",
       "bytes": 155

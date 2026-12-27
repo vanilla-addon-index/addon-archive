@@ -4,10 +4,11 @@ local API = ShaguTweaks.API
 local HookScript = ShaguTweaks.HookScript
 
 local module = ShaguTweaks:register({
-  title = T["WorldMap Window"],
-  description = T["Turns the world map into a movable window. The map can be scaled with <Ctrl> + Mousewheel."],
+  title = T["World Map Window"],
+  description = T["Makes the world map movable. Ctrl+Mousewheel scales each layout. Ctrl+Middle Click resets its size and transparency."],
   expansions = { ["vanilla"] = true },
   category = T["Minimap & World Map"],
+  section = T["World Map"],
   enabled = true,
 })
 
@@ -21,10 +22,14 @@ local function AddSpecialFrame(name)
   table.insert(UISpecialFrames, name)
 end
 
--- The scale chosen with Ctrl + Mousewheel is saved per character, so the map
--- reopens (and survives a reload) at the size it was left at.
+local function ScaleSetting()
+  if WORLDMAP_WINDOWED == 1 then return "WorldMapMinimizedScale" end
+  return "WorldMapScale"
+end
+
+-- Keep the existing setting for the large layout and save the small layout separately.
 local function GetSavedScale()
-  local scale = ShaguTweaks_config and tonumber(ShaguTweaks_config["WorldMapScale"])
+  local scale = ShaguTweaks_config and tonumber(ShaguTweaks_config[ScaleSetting()])
   if not scale then return DEFAULT_SCALE end
   if scale < MIN_SCALE then return MIN_SCALE end
   if scale > MAX_SCALE then return MAX_SCALE end
@@ -33,7 +38,7 @@ end
 
 local function SaveScale(scale)
   if not ShaguTweaks_config then return end
-  ShaguTweaks_config["WorldMapScale"] = scale
+  ShaguTweaks_config[ScaleSetting()] = scale
 end
 
 -- Turtle WoW Compatibility re-applies the window layout after Turtle's own
@@ -80,62 +85,88 @@ end
 
 ShaguTweaks.UpdateWorldMapDragArea = UpdateDragArea
 
--- OctoBus (github.com/Phridgey/OctoBus) shows transport timers. When it is
--- loaded, add a "Transports" button in front of the Continent dropdown that
--- toggles its window, the same as a left-click on its minimap icon.
-local function OctoBusAvailable()
-  return OctoBusPanel and SlashCmdList and SlashCmdList["OCTOBUS"] and true or false
+local function LayoutMapDropDown()
+  local list = DropDownList1
+  local owner = UIDROPDOWNMENU_OPEN_MENU
+  if not list or not list:IsShown() then return end
+  if owner ~= "WorldMapContinentDropDown" and owner ~= "WorldMapZoneDropDown" then return end
+
+  local control = _G[owner]
+  local controlScale, listScale = control:GetEffectiveScale(), list:GetEffectiveScale()
+  local width, height = list:GetWidth(), list:GetHeight()
+  if controlScale <= 0 or listScale <= 0 or width <= 0 or height <= 0 then return end
+
+  local left, bottom, top = control:GetLeft(), control:GetBottom(), control:GetTop()
+  local uiLeft, uiBottom = UIParent:GetLeft(), UIParent:GetBottom()
+  if not left or not bottom or not top or not uiLeft or not uiBottom then return end
+
+  local uiScale = UIParent:GetEffectiveScale()
+  local margin = 8 * uiScale
+  local screenWidth = UIParent:GetWidth() * uiScale
+  local screenHeight = UIParent:GetHeight() * uiScale
+  local dropLeft = left * controlScale - uiLeft * uiScale
+  local dropBottom = bottom * controlScale - uiBottom * uiScale
+  local dropTop = top * controlScale - uiBottom * uiScale
+  local gap = 2 * controlScale
+  local belowRoom = dropBottom - gap - margin
+  local aboveRoom = screenHeight - margin - dropTop - gap
+  local openBelow = belowRoom >= height * controlScale or belowRoom >= aboveRoom
+  local room = math.min(openBelow and belowRoom or aboveRoom, screenHeight - 2 * margin)
+  local scale = math.min(controlScale, room / height, (screenWidth - 2 * margin) / width)
+  if scale <= 0 then return end
+
+  local x = math.max(margin, math.min(dropLeft + 8 * controlScale, screenWidth - margin - width * scale))
+  -- Screen bounds may affect the popup's scale or side, but its vertical
+  -- offset must stay relative to the control even after the map is dragged.
+  local y = openBelow and -gap or gap
+  list:SetScale(list:GetScale() * scale / listScale)
+  list:ClearAllPoints()
+  list:SetPoint(openBelow and "TOPLEFT" or "BOTTOMLEFT", control, openBelow and "BOTTOMLEFT" or "TOPLEFT",
+    (x - dropLeft) / scale, y / scale)
 end
 
-local function CreateTransportsButton()
-  if module.transports or not OctoBusAvailable() then return end
-  if not WorldMapContinentDropDown or not WorldMapZoomOutButton then return end
-
-  local button = CreateFrame("Button", "ShaguTweaksWorldMapTransports", WorldMapFrame, "UIPanelButtonTemplate")
-  button:SetWidth(WorldMapZoomOutButton:GetWidth() or 110)
-  button:SetHeight(WorldMapZoomOutButton:GetHeight() or 22)
-  -- Mirror of the Zoom Out button, which sits 10 units into the zone
-  -- dropdown's transparent right edge and 3 units higher.
-  button:SetPoint("RIGHT", WorldMapContinentDropDown, "LEFT", 10, 3)
-  button:SetText(T["Transports"])
-
-  -- OctoBus' window lives on the MEDIUM strata, behind the full-screen map.
-  -- Lift it above the map while both are open (also when OctoBus opens it
-  -- by itself at a dock), and give it its own strata back afterwards.
-  local function RaisePanel()
-    if not WorldMapFrame:IsShown() or not OctoBusPanel:IsShown() then return end
-    if not module.panelStrata then
-      module.panelStrata = OctoBusPanel:GetFrameStrata()
-    end
-    OctoBusPanel:SetFrameStrata("FULLSCREEN_DIALOG")
+local function RestoreMapStrata(frame)
+  if not frame then return end
+  local strata = frame:GetFrameStrata()
+  if strata ~= "FULLSCREEN" and strata ~= "FULLSCREEN_DIALOG" and strata ~= "TOOLTIP" then
+    frame:SetFrameStrata("FULLSCREEN")
   end
+end
 
-  local function RestorePanel()
-    if module.panelStrata then
-      OctoBusPanel:SetFrameStrata(module.panelStrata)
-      module.panelStrata = nil
-    end
+local function ApplyLayout()
+  WorldMapFrame:SetScale(GetSavedScale())
+  -- Windowed layouts can leave the map canvas on UIParent's MEDIUM strata.
+  -- Restore the native map strata without covering dialog and tooltip layers.
+  RestoreMapStrata(WorldMapFrame)
+  RestoreMapStrata(WorldMapFrameScrollFrame)
+  RestoreMapStrata(WorldMapDetailFrame)
+  RestoreMapStrata(WorldMapButton)
+  UpdateDragArea()
+  LayoutMapDropDown()
+end
+
+local function ResetMapLayout(button)
+  if button ~= "MiddleButton" or not API.IsControlKeyDown() then return end
+  SaveScale(nil)
+  WorldMapFrame:SetAlpha(1)
+  ApplyLayout()
+  return true
+end
+
+function ShaguTweaks.AdjustWorldMapWindow(delta)
+  if not ShaguTweaks.WorldMapWindowActive then return end
+  if API.IsShiftKeyDown() then
+    WorldMapFrame:SetAlpha(WorldMapFrame:GetAlpha() + delta / 10)
+  elseif API.IsControlKeyDown() then
+    local scale = WorldMapFrame:GetScale() + delta / 10
+    scale = math.max(MIN_SCALE, math.min(MAX_SCALE, scale))
+    WorldMapFrame:SetScale(scale)
+    SaveScale(scale)
+    LayoutMapDropDown()
+  else
+    return
   end
-
-  HookScript(WorldMapFrame, "OnShow", RaisePanel)
-  HookScript(WorldMapFrame, "OnHide", RestorePanel)
-  HookScript(OctoBusPanel, "OnShow", RaisePanel)
-
-  button:SetScript("OnClick", function()
-    -- OctoBus' "/ob" without arguments is the same toggle as its icon.
-    SlashCmdList["OCTOBUS"]("")
-    RaisePanel()
-  end)
-
-  button:SetScript("OnEnter", function()
-    GameTooltip:SetOwner(this, "ANCHOR_BOTTOM")
-    GameTooltip:SetText(T["Transports"])
-    GameTooltip:AddLine(T["Shows or hides the OctoBus transport timers."], 1, 1, 1, 1)
-    GameTooltip:Show()
-  end)
-  button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-
-  module.transports = button
+  return true
 end
 
 module.enable = function(self)
@@ -182,46 +213,56 @@ module.enable = function(self)
     if not self.hooked then
       self.hooked = true
 
+      -- The native dropdown code resets both scale and anchors when it opens.
+      ShaguTweaks.hooksecurefunc("ToggleDropDownMenu", LayoutMapDropDown)
+      -- Minimize can show the map before the native layout flag is updated.
+      ShaguTweaks.hooksecurefunc("WorldMapFrame_Minimize", ApplyLayout)
+      ShaguTweaks.hooksecurefunc("WorldMapFrame_Maximize", ApplyLayout)
+
+      local mapClick = _G.WorldMapButton_OnClick
+      if mapClick then
+        _G.WorldMapButton_OnClick = function(button, owner)
+          if ResetMapLayout(button) then return end
+          return mapClick(button, owner)
+        end
+      end
+
       HookScript(WorldMapFrame, "OnShow", function()
         this:EnableKeyboard(false)
         this:EnableMouseWheel(1)
-        WorldMapFrame:SetScale(GetSavedScale())
-        UpdateDragArea()
+        ApplyLayout()
       end)
 
       HookScript(WorldMapFrame, "OnMouseWheel", function()
-        if API.IsShiftKeyDown() then
-          WorldMapFrame:SetAlpha(WorldMapFrame:GetAlpha() + arg1 / 10)
-        elseif API.IsControlKeyDown() then
-          local scale = WorldMapFrame:GetScale() + arg1 / 10
-          if scale < MIN_SCALE then scale = MIN_SCALE end
-          if scale > MAX_SCALE then scale = MAX_SCALE end
-          WorldMapFrame:SetScale(scale)
-          SaveScale(scale)
-        end
+        ShaguTweaks.AdjustWorldMapWindow(arg1)
       end)
 
       HookScript(WorldMapFrame, "OnMouseDown", function()
+        if arg1 == "MiddleButton" and API.IsControlKeyDown() then return end
         WorldMapFrame:StartMoving()
       end)
 
       HookScript(WorldMapFrame, "OnMouseUp", function()
         WorldMapFrame:StopMovingOrSizing()
+        if not ResetMapLayout(arg1) then LayoutMapDropDown() end
       end)
     end
 
     WorldMapFrame:SetMovable(true)
     WorldMapFrame:EnableMouse(true)
 
-    WorldMapFrame:SetScale(GetSavedScale())
-    WorldMapFrame:ClearAllPoints()
-    WorldMapFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 30)
-    WorldMapFrame:SetWidth(WorldMapButton:GetWidth() + 15)
-    WorldMapFrame:SetHeight(WorldMapButton:GetHeight() + 55)
+    -- The client can restore the minimized layout before this startup handler.
+    -- Its map is already scaled down, while the button dimensions are unscaled.
+    if WORLDMAP_WINDOWED ~= 1 then
+      WorldMapFrame:ClearAllPoints()
+      WorldMapFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 30)
+      WorldMapFrame:SetWidth(WorldMapButton:GetWidth() + 15)
+      WorldMapFrame:SetHeight(WorldMapButton:GetHeight() + 55)
+    end
     BlackoutWorld:Hide()
-    UpdateDragArea()
+    ApplyLayout()
 
-    CreateTransportsButton()
+    if ShaguTweaks.UpdateWorldMapCleanLayout then ShaguTweaks.UpdateWorldMapCleanLayout() end
 
     -- Initialization is complete. Keeping this event registered would repeat
     -- the full layout work on every loading screen and reset a moved window.

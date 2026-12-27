@@ -7,10 +7,14 @@ local MODERN_HEALTH_TEXTURE = "Interface\\AddOns\\ShaguTweaks\\img\\BlizzardReta
 
 local module = ShaguTweaks:register({
   title = T["Unit Frame Class Colors"],
-  description = T["Adds class colors to the player, target and party unit frames."],
+  description = T["Choose whether to class-color the names or health bars of player, target and party unit frames."],
   expansions = { ["vanilla"] = true },
   category = T["Unit Frames"],
-  enabled = nil,
+  enabled = true,
+  key = "unitFrameClassColors",
+  labels = { T["Disabled"], T["Name"], T["Health Bar"] },
+  values = { "disabled", "name", "health" },
+  default = "disabled",
 })
 
 local function GetUnitClassColor(unit)
@@ -18,14 +22,6 @@ local function GetUnitClassColor(unit)
   local palette = ShaguTweaks.ModernClassColors or RAID_CLASS_COLORS
   return palette[class] or FALLBACK_CLASS_COLOR
 end
-
-local playerNameOption = ShaguTweaks:register({
-  title = T["Player's Name No Class Color"],
-  description = T["Removes the class-colored strip behind your player name, including the separate name frame."],
-  expansions = { ["vanilla"] = true },
-  category = T["Unit Frames"],
-  enable = function() end, -- Read by both player name layouts at startup.
-})
 
 local petColors = ShaguTweaks:register({
   title = T["Pets Use Owner Class Color"],
@@ -132,7 +128,55 @@ local function UpdatePartyColors()
   end
 end
 
+local function TrackClassHealthBar(bar, unit)
+  if not bar then return end
+  local setColor = bar.SetStatusBarColor
+  local r, g, b, a = bar:GetStatusBarColor()
+  local color
+  ShaguTweaks.hooksecurefunc(bar, "SetStatusBarColor", function(_, red, green, blue, alpha)
+    r, g, b, a = red, green, blue, alpha
+    if color then setColor(bar, color.r, color.g, color.b, 1) end
+  end)
+  return function()
+    local previous = color
+    color = (unit == "player" or UnitIsPlayer(unit)) and GetUnitClassColor(unit)
+    if color ~= previous then bar:SetStatusBarColor(r, g, b, a or 1) end
+  end
+end
+
+local function EnableHealthBarColors()
+  local player = TrackClassHealthBar(PlayerFrameHealthBar, "player")
+  local target = TrackClassHealthBar(TargetFrameHealthBar, "target")
+  local party = {}
+  for id = 1, MAX_PARTY_MEMBERS do
+    local refresh = TrackClassHealthBar(_G["PartyMemberFrame" .. id .. "HealthBar"], "party" .. id)
+    if refresh then table.insert(party, refresh) end
+  end
+  local function RefreshParty()
+    for _, refresh in ipairs(party) do refresh() end
+  end
+  if target then hooksecurefunc("TargetFrame_CheckFaction", target) end
+  local events = CreateFrame("Frame")
+  events:RegisterEvent("PLAYER_ENTERING_WORLD")
+  events:RegisterEvent("PARTY_MEMBERS_CHANGED")
+  events:SetScript("OnEvent", function()
+    if event == "PLAYER_ENTERING_WORLD" then
+      if player then player() end
+      if target then target() end
+    end
+    RefreshParty()
+  end)
+  if player then player() end
+  if target then target() end
+  RefreshParty()
+end
+
 module.enable = function(self)
+  local mode = ShaguTweaks_config.unitFrameClassColors
+  if mode == "health" then EnableHealthBarColors() end
+  if mode ~= "name" then return end
+  local bigHealth = ShaguTweaks_config and ShaguTweaks_config.unitFrameBigHealth
+  local targetHasBigHealth = bigHealth == "target" or bigHealth == "both"
   local function UpdateTargetClassColor()
     if not TargetFrameNameBackground then return end
 
@@ -142,7 +186,7 @@ module.enable = function(self)
       SetVertexColorIfChanged(TargetFrameNameBackground,
         color.r, color.g, color.b, 1)
       TargetFrameNameBackground:Show()
-    elseif reaction and reaction > 4 then
+    elseif reaction and reaction > 4 and (not ShaguTweaks.ModernClassColors or targetHasBigHealth) then
       TargetFrameNameBackground:Hide()
     else
       TargetFrameNameBackground:Show()
@@ -157,16 +201,11 @@ module.enable = function(self)
 
   -- add name background to player frame
   PlayerFrameNameBackground = PlayerFrame:CreateTexture(nil, "BACKGROUND")
-  PlayerFrameNameBackground:SetTexture(ShaguTweaks.ModernClassColors and MODERN_HEALTH_TEXTURE
-    or "Interface\\TargetingFrame\\UI-TargetingFrame-LevelBackground")
+  PlayerFrameNameBackground:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-LevelBackground")
   PlayerFrameNameBackground:SetWidth(119)
   PlayerFrameNameBackground:SetHeight(19)
   PlayerFrameNameBackground:SetPoint("TOPLEFT", 106, -22)
   PlayerFrameNameBackground:SetVertexColor(playerColor.r, playerColor.g, playerColor.b, 1)
-  -- Big Health still reads this texture's class tint when its artwork is hidden.
-  if ShaguTweaks_config and ShaguTweaks_config[playerNameOption.title] == 1 then
-    PlayerFrameNameBackground:Hide()
-  end
 
   local wait = CreateFrame("Frame")
   wait:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -206,6 +245,26 @@ local MODERN_POWER_TEXTURES = {
 }
 local DEFAULT_BAR_TEXTURE = "Interface\\TargetingFrame\\UI-StatusBar"
 
+local function GetModernPowerArtwork(unit, powerType, family)
+  local texture = MODERN_POWER_TEXTURES[powerType]
+  if not texture then return end
+  if powerType == 0 then
+    -- Vanilla mana slots are rectangular, including the smaller frames.
+    return texture, "Class"
+  end
+  if family == "Player" then
+    if powerType == 3 then
+      local _, class = UnitClass(unit)
+      if class == "ROGUE" or class == "DRUID" then return texture, "Class" end
+    end
+    return texture, ""
+  end
+  return texture, family
+end
+
+ShaguTweaks.GetModernPowerArtwork = GetModernPowerArtwork
+ShaguTweaks.ModernUnitFrameHealthTexture = MODERN_HEALTH_TEXTURE
+
 local function SetupModernPowerBars()
   local bars = {}
 
@@ -220,21 +279,8 @@ local function SetupModernPowerBars()
     -- The druid's secondary bar stays mana while the primary bar is rage/energy.
     local powerType = state.powerType
     if powerType == nil then powerType = UnitPowerType(unit) end
-    local texture = MODERN_POWER_TEXTURES[powerType]
+    local texture, suffix = GetModernPowerArtwork(unit, powerType, state.family)
     if texture then
-      local suffix = state.family
-      if suffix == "Player" then
-        suffix = ""
-        -- Keep the retail energy variant for combo-point users.
-        if powerType == 3 then
-          local _, class = UnitClass(unit)
-          if class == "ROGUE" or class == "DRUID" then suffix = "Class" end
-        end
-      end
-      -- Vanilla mana slots are rectangular. Retail target/small-frame fills
-      -- have cut-out corners that leave a visible wedge inside those slots.
-      -- Use the native rectangular mana artwork for every mana frame.
-      if powerType == 0 then suffix = "Class" end
       if state.styleTexture ~= texture or state.styleSuffix ~= suffix then
         state.styleTexture, state.styleSuffix = texture, suffix
         state.wantedTexture = texture .. suffix
@@ -313,9 +359,9 @@ end
 
 local modern = ShaguTweaks:register({
   title = "Modern Class Colors",
-  description = "Use modern class colors and retail health/power textures. Enable Unit Frame Class Colors for class-colored unit frames.",
+  description = T["Use modern class colors and retail bar textures in unit frames and tooltips. Choose Name or Health Bar in Unit Frame Class Colors to apply the palette to unit frames."],
   expansions = { ["vanilla"] = true },
-  category = T["Unit Frames"],
+  category = T["Interface"],
   enabled = nil,
 })
 
@@ -342,17 +388,34 @@ modern.enable = function(self)
     RefreshPowerBars()
     for _, prefix in ipairs({"PlayerFrame", "TargetFrame", "PetFrame", "TargetofTarget", "PartyMemberFrame1", "PartyMemberFrame2", "PartyMemberFrame3", "PartyMemberFrame4"}) do
       local bar = _G[prefix .. "HealthBar"]
-      if bar then bar:SetStatusBarTexture(MODERN_HEALTH_TEXTURE) end
+      if bar then
+        local r, g, b, a = bar:GetStatusBarColor()
+        bar:SetStatusBarTexture(MODERN_HEALTH_TEXTURE)
+        local red, green, blue, alpha = bar:GetStatusBarColor()
+        if r ~= red or g ~= green or b ~= blue or a ~= alpha then
+          bar:SetStatusBarColor(r, g, b, a or 1)
+        end
+      end
     end
-    if not PlayerFrameNameBackground then return end
-    PlayerFrameNameBackground:SetTexture(MODERN_HEALTH_TEXTURE)
-    if TargetFrameNameBackground then TargetFrameNameBackground:SetTexture(MODERN_HEALTH_TEXTURE) end
-    local color = GetUnitClassColor("player")
-    PlayerFrameNameBackground:SetVertexColor(color.r, color.g, color.b, 1)
-    if TargetFrame_CheckFaction then TargetFrame_CheckFaction() end
-    UpdatePartyColors()
+    local bigHealth = ShaguTweaks_config and ShaguTweaks_config.unitFrameBigHealth
+    if TargetFrameNameBackground and bigHealth ~= "target" and bigHealth ~= "both" then
+      TargetFrameNameBackground:SetTexture(MODERN_HEALTH_TEXTURE)
+      TargetFrameNameBackground:SetTexCoord(0, 1, 0, 1)
+    end
+    if PlayerFrameNameBackground then
+      if bigHealth ~= "player" and bigHealth ~= "both" then
+        PlayerFrameNameBackground:SetTexture(MODERN_HEALTH_TEXTURE)
+        PlayerFrameNameBackground:SetTexCoord(0, 1, 0, 1)
+      end
+      local color = GetUnitClassColor("player")
+      PlayerFrameNameBackground:SetVertexColor(color.r, color.g, color.b, 1)
+    end
+    if TargetFrame_CheckFaction and UnitExists("target") then TargetFrame_CheckFaction() end
+    if ShaguTweaks_config and ShaguTweaks_config.unitFrameClassColors == "name" then
+      UpdatePartyColors()
+    end
     -- Big Health reads its tint from the name background.
-    if PlayerFrameHealthBar then
+    if PlayerFrameNameBackground and PlayerFrameHealthBar then
       local r, g, b, a = PlayerFrameHealthBar:GetStatusBarColor()
       PlayerFrameHealthBar:SetStatusBarColor(r, g, b, a)
     end

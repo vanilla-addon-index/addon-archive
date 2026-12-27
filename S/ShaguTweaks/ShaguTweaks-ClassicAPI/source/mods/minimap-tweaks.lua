@@ -2,10 +2,11 @@ local _G = ShaguTweaks.GetGlobalEnv()
 local T = ShaguTweaks.T
 
 local module = ShaguTweaks:register({
-  title = T["MiniMap Tweaks"],
+  title = T["Minimap Tweaks"],
   description = T["Hides unnecessary mini map buttons and allows to zoom using the mouse wheel."],
   expansions = { ["vanilla"] = true },
   category = T["Minimap & World Map"],
+  section = T["Minimap"],
   enabled = true,
 })
 

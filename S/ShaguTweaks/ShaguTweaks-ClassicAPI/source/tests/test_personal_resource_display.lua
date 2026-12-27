@@ -1,5 +1,5 @@
 local root=(arg[1] or '.') .. '/'
-local function Check(big,timer,hideResources,druid,noNameColor)
+local function Check(big,timer,hideResources,druid,classColor)
  local modules,frames,pending={},{},{}
  local methods={}
  local function noop() end
@@ -34,7 +34,11 @@ local function Check(big,timer,hideResources,druid,noNameColor)
  function methods:SetBackdrop(backdrop) self.backdrop=backdrop end
  function methods:GetTexture() return self.path end
  function methods:GetStatusBarTexture() local path=self.barPath or 'NativeHealthTexture';return {GetTexture=function() return path end} end
- function methods:SetStatusBarTexture(path) self.barPath=path;self.textureWrites=(self.textureWrites or 0)+1 end
+ function methods:SetStatusBarTexture(path)
+  self.barPath=path
+  self.textureWrites=(self.textureWrites or 0)+1
+  if self.personalResourceDisplay then self.barColor={1,1,1,1} end
+ end
  function methods:GetStatusBarColor() return unpack(self.barColor or {.53,.53,.93,1}) end
  function methods:SetText(text) self.text=text end
  function methods:SetTexCoord(a,b,c,d) self.uv={a,b,c,d} end
@@ -80,7 +84,8 @@ local function Check(big,timer,hideResources,druid,noNameColor)
  local powerType=druid and 3 or 0
  function UnitPowerType() return powerType end
  function UnitLevel() return 60 end
- ShaguTweaks.ModernClassColors={WARLOCK={r=.53,g=.53,b=.93}}
+ RAID_CLASS_COLORS={WARLOCK={r=.58,g=.51,b=.79},DRUID={r=1,g=.49,b=.04}}
+ ShaguTweaks.ModernClassColors=not druid and {WARLOCK={r=.53,g=.53,b=.93}} or nil
  PlayerLevelText=new('FontString','PlayerLevelText',PlayerFrame)
  PlayerLevelText.centerX=117;PlayerLevelText.centerY=496
  PlayerFrame.name=new('FontString','PlayerName',PlayerFrame)
@@ -112,8 +117,8 @@ local function Check(big,timer,hideResources,druid,noNameColor)
  function methods:StartSizing(direction) self.sizing=direction end
  ShaguTweaks.Abbreviate=function(v) return tostring(v) end
  ShaguTweaks_config={['Hide Player Frame Resources']=hideResources and 1 or 0,
-  ["Player's Name No Class Color"]=noNameColor and 1 or 0,
-  ['Unit Frame Big Health for Player']=big and 1 or 0,
+  ['Personal Resource Display Class Color']=classColor and 1 or 0,
+  unitFrameBigHealth=big and 'player' or 'disabled',
   PersonalResourceDisplay={Health={x=420,y=520,width=180,height=40}}}
  local nativeHeight=PlayerFrameHealthBar:GetHeight()
  if hideResources then
@@ -121,9 +126,9 @@ local function Check(big,timer,hideResources,druid,noNameColor)
   modules['Hide Player Frame Resources']:enable()
   local ready=frames[table.getn(frames)]
   fire(ready,'OnEvent');fire(ready,'OnUpdate')
-  if timer then pending[1]();pending={} else fire(ready,'OnUpdate') end
+  pending[1]();pending={}
   local name=ShaguTweaks.PlayerFrameResourcesLayout.name
-  assert((name.classBackground~=nil)==not noNameColor)
+  assert(name.classBackground)
   assert(PlayerFrame.name:GetParent()==name)
  end
  local parent=PlayerFrameHealthBar:GetParent()
@@ -131,10 +136,11 @@ local function Check(big,timer,hideResources,druid,noNameColor)
  local healthPoints=PlayerFrameHealthBar.points
  local nameParent=PlayerFrame.name:GetParent()
  dofile(root..'mods/unitframes-personal-resource-display.lua')
+ assert(modules['Personal Resource Display Class Color'].requires[1]=='Personal Resource Display')
  modules['Personal Resource Display']:enable()
  local ready=frames[table.getn(frames)]
  fire(ready,'OnEvent');fire(ready,'OnUpdate')
- if timer then pending[1]() else fire(ready,'OnUpdate') end
+ pending[1]()
  local display=ShaguTweaks.PersonalResourceDisplay
  if druid then
   assert(display.mana and display.mana:GetParent()==display.power and display.mana.visible)
@@ -158,28 +164,37 @@ local function Check(big,timer,hideResources,druid,noNameColor)
  assert(PlayerFrame.visible and PlayerFrame.mouse~=false)
  assert(display.health:GetParent()==UIParent and display.power:GetParent()==UIParent)
  assert(display.health.width==180 and display.health.height==40 and display.health.left==420)
- assert(display.power.height==(big and 36 or 18))
+ assert(display.power.height==18)
  assert(display.health.bar.value==75 and display.health.bar.maximum==100)
  local copy=display.health.bar
+ local palette=ShaguTweaks.ModernClassColors or RAID_CLASS_COLORS
+ local color=classColor and palette[druid and 'DRUID' or 'WARLOCK'] or {r=0,g=1,b=0}
+ assert(copy.barColor[1]==color.r and copy.barColor[2]==color.g and copy.barColor[3]==color.b)
  local textureWrites,colorWrites=copy.textureWrites,copy.colorWrites
  local r,g,b=PlayerFrameHealthBar:GetStatusBarColor()
  for i=1,100 do PlayerFrameHealthBar:SetStatusBarColor(r,g,b,1) end
  assert(copy.textureWrites==textureWrites and copy.colorWrites==colorWrites,'unchanged native colors must not rewrite copies')
  PlayerFrameHealthBar:SetStatusBarColor(.1,.2,.3,1)
- assert(copy.textureWrites==textureWrites and copy.colorWrites==colorWrites+1,'color-only update must not refresh prediction texture')
+ assert(copy.textureWrites==textureWrites and copy.colorWrites==colorWrites,'the copied health bar owns its color')
  PlayerFrameHealthBar:SetStatusBarTexture('ChangedHealthTexture')
  assert(copy.textureWrites==textureWrites+1 and copy.colorWrites==colorWrites+1)
+ assert(copy.barColor[1]==color.r and copy.barColor[2]==color.g and copy.barColor[3]==color.b)
  PlayerFrameHealthBar:SetStatusBarTexture('ChangedHealthTexture')
- assert(copy.textureWrites==textureWrites+1)
+ assert(copy.textureWrites==textureWrites+1 and copy.colorWrites==colorWrites+1)
  PlayerFrameHealthBar:SetMinMaxValues(0,1000);PlayerFrameHealthBar:SetValue(400)
  assert(display.health.bar.value==400 and display.health.bar.maximum==1000)
  PlayerFrameHealthBar:SetStatusBarColor(.2,.3,.4,0)
- assert(display.health.bar.barColor[1]==.2 and display.health.bar.barColor[4]==1)
+ assert(copy.barColor[1]==color.r and copy.barColor[2]==color.g and copy.barColor[3]==color.b and copy.barColor[4]==1)
+ PlayerFrameManaBar:SetStatusBarColor(.2,.3,.4,1)
+ assert(display.power.bar.barColor[1]==.2 and display.power.bar.barColor[3]==.4)
+ PlayerFrameManaBar:SetStatusBarTexture('ChangedManaTexture')
+ assert(display.power.bar.barPath=='ChangedManaTexture')
+ assert(display.power.bar.barColor[1]==.2 and display.power.bar.barColor[3]==.4)
  local events=modules['Personal Resource Display'].events
- assert((events:GetScript('OnUpdate')==nil)==timer)
+ assert(events:GetScript('OnUpdate')==nil)
  assert(not display.health.mouse and not display.health.resourceState.grip.visible)
  keys=true
- if timer then fire(events,'OnEvent') else fire(events,'OnUpdate',.1) end
+ fire(events,'OnEvent')
  assert(display.health.mouse and display.health.resourceState.grip.visible)
  fire(display.health,'OnDragStart');assert(display.health.moving)
  display.health.left=300;display.health.top=400
@@ -191,18 +206,18 @@ local function Check(big,timer,hideResources,druid,noNameColor)
  fire(display.health,'OnSizeChanged')
  assert(display.health.bar.width==212 and display.health.bar.height==42)
  keys=false
- if timer then fire(events,'OnEvent') else fire(events,'OnUpdate',.1) end
+ fire(events,'OnEvent')
  assert(not display.health.sizing and ShaguTweaks_config.PersonalResourceDisplay.Health.width==220)
  keys=true
  fire(display.health,'OnMouseDown','RightButton')
  assert(not ShaguTweaks_config.PersonalResourceDisplay.Health)
- assert(display.health.width==127 and display.health.height==nativeHeight+6)
+ assert(display.health.width==127 and display.health.height==18)
  assert(not ready:GetScript('OnUpdate'))
 end
 Check(false,true,false);Check(true,true,false);Check(false,true,true);Check(true,true,true)
-Check(false,false,false);Check(true,false,true)
 Check(false,true,false,true);Check(true,true,true,true)
 Check(true,true,true,true,true)
+Check(true,true,false,false,true)
 -- Migration preserves explicit new choices and old health/power positions.
 local f=assert(io.open(root..'main.lua'));local s=f:read('*a');f:close()
 local a=assert(string.find(s,'  -- Replace detached native bars',1,true))

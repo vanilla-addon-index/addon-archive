@@ -16,8 +16,9 @@ timing. Remote channels require ClassicAPI's live channel state and matching
 spell ID before display, so an old timed record cannot resurrect a stopped or
 different channel. A cache update refreshes the current target immediately.
 
-The SuperWoW listener is created only when Super WoW Compatibility and Enemy
-Castbars are enabled. It ignores the local player and complete native records.
+The SuperWoW listener is created when the client exposes the SuperWoW cast
+APIs and Enemy Castbars is enabled. It ignores the local player and complete
+native records.
 It retains at most 128 remote records, prunes expired records on incoming events
 at most every half second, and expires records when read. There is no cache
 cleanup OnUpdate loop. Expired records may remain until another event/query,
@@ -37,7 +38,7 @@ custom-cast entry points. These are mocked Lua 5.0 checks, not client/DLL tests.
 
 Before release, test player casts/channels and interruptions; enemy casts and
 interruptions; switching targets during a channel; and Enemy Castbars with
-Super WoW Compatibility both enabled and disabled. If a Hunter is available,
+and without SuperWoW installed. If a Hunter is available,
 also test Aimed Shot and Multi-Shot through spellbook, macro and action buttons.
 
 This reduces redundant Lua handlers and records. No FPS, memory or CPU gain has

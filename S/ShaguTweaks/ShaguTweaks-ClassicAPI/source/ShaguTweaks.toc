@@ -2,7 +2,7 @@
 ## Title: |cffffcc00Shagu|cffffffffTweaks |cffcccccc[ClassicAPI]
 ## Author: Shagu
 ## Notes: A collection of tweaks and enhancements to the Default UI
-## Version: 3.8.8
+## Version: 3.13.1
 ## Dependencies: !!!ClassicAPI
 ## SavedVariables: ShaguTweaks_player_cache, ShaguTweaks_social_cache
 ## SavedVariablesPerCharacter: ShaguTweaks_config, ShaguTweaks_cache
@@ -39,6 +39,8 @@ mods\minimap-clock.lua
 mods\minimap-square.lua
 mods\minimap-tweaks.lua
 mods\minimap-clean.lua
+mods\minimap-addon-panel.lua
+mods\minimap-farm.lua
 mods\minimap-zoom.lua
 mods\minimap-tracking.lua
 mods\actionbar-range-color.lua
@@ -49,23 +51,40 @@ mods\sell-junk.lua
 mods\unitframes-classcolor.lua
 mods\vendor-values.lua
 mods\worldmap-coordinates.lua
+mods\worldmap-drawing.lua
+mods\worldmap-notes.lua
+mods\worldmap-clean.lua
 mods\worldmap-window.lua
+mods\worldmap-transports.lua
+mods\worldmap-magnify.lua
+mods\worldmap-level-range-data.lua
+mods\worldmap-level-range.lua
+mods\worldmap-crossings.lua
+mods\worldmap-tweaks.lua
 mods\move-unitframes.lua
 mods\target-castbar.lua
+mods\aura-common.lua
+mods\unitframes-target-auras.lua
+mods\unitframes-target-threat.lua
+mods\unitframes-player-auras.lua
+mods\unitframes-player-auras-lists.lua
+mods\unitframes-player-auras-requests.lua
+mods\unitframes-player-auras-list-window.lua
 mods\social-colors.lua
 mods\item-colors.lua
 mods\auto-stance.lua
 mods\tooltip-details.lua
-mods\hide-errors.lua
+mods\error-messages.lua
 mods\chat-tweaks.lua
 mods\chat-levels.lua
+mods\chat-name-suggestions.lua
 mods\chat-spam-filter.lua
-mods\hide-gryphons.lua
 mods\worldmap-colors.lua
 mods\unitframes-bighealth.lua
 mods\health-numbers.lua
 mods\unitframes-healing-prediction.lua
 mods\unitframes-classportrait.lua
+mods\unitframes-focus.lua
 mods\unitframes-hide-player-name.lua
 mods\unitframes-hide-player-resources.lua
 mods\unitframes-personal-resource-display.lua
@@ -77,6 +96,7 @@ mods\superwow.lua
 mods\reduced-actionbar.lua
 mods\actionbar-move.lua
 mods\actionbar-extra.lua
+mods\actionbar-cast-progress.lua
 mods\actionbar-grid.lua
 mods\no-toggle.lua
 mods\loot-cursor.lua
@@ -84,10 +104,11 @@ mods\loot-history.lua
 mods\loss-of-control.lua
 mods\totem-timers.lua
 mods\improved-roll-frames.lua
+mods\loot-frames-move.lua
+mods\castbar-style.lua
 mods\improved-castbar.lua
 mods\castbar-move.lua
 mods\swing-timer.lua
-mods\smaller-errors-frame.lua
 mods\skip-gossip.lua
 
 # modules merged from ShaguTweaks Extras ClassicAPI (Dusk)
@@ -125,7 +146,7 @@ mods\world-chat-hider.lua
 mods\chat-input-center.lua
 mods\chat-text-shadow.lua
 mods\chat-timestamps.lua
+mods\chat-copy.lua
 
 # compatibility
-compat-dragonflightui.lua
 compat-guda.lua

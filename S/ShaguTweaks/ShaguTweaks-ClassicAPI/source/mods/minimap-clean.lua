@@ -3,9 +3,10 @@ local API = ShaguTweaks.API
 
 local module = ShaguTweaks:register({
   title = T["Minimap Clean"],
-  description = T["Hides minimap addon buttons automatically when the cursor leaves the minimap area."],
+  description = T["Hides minimap addon buttons and the Addon Button Panel when the cursor leaves their area."],
   expansions = { ["vanilla"] = true },
   category = T["Minimap & World Map"],
+  section = T["Minimap"],
   enabled = false,
 })
 
@@ -34,6 +35,7 @@ local ignoreList = {
   "Timer",
   "GameTimeFrame",
   "MinimapToggleButton",
+  "ShaguTweaksAddonPanelButton",
   "TWMinimapShopFrame",
   "LFT_Minimap",
   "LFTMinimapButton",
@@ -83,35 +85,57 @@ local function IsAddonButton(child)
   return hasClick or hasMouseUp or hasMouseDown
 end
 
+ShaguTweaks.IsMinimapAddonButton = IsAddonButton
+
 local buttonCache = {}
+local cachedChildren
 local cachedChildCount = -1
+local nextAudit = 0
 
-local function RefreshButtonCache()
-  local childCount = Minimap:GetNumChildren()
-  if childCount == cachedChildCount then return end
+function ShaguTweaks.InvalidateMinimapButtonCache()
+  cachedChildCount = -1
+end
 
-  cachedChildCount = childCount
-  buttonCache = {}
-
+local function RefreshButtonCache(force)
+  local count = Minimap:GetNumChildren()
+  local now = GetTime()
+  if count == cachedChildCount and not force and now < nextAudit then return end
+  nextAudit = now + 10
   local children = { Minimap:GetChildren() }
-  for i = 1, table.getn(children) do
-    local child = children[i]
-    if IsAddonButton(child) then
-      buttonCache[table.getn(buttonCache) + 1] = child
+  if count == cachedChildCount and cachedChildren then
+    local same = true
+    for i = 1, count do
+      if children[i] ~= cachedChildren[i] then same = false; break end
     end
+    if same then return end
+  end
+
+  cachedChildCount, cachedChildren = count, children
+  for i = table.getn(buttonCache), 1, -1 do buttonCache[i] = nil end
+  for i = 1, count do
+    if IsAddonButton(children[i]) then table.insert(buttonCache, children[i]) end
   end
   return true
 end
 
 local function SetButtonsAlpha(alpha)
-  RefreshButtonCache()
-
   for i = 1, table.getn(buttonCache) do
     local button = buttonCache[i]
     if button and button.SetAlpha then
       button:SetAlpha(alpha)
     end
   end
+
+  -- The drawer and both menus inherit the launcher's visibility. Hide the
+  -- frame so its collected buttons cannot receive clicks while invisible.
+  local launcher = ShaguTweaksAddonPanelButton
+  if launcher then
+    if alpha > 0 then launcher:Show() else launcher:Hide() end
+  end
+end
+
+local function IsPanelHovered(frame)
+  return frame and frame:IsVisible() and API.IsMouseOver(frame)
 end
 
 module.enable = function(self)
@@ -124,15 +148,14 @@ module.enable = function(self)
   local MARGIN = 30
 
   -- ClassicAPI's native Region:IsMouseOver handles cursor scaling and frame
-  -- bounds directly. Without that capability, leave the feature inactive
-  -- instead of restoring the old permanent Lua coordinate polling path.
-  if not API or not API.regionmouseover then return end
+  -- bounds directly.
 
   self.frame = self.frame or CreateFrame("Frame")
 
   -- Addons can replace a child without changing the final child count.
   self.frame:RegisterEvent("ADDON_LOADED")
-  self.frame:SetScript("OnEvent", function() cachedChildCount = -1 end)
+  self.frame:SetScript("OnEvent", ShaguTweaks.InvalidateMinimapButtonCache)
+  RefreshButtonCache(true)
   SetButtonsAlpha(1)
 
   self.frame:SetScript("OnUpdate", function()
@@ -140,16 +163,17 @@ module.enable = function(self)
     if self.elapsed < THROTTLE then return end
     self.elapsed = 0
 
-    -- Only the native child count is queried while the cache is unchanged.
-    -- Newly discovered buttons inherit the current state even while hidden.
-    if RefreshButtonCache() then SetButtonsAlpha(self.isShown and 1 or 0) end
+    local wasShown = self.isShown
 
     local isOver = API.IsMouseOver(Minimap, MARGIN, -MARGIN, -MARGIN, MARGIN)
+      or (self.isShown and (IsPanelHovered(ShaguTweaksAddonPanelButton)
+        or IsPanelHovered(ShaguTweaksAddonButtonDrawer)
+        or IsPanelHovered(ShaguTweaksAddonButtonSettings)
+        or IsPanelHovered(ShaguTweaksAddonButtonOptions)))
 
     if isOver then
       self.leaveTime = nil
       if not self.isShown then
-        SetButtonsAlpha(1)
         self.isShown = true
       end
     elseif self.isShown then
@@ -157,10 +181,14 @@ module.enable = function(self)
       if not self.leaveTime then
         self.leaveTime = now
       elseif now - self.leaveTime >= HIDE_DELAY then
-        SetButtonsAlpha(0)
         self.isShown = false
         self.leaveTime = nil
       end
+    end
+
+    local changed = wasShown ~= self.isShown
+    if RefreshButtonCache(changed) or changed then
+      SetButtonsAlpha(self.isShown and 1 or 0)
     end
   end)
 end
@@ -173,5 +201,6 @@ module.disable = function(self)
 
   -- Restore all detected addon buttons when the module is disabled.
   cachedChildCount = -1
+  RefreshButtonCache(true)
   SetButtonsAlpha(1)
 end

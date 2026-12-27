@@ -2,55 +2,65 @@
 -- OctoPawn Scoring/ScoringCore.lua
 -------------------------------------------------
 
-local DEFAULT_DR = {
-    HIT                 = { softCap = 6,  postScale = 0.35 },
-    ["SPELL HIT"]       = { softCap = 10, postScale = 0.30 },
-    CRIT                = { softCap = 25, postScale = 0.40 },
-    ["SPELL CRIT"]      = { softCap = 25, postScale = 0.40 },
-    ["RANGED CRIT"]     = { softCap = 25, postScale = 0.40 },
-    ["HOLY CRIT"]       = { softCap = 25, postScale = 0.40 },
-    DEFENSE             = { softCap = 25, postScale = 0.35 },
-    DODGE               = { softCap = 25, postScale = 0.40 },
-    PARRY               = { softCap = 20, postScale = 0.40 },
-    BLOCK               = { softCap = 25, postScale = 0.40 },
-    HASTE               = { softCap = 20, postScale = 0.45 },
-    ["RANGED HASTE"]    = { softCap = 20, postScale = 0.45 },
-    ["SPELL PENETRATION"] = { softCap = 20, postScale = 0.40 },
-    ["ARMOR PENETRATION"] = { softCap = 30, postScale = 0.45 },
-}
-
+-- Caps PAR PROFIL (sur le total de l'équipement porté) :
+--   OctoPawnDB.caps[profil][stat] = { softCap = X, postValue = Y }
+--   softCap   = plafond de la stat (ex. 9 pour 9 % de hit)
+--   postValue = valeur par point AU-DELÀ du plafond (remplace le poids du profil)
+-- Aucun cap par défaut : à définir dans l'onglet Weights (case "Show caps").
 function OctoPawn_GetDefaultDR()
-    return DEFAULT_DR
+    return {}
 end
 
-function OctoPawn_GetDR(stat)
-    if OctoPawnDB and OctoPawnDB.dr and OctoPawnDB.dr[stat] then
-        local d = OctoPawnDB.dr[stat]
-        if d.softCap ~= nil and tonumber(d.softCap) == 0 then
-            return nil
+-- caps nil = caps du profil actif
+local function ResolveCaps(caps)
+    if caps then return caps end
+    if OctoPawn_GetCapsForRole and OctoPawnDB then
+        return OctoPawn_GetCapsForRole(OctoPawnDB.role) or {}
+    end
+    return {}
+end
+
+-- Renvoie la config de cap d'une stat, ou nil si pas de cap actif
+function OctoPawn_GetDR(stat, caps)
+    caps = ResolveCaps(caps)
+    local d = caps[stat]
+    if not d then return nil end
+    local cap = tonumber(d.softCap)
+    local post = tonumber(d.postValue)
+    if not cap or cap <= 0 or not post then return nil end
+    return d
+end
+
+-- Valeur d'un total "total" pour une stat : poids jusqu'au cap, postValue au-delà
+local function CapValue(stat, total, weight, caps)
+    local d = OctoPawn_GetDR(stat, caps)
+    if not d then return total * weight end
+    local cap = tonumber(d.softCap)
+    local post = tonumber(d.postValue)
+    if total <= cap then return total * weight end
+    return cap * weight + (total - cap) * post
+end
+
+-- Vrai si au moins un profil possède un cap (sinon inutile de scanner l'équipement)
+local function HasCaps()
+    if not (OctoPawnDB and type(OctoPawnDB.caps) == "table") then return false end
+    local role, caps, stat
+    for role, caps in pairs(OctoPawnDB.caps) do
+        if type(caps) == "table" then
+            for stat in pairs(caps) do
+                if OctoPawn_GetDR(stat, caps) then return true end
+            end
         end
-        return d
     end
-    return DEFAULT_DR[stat]
+    return false
 end
 
-local function EffectiveValue(stat, value)
-    if not value then return 0 end
-    local dr = OctoPawn_GetDR(stat)
-    if not dr or not dr.softCap then
-        return value
-    end
-    local soft = tonumber(dr.softCap) or 0
-    if soft <= 0 then return value end
-    local post = tonumber(dr.postScale)
-    if not post then post = 0.5 end
-    if value <= soft then
-        return value
-    end
-    return soft + (value - soft) * post
-end
-
-function OctoPawn_ScoreTooltip(tooltip, overrideWeights)
+-- baseTotals : totaux de stats de l'équipement "de base" pour le calcul des caps
+--   nil   = déterminé automatiquement d'après l'emplacement de l'objet survolé
+--   false = aucun cap (utilisé pour les scans internes)
+--   table = totaux fournis par l'appelant
+-- Renvoie : score, results, totals (stats brutes de l'objet)
+function OctoPawn_ScoreTooltip(tooltip, overrideWeights, baseTotals, caps)
     local weights = overrideWeights
     if not weights then
         weights = (OctoPawnDB and OctoPawnDB.weights) or (OctoPawn_GetDefaultWeights and OctoPawn_GetDefaultWeights()) or {}
@@ -68,6 +78,13 @@ function OctoPawn_ScoreTooltip(tooltip, overrideWeights)
             if line then
                 local upper = string.upper(line)
                 local isChanceOnHit = string.find(upper, "CHANCE ON HIT") ~= nil
+                local isThorns = string.find(upper, "TO THE ATTACKER") ~= nil
+                local isMeleeBonus = string.find(upper, "DAMAGE TO YOUR MELEE ATTACKS") ~= nil
+                -- Lignes "Allows X% of your Mana/Health regeneration to ..." : ne comptent que pour leur stat dédiée
+                -- (sinon le "Mana"/"Health" de la phrase serait compté en plus comme MANA / HEALTH bruts)
+                -- Lignes "... health/mana per 5 sec" : comptent pour HEALTH PER 5 / MANA PER 5, pas en plus comme HEALTH / MANA bruts
+                local isPer5 = (string.find(upper, "HEALTH PER 5") or string.find(upper, "MANA PER 5")) ~= nil
+                local isRegenPct = (string.find(upper, "REGENERATION TO CONTINUE WHILE CASTING") or string.find(upper, "REGENERATION TO WORK WHILE IN COMBAT")) ~= nil
                 -- Option "Ignore enchants" : on saute les lignes d'enchant
                 -- (la ligne 1 est le nom de l'objet, vert sur les objets inhabituels)
                 local isEnchant = false
@@ -77,7 +94,7 @@ function OctoPawn_ScoreTooltip(tooltip, overrideWeights)
                 end
                 if not isEnchant and not (OctoPawn_IsSetBonusLine and OctoPawn_IsSetBonusLine(upper)) then
                     if string.find(upper, "DAMAGE PER SECOND") or string.find(upper, "DPS") then pastDPS = true end
-                    if pastDPS or not string.find(upper, "DAMAGE") or string.find(upper, "PER SECOND") or string.find(upper, "SPELLS") or string.find(upper, "SPELL DAMAGE") or string.find(upper, "RETURNED AS HEALING") then
+                    if pastDPS or not string.find(upper, "DAMAGE") or string.find(upper, "PER SECOND") or string.find(upper, "SPELLS") or string.find(upper, "SPELL DAMAGE") or string.find(upper, "RETURNED AS HEALING") or isThorns or isMeleeBonus then
                         if not string.find(upper, "REQUIRES") and not string.find(upper, "SOULBOUND") and
                            not string.find(upper, "UNIQUE") and not string.find(upper, "LEVEL") and
                            not string.find(upper, "BIND") and not string.find(upper, "MADE BY") then
@@ -86,7 +103,10 @@ function OctoPawn_ScoreTooltip(tooltip, overrideWeights)
                             for _, entry in ipairs(patterns) do
                                 if string.find(upper, entry.pattern) and not matchedThisLine[entry.stat] then
                                     local skip = false
-                                    if entry.stat == "HIT" and isChanceOnHit then skip = true
+                                    if (isThorns and entry.stat ~= "THORNS") or (isMeleeBonus and entry.stat ~= "MAGIC MELEE DMG") then skip = true  -- ligne de dégâts renvoyés : ne compte que pour THORNS (pas comme dégâts de sorts)
+                                    elseif isRegenPct and entry.stat ~= "CASTING REGEN" and entry.stat ~= "COMBAT HEALTH REG" then skip = true
+                                    elseif isPer5 and (entry.stat == "HEALTH" or entry.stat == "MANA") then skip = true
+                                    elseif entry.stat == "HIT" and isChanceOnHit then skip = true
                                     elseif entry.stat == "HIT" and string.find(upper, "SPELL") then skip = true
                                     elseif isChanceOnHit and (entry.stat == "HIT" or entry.stat == "CRIT"
                                         or entry.stat == "STRENGTH" or entry.stat == "AGILITY"
@@ -157,17 +177,34 @@ function OctoPawn_ScoreTooltip(tooltip, overrideWeights)
             end
         end
     end
+    if baseTotals == nil and OctoPawn_AutoBase then
+        baseTotals = OctoPawn_AutoBase(tooltip)
+    end
+    local score, results = OctoPawn_ScoreTotals(totals, weights, baseTotals or nil, caps)
+    return score, results, totals
+end
+
+-- Score d'un jeu de totaux de stats, avec caps évalués sur (base + totals)
+-- Le gain d'une stat = valeur(base + totals) - valeur(base)
+function OctoPawn_ScoreTotals(totals, overrideWeights, base, caps)
+    local weights = overrideWeights
+    if not weights then
+        weights = (OctoPawnDB and OctoPawnDB.weights) or (OctoPawn_GetDefaultWeights and OctoPawn_GetDefaultWeights()) or {}
+    end
     local results = {}
     local totalScore = 0
-    for stat, value in pairs(totals) do
+    local stat, value
+    for stat, value in pairs(totals or {}) do
         local weight = weights[stat]
         -- Sans poids dédié, le bonus d'armure hérite du poids de l'armure
         if weight == nil and stat == "ARMOR BONUS" then
             weight = weights["ARMOR"]
         end
         if weight == nil then weight = 1.0 end
-        local effective = EffectiveValue(stat, value)
-        local contribution = effective * weight
+        local b = (base and base[stat]) or 0
+        local contribution = CapValue(stat, b + value, weight, caps) - CapValue(stat, b, weight, caps)
+        local effective = value
+        if weight ~= 0 then effective = contribution / weight end
         totalScore = totalScore + contribution
         table.insert(results, {
             stat = stat,
@@ -193,10 +230,75 @@ function OctoPawn_GetScanTooltip()
     return GetScanTooltip()
 end
 
-function OctoPawn_ScoreUnitEquipped(unit, weights)
+-- Totaux de stats par emplacement équipé (mis en cache tant que le lien de l'objet
+-- et l'option "Ignore enchants" ne changent pas)
+local equipCache = {}
+
+function OctoPawn_SlotTotals(slot)
+    local link = GetInventoryItemLink("player", slot)
+    if not link then
+        equipCache[slot] = nil
+        return nil
+    end
+    local ign = (OctoPawnDB and OctoPawnDB.ignoreEnchants) and 1 or 0
+    local c = equipCache[slot]
+    if c and c.link == link and c.ign == ign then return c.totals end
+    local tip = GetScanTooltip()
+    tip:SetOwner(UIParent, "ANCHOR_NONE")
+    tip:ClearLines()
+    tip.octoPawnScored = nil
+    tip:SetInventoryItem("player", slot)
+    tip:Show()
+    local _, _, t = OctoPawn_ScoreTooltip(tip, nil, false)
+    tip:Hide()
+    t = t or {}
+    -- Tooltip encore vide (objet pas chargé) : on ne met pas en cache
+    if next(t) then equipCache[slot] = { link = link, ign = ign, totals = t } end
+    return t
+end
+
+-- Totaux de stats de tout l'équipement porté SAUF l'emplacement donné
+-- (nil si aucun cap n'est défini : inutile de scanner)
+function OctoPawn_BaseExcluding(excludeSlot)
+    if not HasCaps() then return nil end
+    local base = {}
+    local slot
+    for slot = 1, 19 do
+        if slot ~= excludeSlot and slot ~= 4 and slot ~= 19 then
+            local t = OctoPawn_SlotTotals(slot)
+            if t then
+                local k, v
+                for k, v in pairs(t) do base[k] = (base[k] or 0) + v end
+            end
+        end
+    end
+    return base
+end
+
+-- Base automatique pour un tooltip d'objet : l'équipement porté moins l'objet qu'il remplacerait
+function OctoPawn_AutoBase(tooltip)
+    if not tooltip or not tooltip.GetName then return nil end
+    local name = tooltip:GetName()
+    if not name or name == "OctoPawnScanTooltip" then return nil end
+    if not HasCaps() then return nil end
+    if not OctoPawn_GetCompareSlotsFromTooltip then return nil end
+    local slots = OctoPawn_GetCompareSlotsFromTooltip(tooltip)
+    if not slots then return nil end
+    local chosen = nil
+    local link = tooltip.itemLink
+    local _, s
+    for _, s in ipairs(slots) do
+        local eq = GetInventoryItemLink("player", s)
+        if eq and link and eq == link then chosen = s end
+    end
+    if not chosen then chosen = slots[1] end
+    return OctoPawn_BaseExcluding(chosen)
+end
+
+function OctoPawn_ScoreUnitEquipped(unit, weights, caps)
     if not unit or not UnitExists(unit) then return 0 end
     local tip = GetScanTooltip()
-    local total = 0
+    local merged = {}
     local slot
     for slot = 1, 19 do
         if GetInventoryItemLink(unit, slot) then
@@ -205,11 +307,16 @@ function OctoPawn_ScoreUnitEquipped(unit, weights)
             tip.octoPawnScored = nil
             tip:SetInventoryItem(unit, slot)
             tip:Show()
-            local score = OctoPawn_ScoreTooltip(tip, weights)
+            local _, _, t = OctoPawn_ScoreTooltip(tip, weights, false)
             tip:Hide()
-            if score then total = total + score end
+            if t then
+                local k, v
+                for k, v in pairs(t) do merged[k] = (merged[k] or 0) + v end
+            end
         end
     end
+    -- Les caps s'appliquent au total de l'équipement inspecté
+    local total = OctoPawn_ScoreTotals(merged, weights, nil, caps)
     return total
 end
 
@@ -266,27 +373,19 @@ local SHORT_SLOT_LABEL = {
     [17] = "OH",  -- Off Hand
 }
 
--- Return list of {score, label} for every equipped item in the slot set
-local function EquippedScoresForSlots(slots, weights)
+-- Return list of {score, diff, label, slot} for every equipped item in the slot set
+-- diff = score de l'objet survolé - score de l'objet équipé, caps évalués sans l'objet équipé
+local function EquippedScoresForSlots(slots, weights, candTotals, caps)
     if not slots then return nil end
-    local tip = GetScanTooltip()
     local list = {}
     local s
     for _, s in ipairs(slots) do
         if GetInventoryItemLink("player", s) then
-            tip:SetOwner(UIParent, "ANCHOR_NONE")
-            tip:ClearLines()
-            tip.octoPawnScored = nil
-            tip:SetInventoryItem("player", s)
-            tip:Show()
-            local eqScore = OctoPawn_ScoreTooltip(tip, weights)
-            tip:Hide()
-            local label = SHORT_SLOT_LABEL[s]
-            if not label then
-                -- single-slot or fallback: omit label prefix
-                label = nil
-            end
-            table.insert(list, { score = eqScore or 0, label = label, slot = s })
+            local eqTotals = OctoPawn_SlotTotals(s) or {}
+            local base = OctoPawn_BaseExcluding(s)
+            local eqScore = OctoPawn_ScoreTotals(eqTotals, weights, base, caps)
+            local cScore = OctoPawn_ScoreTotals(candTotals or {}, weights, base, caps)
+            table.insert(list, { score = eqScore or 0, diff = (cScore or 0) - (eqScore or 0), label = SHORT_SLOT_LABEL[s], slot = s })
         end
     end
     if table.getn(list) == 0 then return nil end
@@ -300,6 +399,7 @@ local function AddAllSpecsToTooltip(tooltip)
     local currentRole = OctoPawnDB and OctoPawnDB.role
     local slots = OctoPawn_GetCompareSlotsFromTooltip and OctoPawn_GetCompareSlotsFromTooltip(tooltip)
     local compareOn = not (OctoPawnDB and OctoPawnDB.compareEnabled == false)
+    local _, _, candTotals = OctoPawn_ScoreTooltip(tooltip, nil, false)
 
     local ri
     for ri = 1, table.getn(roles) do
@@ -307,15 +407,16 @@ local function AddAllSpecsToTooltip(tooltip)
         local show = OctoPawn_IsTipSpec and OctoPawn_IsTipSpec(role)
         if show then
             local weights = OctoPawn_GetWeightsForRole and OctoPawn_GetWeightsForRole(class, role) or {}
-            local score = OctoPawn_ScoreTooltip(tooltip, weights) or 0
+            local roleCaps = OctoPawn_GetCapsForRole and OctoPawn_GetCapsForRole(role) or {}
+            local score = OctoPawn_ScoreTooltip(tooltip, weights, nil, roleCaps) or 0
             local line = string.format("%s: |cFFFFFFFF%.1f|r", role, score)
             if compareOn and slots then
-                local eqList = EquippedScoresForSlots(slots, weights)
+                local eqList = EquippedScoresForSlots(slots, weights, candTotals, roleCaps)
                 if eqList then
                     local ei
                     for ei = 1, table.getn(eqList) do
                         local eq = eqList[ei]
-                        local diffStr = FormatSpecDiff(score - eq.score)
+                        local diffStr = FormatSpecDiff(eq.diff)
                         if eq.label then
                             line = line .. " " .. diffStr .. eq.label
                         else

@@ -24,6 +24,28 @@ local OptionsScrollMaxButtons = 8
 local AddonVersions
 local DragInfo = { list = nil, sourceID = nil, destID = nil }
 
+-- With C_Timer (ClassicAPI) updates run on events and timers, otherwise RinseFrame_OnUpdate polls
+local hasTimers = type(C_Timer) == "table" and type(C_Timer.After) == "function" and type(C_Timer.NewTicker) == "function"
+local useTimers = false -- set by StartUpdates
+local RequestUpdate, StartUpdates -- defined with Update
+
+local function MarkAurasChanged()
+    aurasChanged = true
+    if useTimers then RequestUpdate() end
+end
+
+local function StartTimer(timer, seconds)
+    timer.count = seconds
+    if not useTimers then return end -- RinseFrame_OnUpdate counts it down
+    local id = (timer.id or 0) + 1
+    timer.id = id
+    C_Timer.After(seconds, function()
+        if timer.id ~= id then return end -- started again meanwhile
+        timer.count = nil
+        if timer.callback then timer.callback() end
+    end)
+end
+
 -- Bindings
 BINDING_HEADER_RINSE_HEADER = "Rinse"
 BINDING_NAME_RINSE = L["Run Rinse"]
@@ -431,7 +453,7 @@ local function RebuildUserUnits()
         local unit = NameToUnitID(RINSE_CONFIG.PRIO_ARRAY[i].name)
         if unit then UserUnits[unit] = prio; prio = prio + 1 end
     end
-    aurasChanged = true
+    MarkAurasChanged()
 end
 
 Timers.units.callback = RebuildUserUnits
@@ -499,7 +521,7 @@ function RinseListButton_OnClick()
             RinsePrioListScrollFrame_Update()
             RebuildUserUnits()
         end
-        aurasChanged = true
+        MarkAurasChanged()
     end
 end
 
@@ -567,7 +589,7 @@ function Rinse_AddUnitToList(array, unit)
         RinsePrioListScrollFrame_Update()
         RebuildUserUnits()
     end
-    aurasChanged = true
+    MarkAurasChanged()
 end
 
 local info = {}
@@ -840,7 +862,7 @@ end
 
 local function UpdateBlacklist()
     for k, v in pairs(RINSE_CHAR_CONFIG.BLACKLIST) do Blacklist[k] = v end
-    aurasChanged = true
+    MarkAurasChanged()
 end
 
 local function UpdateFilter()
@@ -850,7 +872,7 @@ local function UpdateFilter()
         for k2, v2 in pairs(RINSE_CHAR_CONFIG.FILTER_CLASS[k]) do ClassFilter[k][k2] = v2 end
     end
     UpdateSpells()
-    aurasChanged = true
+    MarkAurasChanged()
 end
 
 function Rinse_ToggleFilter(filter)
@@ -1191,6 +1213,7 @@ function RinseFrame_OnEvent(event, arg1, arg2)
         RinseOptionsFrameAddToBlacklist:SetText(L["Add"])
         RinseOptionsFrameAddToClassFilter:SetText(L["Add"])
         RinseOptionsFrameSelectClassText:SetText(ClassColors["WARRIOR"]..L["Warriors"])
+        if hasTimers and not RINSE_CONFIG.PROF_ONUPDATE then StartUpdates() end
     elseif event == "SPELL_QUEUE_EVENT" then
         if not RINSE_CONFIG.PRINT then return end
 
@@ -1207,7 +1230,7 @@ function RinseFrame_OnEvent(event, arg1, arg2)
         ChatMessage(DebuffColors[lastButton.type].hex..lastButton.DebuffName:GetText().."|r - "..ClassColors[lastButton.unitClass]..UnitName(lastButton.unit).."|r")
     elseif event == "RAID_ROSTER_UPDATE" or event == "PARTY_MEMBERS_CHANGED" then
         -- print(event)
-        Timers.units.count = 0.2
+        StartTimer(Timers.units, 0.2)
     elseif event == "SPELLS_CHANGED" then
         -- print(event)
         UpdateSpells()
@@ -1234,11 +1257,11 @@ function RinseFrame_OnEvent(event, arg1, arg2)
     elseif event == "UNIT_AURA" then
         if Units[arg1] then
             -- print(event, arg1)
-            aurasChanged = true
+            MarkAurasChanged()
         end
     elseif event == "PLAYER_TARGET_CHANGED" then
         -- print(event)
-        aurasChanged = true
+        MarkAurasChanged()
     end
 end
 
@@ -1269,21 +1292,7 @@ local function GetSpellNameByID(spellID)
     return name
 end
 
-function RinseFrame_OnUpdate(elapsed)
-    for _, timer in pairs(Timers) do
-        if timer.count then
-            timer.count = timer.count - elapsed
-            if timer.count <= 0 then
-                timer.count = nil
-                if timer.callback then timer.callback() end
-            end
-        end
-    end
-
-    timeElapsed = timeElapsed + elapsed
-    if timeElapsed < updateInterval then return end
-    timeElapsed = 0
-
+local function Update()
     if aurasChanged then
         aurasChanged = false
         -- Clear only entries that were used last tick
@@ -1449,6 +1458,63 @@ function RinseFrame_OnUpdate(elapsed)
     end
 end
 
+function RinseFrame_OnUpdate(elapsed)
+    for _, timer in pairs(Timers) do
+        if timer.count then
+            timer.count = timer.count - elapsed
+            if timer.count <= 0 then
+                timer.count = nil
+                if timer.callback then timer.callback() end
+            end
+        end
+    end
+
+    timeElapsed = timeElapsed + elapsed
+    if timeElapsed < updateInterval then return end
+    timeElapsed = 0
+
+    Update()
+end
+
+-- C_Timer path: a scan follows an aura change on the next frame, then at most every updateInterval
+local lastScan = 0
+local updatePending = false
+local rangeTicker
+
+local function RangeTick()
+    if not updatePending then Update() end -- otherwise the pending update checks it
+end
+
+local function RunUpdate()
+    updatePending = false
+    if aurasChanged then lastScan = GetTime() end
+    Update()
+    -- Range and line of sight fire no event: poll them while debuffs are shown
+    if RinseFrameDebuff1:IsShown() then
+        if not rangeTicker then rangeTicker = C_Timer.NewTicker(updateInterval, RangeTick) end
+    elseif rangeTicker then
+        rangeTicker:Cancel()
+        rangeTicker = nil
+    end
+end
+
+RequestUpdate = function()
+    if updatePending then return end
+    updatePending = true
+    local delay = lastScan + updateInterval - GetTime()
+    C_Timer.After(delay > 0 and delay or 0, RunUpdate)
+end
+
+StartUpdates = function()
+    useTimers = true
+    RinseFrame:SetScript("OnUpdate", nil)
+    -- Safety net for what fires no event (a unit coming into view): rescan each second without a scan
+    C_Timer.NewTicker(1, function()
+        if GetTime() - lastScan >= 0.5 then MarkAurasChanged() end
+    end)
+    RequestUpdate()
+end
+
 function Rinse_Cleanse(button, attemptedCast)
     button = button or this
     if not button.unit or button.unit == "" then
@@ -1471,7 +1537,7 @@ function Rinse_Cleanse(button, attemptedCast)
     if not totem and not CanCast(button.unit, spellName) then
         if not Timers.error.count then
             if RINSE_CONFIG.SOUND then PlaySoundFile(Sounds.error) end
-            Timers.error.count = 0.1
+            StartTimer(Timers.error, 0.1)
         end
         return false
     end
@@ -1490,7 +1556,7 @@ function Rinse_Cleanse(button, attemptedCast)
     end
     if castingInterruptableSpell and not Timers.stopCast.count then
         SpellStopCasting()
-        Timers.stopCast.count = 0.2
+        StartTimer(Timers.stopCast, 0.2)
     end
     if not onGcd then
         ChatMessage(DebuffColors[button.type].hex..button.DebuffName:GetText().."|r - "..ClassColors[button.unitClass]..UnitName(button.unit).."|r")
@@ -1540,6 +1606,80 @@ setmetatable(Rinse, { __call = function()
     end
 end })
 
+-- /rinse prof: times Rinse's own work. Off by default: nothing is wrapped until it starts.
+local prof
+local profClock = type(debugprofilestop) == "function" and debugprofilestop or function() return GetTime() * 1000 end
+
+local function ProfStart()
+    local p = { start = GetTime(), scans = 0, scanMs = 0, scanMax = 0, ranges = 0, rangeMs = 0,
+        onUpdates = 0, onUpdateMs = 0, events = 0, auras = 0, eventMs = 0, outsideMs = 0 }
+    prof = p
+    local update, onUpdate, onEvent = Update, RinseFrame_OnUpdate, RinseFrame_OnEvent
+    p.restore = function() Update, RinseFrame_OnUpdate, RinseFrame_OnEvent = update, onUpdate, onEvent end
+    local inOnUpdate = false
+    Update = function()
+        local scan = aurasChanged
+        local t = profClock()
+        update()
+        t = profClock() - t
+        if scan then
+            p.scans = p.scans + 1
+            p.scanMs = p.scanMs + t
+            if t > p.scanMax then p.scanMax = t end
+        else
+            p.ranges = p.ranges + 1
+            p.rangeMs = p.rangeMs + t
+        end
+        if not inOnUpdate then p.outsideMs = p.outsideMs + t end
+    end
+    RinseFrame_OnUpdate = function(elapsed)
+        inOnUpdate = true
+        local t = profClock()
+        onUpdate(elapsed)
+        p.onUpdateMs = p.onUpdateMs + profClock() - t
+        p.onUpdates = p.onUpdates + 1
+        inOnUpdate = false
+    end
+    RinseFrame_OnEvent = function(event, a1, a2)
+        local t = profClock()
+        onEvent(event, a1, a2)
+        p.eventMs = p.eventMs + profClock() - t
+        p.events = p.events + 1
+        if event == "UNIT_AURA" then p.auras = p.auras + 1 end
+    end
+end
+
+local function ProfStop()
+    local p = prof
+    p.restore()
+    prof = nil
+    local secs = math.max(GetTime() - p.start, 0.001)
+    local total = p.onUpdateMs + p.eventMs + p.outsideMs
+    DEFAULT_CHAT_FRAME:AddMessage(BLUE.."[Rinse]|r "..string.format(
+        "prof %.1fs, %s, %s: |cffffffff%.3f ms/s|r (%.3f ms total)", secs, useTimers and "C_Timer" or "OnUpdate",
+        type(debugprofilestop) == "function" and "debugprofilestop" or "GetTime (imprecise)", total / secs, total))
+    DEFAULT_CHAT_FRAME:AddMessage(string.format("  scans %d (%.1f/s), avg %.3f ms, max %.3f ms", p.scans, p.scans / secs,
+        p.scanMs / math.max(p.scans, 1), p.scanMax))
+    DEFAULT_CHAT_FRAME:AddMessage(string.format("  range checks %d (%.1f/s), avg %.3f ms", p.ranges, p.ranges / secs,
+        p.rangeMs / math.max(p.ranges, 1)))
+    DEFAULT_CHAT_FRAME:AddMessage(string.format("  OnUpdate %d calls (%.1f/s), %.3f ms with its scans", p.onUpdates,
+        p.onUpdates / secs, p.onUpdateMs))
+    DEFAULT_CHAT_FRAME:AddMessage(string.format("  events %d (%.1f/s, UNIT_AURA %d), %.3f ms", p.events, p.events / secs,
+        p.auras, p.eventMs))
+end
+
+local function Prof(arg)
+    if arg == "onupdate" or arg == "timer" then
+        RINSE_CONFIG.PROF_ONUPDATE = arg == "onupdate" or nil
+        DEFAULT_CHAT_FRAME:AddMessage(BLUE.."[Rinse]|r "..(arg == "onupdate" and "OnUpdate" or "C_Timer if available")..", after /reload")
+    elseif prof then
+        ProfStop()
+    else
+        ProfStart()
+        DEFAULT_CHAT_FRAME:AddMessage(BLUE.."[Rinse]|r prof started ("..(useTimers and "C_Timer" or "OnUpdate").."), /rinse prof again to stop and print")
+    end
+end
+
 SLASH_RINSE1 = "/rinse"
 SlashCmdList["RINSE"] = function(cmd)
     if cmd == "" then
@@ -1552,6 +1692,8 @@ SlashCmdList["RINSE"] = function(cmd)
         RinseFramePrioList_OnClick()
     elseif cmd == "versions" then
         Rinse_StartVersionsCheck()
+    elseif cmd == "prof" or string.find(cmd, "^prof ") then
+        Prof(string.sub(cmd, 6))
     else
         DEFAULT_CHAT_FRAME:AddMessage(BLUE.."[Rinse]|r "..L["Unknown command. Use /rinse, /rinse options, /rinse skip, /rinse prio or /rinse versions."])
     end
@@ -1881,7 +2023,7 @@ function Rinse_StartVersionsCheck()
     if channel then
         SendAddonMessage("Rinse", "REPORT_ADDON_VERSION", channel)
         DEFAULT_CHAT_FRAME:AddMessage(BLUE.."[Rinse]|r "..L["Version check start..."])
-        Timers.versionsCheck.count = 3
+        StartTimer(Timers.versionsCheck, 3)
     else
         DEFAULT_CHAT_FRAME:AddMessage(BLUE.."[Rinse]|r "..L["You are not in a raid or party."])
     end

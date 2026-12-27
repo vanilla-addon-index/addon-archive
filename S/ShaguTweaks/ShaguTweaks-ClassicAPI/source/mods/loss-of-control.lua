@@ -8,7 +8,6 @@
 
 local _G = ShaguTweaks.GetGlobalEnv()
 local T = ShaguTweaks.T
-local API = ShaguTweaks.API
 
 local module = ShaguTweaks:register({
   title = T["Loss of Control Alert"],
@@ -21,7 +20,6 @@ local module = ShaguTweaks:register({
 local ICON = 56
 local WIDTH = 300
 local BAR_WIDTH = WIDTH - ICON - 30
-local THROTTLE = .05
 local FALLBACK_ICON = "Interface\\Icons\\Ability_Kick"
 local POSITION_KEY = "LossOfControlPosition"
 
@@ -53,25 +51,13 @@ local COLORS = {
 local DEFAULT_COLOR = COLORS.STUN
 
 -- One table for state: Lua 5.0 allows only 32 upvalues per function.
-local S = { unlocked = false, elapsed = 0 }
+local S = { unlocked = false }
 local Refresh
 
 local function StopTiming()
   if S.expiry then S.expiry:Cancel(); S.expiry = nil end
   if S.schoolWake then S.schoolWake:Cancel(); S.schoolWake = nil end
   if S.binding then S.binding:Disable(); S.frame.bar:SetMinMaxValues(0, 1) end
-end
-
-local function Supported()
-  local c = _G.C_LossOfControl
-  return type(c) == "table"
-    and type(c.GetActiveLossOfControlDataCount) == "function"
-    and type(c.GetActiveLossOfControlData) == "function"
-end
-
-local function FormatTime(seconds)
-  if seconds >= 10 then return string.format("%d", math.floor(seconds + .5)) end
-  return string.format("%.1f", seconds)
 end
 
 -- The effect to show: highest priority, the longest one among equals.
@@ -115,8 +101,7 @@ local function ApplyTheme()
 end
 
 local function SetBarColor(r, g, b)
-  if S.native then S.frame.bar:SetStatusBarColor(r, g, b)
-  else S.frame.bar:SetVertexColor(r, g, b) end
+  S.frame.bar:SetStatusBarColor(r, g, b)
 end
 
 local function Apply(data)
@@ -139,29 +124,6 @@ local function Apply(data)
   f.data = data
 end
 
-local function UpdateTime()
-  local f = S.frame
-  local data = f.data
-  if not data then return end
-
-  local left = data.timeRemaining
-  if left and left > 0 then
-    f.time:SetText(FormatTime(left))
-    local duration = data.duration
-    if duration and duration > 0 then
-      f.bar:SetWidth(math.max(1, BAR_WIDTH * math.min(left / duration, 1)))
-      f.bar:Show()
-    else
-      f.bar:Hide()
-    end
-  else
-    f.time:SetText("")
-    f.bar:Hide()
-  end
-end
-
--- Re-select on lifecycle events and timed expiry. Native school lockouts also
--- check scalar state for silent extensions; older builds retain their poller.
 Refresh = function()
   local f = S.frame
   if S.unlocked then return end
@@ -169,44 +131,33 @@ Refresh = function()
   local data = PickEffect()
   if data then
     Apply(data)
-    if S.native then
-      StopTiming()
-      local left, total = data.timeRemaining, data.duration
-      if left and left > 0 then
-        S.duration:SetTimeFromEnd(GetTime() + left, total and total > 0 and total or left)
-        S.binding:SetDuration(S.duration)
-        S.binding:Enable()
-        S.expiry = _G.C_Timer.NewTimer(left, S.expire)
-        if total and total > 0 then
-          f.bar:SetTimerDuration(S.duration, _G.Enum.StatusBarInterpolation.Immediate,
-            _G.Enum.StatusBarTimerDirection.RemainingTime)
-          f.bar:Show()
-        else f.bar:Hide() end
-      else
-        f.time:SetText("")
-        f.bar:Hide()
-      end
-      if data.locType == "SCHOOL_INTERRUPT" then
-        if type(_G.C_LossOfControl.GetSchoolLockout) == "function" then
-          local mask, remaining = _G.C_LossOfControl.GetSchoolLockout()
-          S.schoolMask, S.schoolEnd = mask, GetTime() + (remaining or 0)
-        end
-        S.schoolWake = _G.C_Timer.NewTimer(.2, S.checkSchool)
-      end
-    else UpdateTime() end
+    StopTiming()
+    local left, total = data.timeRemaining, data.duration
+    if left and left > 0 then
+      S.duration:SetTimeFromEnd(GetTime() + left, total and total > 0 and total or left)
+      S.binding:SetDuration(S.duration)
+      S.binding:Enable()
+      S.expiry = _G.C_Timer.NewTimer(left, S.expire)
+      if total and total > 0 then
+        f.bar:SetTimerDuration(S.duration, _G.Enum.StatusBarInterpolation.Immediate,
+          _G.Enum.StatusBarTimerDirection.RemainingTime)
+        f.bar:Show()
+      else f.bar:Hide() end
+    else
+      f.time:SetText("")
+      f.bar:Hide()
+    end
+    if data.locType == "SCHOOL_INTERRUPT" then
+      local mask, remaining = _G.C_LossOfControl.GetSchoolLockout()
+      S.schoolMask, S.schoolEnd = mask, GetTime() + (remaining or 0)
+      S.schoolWake = _G.C_Timer.NewTimer(.2, S.checkSchool)
+    end
     if not f:IsShown() then f:Show() end
   else
     StopTiming()
     f.data = nil
     f:Hide()
   end
-end
-
-local function OnUpdate()
-  S.elapsed = S.elapsed + (arg1 or 0)
-  if S.elapsed < THROTTLE then return end
-  S.elapsed = 0
-  Refresh()
 end
 
 local function RestorePosition()
@@ -235,7 +186,7 @@ local function SetUnlocked(on)
     f.icon:SetTexture(FALLBACK_ICON)
     ApplyTheme()
     SetBarColor(1, .2, .2)
-    if S.native then f.bar:SetValue(1) end
+    f.bar:SetValue(1)
     f.bar:SetWidth(BAR_WIDTH)
     f.bar:Show()
     f.title:SetText(T["Stunned"])
@@ -300,40 +251,29 @@ local function CreateAlert()
   f.time:SetTextColor(1, 1, 1)
 
   -- remaining time as a bar under the text
-  S.native = API.durationtimers and _G.Enum.StatusBarTimerDirection.RemainingTime ~= nil
-  if S.native then
-    f.bar = CreateFrame("StatusBar", nil, f)
-    if type(f.bar.SetTimerDuration) ~= "function" then S.native = false; f.bar:Hide() end
-  end
-  if S.native then
-    f.bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
-    f.bar:SetWidth(BAR_WIDTH)
-    S.duration = _G.C_DurationUtil.CreateDuration()
-    local formatter = _G.C_StringUtil.CreateNumericRuleFormatter()
-    formatter:SetBreakpoints({{ threshold = 0, format = "%.1f" },
-      { threshold = 10, step = 1, format = "%d" }})
-    S.binding = _G.C_DurationUtil.CreateDurationTextBinding()
-    S.binding:SetFontString(f.time)
-    S.binding:SetFormatter(formatter)
-    S.binding:SetExpiredText("")
-    S.binding:SetUpdateInterval(.05)
-    S.expire = function() S.expiry = nil; Refresh() end
-    -- Re-locking an active school can extend it without any native event.
-    -- Check cheap scalar state only while a school lockout is displayed.
-    S.checkSchool = function()
-      S.schoolWake = nil
-      if S.unlocked or not f.data then return end
-      local query = _G.C_LossOfControl.GetSchoolLockout
-      if type(query) ~= "function" then Refresh(); return end
-      local mask, remaining = query()
-      local finish = GetTime() + (remaining or 0)
-      if mask ~= S.schoolMask or math.abs(finish - S.schoolEnd) > .05 then
-        Refresh()
-      else S.schoolWake = _G.C_Timer.NewTimer(.2, S.checkSchool) end
-    end
-  else
-    f.bar = f:CreateTexture(nil, "ARTWORK")
-    f.bar:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
+  f.bar = CreateFrame("StatusBar", nil, f)
+  f.bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+  f.bar:SetWidth(BAR_WIDTH)
+  S.duration = _G.C_DurationUtil.CreateDuration()
+  local formatter = _G.C_StringUtil.CreateNumericRuleFormatter()
+  formatter:SetBreakpoints({{ threshold = 0, format = "%.1f" },
+    { threshold = 10, step = 1, format = "%d" }})
+  S.binding = _G.C_DurationUtil.CreateDurationTextBinding()
+  S.binding:SetFontString(f.time)
+  S.binding:SetFormatter(formatter)
+  S.binding:SetExpiredText("")
+  S.binding:SetUpdateInterval(.05)
+  S.expire = function() S.expiry = nil; Refresh() end
+  -- Re-locking an active school can extend it without any native event.
+  -- Check cheap scalar state only while a school lockout is displayed.
+  S.checkSchool = function()
+    S.schoolWake = nil
+    if S.unlocked or not f.data then return end
+    local mask, remaining = _G.C_LossOfControl.GetSchoolLockout()
+    local finish = GetTime() + (remaining or 0)
+    if mask ~= S.schoolMask or math.abs(finish - S.schoolEnd) > .05 then
+      Refresh()
+    else S.schoolWake = _G.C_Timer.NewTimer(.2, S.checkSchool) end
   end
   f.bar:SetHeight(4)
   f.bar:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", ICON + 20, 10)
@@ -352,8 +292,6 @@ local function CreateAlert()
     RestorePosition()
   end)
 
-  -- Only older builds need a Lua animation/selection loop while shown.
-  if not S.native then f:SetScript("OnUpdate", OnUpdate) end
 
   S.events = CreateFrame("Frame")
   S.events:SetScript("OnEvent", function()
@@ -369,8 +307,6 @@ local function CreateAlert()
 end
 
 module.enable = function(self)
-  if not Supported() then return end
-
   CreateAlert()
 
   S.events:RegisterEvent("LOSS_OF_CONTROL_ADDED")

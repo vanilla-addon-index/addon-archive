@@ -6,7 +6,7 @@ local module = ShaguTweaks:register({
   title = T["Sell Junk"],
   description = T["Adds a “Sell Junk” button to every merchant window, that sells all grey items."],
   expansions = { ["vanilla"] = true },
-  category = T["Tooltip & Items"],
+  category = T["Merchant"],
   enabled = true,
 })
 
@@ -107,7 +107,6 @@ module.enable = function(self)
   autovendor.button = CreateFrame("Button", nil, MerchantFrame)
   autovendor.button:SetWidth(36)
   autovendor.button:SetHeight(36)
-  autovendor.button:SetNormalTexture("Interface\\Buttons\\UI-Quickslot2")
   autovendor.button:SetNormalTexture("Interface\\Icons\\Spell_Shadow_SacrificialShield")
   autovendor.button:SetScript("OnEnter", function()
     GameTooltip:SetOwner(this, "ANCHOR_RIGHT")

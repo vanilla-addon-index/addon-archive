@@ -6,12 +6,12 @@ local module = ShaguTweaks:register({
   title = T["Equip Compare"],
   description = T["Shows currently equipped items on tooltips while the shift key is pressed."],
   expansions = { ["vanilla"] = true },
-  category = T["Tooltip & Items"],
+  category = T["Tooltip"],
   enabled = true,
 })
 
 local function MatchBackground(compare, source)
-  if not ShaguTweaks_config or ShaguTweaks_config[T["Darkened UI"]] ~= 1
+  if not ShaguTweaks_config or ShaguTweaks_config[T["Dark"]] ~= 1
     or not source.GetBackdropColor or not compare.SetBackdropColor then return end
   local r,g,b,a = source:GetBackdropColor()
   if not r then return end
@@ -19,9 +19,25 @@ local function MatchBackground(compare, source)
   if cr ~= r or cg ~= g or cb ~= b or ca ~= a then compare:SetBackdropColor(r,g,b,a) end
 end
 
+local function PreferLeft(tooltip)
+  local screenWidth = UIParent.GetWidth and UIParent:GetWidth()
+  screenWidth = screenWidth or GetScreenWidth()
+  local uiScale = UIParent:GetEffectiveScale()
+  local tooltipScale = tooltip.GetEffectiveScale and tooltip:GetEffectiveScale() or uiScale
+  local scale = tooltipScale / uiScale
+  local left = tooltip.GetLeft and tooltip:GetLeft()
+  local right = tooltip.GetRight and tooltip:GetRight()
+  if left and right and right > left then
+    local origin = UIParent.GetLeft and UIParent:GetLeft() or 0
+    return left * scale - origin > screenWidth - (right * scale - origin)
+  end
+  local x = GetCursorPosition() / uiScale
+  local point, parent = tooltip:GetPoint()
+  return (parent == UIParent and point == "TOPRIGHT") or x >= screenWidth / 2
+end
+
 local function EnableNativeCompare(self)
-  if not API.tooltipsetitem or not API.modifierstate or not API.timer
-    or not ShoppingTooltip1 or not ShoppingTooltip2
+  if not ShoppingTooltip1 or not ShoppingTooltip2
     or type(ShoppingTooltip1.SetHyperlinkCompareItem) ~= "function"
     or type(ShoppingTooltip2.SetHyperlinkCompareItem) ~= "function" then return false end
   local active, activeLink, activeOwner, activeRevision
@@ -70,10 +86,7 @@ local function EnableNativeCompare(self)
     if Restore(tooltip, link, owner) then return end
     building = true
     Hide()
-    local x = GetCursorPosition() / UIParent:GetEffectiveScale()
-    local left = x >= GetScreenWidth() / 2
-    local point, parent = tooltip:GetPoint()
-    if parent == UIParent and point == "TOPRIGHT" then left = true end
+    local left = PreferLeft(tooltip)
     local anchor, relative = left and "TOPRIGHT" or "TOPLEFT", left and "TOPLEFT" or "TOPRIGHT"
     local previous = tooltip
     for i = 1, 2 do
@@ -153,13 +166,8 @@ local function EnableNativeCompare(self)
   local modifier = CreateFrame("Frame")
   self.nativeModifier = modifier
   modifier:RegisterEvent("MODIFIER_STATE_CHANGED")
-  local utils = _G.C_EventUtils
-  if utils and utils.IsEventValid and utils.IsEventValid("PLAYER_EQUIPMENT_CHANGED") then
-    modifier:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-  else modifier:RegisterEvent("UNIT_INVENTORY_CHANGED") end
-  if utils and utils.IsEventValid and utils.IsEventValid("GET_ITEM_INFO_RECEIVED") then
-    modifier:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-  end
+  modifier:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+  modifier:RegisterEvent("GET_ITEM_INFO_RECEIVED")
   modifier:SetScript("OnEvent", function()
     if event == "PLAYER_EQUIPMENT_CHANGED" or event == "UNIT_INVENTORY_CHANGED"
       or event == "GET_ITEM_INFO_RECEIVED" then
@@ -185,10 +193,6 @@ end
 module.enable = function(self)
   if self.installed then return end
   if EnableNativeCompare(self) then self.installed = true; return end
-  if not API.tooltipsetitem or not API.modifierstate or not API.timer
-    or not API.iteminventorytype or not API.iteminventoryslotkey then
-    return
-  end
   self.installed = true
 
   local sides = { "Left", "Right" }
@@ -287,15 +291,9 @@ module.enable = function(self)
     local slotNames = GetSlotNames(tooltip)
     if not slotNames or not slotNames[1] then return end
 
-    local x = GetCursorPosition() / UIParent:GetEffectiveScale()
-    local anchor = x < GetScreenWidth() / 2 and "TOPLEFT" or "TOPRIGHT"
-    local relative = x < GetScreenWidth() / 2 and "TOPRIGHT" or "TOPLEFT"
-
-    local pos, parent = tooltip:GetPoint()
-    if parent and parent == UIParent and pos == "TOPRIGHT" then
-      anchor = "TOPRIGHT"
-      relative = "TOPLEFT"
-    end
+    local left = PreferLeft(tooltip)
+    local anchor = left and "TOPRIGHT" or "TOPLEFT"
+    local relative = left and "TOPLEFT" or "TOPRIGHT"
 
     local slotID = GetInventorySlotInfo(slotNames[1])
     ShoppingTooltip1:SetOwner(tooltip, "ANCHOR_NONE")

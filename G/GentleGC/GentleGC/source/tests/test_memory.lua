@@ -145,7 +145,24 @@ check("asks for a reload", count("type /reload to measure") == 1)
 login(SIZES, true)
 check("measured because it was requested", GentleGCMemoryDB.measured ~= before and GentleGCMemoryDB.measured.reason == "requested")
 
-print("6. without the companion")
+print("6. companion respects diagnostics-only mode and DucielPerf loading deferral")
+local measured = GentleGCMemoryDB.measured
+GentleGCMemoryDB.measureNext = true
+SlashCmdList.GENTLEGC("collect off")
+login(SIZES, true)
+check("diagnostics-only mode preserves the pending measurement across reload", GentleGCMemoryDB.measureNext and GentleGCMemoryDB.measured == measured)
+SlashCmdList.GENTLEGC("collect on")
+function DucielPerf_GetGCStats(stats)
+  stats.loading, stats.loadOn = 1, 1
+  return 0, 0
+end
+login(SIZES, true)
+check("loading deferral preserves the pending measurement", GentleGCMemoryDB.measureNext and GentleGCMemoryDB.measured == measured)
+DucielPerf_GetGCStats = nil
+login(SIZES, true)
+check("the pending measurement runs when permitted again", GentleGCMemoryDB.measured ~= measured and not GentleGCMemoryDB.measureNext)
+
+print("7. without the companion")
 GentleGCMemoryDB = nil
 login(SIZES, false)
 SlashCmdList.GENTLEGC("addons")

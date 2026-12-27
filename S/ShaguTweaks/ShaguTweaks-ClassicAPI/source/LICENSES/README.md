@@ -16,6 +16,10 @@ apply every listed license to the ShaguTweaks-ClassicAPI repository as a whole.
   `THIRD_PARTY_NOTICES.md`.
 - `pfUI-MIT.txt` — MIT license for the Swing Timer and Wand Timer ported from
   brues-code/pfUI, documented in `THIRD_PARTY_NOTICES.md`.
+- `Magnify-MIT.txt` — MIT license for the cursor-centered zoom and panning
+  adapted from paokkerkir/Magnify.
+- `LevelRange-Octo.txt` and `LevelRange-Original-License.txt` — upstream
+  mixed-origin notice and original grant for the Level Range module.
 - `ClassicAPI-GPL-3.0.txt` — verbatim license document from the external
   ClassicAPI repository. ClassicAPI is not bundled here.
 - `SuperWoW-LICENSE.txt` — verbatim upstream license from the external

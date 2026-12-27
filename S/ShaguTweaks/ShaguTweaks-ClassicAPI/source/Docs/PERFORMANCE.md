@@ -64,7 +64,7 @@ These are reductions in Lua work, not measured FPS claims. Follow the
 
 ## Map and portrait checks
 
-- WorldMap Class Colors updates its icons ten times a second, and only while
+- World Map Class Colors updates its icons ten times a second, and only while
   the world map or battlefield minimap is open. It used to run a check on
   every frame with both maps closed.
 - Class Portraits checks the target of target five times a second, plus at
@@ -73,7 +73,7 @@ These are reductions in Lua work, not measured FPS claims. Follow the
 
 ## Not changed
 
-- Enlarged Minimap still checks the buff anchors every frame while the
+- Minimap Scale still checks the buff anchors every frame above the default size while the
   default buff frame is shown. The stock `BuffFrame_Enchant_OnUpdate` moves
   the buff frame back on every frame, so a less frequent check would let the
   buffs jump under the minimap. It writes only when an anchor has actually

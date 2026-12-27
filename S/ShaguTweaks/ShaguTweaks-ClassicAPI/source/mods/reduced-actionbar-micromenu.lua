@@ -3,10 +3,11 @@ local T = ShaguTweaks.T
 local API = ShaguTweaks.API
 
 local module = ShaguTweaks:register({
-  title = T["Show Micro Menu"],
-  description = T["Shows micro menu buttons when using the reduced actionbar layout. Hold Ctrl+Shift to move the micro menu."],
+  title = T["Show Micro Buttons"],
+  description = T["Shows micro menu buttons when using the reduced actionbar layout. Hold Ctrl+Shift+Alt to move the micro menu."],
   expansions = { ["vanilla"] = true, ["tbc"] = nil },
   category = T["Action Bar"],
+  requires = { T["Reduced Action Bar Size"] },
   maintainer = "@shagu (GitHub)",
   enabled = nil,
   config = {
@@ -16,19 +17,15 @@ local module = ShaguTweaks:register({
 
 module.enable = function(self)
   -- The ShaguTweaks loader initializes module config while iterating an
-  -- unordered table. On a fresh install the Reduced Actionbar key may not have
+  -- unordered table. On a fresh install the Reduced Action Bar Size setting may not have
   -- been visited yet, so fall back to that module's declared default.
-  local reducedTitle = T["Reduced Actionbar Size"]
+  local reducedTitle = T["Reduced Action Bar Size"]
   local reducedEnabled = ShaguTweaks_config and ShaguTweaks_config[reducedTitle]
   if reducedEnabled == nil then
     local reducedModule = ShaguTweaks.mods and ShaguTweaks.mods[reducedTitle]
     reducedEnabled = reducedModule and reducedModule.enabled and 1 or 0
   end
   if reducedEnabled ~= 1 then return end
-
-  -- Moving the micro menu is driven by ClassicAPI modifier events and native
-  -- Region:IsMouseOver state. Do not keep a permanent polling fallback here.
-  if not API.modifierstate or not API.regionmouseover then return end
 
   local frames = {
     CharacterMicroButton, SpellbookMicroButton, TalentMicroButton,
@@ -63,9 +60,7 @@ module.enable = function(self)
   microframe:RegisterEvent("PLAYER_ENTERING_WORLD")
 
   local function UpdateMoveMode()
-    local active = API.IsMouseOver(microframe)
-      and API.IsShiftKeyDown()
-      and API.IsControlKeyDown()
+    local active = API.IsMouseOver(microframe) and API.AreMoveModifiersDown()
 
     if active then
       if microframe.mousedisabled then return end
@@ -90,9 +85,7 @@ module.enable = function(self)
   modifier:SetScript("OnEvent", UpdateMoveMode)
 
   microframe:SetScript("OnDragStart", function()
-    local shift = API.IsShiftKeyDown()
-    local control = API.IsControlKeyDown()
-    if not shift or not control then return end
+    if not API.AreMoveModifiersDown() then return end
     this:StartMoving()
   end)
 
@@ -115,7 +108,7 @@ module.enable = function(self)
       frame:Show()
 
       -- Child micro buttons normally own the mouse. Re-evaluate move mode when
-      -- entering or leaving one so Ctrl+Shift already held before mouseover is
+      -- entering or leaving one so Ctrl+Shift+Alt already held before mouseover is
       -- handled without polling and without replacing their tooltip scripts.
       ShaguTweaks.HookScript(frame, "OnEnter", UpdateMoveMode)
       ShaguTweaks.HookScript(frame, "OnLeave", UpdateMoveMode)

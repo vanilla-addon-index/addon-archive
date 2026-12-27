@@ -28,6 +28,6 @@
 | [HC-TradeBoard](HC-TradeBoard/) | Hardcore | 1 | mirrored |
 | [HCDeaths](HCDeaths/) | Hardcore | 1 | mirrored |
 | [HCWarn](HCWarn/) | Hardcore | 1 | mirrored |
-| [HideErrorFrame](HideErrorFrame/) | Miscellaneous | 1 | mirrored |
+| [HideErrorFrame](HideErrorFrame/) | Miscellaneous | 1 | error |
 | [HordeIronfoe](HordeIronfoe/) | Miscellaneous | 1 | mirrored |
 | [HunterAggroMeter](HunterAggroMeter/) | Class | 1 | mirrored |

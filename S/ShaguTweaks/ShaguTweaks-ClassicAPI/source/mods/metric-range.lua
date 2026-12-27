@@ -6,7 +6,7 @@ local module = ShaguTweaks:register({
   title = T["Metric Range"],
   description = T["Displays tooltip range units in metres instead of yards."],
   expansions = { ["vanilla"] = true, ["tbc"] = nil },
-  category = T["Tooltip & Items"],
+  category = T["Tooltip"],
   enabled = true,
 })
 

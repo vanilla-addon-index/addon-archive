@@ -17,6 +17,13 @@ without it.
 in the cells, ready pills per role group, gaps first, unreadable players marked instead of
 blamed.*
 
+## What's new — v0.8.2 · 2026-12-18
+
+- **Blackroot Brew counts** in the Attack power column, like Winterfall Firewater and Juju Might.
+- **The three concoctions count**, each in both of its columns: Concoction of the Dreamwater
+  (Attack power + Dreamtonic), Concoction of the Arcane Giant (Strength + Greater Arcane
+  Elixir) and Concoction of the Emerald Mongoose (Agility + Dreamshard).
+
 ## What's new — v0.8.1 · 2026-10-18
 
 - **The Addons tab checks two more addons:** **RABuffs** (RAB) and **BetterCharacterStats**

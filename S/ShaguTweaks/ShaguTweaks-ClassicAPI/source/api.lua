@@ -7,8 +7,8 @@ ShaguTweaks.API = ShaguTweaks.API or {}
 local API = ShaguTweaks.API
 
 API.classicapi_version = tonumber(_G.CLASSIC_API_VERSION) or 0
-API.minimum_version = 11810
-API.minimum_version_text = "1.18.10"
+API.minimum_version = 12503
+API.minimum_version_text = "1.25.3"
 API.IsSupportedRuntime = function()
   -- The addon dependency checks the companion addon, not the loaded DLL.
   return (tonumber(_G.CLASSIC_API_VERSION) or 0) >= API.minimum_version
@@ -17,10 +17,6 @@ API.IsSupportedRuntime = function()
     and type(_G.C_NamePlate) == "table" and type(_G.C_NamePlate.GetNamePlateForUnit) == "function"
     and _G.C_EventUtils.IsEventValid("NAME_PLATE_UNIT_ADDED")
 end
-API.classicapi = type(_G.C_NamePlate) == "table"
-  or type(_G.C_Spell) == "table"
-  or type(_G.C_UnitAuras) == "table"
-  or type(_G.UnitGUID) == "function"
 
 API.nameplates = type(_G.C_NamePlate) == "table"
   and type(_G.C_NamePlate.GetNamePlateForUnit) == "function"
@@ -84,9 +80,6 @@ API.mapexploration = type(_G.C_MapExplorationInfo) == "table"
 API.eventutils = type(_G.C_EventUtils) == "table"
   and type(_G.C_EventUtils.IsEventValid) == "function"
 
-API.timer = type(_G.C_Timer) == "table"
-  and type(_G.C_Timer.After) == "function"
-
 API.durationtimers = type(_G.C_DurationUtil) == "table"
   and type(_G.C_DurationUtil.CreateDuration) == "function"
   and type(_G.C_DurationUtil.CreateDurationTextBinding) == "function"
@@ -103,13 +96,7 @@ API.durationtimers = type(_G.C_DurationUtil) == "table"
 API.regionmouseover = _G.UIParent
   and type(_G.UIParent.IsMouseOver) == "function"
 
--- ClassicAPI v1.12.5 made nameplate lifecycle events reload-safe by clearing
--- and rebuilding their token/wrapper state around /reload. Older builds can
--- expose the same event names without those guarantees, so keep them on the
--- historical ShaguTweaks discovery path instead of opting into the optimized
--- event-driven path.
 API.nameplateevents = API.nameplates
-  and API.classicapi_version >= 11205
   and API.eventutils
   and _G.C_EventUtils.IsEventValid("NAME_PLATE_UNIT_ADDED")
   and _G.C_EventUtils.IsEventValid("NAME_PLATE_UNIT_REMOVED")
@@ -120,8 +107,6 @@ API.modifierkeys = type(_G.IsLeftShiftKeyDown) == "function"
   and type(_G.IsRightControlKeyDown) == "function"
   and type(_G.IsLeftAltKeyDown) == "function"
   and type(_G.IsRightAltKeyDown) == "function"
-API.modifierstate = API.eventutils and API.modifierkeys
-  and _G.C_EventUtils.IsEventValid("MODIFIER_STATE_CHANGED")
 
 API.merchant = type(_G.C_MerchantFrame) == "table"
   and type(_G.C_MerchantFrame.GetNumJunkItems) == "function"
@@ -131,16 +116,10 @@ API.merchantiteminfo = type(_G.C_MerchantFrame) == "table"
 API.buybackitemid = type(_G.C_MerchantFrame) == "table"
   and type(_G.C_MerchantFrame.GetBuybackItemID) == "function"
 
-API.loothistory = API.classicapi_version >= 11202
-  and type(_G.C_LootHistory) == "table"
+API.loothistory = type(_G.C_LootHistory) == "table"
   and type(_G.C_LootHistory.GetNumItems) == "function"
   and type(_G.C_LootHistory.GetItem) == "function"
   and type(_G.C_LootHistory.GetPlayerInfo) == "function"
-API.loothistoryevents = API.loothistory and API.eventutils
-  and _G.C_EventUtils.IsEventValid("LOOT_HISTORY_ROLL_CHANGED")
-  and _G.C_EventUtils.IsEventValid("LOOT_HISTORY_ROLL_COMPLETE")
-  and _G.C_EventUtils.IsEventValid("LOOT_HISTORY_FULL_UPDATE")
-API.lootrollitemid = type(_G.GetLootRollItemID) == "function"
 
 API.overridebindings = type(_G.SetOverrideBindingClick) == "function"
   and type(_G.ClearOverrideBindings) == "function"
@@ -149,21 +128,10 @@ API.unitguid = type(_G.UnitGUID) == "function"
 API.unittoken = type(_G.UnitTokenFromGUID) == "function"
 API.tooltipunit = _G.GameTooltip
   and type(_G.GameTooltip.GetUnitGUID) == "function"
-API.tooltipitem = API.classicapi_version >= 11202
-  and _G.GameTooltip and type(_G.GameTooltip.GetItem) == "function"
--- OnTooltipSet* shipped before v1.12.2, but their per-tooltip handler cells
--- became reload-safe in v1.12.2. Require that fixed generation whenever a
--- module hooks the native tooltip-builder scripts.
-API.tooltipsetunit = API.classicapi_version >= 11202
-  and API.tooltipunit and API.unittoken
-API.tooltipsetitem = API.tooltipitem
+API.tooltipitem = _G.GameTooltip and type(_G.GameTooltip.GetItem) == "function"
 API.unitrange = type(_G.UnitInRange) == "function"
 
 API.macrospell = type(_G.GetMacroSpell) == "function"
-API.macrodisplay = type(_G.C_Macro) == "table"
-  and type(_G.C_Macro.SetMacroDisplay) == "function"
-  and type(_G.C_Macro.GetMacroIcon) == "function"
-API.nativemacrocommands = API.macrodisplay and type(_G.RunMacroText) == "function"
 API.attackverbs = type(_G.StartAttack) == "function"
   and type(_G.StopAttack) == "function"
 API.focus = type(_G.FocusUnit) == "function"
@@ -400,23 +368,17 @@ API.GetSpellReagents = function(spellID)
 end
 
 API.Defer = function(callback)
-  if API.timer and callback then
+  if callback then
     return _G.C_Timer.After(0, callback)
   end
 end
 
 -- Layout consumers must wait for world entry, then for other modules' first
 -- OnUpdates, before restoring/detaching frames. Each request is one-shot and
--- releases its scripts when finished. The standalone layout needs a second
--- update without native timers; the action-bar layout only needs the first.
+-- releases its scripts when finished.
 -- Schedule during module enable, before the first PLAYER_ENTERING_WORLD.
-API.AfterWorldReady = function(callback, extraFrame)
+API.AfterWorldReady = function(callback)
   local ready = CreateFrame("Frame")
-  local function Finish()
-    ready:SetScript("OnUpdate", nil)
-    ready:Hide()
-    callback()
-  end
   ready:RegisterEvent("PLAYER_ENTERING_WORLD")
   ready:SetScript("OnEvent", function()
     ready:UnregisterAllEvents()
@@ -424,14 +386,7 @@ API.AfterWorldReady = function(callback, extraFrame)
     ready:SetScript("OnUpdate", function()
       ready:SetScript("OnUpdate", nil)
       ready:Hide()
-      if API.timer then
-        API.Defer(callback)
-      elseif extraFrame then
-        ready:SetScript("OnUpdate", Finish)
-        ready:Show()
-      else
-        callback()
-      end
+      API.Defer(callback)
     end)
   end)
   return ready
@@ -453,46 +408,20 @@ API.GetContainerNumFreeSlots = function(bag)
 end
 
 -- ClassicAPI updates its own left/right modifier bitmap before firing
--- MODIFIER_STATE_CHANGED. Prefer that state over vanilla's merged Win32 key
--- state when the richer ClassicAPI functions are available.
+-- MODIFIER_STATE_CHANGED; use it rather than vanilla's merged Win32 key state.
 API.IsShiftKeyDown = function()
-  if API.modifierkeys then
-    return (_G.IsLeftShiftKeyDown() or _G.IsRightShiftKeyDown()) and true or false
-  end
-
-  if type(_G.IsShiftKeyDown) == "function" then
-    return _G.IsShiftKeyDown() and true or false
-  end
-
-  return false
+  return (_G.IsLeftShiftKeyDown() or _G.IsRightShiftKeyDown()) and true or false
 end
 
 API.IsControlKeyDown = function()
-  if API.modifierkeys then
-    return (_G.IsLeftControlKeyDown() or _G.IsRightControlKeyDown()) and true or false
-  end
-
-  if type(_G.IsControlKeyDown) == "function" then
-    return _G.IsControlKeyDown() and true or false
-  end
-
-  return false
+  return (_G.IsLeftControlKeyDown() or _G.IsRightControlKeyDown()) and true or false
 end
 
 API.IsAltKeyDown = function()
-  if API.modifierkeys then
-    return (_G.IsLeftAltKeyDown() or _G.IsRightAltKeyDown()) and true or false
-  end
-
-  if type(_G.IsAltKeyDown) == "function" then
-    return _G.IsAltKeyDown() and true or false
-  end
-
-  return false
+  return (_G.IsLeftAltKeyDown() or _G.IsRightAltKeyDown()) and true or false
 end
 
--- All frame movers/previews use the same three-key chord. Individual key
--- queries above retain ClassicAPI's left/right state and vanilla fallback.
+-- All frame movers/previews use the same three-key chord.
 API.AreMoveModifiersDown = function()
   return API.IsShiftKeyDown() and API.IsControlKeyDown() and API.IsAltKeyDown()
 end
@@ -771,6 +700,17 @@ API.ClearOverrideBindings = function(owner)
   end
 end
 
+-- The scaled button also reflects Magnify's scroll offsets.
+API.GetWorldMapCursorPosition = function(button)
+  local mx, my = button:GetCenter()
+  if not mx or not my then return end
+  local width, height = button:GetWidth(), button:GetHeight()
+  local scale = button:GetEffectiveScale()
+  if not width or not height or not scale or width <= 0 or height <= 0 or scale <= 0 then return end
+  local x, y = GetCursorPosition()
+  return (x / scale - mx) / width + .5, (my - y / scale) / height + .5
+end
+
 API.GetMapOverlays = function(areaID)
   if not API.mapoverlays then return end
   if areaID then return _G.C_Map.GetMapOverlays(areaID) end
@@ -853,10 +793,6 @@ API.UnitInRange = function(unit)
 
   return false, false
 end
-
-
--- Native cooldown rendering landed in ClassicAPI v1.17.1.
-API.nativecooldowns = API.classicapi_version >= 11701
 
 API.RegisterUnitEvent = function(frame, eventName, unit1, unit2, unit3)
   if type(frame.RegisterUnitEvent) == "function" then

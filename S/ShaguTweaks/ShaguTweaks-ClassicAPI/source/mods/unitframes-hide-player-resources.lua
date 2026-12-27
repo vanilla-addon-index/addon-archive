@@ -89,12 +89,15 @@ module.enable = function(self)
     local u, v, unused, bottom, right = art:GetTexCoord()
     local artWidth, artHeight = PlayerFrame:GetWidth(), PlayerFrame:GetHeight()
     local r, g, b, a = art:GetVertexColor()
+    local override = ShaguTweaks.UIBorderOverride
+    if override then r, g, b, a = override.r, override.g, override.b, override.a or 1 end
     local function Crop(holder, x, y, w, h)
       local texture = holder:CreateTexture(nil, "OVERLAY")
       texture:SetTexture(path)
       texture:SetTexCoord(u + (right-u)*x/artWidth, u + (right-u)*(x+w)/artWidth,
         v + (bottom-v)*y/artHeight, v + (bottom-v)*(y+h)/artHeight)
       texture:SetAllPoints(holder)
+      if override and texture.SetDesaturated then texture:SetDesaturated(true) end
       texture:SetVertexColor(r, g, b, a)
       return texture
     end
@@ -202,22 +205,19 @@ module.enable = function(self)
       playerName:ClearAllPoints()
       playerName:SetPoint("CENTER", name, "CENTER", 0, 0)
     end
-    if ShaguTweaks_config[T["Player's Name No Class Color"]] ~= 1 then
-      -- Big Health deliberately hides the stock name background. Keep its
-      -- color source for that module, but draw a separate class strip here.
-      name.classBackground = name:CreateTexture(nil, "BACKGROUND")
-      name.classBackground:SetPoint("TOPLEFT", name, "TOPLEFT", 4, -3)
-      name.classBackground:SetPoint("BOTTOMRIGHT", name, "BOTTOMRIGHT", -4, 3)
-      local healthTexture = PlayerFrameHealthBar:GetStatusBarTexture()
-      name.classBackground:SetTexture(healthTexture and healthTexture:GetTexture()
-        or "Interface\\TargetingFrame\\UI-StatusBar")
-      local _, class = UnitClass("player")
-      local palette = ShaguTweaks.ModernClassColors or RAID_CLASS_COLORS
-      local classColor = palette and palette[class]
-      local cr, cg, cb = PlayerFrameHealthBar:GetStatusBarColor()
-      name.classBackground:SetVertexColor(classColor and classColor.r or cr,
-        classColor and classColor.g or cg, classColor and classColor.b or cb, 1)
-    end
+    -- The detached name uses its own class strip when the native strip is hidden.
+    name.classBackground = name:CreateTexture(nil, "BACKGROUND")
+    name.classBackground:SetPoint("TOPLEFT", name, "TOPLEFT", 4, -3)
+    name.classBackground:SetPoint("BOTTOMRIGHT", name, "BOTTOMRIGHT", -4, 3)
+    local healthTexture = PlayerFrameHealthBar:GetStatusBarTexture()
+    name.classBackground:SetTexture(healthTexture and healthTexture:GetTexture()
+      or "Interface\\TargetingFrame\\UI-StatusBar")
+    local _, class = UnitClass("player")
+    local palette = ShaguTweaks.ModernClassColors or RAID_CLASS_COLORS
+    local classColor = palette and palette[class]
+    local cr, cg, cb = PlayerFrameHealthBar:GetStatusBarColor()
+    name.classBackground:SetVertexColor(classColor and classColor.r or cr,
+      classColor and classColor.g or cg, classColor and classColor.b or cb, 1)
     if ShaguTweaks_config[T["Hide Player Name"]] == 1 then name:Hide() end
 
     -- Keep native bar objects and events alive. Copies may still mirror them.
@@ -247,5 +247,5 @@ module.enable = function(self)
       CropStatus()
     end
   end
-  API.AfterWorldReady(Setup, true)
+  API.AfterWorldReady(Setup)
 end

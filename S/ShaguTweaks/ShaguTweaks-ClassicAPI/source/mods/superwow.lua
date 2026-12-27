@@ -5,18 +5,20 @@
 -- This module adds GUID based cast and channel data to the
 -- libcast library that is used to query enemy casting infos.
 
--- Skip module initialization if SuperWoW is not running.
-if not GetPlayerBuffID or not CombatLogAdd or not SpellInfo then return end
-
 local T = ShaguTweaks.T
 local API = ShaguTweaks.API
+local version = SUPERWOW_VERSION
+local hasCastSupport = type(GetPlayerBuffID) == "function" and type(CombatLogAdd) == "function"
+  and type(SpellInfo) == "function"
 
 local module = ShaguTweaks:register({
-  title = T["Super WoW Compatibility"],
-  description = T["Adds compatibility for the SuperWoW client mod."],
+  title = T["SuperWoW"],
+  description = T["Uses SuperWoW automatically to supplement enemy cast timing when needed."],
   expansions = { ["vanilla"] = true },
   category = T["General"],
-  enabled = true,
+  section = T["Client Mods"],
+  enabled = hasCastSupport,
+  clientMod = { detected = version or hasCastSupport, version = version and tostring(version) },
 })
 
 module.enable = function(self)
@@ -29,7 +31,6 @@ module.enable = function(self)
   end
   if enabled ~= 1 then return end
   local libcast = ShaguTweaks.libcast
-  local playerName = UnitName("player")
   local lastPrune = -1
 
   local function Changed(guid)
@@ -55,7 +56,7 @@ module.enable = function(self)
       local timer = arg5
       if type(timer) ~= "number" or timer ~= timer or timer <= 0 or timer > 600000 then
         local cast = libcast.db[guid]
-        if cast and cast.spellID == spellID then libcast.db[guid] = nil; Changed(guid) end
+        if cast and cast.spellID == spellID then libcast:RemoveRemote(guid); Changed(guid) end
         return
       end
 
@@ -71,7 +72,7 @@ module.enable = function(self)
           local a, b, c, d, e, f = API.GetCastInfo(token)
           name, finish = a, f
         end
-        if name and finish and finish > now * 1000 then libcast.db[guid] = nil; return end
+        if name and finish and finish > now * 1000 then libcast:RemoveRemote(guid); return end
       end
 
       -- get spell info from spell id
@@ -82,24 +83,7 @@ module.enable = function(self)
       spell = spell or UNKNOWN
       icon = icon or "Interface\\Icons\\INV_Misc_QuestionMark"
 
-      -- add cast action to the database
-      local cast = libcast.db[guid]
-      if not cast then
-        -- Cache only a bounded number of live remote records, even in long
-        -- sessions with unique NPC GUIDs. No permanent cleanup OnUpdate.
-        local count, earliest, expiry = 0, nil, nil
-        for key, entry in pairs(libcast.db) do
-          if key ~= playerName then
-            count = count + 1
-            local ending = entry.start + entry.casttime/1000
-            if not expiry or ending < expiry then earliest, expiry = key, ending end
-          end
-        end
-        if count >= 128 and earliest then libcast.db[earliest] = nil end
-        cast = {}
-        libcast.db[guid] = cast
-      end
-
+      local cast = libcast:GetOrCreateRemote(guid)
       cast.cast = spell
       cast.rank = nil
       cast.start = now
@@ -117,7 +101,7 @@ module.enable = function(self)
       -- Ignore a delayed FAIL for an older spell. Otherwise it can erase a
       -- newer cast from the same GUID that already replaced it in the cache.
       if cast and cast.spellID == spellID then
-        libcast.db[guid] = nil
+        libcast:RemoveRemote(guid)
         Changed(guid)
       end
     end

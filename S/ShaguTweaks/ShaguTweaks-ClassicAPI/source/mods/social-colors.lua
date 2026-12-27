@@ -1,8 +1,6 @@
 local _G = ShaguTweaks.GetGlobalEnv()
 local T = ShaguTweaks.T
 local L = ShaguTweaks.L
-local gfind = string.gmatch or string.gfind
-local strfind = string.find
 local GetUnitData = ShaguTweaks.GetUnitData
 local GetPlayerCache = ShaguTweaks.GetPlayerCache
 local hooksecurefunc = ShaguTweaks.hooksecurefunc
@@ -57,7 +55,7 @@ end
 
 local module = ShaguTweaks:register({
   title = T["Social Colors"],
-  description = T["Show class colors in Who, Guild, Friends and Chat."],
+  description = T["Show class colors in Who, Guild, Friends, and player links in chat messages."],
   expansions = { ["vanilla"] = true },
   category = T["Chat & Social"],
   enabled = true,
@@ -81,67 +79,34 @@ end
 
 local classHex = {}
 
-local function GetPlayerNameFromLink(payload)
-  local colon = strfind(payload, ":")
-  if colon then
-    return string.sub(payload, 1, colon - 1)
+local function ColorPlayerLink(link, payload, name, label, bracketed, suffix)
+  local class = GetUnitData(name)
+  local classColor = class and class ~= UNKNOWN and RAID_CLASS_COLORS[class]
+  if not classColor and string.find(label, "|c", 1, true) then return link .. suffix end
+  local color = classHex[class] or "|cffaaaaaa"
+  if classColor and not classHex[class] then
+    color = rgbhex(classColor)
+    classHex[class] = color
   end
-  return payload
+  local shown = color .. name .. "|r"
+  if bracketed then shown = "[" .. shown .. "]" end
+  return "|Hplayer:" .. payload .. "|h" .. shown .. "|h" .. suffix
 end
 
 local function ColorPlayerLinks(text)
-  if not text then return text end
-  if not strfind(text, "|Hplayer:", 1, true) then return text end
-
-  for name in gfind(text, "|Hplayer:(.-)|h") do
-    -- Player hyperlinks may contain Turtle metadata after the real name. Avoid
-    -- the generic strsplit helper here: this hot path only needs the first field
-    -- and therefore does not need a temporary table or gsub callback.
-    local real = GetPlayerNameFromLink(name)
-    local color = "|cffaaaaaa"
-    local class = GetUnitData(real)
-    local classColor = class and class ~= UNKNOWN and RAID_CLASS_COLORS[class]
-    if classColor then
-      color = classHex[class]
-      if not color then
-        color = rgbhex(classColor)
-        classHex[class] = color
-      end
-    end
-
-    text = string.gsub(text,
-      "|Hplayer:"..name.."|h%["..real.."%]|h(.-:-)",
-      "|r["..color.."|Hplayer:"..name.."|h"..color..real.."|h|r]|r%1")
-  end
-
-  return text
+  return ShaguTweaks.FormatChatPlayerLinks(text, ColorPlayerLink)
 end
 
 ShaguTweaks.ColorPlayerLinks = ColorPlayerLinks
 
-local function HookChatColors()
-  for i=1,NUM_CHAT_WINDOWS do
-    local chatFrame = _G["ChatFrame"..i]
-    if chatFrame and not chatFrame.HookAddMessageColor and not Prat then
-      chatFrame.HookAddMessageColor = chatFrame.AddMessage
-      chatFrame.AddMessage = function(frame, text, a1, a2, a3, a4, a5)
-        if text and SocialColorsEnabled() then
-          text = ColorPlayerLinks(text)
-        end
-        frame.HookAddMessageColor(frame, text, a1, a2, a3, a4, a5)
-      end
-    end
-  end
-end
-
 -- Install before VARIABLES_LOADED/module enable so Chat Tweaks history restore
 -- cannot bypass Social Colors just because of pairs() iteration order.
-HookChatColors()
+ShaguTweaks.SetChatPlayerLinkColor(ColorPlayerLink, SocialColorsEnabled)
 
 module.enable = function(self)
   -- Defensive second call for chat frames created/replaced by another addon
   -- between file load and VARIABLES_LOADED. Existing hooks are never duplicated.
-  HookChatColors()
+  ShaguTweaks.InstallChatPlayerLinkHook()
 
   local socialmod = CreateFrame("Frame", "ShaguTweaksSocialMod", UIParent)
   -- Cache expiry lives in libs/libunitscan.lua, which runs whether or not

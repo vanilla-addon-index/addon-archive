@@ -5,6 +5,15 @@ local module = ShaguTweaks:register({
   description = T["Adds independent copies of your health and power bars without changing the player frame. Hold Ctrl+Shift+Alt to drag a bar or its bottom-right resize grip; right-click a bar with those keys held to reset it."],
   expansions = { ["vanilla"] = true }, category = T["Unit Frames"], enabled = nil,
 })
+local classColorOption = ShaguTweaks:register({
+  title = T["Personal Resource Display Class Color"],
+  description = T["Colors the Personal Resource Display health bar to match your class."],
+  expansions = { ["vanilla"] = true }, category = T["Unit Frames"],
+  requires = { module.title },
+  enable = function() end, -- The display reads this setting during setup.
+})
+local DEFAULT_HEALTH_FRAME_HEIGHT = 18
+local DEFAULT_HEALTH_COLOR = { r = 0, g = 1, b = 0 }
 local border = { edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
   edgeSize = 12, tile = true, tileSize = 8,
   insets = { left = 3, right = 3, top = 3, bottom = 3 } }
@@ -51,10 +60,12 @@ module.enable = function(self)
     ShaguTweaks_config.PersonalResourceDisplay = ShaguTweaks_config.PersonalResourceDisplay or {}
     local positions = ShaguTweaks_config.PersonalResourceDisplay
     local scale = PlayerFrame:GetEffectiveScale() / UIParent:GetEffectiveScale()
-    local big = ShaguTweaks_config[T["Unit Frame Big Health for Player"]] == 1
     local width = PlayerFrameHealthBar:GetWidth() + 8
-    local healthHeight = PlayerFrameHealthBar:GetHeight() + 6
-    local powerHeight = big and healthHeight or PlayerFrameManaBar:GetHeight() + 6
+    local powerHeight = PlayerFrameManaBar:GetHeight() + 6
+    local _, class = UnitClass("player")
+    local palette = ShaguTweaks.ModernClassColors or RAID_CLASS_COLORS
+    local healthColor = ShaguTweaks_config[classColorOption.title] == 1 and palette and palette[class]
+      or DEFAULT_HEALTH_COLOR
     local x, y = UIParent:GetWidth() / scale / 2 - width / 2,
       UIParent:GetHeight() / scale / 2 - 120
     local function Add(key, source, height, top, attachedTo)
@@ -95,19 +106,25 @@ module.enable = function(self)
         percent = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         percent:SetPoint("LEFT", bar, "LEFT", 4, 0)
       end
-      local function TextureAppearance()
-        local texture = source:GetStatusBarTexture()
-        local path = texture and texture:GetTexture() or "Interface\\TargetingFrame\\UI-StatusBar"
-        if state.texturePath ~= path then
-          state.texturePath = path
-          bar:SetStatusBarTexture(path)
-        end
-      end
       local function ColorAppearance()
         local r, g, b = source:GetStatusBarColor()
         if state.r ~= r or state.g ~= g or state.b ~= b then
           state.r, state.g, state.b = r, g, b
           bar:SetStatusBarColor(r, g, b, 1)
+        end
+      end
+      local function TextureAppearance()
+        local texture = source:GetStatusBarTexture()
+        local path = texture and texture:GetTexture() or "Interface\\TargetingFrame\\UI-StatusBar"
+        if state.texturePath == path then return end
+        state.texturePath = path
+        bar:SetStatusBarTexture(path)
+        -- A new status-bar texture starts white, so tint it after assigning it.
+        if key == "Health" then
+          bar:SetStatusBarColor(healthColor.r, healthColor.g, healthColor.b, 1)
+        else
+          state.r = nil
+          ColorAppearance()
         end
       end
       local function Values()
@@ -129,11 +146,11 @@ module.enable = function(self)
       end
       ShaguTweaks.hooksecurefunc(source, "SetValue", Values)
       ShaguTweaks.hooksecurefunc(source, "SetMinMaxValues", Values)
-      ShaguTweaks.hooksecurefunc(source, "SetStatusBarColor", ColorAppearance)
-      ShaguTweaks.hooksecurefunc(source, "SetStatusBarTexture", function()
-        TextureAppearance(); ColorAppearance()
-      end)
-      TextureAppearance(); ColorAppearance(); Values()
+      ShaguTweaks.hooksecurefunc(source, "SetStatusBarTexture", TextureAppearance)
+      if key ~= "Health" then
+        ShaguTweaks.hooksecurefunc(source, "SetStatusBarColor", ColorAppearance)
+      end
+      TextureAppearance(); Values()
       if attachedTo then
         frame:SetParent(attachedTo)
         frame:SetScale(1)
@@ -164,10 +181,9 @@ module.enable = function(self)
       grip:SetScript("OnHide", Stop)
       return frame
     end
-    local health = Add("Health", PlayerFrameHealthBar, healthHeight, y)
-    local power = Add("Power", PlayerFrameManaBar, powerHeight, y - healthHeight - 2)
+    local health = Add("Health", PlayerFrameHealthBar, DEFAULT_HEALTH_FRAME_HEIGHT, y)
+    local power = Add("Power", PlayerFrameManaBar, powerHeight, y - DEFAULT_HEALTH_FRAME_HEIGHT - 2)
     ShaguTweaks.PersonalResourceDisplay = { health = health, power = power }
-    local _, class = UnitClass("player")
     local manaSource = PlayerFrameAlternatePowerBar
     if class == "DRUID" and manaSource then
       local mana = Add("Mana", manaSource, 18, 0, power)
@@ -196,17 +212,9 @@ module.enable = function(self)
     end
     local events = CreateFrame("Frame")
     self.events = events
-    if API.modifierstate then
-      events:RegisterEvent("MODIFIER_STATE_CHANGED")
-      events:SetScript("OnEvent", UpdateHandles)
-    else
-      events.elapsed = 0
-      events:SetScript("OnUpdate", function()
-        events.elapsed = events.elapsed + (arg1 or 0)
-        if events.elapsed >= .1 then events.elapsed = 0; UpdateHandles() end
-      end)
-    end
+    events:RegisterEvent("MODIFIER_STATE_CHANGED")
+    events:SetScript("OnEvent", UpdateHandles)
     UpdateHandles()
   end
-  API.AfterWorldReady(Setup, true)
+  API.AfterWorldReady(Setup)
 end

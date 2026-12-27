@@ -2,7 +2,7 @@
 ## Title: DopingControl
 ## Notes: Raid consumables, buffs, debuffs, resistances, hit and enchant checker
 ## Author: ShempError
-## Version: 0.8.1
+## Version: 0.8.2
 ## SavedVariables: DopingControlDB
 
 core\const.lua

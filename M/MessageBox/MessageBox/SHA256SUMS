@@ -1,3 +1,4 @@
+67fa9cbb032432566b34a7d3f6c6dab677322c6e77fc9ada3e0ff838dfac9bbc  source/.forgejo/workflows/copy-release.yml
 4bbb1fda9e54914e10152ccb848d62aa0a725b5f322aa5d9914eb7dfbd292bcb  source/Bindings.xml
 bf1d895833b3f64910a2801376e12e9e58929a320ca5d199112e8405eba8cb14  source/Components.lua
 bed4d58a48d3aa2be175691e8a9447a1c1591e639a7ad9e81820c1d0e9bd0249  source/Core.lua

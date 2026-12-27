@@ -30,6 +30,108 @@ end
 
 local _G = ShaguTweaks.GetGlobalEnv()
 
+-- Keep the full hyperlink payload and formatting outside the player's label.
+ShaguTweaks.FormatChatPlayerLinks = function(text, formatLink, context)
+  if type(text) ~= "string" or not string.find(text, "|Hplayer:", 1, true) then return text end
+  local parts, cursor = {}, 1
+  while true do
+    local first, last, payload, label = string.find(text, "|Hplayer:([^|]+)|h(.-)|h", cursor)
+    if not first then break end
+    local nextPosition = last + 1
+    if string.sub(text, nextPosition, nextPosition + 1) == "|r" then nextPosition = nextPosition + 2 end
+    if string.sub(text, nextPosition, nextPosition) == "]" then
+      nextPosition = nextPosition + 1
+      if string.sub(text, nextPosition, nextPosition + 1) == "|r" then nextPosition = nextPosition + 2 end
+    end
+    local replacement
+    if not string.find(label, "|H", 1, true) then
+      local _, _, name = string.find(payload, "^([^:]+)")
+      local shown = string.gsub(label, "|c%x%x%x%x%x%x%x%x", "")
+      shown = string.gsub(shown, "|r", "")
+      local bracketed = name and shown == "[" .. name .. "]"
+      if name and (shown == name or bracketed) then
+        replacement = formatLink(string.sub(text, first, last), payload, name, label, bracketed,
+          string.sub(text, last + 1, nextPosition - 1), text, nextPosition, context)
+      end
+    end
+    table.insert(parts, string.sub(text, cursor, first - 1))
+    table.insert(parts, replacement or string.sub(text, first, nextPosition - 1))
+    cursor = nextPosition
+  end
+  table.insert(parts, string.sub(text, cursor))
+  return table.concat(parts)
+end
+
+local chatLinkColor, chatLinkColorEnabled, chatLinkLevel
+
+local function FormatChatLink(link, payload, name, label, bracketed, suffix, original, nextPosition, color)
+  local decorated = color and nextPosition > color and chatLinkColor(link, payload, name, label, bracketed, suffix) or link .. suffix
+  local level = chatLinkLevel and chatLinkLevel(name, original, nextPosition)
+  return level and decorated .. level or decorated
+end
+
+-- Match the original chat body as a suffix so the sender header can keep
+-- ClassicAPI's color even when the body links to the sender again.
+local function ChatBodyStart(text)
+  local api = ShaguTweaks.API
+  local _, body, sender
+  if api and api.GetCurrentChatEvent then _, body, sender = api.GetCurrentChatEvent() end
+  if sender and type(body) == "string" and body ~= "" then
+    local ending = string.len(text)
+    local length = string.len(body)
+    while ending > length do
+      local first = ending - length + 1
+      if string.sub(text, first, ending) == body then return first end
+      if string.sub(text, ending - 1, ending) ~= "|r" then break end
+      ending = ending - 2
+    end
+  end
+
+  -- Restored history has no active chat event. Recognize the standard
+  -- player link followed by the chat header delimiter.
+  local _, linkEnd = string.find(text, "|Hplayer:[^|]+|h.-|h")
+  if not linkEnd then return end
+  local _, boundary = string.find(text, "^[|r%]%s]*:%s", linkEnd + 1)
+  if not boundary then
+    _, boundary = string.find(text, "^[|r%]%s]* |c%x%x%x%x%x%x%x%x%d+|r:%s", linkEnd + 1)
+  end
+  if boundary then return boundary + 1 end
+end
+
+function ShaguTweaks.InstallChatPlayerLinkHook()
+  if _G.Prat then return end
+  for i = 1, _G.NUM_CHAT_WINDOWS do
+    local frame = _G["ChatFrame" .. i]
+    if frame and not frame.ShaguTweaksPlayerLinkHook then
+      local addMessage = frame.AddMessage
+      local function AddMessage(self, text, a1, a2, a3, a4, a5)
+        if not _G.Prat then
+          local color = chatLinkColorEnabled and chatLinkColorEnabled()
+          if color and type(text) == "string" and string.find(text, "|Hplayer:", 1, true) then
+            color = ChatBodyStart(text)
+          else
+            color = nil
+          end
+          if color or chatLinkLevel then text = ShaguTweaks.FormatChatPlayerLinks(text, FormatChatLink, color) end
+        end
+        return addMessage(self, text, a1, a2, a3, a4, a5)
+      end
+      frame.ShaguTweaksPlayerLinkHook = AddMessage
+      frame.AddMessage = AddMessage
+    end
+  end
+end
+
+function ShaguTweaks.SetChatPlayerLinkColor(formatLink, enabled)
+  chatLinkColor, chatLinkColorEnabled = formatLink, enabled
+  ShaguTweaks.InstallChatPlayerLinkHook()
+end
+
+function ShaguTweaks.SetChatPlayerLinkLevel(formatLevel)
+  chatLinkLevel = formatLevel
+  ShaguTweaks.InstallChatPlayerLinkHook()
+end
+
 local gradientcolors = {}
 ShaguTweaks.GetColorGradient = function(perc)
   perc = perc > 1 and 1 or perc
@@ -415,80 +517,4 @@ ShaguTweaks.GetItemCount = function(itemName)
   end
 
   return count
-end
-
-local itemLinkByNameCache = {}
-
-local function CacheItemLink(name, link)
-  if name and name ~= "" and link then
-    itemLinkByNameCache[name] = link
-  end
-  return link
-end
-
-local function FindOwnedItemLinkByName(name)
-  local API = ShaguTweaks.API
-
-  -- Resolve owned items before the legacy ID sweep. This is much cheaper and
-  -- works for Turtle WoW custom item IDs beyond vanilla's original range.
-  for bag = 0, 4 do
-    for slot = 1, GetContainerNumSlots(bag) do
-      local link = API and API.GetContainerItemLink
-        and API.GetContainerItemLink(bag, slot)
-      if link then
-        local itemID = API and API.GetContainerItemID
-          and API.GetContainerItemID(bag, slot)
-        local itemName = itemID and API and API.GetItemNameByID and API.GetItemNameByID(itemID)
-        if not itemName then
-          local _, _, linkedName = string.find(link, "%[(.-)%]")
-          itemName = linkedName
-        end
-        if itemName == name then return link end
-      end
-    end
-  end
-
-  for slot = 0, 19 do
-    local link = GetInventoryItemLink("player", slot)
-    if link then
-      local itemID = API and API.GetInventoryItemID and API.GetInventoryItemID("player", slot)
-        or LegacyItemIDFromLink(link)
-      local itemName = itemID and API and API.GetItemNameByID and API.GetItemNameByID(itemID)
-      if not itemName then
-        local _, _, linkedName = string.find(link, "%[(.-)%]")
-        itemName = linkedName
-      end
-      if itemName == name then return link end
-    end
-  end
-end
-
-ShaguTweaks.GetItemLinkByName = function(name)
-  if not name or name == "" then return end
-  if itemLinkByNameCache[name] then
-    return itemLinkByNameCache[name]
-  end
-
-  local ownedLink = FindOwnedItemLinkByName(name)
-  if ownedLink then
-    return CacheItemLink(name, ownedLink)
-  end
-
-  -- Vanilla has no generic name -> itemID resolver. Keep the original base-game
-  -- fallback for non-owned items, but custom owned items no longer depend on it.
-  local API = ShaguTweaks.API
-  for itemID = 1, 25818 do
-    local itemName, itemLink, itemQuality
-    if API and API.GetItemInfo then
-      itemName, itemLink, itemQuality = API.GetItemInfo(itemID)
-    else
-      itemName, itemLink, itemQuality = GetItemInfo(itemID)
-    end
-
-    if itemName and itemName == name then
-      local _, _, _, hex = GetItemQualityColor(tonumber(itemQuality))
-      local hyperLink = hex.. "|H".. itemLink .."|h["..itemName.."]|h" .. FONT_COLOR_CODE_CLOSE
-      return CacheItemLink(name, hyperLink)
-    end
-  end
 end

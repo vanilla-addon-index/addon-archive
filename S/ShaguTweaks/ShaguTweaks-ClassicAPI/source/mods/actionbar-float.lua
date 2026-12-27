@@ -24,7 +24,16 @@ local actionbars = {
   "MultiBarLeft", "MultiBarRight", "Shapeshift"
 }
 
+local slotBorder = { r=.7, g=.7, b=.7, a=1 }
+local function StyleFloatingActionButton(button, texture)
+  texture:SetWidth(60)
+  texture:SetHeight(60)
+  texture:SetPoint("CENTER", 0, 0)
+  ShaguTweaks.AddBorder(button, 3, slotBorder)
+end
+
 module.enable = function(self)
+  ShaguTweaks.StyleFloatingActionButton = StyleFloatingActionButton
   MainMenuBar:ClearAllPoints()
   MainMenuBar:SetPoint("BOTTOM", 0, 8)
 
@@ -35,10 +44,7 @@ module.enable = function(self)
       local texture = _G[prefix.."Button"..i.."NormalTexture"]
 
       if button and texture then
-        texture:SetWidth(60)
-        texture:SetHeight(60)
-        texture:SetPoint("CENTER", 0, 0)
-        ShaguTweaks.AddBorder(button, 3, { r=.7, g=.7, b=.7, a=1 })
+        StyleFloatingActionButton(button, texture)
       end
     end
   end
@@ -62,7 +68,7 @@ module.enable = function(self)
   -- Reduced Actionbar applies its own matching offset, so avoid shifting it twice.
   local function UpdateExperiencePosition()
     local reducedEnabled = ShaguTweaks_config
-      and ShaguTweaks_config[T["Reduced Actionbar Size"]] == 1
+      and ShaguTweaks_config[T["Reduced Action Bar Size"]] == 1
 
     if reducedEnabled then return end
 

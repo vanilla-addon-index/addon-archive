@@ -4,22 +4,33 @@ local T = ShaguTweaks.T
 local API = ShaguTweaks.API
 
 local module = ShaguTweaks:register({
-  title = T["Hide Combat Tooltip"],
-  description = T["Hides the tooltip in combat. Hold Shift to show it temporarily."],
+  title = T["Hide Tooltip in Combat"],
+  description = T["Choose whether combat hides tooltips and whether holding a key shows them."],
   expansions = { ["vanilla"] = true, ["tbc"] = nil },
-  category = T["Tooltip & Items"],
-  enabled = nil,
+  category = T["Tooltip"],
+  enabled = true,
+  key = "combatTooltip",
+  labels = { T["Don't Hide"], T["Always Hide"], T["Hold Shift to Show"], T["Hold Ctrl to Show"], T["Hold Alt to Show"] },
+  values = { "no", "always", "shift", "ctrl", "alt" },
+  default = "no",
 })
 
+local revealChecks = {
+  always = function() return false end,
+  shift = API.IsShiftKeyDown, ctrl = API.IsControlKeyDown, alt = API.IsAltKeyDown,
+}
+
 module.enable = function(self)
+  local mode = ShaguTweaks_config.combatTooltip
+  local IsRevealKeyDown = revealChecks[mode]
+  if not IsRevealKeyDown then return end
   if ShaguTweaks.HideCombatTooltipInstalled then return end
   ShaguTweaks.HideCombatTooltipInstalled = true
 
   local controller = CreateFrame("Frame", nil, UIParent)
   local inCombat = UnitAffectingCombat("player") and true or false
-  local shiftDown = API.IsShiftKeyDown() and true or false
+  local revealKeyDown = IsRevealKeyDown()
   local guardActive = false
-  local elapsed = 0
 
   local function Apply()
     if not inCombat then
@@ -29,31 +40,20 @@ module.enable = function(self)
       return
     end
 
-    local alpha = shiftDown and 1 or 0
+    local alpha = revealKeyDown and 1 or 0
     if GameTooltip:GetAlpha() ~= alpha then
       GameTooltip:SetAlpha(alpha)
     end
   end
 
   local function GuardTick()
-    elapsed = elapsed + (arg1 or 0)
-    if elapsed < .05 then return end
-    elapsed = 0
-
-    -- ClassicAPI provides modifier events, so normal clients don't need to
-    -- query Shift here. This fallback is only for old environments.
-    if not API.modifierstate then
-      shiftDown = API.IsShiftKeyDown() and true or false
-    end
-
-    Apply()
+    if not revealKeyDown then Apply() end
   end
 
   local function StartGuard()
     if guardActive or not inCombat or not GameTooltip:IsShown() then return end
 
     guardActive = true
-    elapsed = 0
     controller:SetScript("OnUpdate", GuardTick)
   end
 
@@ -61,12 +61,11 @@ module.enable = function(self)
     if not guardActive then return end
 
     guardActive = false
-    elapsed = 0
     controller:SetScript("OnUpdate", nil)
   end
 
-  local function RefreshShift()
-    shiftDown = API.IsShiftKeyDown() and true or false
+  local function RefreshRevealKey()
+    revealKeyDown = IsRevealKeyDown()
 
     if inCombat and GameTooltip:IsShown() then
       Apply()
@@ -76,7 +75,7 @@ module.enable = function(self)
 
   local function EnterCombat()
     inCombat = true
-    shiftDown = API.IsShiftKeyDown() and true or false
+    revealKeyDown = IsRevealKeyDown()
 
     if GameTooltip:IsShown() then
       Apply()
@@ -90,17 +89,27 @@ module.enable = function(self)
     Apply()
   end
 
-  -- Vanilla/Turtle can restore GameTooltip alpha internally while updating a
-  -- visible unit tooltip. A purely event-driven implementation therefore does
-  -- not stay hidden reliably. The guard below exists only while BOTH combat
-  -- and an actual GameTooltip are active, and is throttled to 20 Hz instead of
-  -- running the full upstream logic every rendered frame.
+  -- Switching hovered objects can refill a tooltip that is already shown.
+  -- Suppress it as soon as the content changes, then guard against native
+  -- alpha resets that do not fire a tooltip content event.
+  local function SuppressTooltip()
+    if inCombat and not revealKeyDown then Apply() end
+  end
+
+  if GameTooltip.HasScript and GameTooltip.HookScript then
+    for _, script in ipairs({ "OnTooltipSetUnit", "OnTooltipSetItem", "OnTooltipSetSpell" }) do
+      if GameTooltip:HasScript(script) then
+        GameTooltip:HookScript(script, SuppressTooltip)
+      end
+    end
+  end
+
   local oldOnShow = GameTooltip:GetScript("OnShow")
   GameTooltip:SetScript("OnShow", function()
     if oldOnShow then oldOnShow() end
 
     if inCombat then
-      shiftDown = API.IsShiftKeyDown() and true or false
+      revealKeyDown = IsRevealKeyDown()
       Apply()
       StartGuard()
     else
@@ -118,7 +127,7 @@ module.enable = function(self)
   controller:RegisterEvent("PLAYER_REGEN_DISABLED")
   controller:RegisterEvent("PLAYER_REGEN_ENABLED")
 
-  if API.modifierstate then
+  if mode ~= "always" then
     controller:RegisterEvent("MODIFIER_STATE_CHANGED")
   end
 
@@ -128,7 +137,7 @@ module.enable = function(self)
     elseif event == "PLAYER_REGEN_ENABLED" then
       LeaveCombat()
     elseif event == "MODIFIER_STATE_CHANGED" then
-      RefreshShift()
+      RefreshRevealKey()
     elseif event == "PLAYER_ENTERING_WORLD" then
       if UnitAffectingCombat("player") then
         EnterCombat()

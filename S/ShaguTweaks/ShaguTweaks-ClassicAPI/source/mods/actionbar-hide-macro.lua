@@ -12,6 +12,9 @@ local module = ShaguTweaks:register({
 })
 
 module.enable = function(self)
+  -- Action Bars 6 and 7 may be built later; they read this flag.
+  ShaguTweaks.hideMacroText = true
+
   local function HideMacroText(button)
     if not button or not button.GetName then return end
 
@@ -30,5 +33,7 @@ module.enable = function(self)
     HideMacroText(_G["MultiBarLeftButton" .. i])
     HideMacroText(_G["MultiBarBottomLeftButton" .. i])
     HideMacroText(_G["MultiBarBottomRightButton" .. i])
+    HideMacroText(_G["ShaguTweaksExtraActionBar6Button" .. i])
+    HideMacroText(_G["ShaguTweaksExtraActionBar7Button" .. i])
   end
 end

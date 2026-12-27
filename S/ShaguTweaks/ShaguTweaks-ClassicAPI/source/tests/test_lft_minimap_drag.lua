@@ -2,7 +2,7 @@ local root=(arg[1] or '.')..'/'
 local f=assert(io.open(root..'mods/minimap-zoom.lua'));local source=f:read('*a');f:close()
 assert(loadstring(source))
 local a=assert(string.find(source,'local function FixLFTButtonDrag()',1,true))
-local b=assert(string.find(source,'local module =',a,true))
+local b=assert(string.find(source,'local defaultSize =',a,true))
 local function Check(uiScale,mapScale,buttonScale)
  local env=dofile(root..'tests/fixtures/module_mock.lua')()
  env.UIParent={effective=uiScale};env.Minimap={effective=uiScale*mapScale}
@@ -48,3 +48,19 @@ local function Check(uiScale,mapScale,buttonScale)
 end
 Check(.7,1.2,1);Check(1,1.5,.8);Check(.65,2,1)
 print('LFT minimap drag: native reparenting preserves inherited size and screen position, custom/UI scales, unchanged reset, foreign parent and idempotent/non-Turtle setup passed')
+
+local function CheckMinimapScale(size, expected, enforceBuffPositions)
+ local env=dofile(root..'tests/fixtures/module_mock.lua')()
+ env.MinimapCluster={GetWidth=function()return 180 end}
+ env.MinimapCluster.SetScale=function(self,value)self.scale=value end
+ env.Load(root..'mods/minimap-zoom.lua')
+ local module=env.module
+ module.config[module.slider.key]=size
+ module:enable()
+ assert(env.MinimapCluster.scale==expected)
+ assert((module.enforcer and true or false)==enforceBuffPositions)
+end
+CheckMinimapScale(144,nil,false)
+CheckMinimapScale(100,100/144,false)
+CheckMinimapScale(173,173/144,true)
+CheckMinimapScale(300,250/144,true)

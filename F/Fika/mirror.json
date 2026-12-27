@@ -9,11 +9,11 @@
     "url": "https://github.com/ItsLusse/Fika",
     "api": "https://api.github.com/repos/ItsLusse/Fika"
   },
-  "commit": "062c34120fdc10dddb499f6fd3fef8442af9db94",
+  "commit": "7fe0d44ad82f5be43830c90e389f7fc28355ce5a",
   "sourceFiles": {
     "Fika.lua": {
-      "sha256": "08df6b3309714e250b43874f6d342f7e78853c1fd2301877cbf21dc4bf81f697",
-      "bytes": 82511
+      "sha256": "3348beaa6ba4bed798700b57e7a362a07bbe9438e59928609278995199a6b11d",
+      "bytes": 82757
     },
     "Fika.toc": {
       "sha256": "b967ae1b2b65da91fede468eed2f00125bc126f7dcbcd737dc74f8f73fe97171",

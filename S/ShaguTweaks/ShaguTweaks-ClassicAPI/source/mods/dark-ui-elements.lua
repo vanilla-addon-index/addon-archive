@@ -5,7 +5,7 @@ local GetExpansion = ShaguTweaks.GetExpansion
 local AddBorder = ShaguTweaks.AddBorder
 
 local module = ShaguTweaks:register({
-  title = T["Darkened UI"],
+  title = T["Dark"],
   description = T["Turns the entire interface into darker colors."],
   expansions = { ["vanilla"] = true },
   category = T["Interface"],
@@ -15,24 +15,62 @@ local module = ShaguTweaks:register({
   }
 })
 
--- Golden UI runs the same recolor pass with a gold palette (like the WoW
+-- Bronze runs the same recolor pass with a gold palette (like the WoW
 -- Forever client): textures are tinted gold, borders and tooltip edges get a
 -- softer gold, and backgrounds keep their own colors.
 local golden = ShaguTweaks:register({
-  title = T["Golden UI"],
-  description = T["Turns the borders of the interface, tooltips and dialogs gold, like the WoW Forever client. Darkened UI takes priority when both are enabled."],
+  title = T["Bronze"],
+  description = T["Gives interface borders, tooltips, and dialogs a WoW: Forever bronze tint. Dark takes priority when both are enabled."],
   expansions = { ["vanilla"] = true },
   category = T["Interface"],
   enabled = nil,
   config = {
-    ["goldmode.color"] = { r = 1, g = .78, b = .4, a = 1 },
-    ["goldmode.border"] = { r = .8, g = .62, b = .32, a = 1 },
+    ["goldmode.color"] = { r = .95, g = .68, b = .35, a = 1 },
+    ["goldmode.border"] = { r = .95, g = .68, b = .35, a = 1 },
+    ["goldmode.minimap"] = { r = 1, g = .71, b = .34, a = 1 },
     ["goldmode.bar"] = { r = .8, g = .63, b = .62, a = 1 },
   }
 })
 
--- Active palette, set by whichever of the two modules is enabled:
--- tint goes on textures, edge on backdrop borders and added button borders.
+local borderOption = ShaguTweaks:register({
+  title = T["UI Border"],
+  description = T["Choose a border color independently of UI Palette. Disabled follows UI Palette. Class Based uses your original class color."],
+  expansions = { vanilla = true },
+  category = T["Interface"],
+  key = "uiBorder",
+  values = { "disabled", "silver", "dark", "bronze", "gold", "class" },
+  labels = { T["Disabled"], T["Silver"], T["Dark"], T["Bronze"], T["Gold"], T["Class Based"] },
+  default = "disabled",
+  enabled = true,
+})
+
+local nativeSilver = _G.TOOLTIP_DEFAULT_COLOR or { r = 1, g = 1, b = 1 }
+local silverBorder = { r = nativeSilver.r, g = nativeSilver.g, b = nativeSilver.b, a = 1 }
+local goldBorder = { r = .88, g = .74, b = .30, a = 1 }
+local defaultClassColors = {}
+for class, color in pairs(_G.RAID_CLASS_COLORS or {}) do
+  defaultClassColors[class] = { r = color.r, g = color.g, b = color.b, a = 1 }
+end
+
+local function SelectedBorder()
+  local config = ShaguTweaks_config
+  if not config then return end
+  local choice, overrides = config[borderOption.key], config.overwrites
+  if choice == "silver" then return silverBorder end
+  if choice == "dark" then
+    return overrides and overrides["darkmode.color"] or module.config["darkmode.color"]
+  end
+  if choice == "bronze" then
+    return overrides and overrides["goldmode.border"] or golden.config["goldmode.border"]
+  end
+  if choice == "gold" then return goldBorder end
+  if choice == "class" then
+    local _, class = UnitClass("player")
+    return defaultClassColors[class] or silverBorder
+  end
+end
+
+-- Tint colors frame art. Edge colors backdrops and other separate borders.
 local tint, edge
 
 local function StyleActionButton(button, texture, extra)
@@ -89,6 +127,11 @@ local borders = {
   ["ShapeshiftButton"] = 3,
   ["BuffButton"] = 3,
   ["TargetFrameBuff"] = 3,
+  ["^ShaguTweaksPlayerBuff%d+$"] = 3,
+  ["^ShaguTweaksPlayerDebuff%d+$"] = 3,
+  ["^ShaguTweaksPlayerConsolidated%d+$"] = 3,
+  ["^ShaguTweaksPlayerConsolidatedIcon$"] = 3,
+  ["^ShaguTweaksPlayerMissing%d+$"] = 3,
   ["TempEnchant"] = 3,
   ["SpellButton"] = 3,
   ["SpellBookSkillLineTab"] = 3,
@@ -166,6 +209,12 @@ local showframes = {
 
 local PATH_CACHE_LIMIT = 256
 local pathCache, pathKeys, pathCursor = {}, {}, 0
+local borderArtwork = {
+  ["interface\\castingbar\\ui-castingbar-border"] = true,
+  ["interface\\dialogframe\\ui-dialogbox-border"] = true,
+  ["interface\\minimap\\minimap-trackingborder"] = true,
+  ["interface\\tooltips\\ui-tooltip-border"] = true,
+}
 local function ClassifyPath(path)
   local result = pathCache[path]
   local capture = ShaguTweaks.RecolorCapture
@@ -176,10 +225,13 @@ local function ClassifyPath(path)
   if result then return result end
   local lower = string.lower(path)
   result = 3 -- Candidate: name exclusions must still be evaluated per region.
-  if string.find(lower, "interface\\questframe\\ui-questlog-empty-", 1, true)
+  if borderArtwork[lower] then
+    result = 4 -- Standalone border artwork.
+  elseif string.find(lower, "interface\\questframe\\ui-questlog-empty-", 1, true)
     or string.find(lower, "interface\\stationery\\", 1, true)
-    or string.find(lower, "interface\\mailframe\\mailitemborder", 1, true) then
-    result = 2 -- Paper/insets always remain native.
+    or string.find(lower, "interface\\mailframe\\mailitemborder", 1, true)
+    or string.find(lower, "interface\\framexml\\lft\\images\\ui-lfg-portrait", 1, true) then
+    result = 2 -- Preserve paper, insets and the Group Finder eye.
   else
     for i = 1, table.getn(whitelist) do
       if string.find(lower, whitelist[i], 1, true) then result = 1; break end
@@ -200,6 +252,7 @@ local function IsBlacklisted(texture)
   local path = texture:GetTexture()
   if type(path) ~= "string" then return true end
   local name = texture:GetName()
+  if type(name) ~= "string" then name = nil end
   if name and string.find(name, "StationeryBackground", 1, true) then return true end
   local result = ClassifyPath(path)
   if result == 1 then return nil end -- Explicit artwork whitelist wins over names.
@@ -277,11 +330,15 @@ local function TintSlotBorder(texture, button)
   end
 end
 
--- TrinketMenu owns its styling; its future fork must not compete with this
--- palette, including the initial recursive pass over UIParent.
+-- Keep addon-owned artwork and the At War icon out of the recursive palette pass.
 local function IsExcludedFrame(frame)
   local name = frame and frame.GetName and frame:GetName()
-  return name and string.find(name, "TrinketMenu", 1, true) == 1
+  return type(name) == "string" and (
+    string.find(name, "^ReputationBar%d+AtWarCheck$")
+    or name == "ActionBarProfiles_IconFrame"
+    or name == "DucielPerfMinimapButton"
+    or name == "OutfitterMinimapButton"
+    or string.find(name, "TrinketMenu", 1, true) == 1)
 end
 
 -- The Spellbook's metal frame and torn paper share four 256px-high tiles.
@@ -320,7 +377,7 @@ end
 
 local function RestoreQuestParchment(frame)
   local name = frame.GetName and frame:GetName()
-  if not name or not (string.find(name, "^QuestFrame.*Panel$")
+  if type(name) ~= "string" or not (string.find(name, "^QuestFrame.*Panel$")
     or name == "GossipFrameGreetingPanel") then return end
   for _, source in pairs({frame:GetRegions()}) do
     local path = source.GetTexture and source:GetTexture()
@@ -392,16 +449,52 @@ local function RestoreQuestLogParchment(frame)
   end
 end
 
+-- The portrait and status bars are separate regions. These textures draw
+-- the stock unit-frame trim, including the native rare and elite shapes.
+local unitFrameArtwork = {
+  ["ui-targetingframe"] = true,
+  ["ui-targetingframe-elite"] = true,
+  ["ui-targetingframe-rare"] = true,
+  ["ui-smalltargetingframe"] = true,
+  ["ui-targetoftargetframe"] = true,
+  ["ui-partyframe"] = true,
+}
+local function IsUnitFrameArtwork(path)
+  local lower = string.lower(path)
+  local _, _, file = string.find(lower, "^interface\\targetingframe\\(ui%-[^\\.]+)%.?%a*$")
+  if not file then
+    _, _, file = string.find(lower, "^interface\\addons\\shagutweaks[%w%-]*\\img\\(ui%-targetingframe[^\\.]*)%.?%a*$")
+  end
+  return unitFrameArtwork[file]
+end
+
+local function IsBorderArtwork(texture)
+  local path = texture:GetTexture()
+  return type(path) == "string" and (ClassifyPath(path) == 4 or IsUnitFrameArtwork(path))
+end
+
+local function TintBorderTexture(texture, color, alpha)
+  if ShaguTweaks.UIBorderOverride and texture.SetDesaturated then texture:SetDesaturated(true) end
+  texture:SetVertexColor(color.r, color.g, color.b, alpha or color.a or 1)
+end
+
+local function RefreshUnitFrameBorder(texture)
+  local path = texture:GetTexture()
+  if type(path) == "string" and IsUnitFrameArtwork(path) then
+    TintBorderTexture(texture, edge)
+  end
+end
+
 local function DarkenFrame(frame, r, g, b, a, scan)
-  -- dont't do anything if neither Darkened UI nor Golden UI is enabled
-  if not tint then return end
+  if not edge then return end
   if IsExcludedFrame(frame) then return end
   local capture = ShaguTweaks.RecolorCapture
   if capture and frame then
     if not scan then
       scan = capture.rootIndex[frame]
       if not scan then
-        scan = { name = frame.GetName and frame:GetName() or tostring(frame), calls = 0, frames = 0, regions = 0, tables = 0 }
+        local name = frame.GetName and frame:GetName()
+        scan = { name = type(name) == "string" and name or tostring(frame), calls = 0, frames = 0, regions = 0, tables = 0 }
         capture.rootIndex[frame] = scan
         table.insert(capture.roots, scan)
       end
@@ -414,7 +507,7 @@ local function DarkenFrame(frame, r, g, b, a, scan)
   end
 
   -- set defaults
-  if not r and not g and not b then
+  if tint and not r and not g and not b then
     r, g, b, a = tint.r, tint.g, tint.b, tint.a
   end
 
@@ -431,16 +524,20 @@ local function DarkenFrame(frame, r, g, b, a, scan)
     if capture then scan.tables = scan.tables + 1 end
     -- read name
     local name = frame.GetName and frame:GetName()
+    -- Frame mixins can supply their own GetName result. Only native string
+    -- names participate in the theme's name-based rules.
+    if type(name) ~= "string" then name = nil end
 
-    -- set the palette's backdrop border color everywhere
+    local minimapColor = ShaguTweaks.MinimapBorderColor
     if not frame.stPreserveRarityColor then
+      local border = minimapColor and _G.Minimap and frame == Minimap.border and minimapColor or edge
       if capture then capture.borderWrites = capture.borderWrites + 1 end
-      frame:SetBackdropBorderColor(edge.r, edge.g, edge.b, edge.a)
+      frame:SetBackdropBorderColor(border.r, border.g, border.b, border.a)
     end
 
     -- add special backgrounds to quests and such
     for pattern, inset in pairs(backgrounds) do
-      if name and string.find(name, pattern) then
+      if tint and name and string.find(name, pattern) then
         AddSpecialBackground(frame, inset[1], inset[2], inset[3], inset[4])
       end
     end
@@ -451,14 +548,26 @@ local function DarkenFrame(frame, r, g, b, a, scan)
     end
 
     -- scan through all regions (textures)
+    local settingsBackground = _G.SettingsPanel and _G.SettingsPanel.Bg
+    local tweaksBackground = _G.AdvancedSettingsGUI and _G.AdvancedSettingsGUI.Bg
+    local preserveBottomFill = frame == settingsBackground or frame == tweaksBackground
     for id, region in pairs({frame:GetRegions()}) do
       if capture then scan.regions = scan.regions + 1 end
       if region.SetVertexColor and region:GetObjectType() == "Texture" then
-        if region:GetTexture() and string.find(region:GetTexture(), "UI%-Panel%-Button%-Up") then
+        if preserveBottomFill and (region == frame.BottomLeft or region == frame.BottomRight) then
+          -- These atlas fills use the same native color as the solid panel background.
+        elseif region:GetTexture() and string.find(region:GetTexture(), "UI%-Panel%-Button%-Up") then
           -- monochrome buttons
           -- region:SetDesaturated(true)
         elseif region.stOriginalQuestPaper then
           -- Untinted copies of native quest/gossip parchment.
+        elseif region.stLootQualityHighlight or region.stLootItemArtwork then
+          -- The loot modules manage the colors of these regions.
+        elseif minimapColor and region == _G.MinimapBorder then
+          TintBorderTexture(region, minimapColor)
+        elseif ShaguTweaks.UIBorderOverride and IsBorderArtwork(region)
+          and not (region.GetBlendMode and region:GetBlendMode() == "ADD") then
+          TintBorderTexture(region, edge)
         elseif region.stSlotEdge then
           -- Border strips are maintained by their source texture.
         elseif IsSlotArtwork(region:GetTexture()) then
@@ -468,12 +577,14 @@ local function DarkenFrame(frame, r, g, b, a, scan)
           -- paper orange; covering it with stationery leaves a straight seam.
           -- Keep these regions stock; child buttons and the mail header still
           -- receive the palette through their own frames.
+        elseif name == "ArtisanRankFrame" then
+          -- Preserve Artisan's fill and background. Its border is a child button.
         elseif name and id and regionskips[name] and regionskips[name][id] then
           -- skip special regions
         elseif region.GetBlendMode and region:GetBlendMode() == "ADD" then
           -- skip blend over textures
-        elseif IsBlacklisted(region) then
-          -- skip blacklisted texture names
+        elseif not tint or IsBlacklisted(region) then
+          -- Preserve the original artwork when applying borders only.
         else
           if capture then capture.textureWrites = capture.textureWrites + 1 end
           region:SetVertexColor(r,g,b,a)
@@ -482,8 +593,10 @@ local function DarkenFrame(frame, r, g, b, a, scan)
       end
     end
   end
-  if frame and frame.GetRegions then RestoreQuestParchment(frame) end
-  if frame and frame.GetRegions then RestoreQuestLogParchment(frame) end
+  if tint and frame and frame.GetRegions then
+    RestoreQuestParchment(frame)
+    RestoreQuestLogParchment(frame)
+  end
 end
 
 -- register darken frame to global
@@ -501,7 +614,7 @@ local ADDON_PREFIXES = {
 }
 
 local function IsAddonFrameName(name)
-  if not name then return end
+  if type(name) ~= "string" then return end
   for i = 1, table.getn(ADDON_PREFIXES) do
     if string.find(name, ADDON_PREFIXES[i], 1, true) == 1 then return true end
   end
@@ -588,7 +701,7 @@ local function LockTree(frame)
     for i = 1, table.getn(regions) do
       local region = regions[i]
       local name = region.GetName and region:GetName()
-      if name and string.find(name, "Border$") and region.GetObjectType and region:GetObjectType() == "Texture" then
+      if type(name) == "string" and string.find(name, "Border$") and region.GetObjectType and region:GetObjectType() == "Texture" then
         LockTextureBorder(region)
       end
     end
@@ -611,7 +724,7 @@ local function FindAddonFrames(frame)
   for i = 1, table.getn(children) do
     local child = children[i]
     if IsExcludedFrame(child) then
-      -- Leave the whole TrinketMenu subtree to its own styling code.
+      -- Leave these subtrees to their own styling code.
     elseif IsAddonFrameName(child.GetName and child:GetName()) then
       LockTree(child)
     else
@@ -620,32 +733,59 @@ local function FindAddonFrames(frame)
   end
 end
 
--- These buttons need explicit discovery when created by XML or nested below
--- a minimap child frame. Outfitter and TrinketMenu bake the rim into their art.
+-- These buttons also need discovery after the Addon Button Panel reparents them.
+-- For baked rims, place the stock tracking texture over the rim. Its center
+-- is transparent, so the addon keeps its own artwork and pressed state.
+local bakedMinimapRims = {
+  ActionBarProfiles_IconFrame = { 54, -16, 15 },
+  TrinketMenu_IconFrame = { 48, -14, 14 },
+  OutfitterMinimapButton = { 50, -14, 14 },
+}
 local addonMinimapButtons = {
+  ActionBarProfiles_IconFrame = true,
+  DucielPerfMinimapButton = true,
   OutfitterMinimapButton = true,
   TrinketMenu_IconFrame = true,
   AtlasCFMMinimapButton = true,
 }
 
 local function TintMinimapButton(frame)
-  if not tint or not frame or not frame.GetRegions then return end
+  if not edge or not frame or not frame.GetRegions then return end
   local name = frame.GetName and frame:GetName()
-  if name == "OutfitterMinimapButton" or name == "TrinketMenu_IconFrame" then
-    local normal = frame:GetNormalTexture()
-    local pushed = frame:GetPushedTexture()
-    if normal then normal:SetVertexColor(tint.r, tint.g, tint.b, 1) end
-    if pushed then pushed:SetVertexColor(tint.r, tint.g, tint.b, 1) end
-    return
-  end
-  if IsExcludedFrame(frame) then return end
+  if not addonMinimapButtons[name] and IsExcludedFrame(frame) then return end
+  local color = ShaguTweaks.MinimapBorderColor or tint
   local regions = { frame:GetRegions() }
+  local hasRim
   for i = 1, table.getn(regions) do
     local region = regions[i]
     local texture = region.GetTexture and region:GetTexture()
-    if texture and string.find(string.lower(texture), "minimap%-trackingborder") then
-      region:SetVertexColor(tint.r, tint.g, tint.b, 1)
+    if type(texture) == "string" and string.find(string.lower(texture), "minimap-trackingborder", 1, true) then
+      TintBorderTexture(region, color, 1)
+      hasRim = true
     end
+  end
+
+  local rim = bakedMinimapRims[name]
+  if rim and not hasRim and not frame.stMinimapRim then
+    local overlay = frame:CreateTexture(nil, "OVERLAY")
+    overlay:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    local icon = name == "ActionBarProfiles_IconFrame" and _G.ActionBarProfiles_IconTexture
+    if icon and icon:GetParent() == frame then
+      -- The addon's icon is already on OVERLAY. Put just its art below the
+      -- tracking rim so it cannot cover the border after being collected.
+      icon:SetDrawLayer("ARTWORK")
+      -- This 64px texture packs the ring into its top-left 40px.
+      overlay:SetTexCoord(0, 40/64, 0, 40/64)
+      overlay:SetPoint("CENTER", icon, "CENTER")
+      overlay:SetWidth(32)
+      overlay:SetHeight(32)
+    else
+      overlay:SetPoint("TOPLEFT", frame, "CENTER", rim[2], rim[3])
+      overlay:SetWidth(rim[1])
+      overlay:SetHeight(rim[1])
+    end
+    TintBorderTexture(overlay, color, 1)
+    frame.stMinimapRim = overlay
   end
 end
 
@@ -715,12 +855,44 @@ local function LockAddonFrames()
   end
 end
 
-local function Apply(tintColor, edgeColor, darkBackgrounds)
-  if tint then return end
-  tint, edge = tintColor, edgeColor
+local function RecolorDefaultRollFrames(darkBackgrounds)
+  for i = 1, NUM_GROUP_LOOT_FRAMES or 4 do
+    local name = "GroupLootFrame" .. i
+    local frame = _G[name]
+    if frame then
+      local corner, decoration = _G[name .. "Corner"], _G[name .. "Decoration"]
+      local slot, label = _G[name .. "SlotTexture"], _G[name .. "NameFrame"]
+      local function Recolor()
+        -- The native OnShow rebuilds the backdrop. Use the neutral art as
+        -- the tint base and keep the dragon that distinguishes BoP rolls.
+        if decoration and decoration:IsShown() then
+          if GROUP_LOOT_BACKDROP then frame:SetBackdrop(GROUP_LOOT_BACKDROP) end
+          if corner then corner:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Corner") end
+          decoration:SetDesaturated(true)
+          decoration:SetVertexColor(edge.r, edge.g, edge.b, 1)
+        end
+        frame:SetBackdropBorderColor(edge.r, edge.g, edge.b, edge.a)
+        if darkBackgrounds then frame:SetBackdropColor(tint.r, tint.g, tint.b, tint.a) end
+        if corner then corner:SetVertexColor(edge.r, edge.g, edge.b, 1) end
+        if tint and slot then slot:SetVertexColor(tint.r, tint.g, tint.b, tint.a) end
+        if tint and label then label:SetVertexColor(tint.r, tint.g, tint.b, tint.a) end
+      end
+      ShaguTweaks.HookScript(frame, "OnShow", Recolor)
+      if frame:IsShown() then Recolor() end
+    end
+  end
+end
+
+local function Apply(tintColor, edgeColor, darkBackgrounds, minimapColor)
+  if edge then return end
+  local override = SelectedBorder()
+  if not override and not edgeColor then return end
+  tint, edge = tintColor, override or edgeColor
   ShaguTweaks.UITint = tint
   ShaguTweaks.UIBorder = edge
-  ShaguTweaks.StyleActionButton = StyleActionButton
+  ShaguTweaks.UIBorderOverride = override
+  ShaguTweaks.MinimapBorderColor = override or minimapColor
+  if tint then ShaguTweaks.StyleActionButton = StyleActionButton end
 
   local name, original, r, g, b
   local hookBuffButton_Update = BuffButton_Update
@@ -746,7 +918,7 @@ local function Apply(tintColor, edgeColor, darkBackgrounds)
   TOOLTIP_DEFAULT_COLOR.g = edge.g
   TOOLTIP_DEFAULT_COLOR.b = edge.b
 
-  -- Darkened UI also greys the tooltip background; Golden UI keeps it.
+  -- Dark also greys the tooltip background; Bronze keeps it.
   if darkBackgrounds then
     TOOLTIP_DEFAULT_BACKGROUND_COLOR.r = tint.r
     TOOLTIP_DEFAULT_BACKGROUND_COLOR.g = tint.g
@@ -759,6 +931,12 @@ local function Apply(tintColor, edgeColor, darkBackgrounds)
   DarkenFrame(DropDownList2)
   DarkenFrame(DropDownList3)
   LockAddonFrames()
+
+  if override then
+    -- The native target classifier and Big Health can swap artwork later.
+    ShaguTweaks.hooksecurefunc(_G.PlayerFrameTexture, "SetTexture", RefreshUnitFrameBorder)
+    ShaguTweaks.hooksecurefunc(_G.TargetFrameTexture, "SetTexture", RefreshUnitFrameBorder)
+  end
 
   -- Bagshui restores its empty-slot artwork to white whenever items are
   -- assigned. Reapply only to that background, leaving icons, quality
@@ -777,40 +955,42 @@ local function Apply(tintColor, edgeColor, darkBackgrounds)
   if LootFrame then
     ShaguTweaks.HookScript(LootFrame, "OnShow", function() DarkenFrame(LootFrame) end)
   end
+  RecolorDefaultRollFrames(darkBackgrounds)
 
-  -- align all actionbutton textures
-  local bars = { "Action", "BonusAction", "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarLeft", "MultiBarRight", "Shapeshift" }
-  for _, prefix in pairs(bars) do
-    for i = 1, NUM_ACTIONBAR_BUTTONS do
-      local button = _G[prefix .. "Button" .. i]
-      local texture = _G[prefix.."Button"..i.."NormalTexture"]
-
-      StyleActionButton(button, texture)
+  if tint then
+    -- Keep the existing texture sizing for the full recolors.
+    local bars = { "Action", "BonusAction", "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarLeft", "MultiBarRight", "Shapeshift" }
+    for _, prefix in pairs(bars) do
+      for i = 1, NUM_ACTIONBAR_BUTTONS do
+        local button = _G[prefix .. "Button" .. i]
+        local texture = _G[prefix.."Button"..i.."NormalTexture"]
+        StyleActionButton(button, texture)
+      end
     end
-  end
 
-  for _, button in pairs({ MinimapZoomOut, MinimapZoomIn }) do
-    for _, func in pairs({ "GetNormalTexture", "GetDisabledTexture", "GetPushedTexture" }) do
-      if button[func] then
-        local tex = button[func](button)
-        if tex then
-          tex:SetVertexColor(math.min(tint.r+.2, 1), math.min(tint.g+.2, 1), math.min(tint.b+.2, 1), 1)
+    for _, button in pairs({ MinimapZoomOut, MinimapZoomIn }) do
+      for _, func in pairs({ "GetNormalTexture", "GetDisabledTexture", "GetPushedTexture" }) do
+        if button[func] then
+          local tex = button[func](button)
+          if tex then
+            tex:SetVertexColor(math.min(tint.r+.2, 1), math.min(tint.g+.2, 1), math.min(tint.b+.2, 1), 1)
+          end
         end
       end
     end
+
+    HookAddonOrVariable("Blizzard_AuctionUI", function()
+      for i = 1, 15 do
+        local tex = _G["AuctionFilterButton"..i]:GetNormalTexture()
+        tex:SetVertexColor(tint.r, tint.g, tint.b, 1)
+      end
+
+      for i = 1, 8 do
+        _G["BrowseButton"..i.."Left"]:SetVertexColor(tint.r, tint.g, tint.b, 1)
+        _G["BrowseButton"..i.."Right"]:SetVertexColor(tint.r, tint.g, tint.b, 1)
+      end
+    end)
   end
-
-  HookAddonOrVariable("Blizzard_AuctionUI", function()
-    for i = 1, 15 do
-      local tex = _G["AuctionFilterButton"..i]:GetNormalTexture()
-      tex:SetVertexColor(tint.r, tint.g, tint.b, 1)
-    end
-
-    for i = 1, 8 do
-      _G["BrowseButton"..i.."Left"]:SetVertexColor(tint.r, tint.g, tint.b, 1)
-      _G["BrowseButton"..i.."Right"]:SetVertexColor(tint.r, tint.g, tint.b, 1)
-    end
-  end)
 
   for addon, data in pairs(addonframes) do
     for _, frame in pairs(data) do
@@ -848,6 +1028,8 @@ local function Apply(tintColor, edgeColor, darkBackgrounds)
   HookAddonOrVariable("GameTooltipStatusBarBackdrop", function()
     DarkenFrame(_G["GameTooltipStatusBarBackdrop"])
   end)
+
+  if not tint then return end
 
   -- Prefer BlizzNameplatesPlus' own nameplate provider whenever available.
   -- This is capability-based instead of version-based, so BNP updates keep
@@ -949,12 +1131,12 @@ local function Apply(tintColor, edgeColor, darkBackgrounds)
   end
 end
 
--- Title bars: the dark strips the window titles sit on. Golden UI
+-- Title bars: the dark strips the window titles sit on. Bronze
 -- multiplies them toward WoW Forever's red-brown with a MOD layer. Measured
 -- from the window art: rows below the frame's top edge, and how far the strip
 -- runs from the left (after the portrait) and from the right (before the
 -- close button).
-local STRIP_A = { 72, -16, -60, -34 }   -- character, spellbook, mail, quest log art
+local STRIP_A = { 72, -16, -60, -34 }   -- character, spellbook, mail, macro art
 local STRIP_B = { 72, -15, -62, -33 }   -- merchant, friends art
 
 local function Shade(parent, layer, color)
@@ -1079,7 +1261,7 @@ local function ShadeNpcTitleBar(frame, nameFrame, panels, color)
   ShadeTitleBar(frame, {72,-22,-60,-39}, nil, color, level)
 end
 
-local function ShadeTitleBars(color)
+local function ShadeWorldMapTitle(color)
   -- world map: its strip is 3 to 21 px below the top of its art (384 above
   -- the frame center), from the left corner to the window buttons
   if WorldMapFrame and WorldMapFrameTitle and not WorldMapFrame.stTitleBar then
@@ -1087,6 +1269,7 @@ local function ShadeTitleBars(color)
     bar.shade:ClearAllPoints()
     bar.shade:SetPoint("TOPLEFT", WorldMapFrame, "CENTER", -510, 381)
     bar.shade:SetPoint("BOTTOMRIGHT", WorldMapFrame, "CENTER", 455, 363)
+    local shades = { bar.shade }
 
     -- the stone art is lighter around the seam of its first two pieces
     -- (measured in 8 px columns): darken those columns a bit more so the
@@ -1102,9 +1285,52 @@ local function ShadeTitleBars(color)
       local fix = Shade(bar, "BACKGROUND", { r = f, g = f, b = f })
       fix:SetPoint("TOPLEFT", WorldMapFrame, "CENTER", x, 381)
       fix:SetPoint("BOTTOMRIGHT", WorldMapFrame, "CENTER", x + 8, 363)
+      table.insert(shades, fix)
+    end
+
+    local minimizedShade = Shade(bar, "BACKGROUND", color)
+    -- The minimized corners are attached to the window edges. End the
+    -- shade before the two buttons on the right.
+    PlaceStrip(minimizedShade, WorldMapFrame, { 3, -3, -45, -21 })
+
+    local function UpdateWorldMapShade()
+      for _, shade in ipairs(shades) do
+        if WORLDMAP_WINDOWED == 1 then shade:Hide() else shade:Show() end
+      end
+      if WORLDMAP_WINDOWED == 1 then minimizedShade:Show() else minimizedShade:Hide() end
+    end
+    ShaguTweaks.hooksecurefunc("WorldMapFrame_Minimize", UpdateWorldMapShade)
+    ShaguTweaks.hooksecurefunc("WorldMapFrame_Maximize", UpdateWorldMapShade)
+    ShaguTweaks.HookScript(WorldMapFrame, "OnShow", UpdateWorldMapShade)
+    UpdateWorldMapShade()
+  end
+end
+
+local function ShadeNamedTitle(frame, titleText, strip, color)
+  if not frame or frame.stTitleBar or not titleText then return end
+  for _, region in ipairs({ frame:GetRegions() }) do
+    if region:GetObjectType() == "FontString" and region:GetText() == titleText then
+      ShadeTitleBar(frame, strip, region, color)
+      return
     end
   end
+end
 
+local function ShadeMacroTitle(color)
+  local function ApplyMacroTitle()
+    ShadeNamedTitle(_G.MacroFrame, _G.CREATE_MACROS, STRIP_A, color)
+  end
+  if _G.MacroFrame then
+    ApplyMacroTitle()
+  else
+    HookAddonOrVariable("MacroFrame", ApplyMacroTitle)
+  end
+end
+
+local function ShadeTitleBars(color)
+  ShadeWorldMapTitle(color)
+  ShadeNamedTitle(_G.LFTFrame, _G.LFT_MINIMAP_TOOLTIP_LINE_1, { 74, -16, -58, -32 }, color)
+  ShadeMacroTitle(color)
   ShadeTitleBar(MerchantFrame, STRIP_B, MerchantNameText, color)
   ShadeTitleBar(SpellBookFrame, STRIP_A, SpellBookTitleText, color)
   ShadeTitleBar(FriendsFrame, STRIP_B, FriendsFrameTitleText, color)
@@ -1134,63 +1360,22 @@ local function ShadeRollForLoot(frame, color)
   ShadeStripInFrame(frame, { 68, -12, -25, -30 }, "BORDER", color)
 end
 
-local function GoldenUnitNameBar(frame)
-  local title = frame and frame.name
-  if not title or frame.stGoldenNameBar then return end
-  local parent = title:GetParent()
-  local point, relative, relativePoint, x, y = title:GetPoint(1)
-  if not parent or not point then return end
-  local bar = CreateFrame("Frame", nil, parent)
-  bar:SetFrameLevel(parent:GetFrameLevel() + 1)
-  bar:SetWidth(119)
-  bar:SetHeight(14)
-  bar:SetPoint(point, relative, relativePoint, x, y)
-  bar.texture = bar:CreateTexture(nil, "BACKGROUND")
-  -- Opaque stone from the same native title strip used by the character
-  -- window, excluding its metal edges and portrait. No world bleed-through.
-  bar.texture:SetTexture("Interface\\PaperDollInfoFrame\\UI-Character-General-TopLeft")
-  bar.texture:SetTexCoord(80/256, 255/256, 18/256, 32/256)
-  bar.texture:SetAllPoints(bar)
-  local color = golden.config["goldmode.bar"]
-  bar.texture:SetVertexColor((tonumber(tint.r) or 1) * (tonumber(color.r) or .8),
-    (tonumber(tint.g) or .78) * (tonumber(color.g) or .63),
-    (tonumber(tint.b) or .4) * (tonumber(color.b) or .62), 1)
-  local originalAlpha = title:GetAlpha()
-  bar.title = RedrawTitle(bar, title)
-  frame.stGoldenNameBar = bar
-  local function UpdateNameBar()
-    if UnitExists("target") and not UnitIsPlayer("target") then
-      title:SetAlpha(0)
-      bar:Show()
-    else
-      bar:Hide()
-      title:SetAlpha(originalAlpha)
-    end
-  end
-  bar:RegisterEvent("PLAYER_TARGET_CHANGED")
-  bar:RegisterEvent("PLAYER_ENTERING_WORLD")
-  bar:SetScript("OnEvent", UpdateNameBar)
-  ShaguTweaks.HookScript(frame, "OnShow", UpdateNameBar)
-  UpdateNameBar()
-end
-
 golden.enable = function(self)
-  -- Both recolor the same textures; Darkened UI wins when both are ticked.
-  if ShaguTweaks_config and ShaguTweaks_config[T["Darkened UI"]] == 1 then return end
+  -- Both recolor the same textures; Dark wins when both are ticked.
+  if ShaguTweaks_config and ShaguTweaks_config[T["Dark"]] == 1 then return end
   ShaguTweaks.GoldMode = true
-  Apply(golden.config["goldmode.color"], golden.config["goldmode.border"], false)
+  Apply(golden.config["goldmode.color"], golden.config["goldmode.border"], false, golden.config["goldmode.minimap"])
 
   ShadeTitleBars(golden.config["goldmode.bar"])
-  -- The opaque title artwork is only for NPC targets. Player names retain
-  -- their native/class-colored background, including our own player frame.
-  -- Big Health moves the name into the enlarged health fill. An opaque
-  -- header there would cover its upper portion, regardless of module order.
-  if not ShaguTweaks_config or ShaguTweaks_config[T["Unit Frame Big Health for Target"]] ~= 1 then
-    GoldenUnitNameBar(TargetFrame)
-  end
   RestoreMailParchment()
   golden.rollforLoot = function(frame) ShadeRollForLoot(frame, golden.config["goldmode.bar"]) end
   if _G.RollForLootFrameHeader then golden.rollforLoot(_G.RollForLootFrameHeader) end
+end
+
+borderOption.enable = function()
+  local config = ShaguTweaks_config
+  if not config or config[module.title] == 1 or config[golden.title] == 1 then return end
+  Apply()
 end
 
 -- Function references for the optional companion; no profiling starts here.

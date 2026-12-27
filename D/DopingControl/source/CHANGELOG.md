@@ -4,6 +4,20 @@ All notable changes to DopingControl. Versions are the ones actually
 released here — a new feature raises the middle number and resets the last
 one, the last number is for fixes without new features.
 
+## v0.8.2
+
+### Consumables: Blackroot Brew and the TurtleWoW concoctions are counted
+
+* **Blackroot Brew** (+35 melee attack power, 20 min) now fills the
+  **Attack power** column like Winterfall Firewater and Juju Might. It was
+  missing from the consumable table, so raiders with it showed an empty AP
+  cell (bug report from a raider, 18.12.2026).
+* The three concoctions now count, each in **two** columns, because one aura
+  carries the effects of two elixirs: Concoction of the Dreamwater (Attack
+  power + Dreamtonic), Concoction of the Arcane Giant (Strength + Greater
+  Arcane Elixir), Concoction of the Emerald Mongoose (Agility + Dreamshard).
+  Effects and icons are read from the client's own spell data.
+
 ## v0.8.1
 
 (0.8.0 was never released; its changes are part of this version.)

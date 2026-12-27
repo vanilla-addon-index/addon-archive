@@ -9,15 +9,15 @@
     "url": "https://octowow.st/git/OEVG/GentleGC",
     "api": "https://octowow.st/git/api/v1/repos/OEVG/GentleGC"
   },
-  "commit": "1c317a0cb8dc5029e8733aba189cd172fd8b39a0",
+  "commit": "d5e114226830993416e80282ab5e48d747323596",
   "sourceFiles": {
     "!!!!GentleGC_Memory/!!!!GentleGC_Memory.toc": {
-      "sha256": "65d8557aa87aa698a13993bcb6ea2022989123346d34e9834a8a69144fbfafbf",
-      "bytes": 270
+      "sha256": "d27eef4a571d4943cbcfe77007e57b9a30841a8e047799f90b4d64aadfd6cdff",
+      "bytes": 272
     },
     "!!!!GentleGC_Memory/GentleGC_Memory.lua": {
-      "sha256": "ebfda642b132fc779ea85b30af9f002210fb8c6e979f4bca9f77fe2de66e3d47",
-      "bytes": 3620
+      "sha256": "da59d7b07db2c85504df3602f0d3bd253802377370255e45d16931c1b6488faf",
+      "bytes": 4083
     },
     ".gitattributes.upstream": {
       "sha256": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
@@ -28,24 +28,24 @@
       "bytes": 79
     },
     "CHANGELOG.md": {
-      "sha256": "645d939bd2fe9aef26132a7a870ab9d09aa009ba8b067675e2ef018db2bc713d",
-      "bytes": 4703
+      "sha256": "08af8fb3390c1a281a93505937c9535a2897f0db5e02d318cf4603f0ef965324",
+      "bytes": 5279
     },
     "GentleGC.lua": {
-      "sha256": "5d75fc3f4383d6c1066d61caf417793a3dd0c13dd86c5fe399fef8bcd44818ea",
-      "bytes": 55033
+      "sha256": "82bb1713a6434ac6b04945ecf4c83b4a9550f4f137667979a3efbfbedfb15584",
+      "bytes": 66095
     },
     "GentleGC.toc": {
-      "sha256": "558d766700f14e7110bc2ba5e3fbe42637400d2890c1c07a2e8f16870a704239",
+      "sha256": "19aab9671ba8398aabf9a9bcde910575c51d03ee9e8c3d5197ff6a14e569fa4d",
       "bytes": 243
     },
     "README.md": {
-      "sha256": "3e9cd1ca1b7aca9baeb347029d275842cc4bfeac5d641f9a0fa6934a9b646ae8",
-      "bytes": 11741
+      "sha256": "8db15126f97ed18cb0fc5407fef9fc0bca03f1cbb3721f10114dd3918b7d702e",
+      "bytes": 13409
     },
     "tests/README.md": {
-      "sha256": "4b5eb64e86b40c7d3e87485aa414645aabff6d350ada653823bf7990154f17cd",
-      "bytes": 1148
+      "sha256": "8fe16090705c3392c49c2d93f7c4da27b76593b2be1d81f8e485ed41a17a4e2c",
+      "bytes": 1264
     },
     "tests/run_all.sh": {
       "sha256": "7653af934f993a04084170a819f296f2e2efb8b101282ba575cb1a2859a55065",
@@ -59,6 +59,10 @@
       "sha256": "2175b011d7602a309a9cf41c578808294a0fc7c61286e17b2f8534c558b68ad8",
       "bytes": 1084
     },
+    "tests/test_ducielperf.lua": {
+      "sha256": "52b0dd74ea477abc72a1d338157dbb44930299bb6f0671fb06ed1da3ec4637e2",
+      "bytes": 5158
+    },
     "tests/test_factor.lua": {
       "sha256": "7e06d25594289c430451ea960c58e99f21f8b37972401923e871a63c1bfe7807",
       "bytes": 5050
@@ -68,8 +72,8 @@
       "bytes": 8601
     },
     "tests/test_memory.lua": {
-      "sha256": "dae50a7d6e58ae72d304769d0843df6913e1e2755f9dec24657c12c2ec69cec3",
-      "bytes": 6375
+      "sha256": "ec4d708b46f710572845c5481cbcb82fb25a58adc482a8395f3da50bf4fb3d48",
+      "bytes": 7209
     },
     "tests/test_native_memory.lua": {
       "sha256": "957694431afeafedf2f1a1e6055b7407d9af9640c0d45b442a8291dde5bd96c4",

@@ -1,10 +1,11 @@
 local _G = ShaguTweaks.GetGlobalEnv()
 local T = ShaguTweaks.T
 local module = ShaguTweaks:register({
-  title = T["MiniMap Square"],
+  title = T["Minimap Square"],
   description = T["Draw the mini map in a squared shape instead of a round one."],
   expansions = { ["vanilla"] = true },
   category = T["Minimap & World Map"],
+  section = T["Minimap"],
   enabled = nil,
   config = {
     ["minimap.size"] = 144,
@@ -42,7 +43,13 @@ module.enable = function(self)
     edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
     tile = true, tileSize = 8, edgeSize = 16,
     insets = { left = 3, right = 3, top = 3, bottom = 3 }})
-  Minimap.border:SetBackdropBorderColor(.9,.8,.5,1)
+  local color = ShaguTweaks.MinimapBorderColor
+  if color then
+    Minimap.border:SetBackdropBorderColor(color.r, color.g, color.b, color.a)
+  else
+    Minimap.border:SetBackdropBorderColor(.9,.8,.5,1)
+    ShaguTweaks.ApplyMinimapSilverBorder(Minimap.border)
+  end
   Minimap.border:SetBackdropColor(.4,.4,.4,1)
   Minimap.border:Show()
 

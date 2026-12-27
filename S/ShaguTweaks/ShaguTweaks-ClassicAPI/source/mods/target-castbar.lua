@@ -15,6 +15,25 @@ local module = ShaguTweaks:register({
   enabled = true,
 })
 
+local scaleSlider = { key = "targetcastbar.scale", label = T["Enemy Castbars Scale"], min = 50, max = 200, step = 5, default = 100 }
+ShaguTweaks:register({
+  title = T["Enemy Castbars Scale"],
+  description = T["Sets the size of the enemy castbar in percent. 100 is the default size."],
+  expansions = { ["vanilla"] = true },
+  category = T["Unit Frames"],
+  slider = scaleSlider,
+  config = { [scaleSlider.key] = scaleSlider.default },
+})
+
+local scale = 1
+local above, below = 15, 5
+local function ReadScale()
+  local overwrites = ShaguTweaks_config and ShaguTweaks_config.overwrites
+  local value = tonumber(overwrites and overwrites[scaleSlider.key])
+  if not value or value ~= value then value = scaleSlider.default end
+  return math.max(scaleSlider.min, math.min(scaleSlider.max, value)) / 100
+end
+
 local castbar = CreateFrame("StatusBar", "ShaguTargetCastbar", TargetFrame)
 castbar:SetPoint("BOTTOM", TargetFrame, "BOTTOM", -12, -4)
 castbar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
@@ -24,14 +43,9 @@ castbar:SetHeight(10)
 castbar:Hide()
 
 castbar.texture = CreateFrame("Frame", nil, castbar)
-castbar.texture:SetPoint("RIGHT", castbar, "LEFT", -2, 0)
-castbar.texture:SetHeight(20)
-castbar.texture:SetWidth(20)
 
 castbar.texture.icon = castbar.texture:CreateTexture(nil, "BACKGROUND")
 castbar.texture.icon:SetPoint("CENTER", 0, 0)
-castbar.texture.icon:SetWidth(16)
-castbar.texture.icon:SetHeight(16)
 castbar.texture:SetBackdrop({
   edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
   tile = true, tileSize = 8, edgeSize = 12,
@@ -42,27 +56,6 @@ castbar.bg = castbar:CreateTexture(nil, "BACKGROUND")
 castbar.bg:SetTexture("Interface\\TARGETINGFRAME\\UI-StatusBar")
 castbar.bg:SetVertexColor(.1, .1, 0, .8)
 castbar.bg:SetAllPoints(true)
-
-castbar.spark = castbar:CreateTexture(nil, "OVERLAY")
-castbar.spark:SetTexture("Interface\\CastingBar\\UI-CastingBar-Spark")
-castbar.spark:SetWidth(20)
-castbar.spark:SetHeight(20)
-castbar.spark:SetBlendMode("ADD")
-
-castbar.backdrop = CreateFrame("Frame", nil, castbar)
-castbar.backdrop:SetFrameStrata("BACKGROUND")
-castbar.backdrop:SetPoint("TOPLEFT", castbar, "TOPLEFT", -3, 3)
-castbar.backdrop:SetPoint("BOTTOMRIGHT", castbar, "BOTTOMRIGHT", 3, -3)
-castbar.backdrop:SetBackdrop({
-  edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-  tile = true, tileSize = 8, edgeSize = 12,
-  insets = { left = 3, right = 3, top = 3, bottom = 3 }
-})
-
-castbar.text = castbar:CreateFontString(nil, "HIGH", "GameFontWhite")
-castbar.text:SetPoint("CENTER", castbar, "CENTER", 0, 0)
-local font, size = castbar.text:GetFont()
-castbar.text:SetFont(font, size - 2, "THINOUTLINE")
 
 local function QuerySuperWoW(guid, channelSpellID, hasChannel)
   if not guid then return end
@@ -118,13 +111,46 @@ end
 
 local POSITION_KEY = "TargetCastBarPosition"
 
+local stockGroups
+
+local function ClearAuraGroups(x, y)
+  local centerX, bottom = TargetFrame:GetCenter(), TargetFrame:GetBottom()
+  if not centerX or not bottom then return y end
+  local left = centerX + x - (castbar:GetWidth() / 2 + 25) * scale
+  local right = centerX + x + (castbar:GetWidth() / 2 + 5) * scale
+  local moved
+  repeat
+    moved = false
+    for _, buttons in ipairs(ShaguTweaks.TargetAuraGroups or stockGroups) do
+      for _, button in ipairs(buttons) do
+        if not button:IsShown() then break end
+        local buttonLeft, buttonBottom = button:GetLeft(), button:GetBottom()
+        if buttonLeft and buttonBottom and buttonLeft < right and buttonLeft + button:GetWidth() > left then
+          local low = buttonBottom - bottom
+          local clear = low - above * scale
+          if y > clear and y - below * scale < low + button:GetHeight() then
+            y = clear
+            moved = true
+          end
+        end
+      end
+    end
+  until not moved
+  return y
+end
+
 -- Offset of the bar from the bottom of the target frame: the saved spot, or
--- the default that moves below the target of target and the buff rows.
+-- the default that moves below the target of target and the buff rows. The
+-- default keeps the top of the bar in place at any scale.
 local function GetOffsets()
   local pos = ShaguTweaks_config and ShaguTweaks_config[POSITION_KEY]
   if pos and pos[1] and pos[2] then return pos[1], pos[2] end
 
+  local top = 15 - above * scale
   local targetOfTarget = TargetofTargetFrame and TargetofTargetFrame:IsShown()
+  if ShaguTweaks.TargetAuraGroups then
+    return -12, ClearAuraGroups(-12, top + (targetOfTarget and -24 or -4))
+  end
   local debuff11 = TargetFrameDebuff11 and TargetFrameDebuff11:IsShown()
   local debuff7 = TargetFrameDebuff7 and TargetFrameDebuff7:IsShown()
   local buff1 = TargetFrameBuff1 and TargetFrameBuff1:IsShown()
@@ -142,7 +168,7 @@ local function GetOffsets()
     y = -24
   end
 
-  return -12, y
+  return -12, ClearAuraGroups(-12, top + y)
 end
 
 local function UpdatePosition()
@@ -155,57 +181,20 @@ local function UpdatePosition()
   castbar.positionX = x
   castbar.positionY = y
   castbar:ClearAllPoints()
-  castbar:SetPoint("BOTTOM", TargetFrame, "BOTTOM", x, y)
+  castbar:SetPoint("BOTTOM", TargetFrame, "BOTTOM", x / scale, y / scale)
 end
 
 local function HideCast()
   if castbar.expiry then castbar.expiry:Cancel(); castbar.expiry = nil end
-  if castbar.nativeProgress then castbar:SetMinMaxValues(0, 1) end
+  castbar:SetMinMaxValues(0, 1)
   castbar.startTime = nil
   castbar.endTime = nil
-  castbar.isChannel = nil
   castbar:Hide()
 end
 
 local function ExpireCast()
   castbar.expiry = nil
   HideCast()
-end
-
-local function UpdateProgress()
-  local startTime = castbar.startTime
-  local endTime = castbar.endTime
-  if not startTime or not endTime or endTime <= startTime then
-    HideCast()
-    return
-  end
-
-  local now = GetTime()
-  local max = endTime - startTime
-  if now >= endTime then
-    HideCast()
-    return
-  end
-
-  local cur
-  if castbar.isChannel then
-    cur = endTime - now
-  else
-    cur = now - startTime
-  end
-
-  cur = cur > max and max or cur
-  cur = cur < 0 and 0 or cur
-
-  castbar:SetValue(cur)
-
-  local percent = max > 0 and cur / max or 0
-  local x = castbar:GetWidth() * percent
-  castbar.spark:ClearAllPoints()
-  castbar.spark:SetPoint("CENTER", castbar, "LEFT", x, 0)
-
-  -- The target frame can move its buff/debuff rows while a cast is active.
-  UpdatePosition()
 end
 
 local function RefreshCast()
@@ -222,7 +211,6 @@ local function RefreshCast()
 
   castbar.startTime = startTime / 1000
   castbar.endTime = endTime / 1000
-  castbar.isChannel = isChannel
   if castbar.endTime <= GetTime() then HideCast(); return end
 
   local max = castbar.endTime - castbar.startTime
@@ -237,18 +225,15 @@ local function RefreshCast()
   end
 
   UpdatePosition()
+  ShaguTweaks.ThemeCastbar(castbar, castbar.texture)
   castbar:Show()
-  if castbar.nativeProgress then
-    if castbar.expiry then castbar.expiry:Cancel() end
-    local duration
-    duration, castbar.fallbackDuration = API.GetCastDuration("target", isChannel,
-      castbar.startTime, castbar.endTime, castbar.fallbackDuration)
-    castbar:SetTimerDuration(duration, _G.Enum.StatusBarInterpolation.Immediate,
-      isChannel and _G.Enum.StatusBarTimerDirection.RemainingTime or _G.Enum.StatusBarTimerDirection.ElapsedTime)
-    castbar.expiry = _G.C_Timer.NewTimer(math.max(0, castbar.endTime - GetTime()), ExpireCast)
-  else
-    UpdateProgress()
-  end
+  if castbar.expiry then castbar.expiry:Cancel() end
+  local duration
+  duration, castbar.fallbackDuration = API.GetCastDuration("target", isChannel,
+    castbar.startTime, castbar.endTime, castbar.fallbackDuration)
+  castbar:SetTimerDuration(duration, _G.Enum.StatusBarInterpolation.Immediate,
+    isChannel and _G.Enum.StatusBarTimerDirection.RemainingTime or _G.Enum.StatusBarTimerDirection.ElapsedTime)
+  castbar.expiry = _G.C_Timer.NewTimer(math.max(0, castbar.endTime - GetTime()), ExpireCast)
 end
 
 -- Hold Ctrl+Shift+Alt to show a marker where the bar goes and drag it; the
@@ -259,9 +244,9 @@ local mover
 
 local function PlaceMover()
   local x, y = GetOffsets()
-  mover:SetScale(TargetFrame:GetEffectiveScale() / UIParent:GetEffectiveScale())
+  mover:SetScale(scale * TargetFrame:GetEffectiveScale() / UIParent:GetEffectiveScale())
   mover:ClearAllPoints()
-  mover:SetPoint("BOTTOM", TargetFrame, "BOTTOM", x, y)
+  mover:SetPoint("BOTTOM", TargetFrame, "BOTTOM", x / scale, y / scale)
 end
 
 local function SaveMoverPosition()
@@ -272,14 +257,13 @@ local function SaveMoverPosition()
 
   local ms, ts = mover:GetEffectiveScale(), TargetFrame:GetEffectiveScale()
   ShaguTweaks_config = ShaguTweaks_config or {}
-  ShaguTweaks_config[POSITION_KEY] = { (mx * ms - tx * ts) / ms, (bottom * ms - targetBottom * ts) / ms }
+  ShaguTweaks_config[POSITION_KEY] = { (mx * ms - tx * ts) / ts, (bottom * ms - targetBottom * ts) / ts }
 end
 
--- Same look as the Swing Timer preview bars: the classic cast bar with its
--- border and spark, full, in the cast bar's gold, with an icon at the left.
+-- Same look as the castbar in the selected style: full, in the cast bar's
+-- gold, with an icon at the left.
 local function CreateMover()
   local width, height = castbar:GetWidth(), castbar:GetHeight()
-  local f = width / 195 -- the border and spark art is made for the 195 wide player bar
 
   mover = CreateFrame("StatusBar", "ShaguTweaksTargetCastBarMover", UIParent)
   mover:SetFrameStrata("DIALOG")
@@ -298,29 +282,17 @@ local function CreateMover()
   mover.bg:SetAllPoints(mover)
   mover.bg:SetTexture(0, 0, 0, .5)
 
-  mover.border = mover:CreateTexture(nil, "OVERLAY")
-  mover.border:SetTexture("Interface\\CastingBar\\UI-CastingBar-Border")
-  mover.border:SetWidth(256 * f)
-  mover.border:SetHeight(64 * f)
-  mover.border:SetPoint("TOP", mover, "TOP", 0, 28 * f)
-
-  mover.spark = mover:CreateTexture(nil, "OVERLAY")
-  mover.spark:SetTexture("Interface\\CastingBar\\UI-CastingBar-Spark")
-  mover.spark:SetBlendMode("ADD")
-  mover.spark:SetWidth(32 * f)
-  mover.spark:SetHeight(32 * f)
-  mover.spark:SetPoint("CENTER", mover, "RIGHT", 0, 2 * f)
+  ShaguTweaks.StyleCastbar(mover)
+  mover.spark = ShaguTweaks.CreateCastbarSpark(mover)
+  mover.spark:SetPoint("CENTER", mover, "RIGHT", 0, mover.sparkY)
 
   mover.text = mover:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  mover.text:SetPoint("CENTER", mover, "CENTER", 0, 2)
+  ShaguTweaks.PlaceCastbarText(mover.text, mover, 2)
   local font, size = mover.text:GetFont()
   if font and size then mover.text:SetFont(font, size - 2, "THINOUTLINE") end
   mover.text:SetText(T["Enemy Castbar"])
 
   mover.icon = CreateFrame("Frame", nil, mover)
-  mover.icon:SetPoint("RIGHT", mover, "LEFT", -2, 0)
-  mover.icon:SetWidth(20)
-  mover.icon:SetHeight(20)
   mover.icon:SetBackdrop({
     edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
     tile = true, tileSize = 8, edgeSize = 12,
@@ -328,15 +300,18 @@ local function CreateMover()
   })
   mover.icon.texture = mover.icon:CreateTexture(nil, "BACKGROUND")
   mover.icon.texture:SetPoint("CENTER", 0, 0)
-  mover.icon.texture:SetWidth(16)
-  mover.icon.texture:SetHeight(16)
+  ShaguTweaks.PlaceCastbarIcon(mover.icon, mover.icon.texture, mover, 20, 2)
   mover.icon.texture:SetTexture("Interface\\Icons\\Spell_Shadow_ShadowBolt")
   mover.icon.texture:SetTexCoord(.08, .92, .08, .92)
 
   mover:SetScript("OnMouseDown", function()
-    if arg1 == "LeftButton" then this:StartMoving() end
+    if arg1 == "LeftButton" then
+      this.moving = true
+      this:StartMoving()
+    end
   end)
   mover:SetScript("OnMouseUp", function()
+    this.moving = nil
     this:StopMovingOrSizing()
     if arg1 == "RightButton" then
       if ShaguTweaks_config then ShaguTweaks_config[POSITION_KEY] = nil end
@@ -353,14 +328,11 @@ local function SetPreview(on)
   if (mover and mover:IsShown() and true or false) == on then return end
   if on then
     if not mover then CreateMover() end
-    local tint, edge = ShaguTweaks.UITint, ShaguTweaks.UIBorder
-    mover.border:SetVertexColor(tint and tint.r or 1, tint and tint.g or 1,
-      tint and tint.b or 1, tint and tint.a or 1)
-    mover.icon:SetBackdropBorderColor(edge and edge.r or 1, edge and edge.g or 1,
-      edge and edge.b or 1, edge and edge.a or 1)
+    ShaguTweaks.ThemeCastbar(mover, mover.icon)
     PlaceMover()
     mover:Show()
   elseif mover then
+    mover.moving = nil
     mover:StopMovingOrSizing()
     mover:Hide()
   end
@@ -380,30 +352,21 @@ module.enable = function(self)
     "UNIT_SPELLCAST_CHANNEL_UPDATE",
   }
 
-  -- ClassicAPI is a required dependency of this fork. Do not restore the old
-  -- permanent 20 Hz discovery poller when its cast/event surface is missing.
-  if not API or not API.casts or not API.eventutils
-    or not _G.C_EventUtils
-    or type(_G.C_EventUtils.IsEventValid) ~= "function" then
-    return
-  end
+  scale = ReadScale()
+  castbar:SetScale(scale)
+  if not ShaguTweaks.UsesTooltipBorder() then above, below = 17, 3 end
+  ShaguTweaks.StyleCastbar(castbar)
+  ShaguTweaks.PlaceCastbarIcon(castbar.texture, castbar.texture.icon, castbar, 20, 2)
+  castbar.spark = ShaguTweaks.CreateCastbarSpark(castbar)
+  castbar.spark:SetPoint("CENTER", castbar:GetStatusBarTexture(), "RIGHT", 0, castbar.sparkY)
+  castbar.text = castbar:CreateFontString(nil, "OVERLAY", "GameFontWhite")
+  local font, size = castbar.text:GetFont()
+  castbar.text:SetFont(font, size - 2, "THINOUTLINE")
+  ShaguTweaks.PlaceCastbarText(castbar.text, castbar, 2)
 
-  for index = 1, table.getn(castEvents) do
-    if not _G.C_EventUtils.IsEventValid(castEvents[index]) then
-      return
-    end
-  end
-
-  castbar.nativeProgress = API.durationtimers and type(API.GetCastDuration) == "function"
-    and type(castbar.SetTimerDuration) == "function"
-    and _G.Enum.StatusBarTimerDirection.RemainingTime ~= nil
-  if castbar.nativeProgress then
-    castbar.spark:ClearAllPoints()
-    castbar.spark:SetPoint("CENTER", castbar:GetStatusBarTexture(), "RIGHT", 0, 0)
-  else
-    -- Older ClassicAPI builds retain the animation-only fallback.
-    castbar:SetScript("OnUpdate", UpdateProgress)
-  end
+  stockGroups = { {}, {} }
+  for index = 1, 5 do table.insert(stockGroups[1], _G["TargetFrameBuff" .. index]) end
+  for index = 1, 16 do table.insert(stockGroups[2], _G["TargetFrameDebuff" .. index]) end
 
   local listener = CreateFrame("Frame")
   listener:RegisterEvent("PLAYER_TARGET_CHANGED")
@@ -416,19 +379,22 @@ module.enable = function(self)
   -- Layout changes are event-driven on the native animation path. Defer the
   -- aura pass so native/third-party buff rows finish laying themselves out.
   local positionQueued
-  local function RunPositionUpdate() positionQueued = nil; UpdatePosition() end
-  local function QueuePositionUpdate()
-    if positionQueued or not castbar:IsShown() then return end
-    positionQueued = true
-    if API.timer then API.Defer(RunPositionUpdate)
-    else ShaguTweaks.QueueFunction(RunPositionUpdate) end
+  local function MarkerShown() return mover and mover:IsShown() and not mover.moving end
+  local function RunPositionUpdate()
+    positionQueued = nil
+    UpdatePosition()
+    if MarkerShown() then PlaceMover() end
   end
-  if castbar.nativeProgress then
-    API.RegisterUnitEvent(listener, "UNIT_AURA", "target")
-    if TargetofTargetFrame then
-      ShaguTweaks.HookScript(TargetofTargetFrame, "OnShow", QueuePositionUpdate)
-      ShaguTweaks.HookScript(TargetofTargetFrame, "OnHide", QueuePositionUpdate)
-    end
+  local function QueuePositionUpdate()
+    if positionQueued or not (castbar:IsShown() or MarkerShown()) then return end
+    positionQueued = true
+    API.Defer(RunPositionUpdate)
+  end
+  API.RegisterUnitEvent(listener, "UNIT_AURA", "target")
+  ShaguTweaks.OnTargetAurasChanged = QueuePositionUpdate
+  if TargetofTargetFrame then
+    ShaguTweaks.HookScript(TargetofTargetFrame, "OnShow", QueuePositionUpdate)
+    ShaguTweaks.HookScript(TargetofTargetFrame, "OnHide", QueuePositionUpdate)
   end
 
   listener:SetScript("OnEvent", function()

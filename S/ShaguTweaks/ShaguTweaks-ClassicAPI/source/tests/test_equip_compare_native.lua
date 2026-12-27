@@ -58,11 +58,14 @@ local function flush()
  for _,callback in ipairs(queue) do callback() end
  assert(table.getn(pending)==0,'Comparison construction scheduled a recursive refresh')
 end
-ShaguTweaks_config={['Darkened UI']=1}
+ShaguTweaks_config={['Dark']=1}
 GameTooltip.background={.2,.2,.2,1}
+GameTooltip.GetLeft=function() return 650 end
+GameTooltip.GetRight=function() return 900 end
 GameTooltip:SetOwner(hover);GameTooltip.link='item:123:enchant:randomsuffix';GameTooltip.two=true;GameTooltip:Show()
 GameTooltip.scripts.OnTooltipSetItem();GameTooltip.scripts.OnTooltipSetItem();assert(table.getn(pending)==1)
 flush();assert(compared[1]==GameTooltip.link and compared[2]==GameTooltip.link)
+assert(ShoppingTooltip1.point[1]=='TOPRIGHT')
 assert(ShoppingTooltip1:IsShown() and ShoppingTooltip2:IsShown())
 assert(ShoppingTooltip1.background[1]==.2 and ShoppingTooltip1.background[4]==1)
 assert(ShoppingTooltip2.background[1]==.2 and ShoppingTooltip2.background[4]==1)

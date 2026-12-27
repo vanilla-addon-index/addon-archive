@@ -11,5 +11,6 @@ local module = ShaguTweaks:register({
 })
 
 module.enable = function(self)
-  ShaguTweaks.CreateMouseoverActionBar(MultiBarLeft, "SHOW_MULTI_ACTIONBAR_4")
+  ShaguTweaks.CreateMouseoverActionBar(MultiBarLeft, "SHOW_MULTI_ACTIONBAR_4",
+    MultiBarLeftButton1, MultiBarLeftButton12, 4)
 end

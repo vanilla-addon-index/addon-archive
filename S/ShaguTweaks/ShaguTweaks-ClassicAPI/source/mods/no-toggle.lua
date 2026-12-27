@@ -12,10 +12,6 @@ local module = ShaguTweaks:register({
 })
 
 module.enable = function(self)
-  -- This fork requires ClassicAPI. Do not retain the old tooltip/action-name
-  -- scanners when the engine can identify auto-attack actions directly.
-  if not API or not API.autoattack or not API.autoattackbook or not API.actioninfo then return end
-
   local attacking, shooting
 
   local attackNames = {
@@ -63,6 +59,7 @@ module.enable = function(self)
     return (API.IsAutoAttackSpell(spellID) and attacking) or
       (API.IsRangedAutoAttackSpell(spellID) and shooting)
   end
+  ShaguTweaks.IsAutoAttackAlreadyActive = activeSpell
 
   local function activeSpellBook(index, booktype)
     return (API.IsAutoAttackSpellBookItem(index, booktype) and attacking) or

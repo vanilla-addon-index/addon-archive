@@ -28,10 +28,7 @@ end
 -- before it was learned can remain "missing" until the next UI reload.
 local events = CreateFrame("Frame")
 events:RegisterEvent("LEARNED_SPELL_IN_TAB")
-if API.eventutils and _G.C_EventUtils
-  and _G.C_EventUtils.IsEventValid("SPELLS_CHANGED") then
-  events:RegisterEvent("SPELLS_CHANGED")
-end
+events:RegisterEvent("SPELLS_CHANGED")
 events:SetScript("OnEvent", ClearSpellCaches)
 
 -- [ GetSpellMaxRank ]

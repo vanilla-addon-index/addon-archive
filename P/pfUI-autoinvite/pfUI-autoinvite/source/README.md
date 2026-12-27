@@ -29,4 +29,4 @@ With "Turn Off On Login (Kept On Reload)" enabled (default), autoinvites stay on
 ```
 
 ## Source
-This copy lives at https://octowow.st/git/Hapto/pfUI-autoinvite (based on BahamutxD/pfUI-autoinvite, originally by dein0s), with the panel entry added.
+This copy lives at https://git.duciel.dev/duciel/pfUI-autoinvite (based on BahamutxD/pfUI-autoinvite, originally by dein0s), with the panel entry added.

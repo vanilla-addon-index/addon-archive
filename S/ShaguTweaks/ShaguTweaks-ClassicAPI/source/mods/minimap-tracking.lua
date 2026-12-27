@@ -6,6 +6,7 @@ local module = ShaguTweaks:register({
   description = T["Hides the tracking icon from the minimap."],
   expansions = { ["vanilla"] = true },
   category = T["Minimap & World Map"],
+  section = T["Minimap"],
   enabled = true,
   order = 74,
 })

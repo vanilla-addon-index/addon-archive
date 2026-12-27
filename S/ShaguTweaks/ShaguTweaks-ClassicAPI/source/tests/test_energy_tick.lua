@@ -100,5 +100,5 @@ local function Check(native)
  else now=16.5;manaTick.scripts.OnUpdate();assert(manaTick.value==.25) end
  manaParent:Hide();assert(not manaTick.scripts.OnUpdate)
 end
-Check(true);Check(false)
-print('Energy/mana tick: login booleans, unit filtering, form samples, cast-only FSR/channel ownership, proc phase rejection, native/fallback sweep, sizing and idle cancellation passed')
+Check(true)
+print('Energy/mana tick: login booleans, unit filtering, form samples, cast-only FSR/channel ownership, proc phase rejection, native sweep, sizing and idle cancellation passed')

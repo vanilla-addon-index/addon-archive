@@ -38,15 +38,11 @@ local function CanUseNative(cooldown)
     and type(cooldown.SetCountdownFormatter) == "function"
     and type(cooldown.SetMinimumCountdownDuration) == "function"
     and type(cooldown.SetHideCountdownNumbers) == "function"
-    and _G.C_StringUtil and type(_G.C_StringUtil.CreateNumericRuleFormatter) == "function"
-    and _G.Enum and _G.Enum.NumericRuleFormatRounding
 end
 
 local function NativeTarget(cooldown, parent)
   if CanUseNative(cooldown) then return cooldown end
   if cooldown.stCountdownNativeFrame ~= nil then return cooldown.stCountdownNativeFrame or nil end
-  if not ShaguTweaks.API.nativecooldowns or not _G.C_StringUtil
-    or type(_G.C_StringUtil.CreateNumericRuleFormatter) ~= "function" then return end
   -- Stock Vanilla indicators can still be Models. Keep their sweep untouched
   -- and use an engine-driven child solely for numbers, as the old overlay did.
   local ok, child = pcall(CreateFrame, "Cooldown", nil, cooldown)
@@ -182,8 +178,7 @@ SetCooldown = function(this, start, duration, enable)
   end
 
   local parent = this:GetParent()
-  if parent and (CanUseNative(this) or (ShaguTweaks.API.nativecooldowns
-    and _G.C_StringUtil and type(_G.C_StringUtil.CreateNumericRuleFormatter) == "function")) then
+  if parent then
     RememberNative(this, start, duration, enable)
     if NativeNumbersEnabled() then
       local target = NativeTarget(this, parent)
@@ -210,7 +205,7 @@ SetCooldown = function(this, start, duration, enable)
   end
 
   -- Never switch on the global CVar: it also controls unrelated addons.
-  -- Older builds and CVar-off clients keep the Lua renderer.
+  -- CVar-off clients and rejected native helpers keep the Lua renderer.
   if this.stCountdownNativeFrame then this.stCountdownNativeFrame:Hide() end
   if type(this.SetHideCountdownNumbers) == "function" then this:SetHideCountdownNumbers(true) end
 

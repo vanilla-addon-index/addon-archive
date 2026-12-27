@@ -1,9 +1,12 @@
 # Gentle GC
 
-[![ClassicAPI](https://img.shields.io/badge/ClassicAPI-Optional-yellow.svg)](https://github.com/brues-code/ClassicAPI) [![weirdperformance](https://img.shields.io/badge/weirdperformance-Optional-yellow.svg)](https://codeberg.org/MarcelineVQ/WeirdUtils)
+[![ClassicAPI](https://img.shields.io/badge/ClassicAPI-Optional-yellow.svg)](https://github.com/brues-code/ClassicAPI) [![DucielPerf](https://img.shields.io/badge/DucielPerf-Optional-yellow.svg)](https://octowow.st/git/Hapto/DucielPerf) [![weirdperformance](https://img.shields.io/badge/weirdperformance-Optional-yellow.svg)](https://codeberg.org/MarcelineVQ/WeirdUtils)
 
-Gentle Garbage Collection, unified edition (v2.8.2), maintained for OctoWoW.
+Gentle Garbage Collection, unified edition (v2.9.0).
 
+2.9 is my final version. I recommend to use the following combination of client mod and addon as a better replacement: https://octowow.st/git/Hapto/DucielPerf + https://octowow.st/git/Hapto/PerfLog
+
+(Don't use weirdperformance and ducielperf together)
 For WoW 1.18.1 clients (Lua 5.0).
 
 See [CHANGELOG.md](CHANGELOG.md) for the version history.
@@ -62,6 +65,14 @@ under 75 ms. `/ggc slow <ms>` sets the limit; `/ggc slow 0` turns it off.
 
 ## Commands
 
+- With ClassicAPI, open **Game Menu → AddOn Options → GentleGC** or type
+  `/ggc options`. The panel includes all settings and diagnostic actions.
+  **Okay** applies settings. **Defaults** fills in the default values.
+- `/ggc collect off`: turn off GentleGC collections, including `/ggc now`, and
+  combat threshold changes. Diagnostics stay active. `/ggc collect on` resumes
+  scheduling. The setting is saved across reloads. To start a clean DucielPerf
+  comparison, turn scheduling off before `/reload` and set DucielPerf's GC
+  deferral options in its own panel.
 - `/ggc`: status: how many *automatic* (unscheduled) collections happened,
   which are the ones that cause stutter; collections run by other addons, by
   name; the collector's measured threshold ratio; how long collections take
@@ -175,6 +186,16 @@ pfQuest, for example, can hold 100 MB while idle.
 
 ## Client mods
 
+- DucielPerf: when its native GC API is available, `/ggc` reports completed
+  collections and their total time since GentleGC loaded. Unwrapped collections
+  can include client GC and calls made through a cached `collectgarbage`.
+  GentleGC leaves combat threshold control to DucielPerf while `gcdefer` is on,
+  and skips its own collections and companion memory measurements while
+  DucielPerf is postponing GC during loading. Use ClassicAPI for live per-addon
+  memory with `gcload` on. Run DucielPerf in place of weirdperformance.
+  The DucielPerf stats API advances a shared allocation baseline on each read.
+  For a PerfLog run that relies on `allocatedSinceLastCall`, disable GentleGC
+  for that run. The cumulative GC counters are unaffected.
 - ClassicAPI: supported, as above. Its once-per-frame timer also runs
   GentleGC's background check, in place of a frame OnUpdate, and its
   `GetAddOnMemoryUsage` gives `/ggc addons` live per-addon memory. `/ggc` also

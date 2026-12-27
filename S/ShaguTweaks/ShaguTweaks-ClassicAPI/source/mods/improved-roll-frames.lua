@@ -3,58 +3,43 @@ local API = ShaguTweaks.API
 
 local module = ShaguTweaks:register({
   title = T["Improved Roll Frames"],
-  description = T["Smaller roll frames with roll tracking."],
+  description = T["Compact roll frames with countdowns and roll tracking."],
   expansions = { ["vanilla"] = true },
-  category = T["Loot"],
+  category = T["Loot & Items"],
   enabled = nil,
 })
 
-module.enable = function(self)
-  if not API.loothistoryevents or not API.modifierkeys
-    or not API.iteminfoinstant or not API.lootrollitemid then
-    return
-  end
-
+module.enable = function()
   local _G = ShaguTweaks.GetGlobalEnv()
-  local font_default, font_size = "Fonts\\skurri.TTF", 15
   local ROLL_FRAME_COUNT = 4
+  local rowWidth, rowHeight, iconSize = 350, 24, 26.4
+  local iconOffset, iconBorderOutset = -30, 4
+  local voteSize = rowHeight - 4
+  local voteStride = voteSize + 5
+  local backdropInset = 4
+  local interpolation = _G.Enum.StatusBarInterpolation
+  local direction = _G.Enum.StatusBarTimerDirection
 
   ShaguTweaks.roll = CreateFrame("Frame", "STLootRoll", UIParent)
   ShaguTweaks.roll.frames = {}
+  local pendingRolls = {}
+  local ShowNextRoll
 
-  local function FindHistoryIndex(historyRollID)
-    if not historyRollID then return end
+  local function FindHistoryIndex(id)
+    if not id then return end
 
     local numItems = API.GetLootHistoryNumItems()
     for i=1,numItems do
       local rollID = API.GetLootHistoryItem(i)
-      if rollID == historyRollID then
+      if rollID == id then
         return i
-      end
-    end
-  end
-
-  local function FindUnclaimedHistory(itemID, claimed)
-    if not itemID then return end
-
-    local numItems = API.GetLootHistoryNumItems()
-
-    -- New group rolls are appended to C_LootHistory. Search newest first so
-    -- the frame opened by the current START_ROLL binds to that new entry.
-    for i=numItems,1,-1 do
-      local historyRollID, historyLink = API.GetLootHistoryItem(i)
-      local historyItemID = historyLink and API.GetItemInfoInstant(historyLink)
-
-      if historyRollID and historyItemID == itemID
-        and not claimed[historyRollID] then
-        return historyRollID, i
       end
     end
   end
 
   local function GetRollPlayers(frame, wantedType)
     local players = {}
-    local itemIndex = FindHistoryIndex(frame.historyRollID)
+    local itemIndex = FindHistoryIndex(frame.historyID)
     if not itemIndex then return players end
 
     local _, _, numPlayers = API.GetLootHistoryItem(itemIndex)
@@ -72,17 +57,20 @@ module.enable = function(self)
     return players
   end
 
+  local function SetCounts(frame, need, greed, pass)
+    frame.need.count:SetText(need > 0 and need or "")
+    frame.greed.count:SetText(greed > 0 and greed or "")
+    frame.pass.count:SetText(pass > 0 and pass or "")
+  end
+
   local function RefreshHistory(frame, itemIndex)
-    if not frame or not frame.historyRollID then return end
+    -- The native frame and ClassicAPI history share a roll ID. History
+    -- indices can change, including when another copy of the item drops.
+    itemIndex = itemIndex or FindHistoryIndex(frame.historyID)
+    if not itemIndex then SetCounts(frame, 0, 0, 0); return end
 
-    itemIndex = itemIndex or FindHistoryIndex(frame.historyRollID)
-    if not itemIndex then return end
-
-    local historyRollID, _, numPlayers = API.GetLootHistoryItem(itemIndex)
-    if historyRollID ~= frame.historyRollID then return end
-
+    local _, _, numPlayers = API.GetLootHistoryItem(itemIndex)
     local need, greed, pass = 0, 0, 0
-
     for i=1,(numPlayers or 0) do
       local name, class, rollType, roll, isWinner, isMe =
         API.GetLootHistoryPlayerInfo(itemIndex, i)
@@ -100,64 +88,19 @@ module.enable = function(self)
       end
     end
 
-    frame.need.count:SetText(need > 0 and need or "")
-    frame.greed.count:SetText(greed > 0 and greed or "")
-    frame.pass.count:SetText(pass > 0 and pass or "")
-  end
-
-  local function BindVisibleFrames()
-    local claimed = {}
-
-    -- FULL_UPDATE can also mean the history was cleared or the 128-entry ring
-    -- evicted an old row. Drop stale bindings before assigning new ones.
-    for i=1,ROLL_FRAME_COUNT do
-      local frame = ShaguTweaks.roll.frames[i]
-      if frame and frame.historyRollID
-        and not FindHistoryIndex(frame.historyRollID) then
-        frame.historyRollID = nil
-        frame.need.count:SetText("")
-        frame.greed.count:SetText("")
-        frame.pass.count:SetText("")
-      end
-    end
-
-    for i=1,ROLL_FRAME_COUNT do
-      local frame = ShaguTweaks.roll.frames[i]
-      if frame and frame.historyRollID then
-        claimed[frame.historyRollID] = true
-      end
-    end
-
-    for i=1,ROLL_FRAME_COUNT do
-      local frame = ShaguTweaks.roll.frames[i]
-      if frame and frame:IsVisible() and frame.rollID
-        and not frame.historyRollID then
-        local itemID = frame.itemID or _G.GetLootRollItemID(frame.rollID)
-        local historyRollID, itemIndex =
-          FindUnclaimedHistory(itemID, claimed)
-
-        if historyRollID then
-          frame.historyRollID = historyRollID
-          claimed[historyRollID] = true
-          RefreshHistory(frame, itemIndex)
-        end
-      end
-    end
+    SetCounts(frame, need, greed, pass)
   end
 
   local function RefreshAllHistory()
     for i=1,ROLL_FRAME_COUNT do
       local frame = ShaguTweaks.roll.frames[i]
-      if frame and frame:IsVisible() then
+      if frame and frame.rollID and frame:IsVisible() then
         RefreshHistory(frame)
       end
     end
   end
 
   function ShaguTweaks.roll:CreateLootRoll(id)
-    local size = 22
-    local border = 4
-    local esize = 22
     local f = CreateFrame("Frame", "STLootRollFrame" .. id, UIParent)
 
     local function CreateBackdrop(frame, b, a)
@@ -169,25 +112,32 @@ module.enable = function(self)
         bgFile = "Interface/Tooltips/UI-Tooltip-Background",
         edgeFile = "Interface/Tooltips/UI-Tooltip-Border",
         edgeSize = 12,
-        insets = { left = 4, right = 4, top = 4, bottom = 4 },
+        insets = { left = backdropInset, right = backdropInset, top = backdropInset, bottom = backdropInset },
       })
 
       frame.backdrop:SetBackdropColor(0, 0, 0, a)
       frame.backdrop:SetBackdropBorderColor(1, 1, 1, a)
     end
 
-    CreateBackdrop(f, border, .1)
+    CreateBackdrop(f, 0, .1)
     f.backdrop:SetFrameStrata("BACKGROUND")
     f.hasItem = 1
 
-    f:SetWidth(385)
-    f:SetHeight(size)
+    f:SetWidth(rowWidth)
+    f:SetHeight(rowHeight)
 
     f.icon = CreateFrame("Button", "STLootRollFrame" .. id .. "Icon", f)
-    CreateBackdrop(f.icon, border, .1)
-    f.icon:SetPoint("LEFT", f, "LEFT", -30, 0)
-    f.icon:SetWidth(esize*1.2)
-    f.icon:SetHeight(esize*1.2)
+    CreateBackdrop(f.icon, iconBorderOutset, .1)
+    f.icon:SetPoint("LEFT", f, "LEFT", iconOffset, 0)
+    f.icon:SetWidth(iconSize)
+    f.icon:SetHeight(iconSize)
+    -- The backdrop can report stale bounds while this roll is hidden.
+    local iconOuterSize = iconSize + 2 * iconBorderOutset
+    f.iconOutline = {
+      size = iconOuterSize,
+      left = iconOffset - iconBorderOutset,
+      bottom = (rowHeight - iconOuterSize) / 2,
+    }
 
     f.icon.tex = f.icon:CreateTexture("OVERLAY")
     f.icon.tex:SetTexCoord(.08, .92, .08, .92)
@@ -195,7 +145,7 @@ module.enable = function(self)
 
     f.icon:SetScript("OnEnter", function()
       GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
-      GameTooltip:SetLootRollItem(this:GetParent().rollID)
+      GameTooltip:SetLootRollItem(f.rollID)
       CursorUpdate()
     end)
 
@@ -220,19 +170,19 @@ module.enable = function(self)
     end)
 
     f.need = CreateFrame("Button", "STLootRollFrame" .. id .. "Need", f)
-    f.need:SetPoint("LEFT", f.icon, "RIGHT", border*3, -1)
-    f.need:SetWidth(esize)
-    f.need:SetHeight(esize)
+    -- The classic dice, coin and pass textures have different transparent padding.
+    f.need:SetPoint("LEFT", f, "LEFT", 6, -1)
+    f.need:SetWidth(voteSize)
+    f.need:SetHeight(voteSize)
     f.need:SetNormalTexture("Interface\\Buttons\\UI-GroupLoot-Dice-Up")
     f.need:SetHighlightTexture("Interface\\Buttons\\UI-GroupLoot-Dice-Highlight")
 
-    f.need.count = f.need:CreateFontString("NEED")
+    f.need.count = f.need:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.need.count:SetPoint("CENTER", f.need, "CENTER", 0, 0)
     f.need.count:SetJustifyH("CENTER")
-    f.need.count:SetFont(font_default, font_size, "OUTLINE")
 
     f.need:SetScript("OnClick", function()
-      RollOnLoot(this:GetParent().rollID, 1)
+      if f.rollID then RollOnLoot(f.rollID, 1) end
     end)
     f.need:SetScript("OnEnter", function()
       GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
@@ -247,19 +197,18 @@ module.enable = function(self)
     end)
 
     f.greed = CreateFrame("Button", "STLootRollFrame" .. id .. "Greed", f)
-    f.greed:SetPoint("LEFT", f.icon, "RIGHT", border*5+esize, -2)
-    f.greed:SetWidth(esize)
-    f.greed:SetHeight(esize)
+    f.greed:SetPoint("LEFT", f, "LEFT", 6 + voteStride, -2)
+    f.greed:SetWidth(voteSize)
+    f.greed:SetHeight(voteSize)
     f.greed:SetNormalTexture("Interface\\Buttons\\UI-GroupLoot-Coin-Up")
     f.greed:SetHighlightTexture("Interface\\Buttons\\UI-GroupLoot-Coin-Highlight")
 
-    f.greed.count = f.greed:CreateFontString("GREED")
+    f.greed.count = f.greed:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.greed.count:SetPoint("CENTER", f.greed, "CENTER", 0, 1)
     f.greed.count:SetJustifyH("CENTER")
-    f.greed.count:SetFont(font_default, font_size, "OUTLINE")
 
     f.greed:SetScript("OnClick", function()
-      RollOnLoot(this:GetParent().rollID, 2)
+      if f.rollID then RollOnLoot(f.rollID, 2) end
     end)
     f.greed:SetScript("OnEnter", function()
       GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
@@ -274,19 +223,18 @@ module.enable = function(self)
     end)
 
     f.pass = CreateFrame("Button", "STLootRollFrame" .. id .. "Pass", f)
-    f.pass:SetPoint("LEFT", f.icon, "RIGHT", border*7+esize*2, 0)
-    f.pass:SetWidth(esize)
-    f.pass:SetHeight(esize)
+    f.pass:SetPoint("LEFT", f, "LEFT", 6 + 2 * voteStride, 0)
+    f.pass:SetWidth(voteSize)
+    f.pass:SetHeight(voteSize)
     f.pass:SetNormalTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
     f.pass:SetHighlightTexture("Interface\\Buttons\\UI-GroupLoot-Coin-Highlight")
 
-    f.pass.count = f.pass:CreateFontString("PASS")
+    f.pass.count = f.pass:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.pass.count:SetPoint("CENTER", f.pass, "CENTER", 0, -1)
     f.pass.count:SetJustifyH("CENTER")
-    f.pass.count:SetFont(font_default, font_size, "OUTLINE")
 
     f.pass:SetScript("OnClick", function()
-      RollOnLoot(this:GetParent().rollID, 0)
+      if f.rollID then RollOnLoot(f.rollID, 0) end
     end)
     f.pass:SetScript("OnEnter", function()
       GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
@@ -301,26 +249,24 @@ module.enable = function(self)
     end)
 
     f.boe = CreateFrame("Frame", "STLootRollFrame" .. id .. "BOE", f)
-    f.boe:SetPoint("LEFT", f.icon, "RIGHT", border*9+esize*3, 0)
-    f.boe:SetWidth(esize*2)
-    f.boe:SetHeight(esize)
-    f.boe.text = f.boe:CreateFontString("BOE")
+    f.boe:SetPoint("LEFT", f.pass, "RIGHT", 7, 0)
+    f.boe:SetWidth(37)
+    f.boe:SetHeight(rowHeight)
+    f.boe.text = f.boe:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.boe.text:SetAllPoints(f.boe)
     f.boe.text:SetJustifyH("LEFT")
-    f.boe.text:SetFont(font_default, font_size, "OUTLINE")
 
     f.name = CreateFrame("Frame", "STLootRollFrame" .. id .. "Name", f)
-    f.name:SetPoint("LEFT", f.icon, "RIGHT", border*11+esize*4, 0)
-    f.name:SetPoint("RIGHT", f, "RIGHT", border*2, 0)
-    f.name:SetHeight(esize)
-    f.name.text = f.name:CreateFontString("NAME")
+    f.name:SetPoint("LEFT", f.boe, "RIGHT", 3, 0)
+    f.name:SetPoint("RIGHT", f, "RIGHT", -8, 0)
+    f.name:SetHeight(rowHeight)
+    f.name.text = f.name:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.name.text:SetAllPoints(f.name)
     f.name.text:SetJustifyH("LEFT")
-    f.name.text:SetFont(font_default, font_size, "OUTLINE")
 
     f.time = CreateFrame("Frame", "STLootRollFrame" .. id .. "Time", f)
-    f.time:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
-    f.time:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
+    f.time:SetPoint("TOPLEFT", f, "TOPLEFT", backdropInset, -backdropInset)
+    f.time:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -backdropInset, backdropInset)
     f.time:SetFrameStrata("LOW")
     f.time.bar = CreateFrame(
       "StatusBar", "STLootRollFrame" .. id .. "TimeBar", f.time)
@@ -334,28 +280,6 @@ module.enable = function(self)
     return f
   end
 
-  -- One shared updater drives every visible countdown bar. The original
-  -- module installed one OnUpdate on every roll frame.
-  ShaguTweaks.roll.timer = CreateFrame("Frame")
-  ShaguTweaks.roll.timer:Hide()
-  ShaguTweaks.roll.timer:SetScript("OnUpdate", function()
-    local anyVisible = false
-
-    for i=1,ROLL_FRAME_COUNT do
-      local frame = ShaguTweaks.roll.frames[i]
-      if frame and frame:IsVisible() and frame.rollID then
-        anyVisible = true
-        local left = GetLootRollTimeLeft(frame.rollID)
-        if left < 0 or left > frame.rollTime then left = 0 end
-        frame.time.bar:SetValue(left)
-      end
-    end
-
-    if not anyVisible then
-      this:Hide()
-    end
-  end)
-
   ShaguTweaks.roll:RegisterEvent("CANCEL_LOOT_ROLL")
   ShaguTweaks.roll:RegisterEvent("LOOT_HISTORY_ROLL_CHANGED")
   ShaguTweaks.roll:RegisterEvent("LOOT_HISTORY_ROLL_COMPLETE")
@@ -367,16 +291,19 @@ module.enable = function(self)
         if frame.rollID == arg1 then
           frame:Hide()
           frame.rollID = nil
-          frame.historyRollID = nil
-          frame.itemID = nil
-          frame.need.count:SetText("")
-          frame.greed.count:SetText("")
-          frame.pass.count:SetText("")
+          frame.historyID = nil
+          SetCounts(frame, 0, 0, 0)
+          ShowNextRoll(i)
+          return
+        end
+      end
+      for i, pending in ipairs(pendingRolls) do
+        if pending.rollID == arg1 then
+          table.remove(pendingRolls, i)
           return
         end
       end
     elseif event == "LOOT_HISTORY_FULL_UPDATE" then
-      BindVisibleFrames()
       RefreshAllHistory()
     elseif event == "LOOT_HISTORY_ROLL_CHANGED"
       or event == "LOOT_HISTORY_ROLL_COMPLETE" then
@@ -386,55 +313,36 @@ module.enable = function(self)
       if historyRollID then
         for i=1,ROLL_FRAME_COUNT do
           local frame = ShaguTweaks.roll.frames[i]
-          if frame and frame.historyRollID == historyRollID then
+          if frame and frame.historyID == historyRollID and frame:IsVisible() then
             RefreshHistory(frame, itemIndex)
             return
           end
         end
+      else
+        RefreshAllHistory()
       end
-
-      -- A structural update normally binds first; this also self-heals if an
-      -- addon changed the native roll-frame opening order.
-      BindVisibleFrames()
-      RefreshAllHistory()
     end
   end)
 
-  function _G.GroupLootFrame_OpenNewFrame(id, rollTime)
-    local available
-
-    for i=1,ROLL_FRAME_COUNT do
-      if not ShaguTweaks.roll.frames[i]:IsVisible() and not available then
-        available = i
-      end
-    end
-
-    if available then
-      local frame = ShaguTweaks.roll.frames[available]
-      frame.rollID = id
-      frame.rollTime = rollTime
-      frame.historyRollID = nil
-      frame.itemID = _G.GetLootRollItemID(id)
-      ShaguTweaks.roll:UpdateLootRoll(available)
-    end
-  end
-
-  function ShaguTweaks.roll:UpdateLootRoll(id)
-    local frame = ShaguTweaks.roll.frames[id]
-    local texture, name, count, quality, bop =
-      GetLootRollItemInfo(frame.rollID)
+  local function SetRollAppearance(frame, texture, name, quality, bop, duration)
     local color = ITEM_QUALITY_COLORS[quality]
+    local border = ShaguTweaks.UIBorder
+    local rarity = ShaguTweaks.ItemRarityEngine
+    local r, g, b, a = 1, 1, 1, 1
+    if border then r, g, b, a = border.r, border.g, border.b, border.a or 1 end
 
     frame.itemname = name
-    frame.need.count:SetText("")
-    frame.greed.count:SetText("")
-    frame.pass.count:SetText("")
-
     frame.name.text:SetText(name)
     frame.name.text:SetTextColor(color.r, color.g, color.b, 1)
     frame.icon.tex:SetTexture(texture)
-    frame.backdrop:SetBackdropBorderColor(color.r, color.g, color.b)
-    frame.time.bar:SetMinMaxValues(0, frame.rollTime)
+    frame.backdrop:SetBackdropBorderColor(r, g, b, a)
+    frame.icon.backdrop.stPreserveRarityColor = rarity and rarity.borders or nil
+    if frame.icon.backdrop.stPreserveRarityColor then
+      frame.icon.backdrop:SetBackdropBorderColor(color.r, color.g, color.b, 1)
+    else
+      frame.icon.backdrop:SetBackdropBorderColor(r, g, b, a)
+    end
+    frame.time.bar:SetMinMaxValues(0, duration)
     frame.time.bar:SetStatusBarColor(color.r, color.g, color.b, .5)
 
     if bop then
@@ -444,19 +352,91 @@ module.enable = function(self)
       frame.boe.text:SetText("BoE")
       frame.boe.text:SetTextColor(.3,1,.3,1)
     end
+  end
 
+  function ShaguTweaks.roll:UpdateLootRoll(id)
+    local frame = self.frames[id]
+    local texture, name, _, quality, bop = GetLootRollItemInfo(frame.rollID)
+    RefreshHistory(frame)
+    SetRollAppearance(frame, texture, name, quality, bop, frame.rollTime)
+    local time = frame.time
+    local left = math.max(0, math.min(frame.rollTime, GetLootRollTimeLeft(frame.rollID) or 0))
+    time.duration = time.duration or _G.C_DurationUtil.CreateDuration()
+    time.duration:SetTimeFromEnd(GetTime() + left / 1000, frame.rollTime / 1000)
+    time.bar:SetTimerDuration(time.duration, interpolation.Immediate, direction.RemainingTime)
     frame:Show()
-    ShaguTweaks.roll.timer:Show()
+  end
 
-    -- ClassicAPI records the new history row after the native START_ROLL
-    -- handler returns. Binding happens on the ensuing FULL_UPDATE; doing it
-    -- here could accidentally attach a repeated item to an older history row.
+  local openNativeRoll = _G.GroupLootFrame_OpenNewFrame
+  local stockPrepared
+
+  local function OpenLazyPigRoll(id, rollTime)
+    if not openNativeRoll or not (_G.LazyPig and type(_G.LazyPig.GreenRoll) == "function") then return end
+    if not stockPrepared then
+      -- LazyPig checks IsVisible() and rollID on the stock frames. Keep their
+      -- native lifecycle but remove their artwork, mouse input and Lua timers.
+      for i=1,(_G.NUM_GROUP_LOOT_FRAMES or ROLL_FRAME_COUNT) do
+        local name = "GroupLootFrame" .. i
+        local stock = _G[name]
+        if stock then
+          stock:SetAlpha(0)
+          stock:EnableMouse(false)
+          for _, child in ipairs({ stock:GetChildren() }) do child:EnableMouse(false) end
+          local timer = _G[name .. "Timer"]
+          if timer then timer:SetScript("OnUpdate", nil) end
+        end
+      end
+      stockPrepared = true
+    end
+    openNativeRoll(id, rollTime)
+  end
+
+  local function ShowRoll(slot, id, rollTime)
+    local frame = ShaguTweaks.roll.frames[slot]
+    frame.rollID = id
+    frame.historyID = id
+    frame.rollTime = rollTime
+    ShaguTweaks.roll:UpdateLootRoll(slot)
+    OpenLazyPigRoll(id, rollTime)
+  end
+
+  ShowNextRoll = function(slot)
+    while pendingRolls[1] do
+      local pending = table.remove(pendingRolls, 1)
+      local left = GetLootRollTimeLeft(pending.rollID)
+      if left and left > 0 then
+        ShowRoll(slot, pending.rollID, pending.rollTime)
+        return
+      end
+    end
+  end
+
+  function _G.GroupLootFrame_OpenNewFrame(id, rollTime)
+    local slot
+    for i=1,ROLL_FRAME_COUNT do
+      local frame = ShaguTweaks.roll.frames[i]
+      if frame.rollID == id then return end
+      if not slot and not frame.rollID then slot = i end
+    end
+    for _, pending in ipairs(pendingRolls) do
+      if pending.rollID == id then return end
+    end
+
+    if slot then
+      ShowRoll(slot, id, rollTime)
+    else
+      table.insert(pendingRolls, { rollID = id, rollTime = rollTime })
+    end
   end
 
   for i=1,ROLL_FRAME_COUNT do
     if not ShaguTweaks.roll.frames[i] then
       ShaguTweaks.roll.frames[i] = ShaguTweaks.roll:CreateLootRoll(i)
-      ShaguTweaks.roll.frames[i]:SetPoint("CENTER", 15, i*35)
+      if i == 1 then
+        ShaguTweaks.roll.frames[i]:SetPoint("CENTER", UIParent, "CENTER", 15, 35)
+      else
+        ShaguTweaks.roll.frames[i]:SetPoint("CENTER", ShaguTweaks.roll.frames[1], "CENTER", 0, (i - 1) * 35)
+      end
       ShaguTweaks.roll.frames[i]:Hide()
     end
   end

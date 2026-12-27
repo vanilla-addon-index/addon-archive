@@ -3,7 +3,7 @@ local T = ShaguTweaks.T
 local hooksecurefunc = hooksecurefunc or ShaguTweaks.hooksecurefunc
 
 local module = ShaguTweaks:register({
-  title = T["Reduced Actionbar Size"],
+  title = T["Reduced Action Bar Size"],
   description = T["Reduces the actionbar size by removing the bag panel and microbar. Hold Ctrl+Shift+Alt to move action, pet, stance, XP and reputation bars; right-click a marker to reset it."],
   expansions = { ["vanilla"] = true },
   category = T["Action Bar"],

@@ -18,6 +18,8 @@ local texture={path='Interface\\FrameXML\\CustomFrameArt',name='FrameArt'}
 function texture:GetName() return self.name end
 function texture:GetTexture() return self.path end
 assert(not blocked(texture) and lowerCalls==1)
+texture.name={};assert(not blocked(texture))
+texture.name=false;assert(not blocked(texture))
 texture.name='ActionIcon';assert(blocked(texture) and lowerCalls==1)
 texture.name='FrameArt';assert(not blocked(texture) and lowerCalls==1)
 texture.path='Interface\\AddOns\\Outfitter\\Textures\\OutfitterFrame';texture.name='Icon'

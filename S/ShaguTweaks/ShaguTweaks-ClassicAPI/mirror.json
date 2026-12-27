@@ -9,7 +9,7 @@
     "url": "https://octowow.st/git/OEVG/ShaguTweaks-ClassicAPI",
     "api": "https://octowow.st/git/api/v1/repos/OEVG/ShaguTweaks-ClassicAPI"
   },
-  "commit": "180a2189fe6a37598d948e7802e17e788dce406a",
+  "commit": "9c055efc55fa99c132411d75bbd6011d4c77cf9b",
   "sourceFiles": {
     ".gitattributes.upstream": {
       "sha256": "a72580d5a1f4fce3f9f6a623cf37fc00756b447b9f4f315071e7c2f98a3622e9",
@@ -20,48 +20,44 @@
       "bytes": 79
     },
     "api.lua": {
-      "sha256": "82c02e06838f3f46705ec1e2ec6e1a8f057de2364757b842e3918facbd15b557",
-      "bytes": 28358
+      "sha256": "1a7eee574e98e61a066552c926600fe24dcf8efdf26c545425f413691f46d0a9",
+      "bytes": 26045
     },
     "Bindings.xml": {
       "sha256": "2cf14d99fa4b0067f1c8dbe023e6a8a20427f5f8bf7095757a2bad74f0df62b1",
       "bytes": 4123
     },
     "CHANGELOG.md": {
-      "sha256": "a59bca6573ad5075b9b16b8cf0b55c3ab23bb0e3dce9b3c3aa0ba05256e63c58",
-      "bytes": 11595
-    },
-    "compat-dragonflightui.lua": {
-      "sha256": "0ac75bc83a9b4794729ddcde5b17a1e0d19018fd6afb7276c13370bbd7f73093",
-      "bytes": 11295
+      "sha256": "49bce2396be90e82ccf65873bfc5decc11bf9de405d793a576475fef0231e761",
+      "bytes": 32715
     },
     "compat-guda.lua": {
       "sha256": "dc3dafce1b03f16455bb4a862b2ef3e9b6bcbe24e126700b4358031de61b895b",
       "bytes": 5251
     },
     "config.lua": {
-      "sha256": "b3fe28f6cbe197fc9de7386eed9f3c71decc76389db455cc253f4022772aa5fa",
-      "bytes": 24986
+      "sha256": "a26874e539160be51156804424def77d77fce5180e8749874ca1b2691aa0608a",
+      "bytes": 43307
     },
     "Docs/ASSET_PROVENANCE.md": {
-      "sha256": "8438c2d3fdf213e4ecd23d3b35e18b906365c968162d73aac851c1e90a603042",
-      "bytes": 4944
+      "sha256": "4d7de9f5b395e03bd8d45ca35ea5e990e9aca0d6d40e3d5c6982ac8b99d168f8",
+      "bytes": 4245
     },
     "Docs/CAST_TRACKING_REVIEW.md": {
-      "sha256": "845a84443092cb53adaeef248fbb077bd88e8f3fd5a2ed05d34296ebef5f03a8",
-      "bytes": 2614
+      "sha256": "8242d71ed06a0e0fa0ce11aab929971cb7e8d92876a57595e4160acba1a3b592",
+      "bytes": 2607
     },
     "Docs/CLASSICAPI_PFUI_REVIEW_382.md": {
       "sha256": "f9a7954ecf8da030946a11fa294af33d9b433176953893c0c974de19c36ad1da",
       "bytes": 17444
     },
     "Docs/CLASSICAPI_UPDATES.md": {
-      "sha256": "894503bd1298820689f274cadf22a98306f23e29cf3edf91bf09399750b92ba8",
-      "bytes": 9792
+      "sha256": "8f7bdd8368401b9eba41cce1678fe79a3f6b7ce42b749876b220d504d609d511",
+      "bytes": 11375
     },
     "Docs/EXTRAS_MERGE.md": {
-      "sha256": "f56824e96866a09e0b08314e15827cadfba73048f0cf37865dd95b834bcf7ab3",
-      "bytes": 4754
+      "sha256": "97b564e992177adffee34da4bffc269d845210ae76b3f2b445587cfb6c0a509d",
+      "bytes": 7743
     },
     "Docs/HEALING_PREDICTION_REVIEW.md": {
       "sha256": "81b000fc7dc08287dfab7f5417bace6a86c84d120a4ee17574aa940e15d1ab1d",
@@ -80,8 +76,8 @@
       "bytes": 6028
     },
     "Docs/PERFORMANCE.md": {
-      "sha256": "3bff11938f30cf64e6bbf9ce2440b6c1c7c3f7a213c1147ea9111c924d8e26d9",
-      "bytes": 4272
+      "sha256": "b82ec8831d4f95767a6b7bf54a159819b7026efcfe387bc896eae41c4f3f9a1b",
+      "bytes": 4293
     },
     "Docs/UI_OPTIONS_REVIEW.md": {
       "sha256": "2eb70ebf319e714a501342bba9183130f54e0e56a3ef9676b8550fa9b7414cd9",
@@ -92,8 +88,8 @@
       "bytes": 5373
     },
     "helpers.lua": {
-      "sha256": "654d314a25800b63ff5c51b02c6a750f215a01084af02eaabff1362fb671c835",
-      "bytes": 15441
+      "sha256": "c2d48835f1482e702ce9c644edd7e8f72037405a53032eba61e2a5bd6b3ba948",
+      "bytes": 17315
     },
     "img/BlizzardRetailBar.tga": {
       "sha256": "5d69c69eb6e5df67ea22be08fbebc79366ba6c46bcfbc91a6ee6235446a70bb4",
@@ -102,6 +98,10 @@
     "img/BlizzardRetailBarCrop2.tga": {
       "sha256": "cbac32f61725b32129153eae4a6967ee822038f602f097795d8ecf7c57ecc90b",
       "bytes": 11721
+    },
+    "img/ChatCopyIcon.tga": {
+      "sha256": "165108ed77e1fa557175297ec579b4cef3100a0252fc3b6491ad8a91a9e9d4d4",
+      "bytes": 4114
     },
     "img/circleparty.tga": {
       "sha256": "7d45666343ebef334b49bbda8111c3f1c1140311b8a5ddf5aaba4ac4dbd36796",
@@ -122,6 +122,78 @@
     "img/df-wyvern.tga": {
       "sha256": "9ed2acf21cfe4b2582c45e81232922c7ecefbe79c0329bae5df2fb4b59b2a9e3",
       "bytes": 25998
+    },
+    "img/farm-minimap/round-01.tga": {
+      "sha256": "d44c7d548e15269dcfdedc073eda415cf545f77ac9e0f753413094fe38f577b3",
+      "bytes": 65554
+    },
+    "img/farm-minimap/round-02.tga": {
+      "sha256": "b73cd391c654f1de22a7e015b527e4fbfc692431465165eb8fb31c1ceac376d1",
+      "bytes": 65554
+    },
+    "img/farm-minimap/round-03.tga": {
+      "sha256": "202737ff41458a1fd5e425ce0b6e5cfd5da72126f756ae991875f1294b895650",
+      "bytes": 65554
+    },
+    "img/farm-minimap/round-04.tga": {
+      "sha256": "5f95674053473fdffe762aa3b1907620f9f15b0663bfe522896f20d395e500e1",
+      "bytes": 65554
+    },
+    "img/farm-minimap/round-05.tga": {
+      "sha256": "e822831cb1ad64b54741260cacfd953d613b2c75b340eb707f9367f882e70297",
+      "bytes": 65554
+    },
+    "img/farm-minimap/round-06.tga": {
+      "sha256": "652288e3705e66f23be580d1c23dd021e7ff475dba0a66cd108a429d87e02129",
+      "bytes": 65554
+    },
+    "img/farm-minimap/round-07.tga": {
+      "sha256": "09e08e966f9e4a90663a293cd57000de4558e010bb394dfea6944c4ca7935b3d",
+      "bytes": 65554
+    },
+    "img/farm-minimap/round-08.tga": {
+      "sha256": "3a59c6b80050d736a5e72e2c3d200a41188eff347f1d3588aec1093127589337",
+      "bytes": 65554
+    },
+    "img/farm-minimap/round-09.tga": {
+      "sha256": "6e791cabf092740bcd7fa429c55f225cc63345622fd779966cdfaedd50627cc2",
+      "bytes": 65554
+    },
+    "img/farm-minimap/square-01.tga": {
+      "sha256": "545f189b4d14dfdb5ebcf5a06f0ad033bc643a12f08de6c48358f2884f94e20c",
+      "bytes": 274
+    },
+    "img/farm-minimap/square-02.tga": {
+      "sha256": "5a4a035ca41b9a10d2d53a847972f4609bfd69829a2b1e267c00d8e170bdb968",
+      "bytes": 274
+    },
+    "img/farm-minimap/square-03.tga": {
+      "sha256": "8945b5b15dee456d6e3e2ce0a7931080438bad088f70d4faa65bb073f5c760ff",
+      "bytes": 274
+    },
+    "img/farm-minimap/square-04.tga": {
+      "sha256": "f87526f7dc99f36533cc407b6870f8f84e65eacdf2a1de071b2269d5568a3f96",
+      "bytes": 274
+    },
+    "img/farm-minimap/square-05.tga": {
+      "sha256": "bdc7a8c2f14798ff3db299e7a9c606191c2604987158d0de0538fbac0f89759f",
+      "bytes": 274
+    },
+    "img/farm-minimap/square-06.tga": {
+      "sha256": "f8d5e4a206ad6a1590af0180b932902c956c382819c2285a711587937dd0142a",
+      "bytes": 274
+    },
+    "img/farm-minimap/square-07.tga": {
+      "sha256": "ce6334a61fbd40f4bd4cc97d7657b4af89b0346a9e9ad99299fdea44b04c0911",
+      "bytes": 274
+    },
+    "img/farm-minimap/square-08.tga": {
+      "sha256": "4dcc3d508681eadfa9608142b07e461100ee1986a8741245914e42b6f7b2eb3d",
+      "bytes": 274
+    },
+    "img/farm-minimap/square-09.tga": {
+      "sha256": "6d16513c44027e0953c5f4f378a103ab0387b32e17204d574d433a0e6eda4f7e",
+      "bytes": 274
     },
     "img/ModernPowerEnergy.tga": {
       "sha256": "0c33b2d6767efcab83c1d3cd9e228baae0158b137e8c46cfe4cdf7adc4438df9",
@@ -195,6 +267,10 @@
       "sha256": "0a93eb9429a94df331db99309749e8fe5d56e039555a64d3c40c7aea934f571a",
       "bytes": 16428
     },
+    "img/PortraitEdgeFade.tga": {
+      "sha256": "d295611a10830b3454bc98dfb520a230f94be4b18ac3861528265f7b24eb937d",
+      "bytes": 65554
+    },
     "img/UI-Classes-Circles.tga": {
       "sha256": "db3156452777d480199e565eac751c0b63ef6b3e1c15e7ff8a1388abf246f8a3",
       "bytes": 86097
@@ -215,13 +291,41 @@
       "sha256": "1eb1226ad96ab4bfc81e059d90cd30bdbbc36b2706fcc2c0d9659b7b691ced4b",
       "bytes": 14090
     },
+    "img/WorldMapBrush.tga": {
+      "sha256": "31490cbd805a8679b438b54240485eb018329ebea0ba807a304cc65e0cb8c721",
+      "bytes": 4114
+    },
+    "img/WorldMapNoteFlag.tga": {
+      "sha256": "3af03ec60014d2af9cb348ad26009e57f6acb45928ec74a33d321076dc4fbf0a",
+      "bytes": 16402
+    },
+    "img/WorldMapNotePin.tga": {
+      "sha256": "ea13a86111a225b0111d036a52303027bc272d2d81ca3d975cb8d17149c0609a",
+      "bytes": 16402
+    },
+    "img/WorldMapNoteSkull.tga": {
+      "sha256": "2e3ecd8f5cc76e7cd7ca78305aaf04cb63c143dd5fd80f26a5da8071f420b962",
+      "bytes": 16402
+    },
+    "img/WorldMapNoteStar.tga": {
+      "sha256": "3166745976903b3c45e14cfd2715edc557cc9b9a8a0ee6ce71e0ecad36c8b229",
+      "bytes": 16402
+    },
+    "img/WorldMapZeppelin.tga": {
+      "sha256": "a1904bc905ec4451fdae348d39c45318ec5b75fef9ec6a2478c567e94ac8e816",
+      "bytes": 1042
+    },
+    "img/WorldMapZoneArrow.tga": {
+      "sha256": "59da8f143cb23d6b662000776e0666d6f58090b0a56888afefa367b586aa1cc9",
+      "bytes": 4114
+    },
     "img/xpbar.tga": {
       "sha256": "a59ac41f89addd601a4189167d17492b08bac208cd245eac6fa9cf9b8d591a95",
       "bytes": 3398
     },
     "libs/libcast.lua": {
-      "sha256": "4495f1b7dbe667216f15699d471d558f142c2ebd13c5ee045f975f866ca8a0cb",
-      "bytes": 9052
+      "sha256": "535711c614996e50e33f47ada38cf7fe9fae412869e6150f8abbc8ba94dac81f",
+      "bytes": 9734
     },
     "libs/libhealth.lua": {
       "sha256": "5deea97b6f0f5ffd5d3664b7a1554579a537e2453d4456d58a4ea80551c24ba5",
@@ -236,16 +340,16 @@
       "bytes": 12801
     },
     "libs/libspell.lua": {
-      "sha256": "2e1a047df5e3cd871c678cb14fce066cb38ae436decb9f2d67837fb3b31cdbf7",
-      "bytes": 7108
+      "sha256": "b9e7240b8deee22a8311ce4ef4fd29311f1462652ae5531a0df30d2ebace7c4a",
+      "bytes": 7006
     },
     "libs/libtipscan.lua": {
       "sha256": "7e81d2e28db1b8a8c3ff0bdc37c02f0228dfec4e734cbf2f38dfbe3663d7ffbd",
       "bytes": 5486
     },
     "libs/libunitscan.lua": {
-      "sha256": "2c7d1d787acf5b78b1a42c7a7138bfd823983b58ca3441c7221683e43be4644e",
-      "bytes": 26023
+      "sha256": "db95512d5f7071375fa4de31b20f30e04f0acf2f2865855e06d4120347ed735e",
+      "bytes": 26267
     },
     "LICENSE": {
       "sha256": "7c35b79f9f9834f0e9d5720008b56d483071f87c53dc3c9ff4a9cb66954dc552",
@@ -255,13 +359,25 @@
       "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
       "bytes": 35149
     },
+    "LICENSES/LevelRange-Octo.txt": {
+      "sha256": "86696216502c4de7f3fcec89b2de3053f98bf9cc304c14f3327d0c9f51500151",
+      "bytes": 1514
+    },
+    "LICENSES/LevelRange-Original-License.txt": {
+      "sha256": "3576325d7e945559fc5082ba984c2401f04d609e9f235aa84b540010bd33805f",
+      "bytes": 339
+    },
+    "LICENSES/Magnify-MIT.txt": {
+      "sha256": "e07b85a41d331434c04f3c122ffd0c4da84367ddaaffcae612c8f3c7cebaa05f",
+      "bytes": 1063
+    },
     "LICENSES/pfUI-MIT.txt": {
       "sha256": "fdff8c9bd8c425e443d4bbaef96bd02c68f543c0f064c090351e29b9e8b74482",
       "bytes": 1091
     },
     "LICENSES/README.md": {
-      "sha256": "94716fbe14ee4bf64153072477763c51e71e55df1cce60d137a317cb189eb7ec",
-      "bytes": 1218
+      "sha256": "17dc7a0a99728d26521ec646d13d50b42c6a925dd32e796e3d5251556020b0ff",
+      "bytes": 1474
     },
     "LICENSES/ShaguTweaks-extras-MIT.txt": {
       "sha256": "9317b10df0d255f5997f6cfc6b00b865645c799aa49fea0308bec7602413e48d",
@@ -284,64 +400,72 @@
       "bytes": 456
     },
     "locales/translations_enUS.lua": {
-      "sha256": "674a8e3cd5a386c64c66696b29004bb16389095276160da63caf501eb896b35f",
-      "bytes": 9025
+      "sha256": "32e5c0016d90f6e345476373f03c023869ed664870615e35c8dda3ae55f63749",
+      "bytes": 10557
     },
     "main.lua": {
-      "sha256": "e549fa151c44e0e8d64c86d4f49a4f3e15aa19141a92eaf8948b217053b78b5b",
-      "bytes": 8782
+      "sha256": "accc08c3413ae887f098e6340a7bb3b6ad7151714e4a249f0eb6f995a9e6df24",
+      "bytes": 15391
+    },
+    "mods/actionbar-cast-progress.lua": {
+      "sha256": "51313b13f22446458a1d6f5987f5760127f533b97965476c840f270e0dcb0a08",
+      "bytes": 4452
     },
     "mods/actionbar-df-gryphon.lua": {
-      "sha256": "865f07a6a532def97ec099b3e42a215c271c0ff21ddea463d2166b2ec9f8a79d",
-      "bytes": 1680
+      "sha256": "f1a2537447f8c70005fd3a2ad8dce75d50cde1f7ca3d4b5d5177542417ea20b8",
+      "bytes": 1551
     },
     "mods/actionbar-extra.lua": {
-      "sha256": "4108b0057bc34338ab0d93c5bcfe9615c146293468b167015c42d4a11f3988cd",
-      "bytes": 15692
+      "sha256": "a8aadb568fd7789043706869fd95abbea37a2b480f5e1ecf41c8af42a3d914b2",
+      "bytes": 28972
     },
     "mods/actionbar-float.lua": {
-      "sha256": "0c582c36989ff07b39c7d2e9738c194ab069d66ad8b921742ab8aec36800ff24",
-      "bytes": 3878
+      "sha256": "102cbc702e54d12d2d0601000953eb29ede4266456149dc5fe3648cdd1813314",
+      "bytes": 4067
     },
     "mods/actionbar-grid.lua": {
       "sha256": "7e4c7864ee3f8656a6b276e2105dc53bcd2cd9f0426a332e7a90fe1251f62286",
       "bytes": 2403
     },
     "mods/actionbar-hide-macro.lua": {
-      "sha256": "6e7c47a69245f8f04462c91187ec8882ae1149816a815117adf17554e9312d69",
-      "bytes": 990
+      "sha256": "852bd7d48939a9bdf879aa3cdfe82668201ef97901d9493bc3e62b05b2a94792",
+      "bytes": 1218
     },
     "mods/actionbar-mouseover-bar-right.lua": {
-      "sha256": "613b979315c5ee60cd0f58fdd612b3858b5d0631bac88a87928aaa7058784324",
-      "bytes": 474
+      "sha256": "5bf48711d11ca327117e238abe337e3aba91d99258b2ed12d9a3ef7a2feecfb0",
+      "bytes": 526
     },
     "mods/actionbar-mouseover-bar-right2.lua": {
-      "sha256": "7252fb0b09b61c1cac8c570568b272263f040a55a1dcfa0d6b3bdf32c3d6c44c",
-      "bytes": 482
+      "sha256": "a766763c11e351e29efc1122a9105d15ec541f48736d37c348a49e11e928285a",
+      "bytes": 532
     },
     "mods/actionbar-mouseover-common.lua": {
-      "sha256": "3bcf5c673e242e7120eb3dd6b67663dc15040e0dec7a35bc539fab7b4482cf33",
-      "bytes": 3618
+      "sha256": "17c73fe40a00e2af3bb8783616cc484686876ae4666ee8943435020c8e0dfe27",
+      "bytes": 6491
     },
     "mods/actionbar-move.lua": {
-      "sha256": "864c1da69453fc8cbbb1656156877176164245f42643d7500a6ed0b8604f5f64",
-      "bytes": 17100
+      "sha256": "3fac4aa7fc35147685f8964d747d0d2d3da84c8afc5b8364933c4c76af76355c",
+      "bytes": 16843
     },
     "mods/actionbar-proc-highlights.lua": {
-      "sha256": "34f58f765697f8cfdd8cedff823924557684ae90bbbf1b46b583c5ccfb4d0dbb",
-      "bytes": 4533
+      "sha256": "792a564f9b44eaa45f7518489320b7719693d288c132222d47b65eb957cb56d9",
+      "bytes": 6458
     },
     "mods/actionbar-range-color.lua": {
-      "sha256": "aecf4399e3d9973e646d22c4577cecce49fe3cf453b0b526e5e2a81d2acdc481",
-      "bytes": 8221
+      "sha256": "99c406c91df3a551c977cafcd060196533cbc48a97cc40231b5a325c3094e47e",
+      "bytes": 7328
     },
     "mods/actionbar-reagents.lua": {
-      "sha256": "0360111699f1f83dbb32f30fdf80044af3b8af98b846a12624cd0a410e2138ee",
-      "bytes": 5847
+      "sha256": "afc31d380cd8d04cd805792766c8842de1dcef25eaede102ade1d4a5762ccd95",
+      "bytes": 7239
     },
     "mods/actionbar-right-center.lua": {
       "sha256": "4850fb7d380f21ee1e6072c1be6c07c3537c9456c679610aad29c492226142f2",
       "bytes": 499
+    },
+    "mods/aura-common.lua": {
+      "sha256": "c2b18e9a533f157ef8ad2815200cfed92169d50532f29e6a94b8185cb8eb0453",
+      "bytes": 5077
     },
     "mods/auto-stance.lua": {
       "sha256": "2654506cbf6794faca88d2cd756f5db8f3f6763540bd638952289cba7a48c3c7",
@@ -356,8 +480,16 @@
       "bytes": 20274
     },
     "mods/castbar-move.lua": {
-      "sha256": "4b19a5e7a85b0731185077b4aa07d7dfe2fef90495e01e22ff6c7f3a74f9a087",
-      "bytes": 4554
+      "sha256": "b12837afb4dec428c44829b8fb05e7c5658c20ccbb8d57da15b680a5ab417f11",
+      "bytes": 4888
+    },
+    "mods/castbar-style.lua": {
+      "sha256": "34cde527930831cbf32b19770d95d52dbc53633f97ad90720c3f5a8c11be02bb",
+      "bytes": 3132
+    },
+    "mods/chat-copy.lua": {
+      "sha256": "2de8e8d24aa040f50a3da4996531199e87c0b77ea8bb004fd57a97706cc57969",
+      "bytes": 8048
     },
     "mods/chat-filter-common.lua": {
       "sha256": "7e6a63bf9513223d3284cf8b726485a77cf5ae6a0425acc4b34e341ca2c1a445",
@@ -368,8 +500,12 @@
       "bytes": 1549
     },
     "mods/chat-levels.lua": {
-      "sha256": "a9573845d3a594e58e8a8316e9e3d926a7bc814d767bc01dd9875d11853b5d56",
-      "bytes": 2075
+      "sha256": "ae250843fd2bbf013bd8f3d68c912431e3ad3c45245fb2ed995f2643ce473993",
+      "bytes": 1077
+    },
+    "mods/chat-name-suggestions.lua": {
+      "sha256": "4450b88ada7115672c8081a043652da86bfebb03a7f05d5b18b453fb306a76e4",
+      "bytes": 5070
     },
     "mods/chat-npc-spam.lua": {
       "sha256": "753dea27f419e6d3ec93ce561cf728fd3e234f71fe44df7d8af8bbe3ea4d1ff4",
@@ -384,200 +520,208 @@
       "bytes": 552
     },
     "mods/chat-timestamps.lua": {
-      "sha256": "5ca21afdfbb29fc12f2ba4529df74b890c5001a24ea931d5cebc4e22b767be2c",
-      "bytes": 2120
+      "sha256": "2e452215846ff3e5c7505dc3c77630ee8038ce744de0b0fb78b4399409a2034c",
+      "bytes": 2323
     },
     "mods/chat-tweaks.lua": {
       "sha256": "4d89dbc5747737427e100bd00f58d9bb37a6eb32d80da641b36f5168d84a61e5",
       "bytes": 21231
     },
     "mods/cooldown-numbers.lua": {
-      "sha256": "510c766e40e905c03fcc3f29ab97f7868be080046d05dae4ad2c03d8e24bc8fe",
-      "bytes": 9474
+      "sha256": "fbb570d9c4680d5c05e7fb2acf6c73e49bb717c87ee1eb889b9b9ebc8bd4769d",
+      "bytes": 9037
     },
     "mods/cursor-tooltip.lua": {
-      "sha256": "d915d6be968e42c1f090304dd889cefbc2ff758568b82fb28089ae0b1f23bfae",
-      "bytes": 3264
+      "sha256": "4ef7f5d5e1491ada775ac2903ce2eeae543171285a71c85d92c4dee4e462d714",
+      "bytes": 3256
     },
     "mods/custom.lua": {
       "sha256": "683169eeba481a5dd6dbccf27eacef10ae20a2012f4021d7a026577a3df848f6",
       "bytes": 974
     },
     "mods/dark-ui-elements.lua": {
-      "sha256": "05e6e1713d851ad422bb8075b0cc430baaef921c381b2a5626f716f1e06c3800",
-      "bytes": 46744
+      "sha256": "ce704cb86ac5274137df68cbfd3f6c54cc02bab694eb3edc0ecfe2e75cede7c7",
+      "bytes": 54748
     },
     "mods/equip-compare.lua": {
-      "sha256": "132d8287fa63145b2bce99b1a1b2c0800367f1e9b0c233f19fb19a3470965243",
-      "bytes": 13618
+      "sha256": "6c4dd22e1c37102fcdda6c6baeae79727e9a16cbff2ac231f35ab799aa710d02",
+      "bytes": 13458
+    },
+    "mods/error-messages.lua": {
+      "sha256": "c928a6fbd6f3511bd70c2c484301ff1d4abf95494575ef9a99f171798bc389c9",
+      "bytes": 2623
     },
     "mods/free-slots.lua": {
-      "sha256": "819de36fda43283e5aac2279eecea3e7fdb288b3f6e84fc55b0e88b2262b5ca2",
-      "bytes": 2627
+      "sha256": "5972155cd37ebad0be88c4291e8308d821a8127e1efffb8d43a8b0e102e60918",
+      "bytes": 2621
     },
     "mods/health-numbers.lua": {
-      "sha256": "aace4557685f087bafaa299836bde0fef71e1e94ce88f2bb6066e4b487ff528d",
+      "sha256": "0524d142b5d27a1ce1d7085498a32bda966ec5033f1918f9759f9ec6d08e2b1a",
       "bytes": 13568
     },
     "mods/hide-combat-tooltip.lua": {
-      "sha256": "0e394ff5d79b030985e42adbd216f52b517ec521f5d3dee17b6bf5f6330bfe16",
-      "bytes": 3833
-    },
-    "mods/hide-errors.lua": {
-      "sha256": "a6a0dabde3cacb431ad0994cf6c55441cc644f9e452da19d0e42ebaafee3c499",
-      "bytes": 566
-    },
-    "mods/hide-gryphons.lua": {
-      "sha256": "f94e72d2306335f1731df110461f07e533c4f66ad2439f03688e3328fe37acad",
-      "bytes": 394
+      "sha256": "5cb46c7fc3bcba471ff674b6fe83ee894689e55d113aab6d31ec1a939bf56df3",
+      "bytes": 4143
     },
     "mods/improved-castbar.lua": {
-      "sha256": "4d3f771a2bb4fe018d73767786efe015420051067e9ffe01980c4a4fcc441ff2",
-      "bytes": 7499
+      "sha256": "1926fe31d603ce213bc3f831847b9a929e97506c626024cb2441611c9db97d41",
+      "bytes": 4908
     },
     "mods/improved-roll-frames.lua": {
-      "sha256": "a97343ea81b8c3090d4df5fff6a9a7f41d5b820ffb0babcb3636025fc8dd2a92",
-      "bytes": 15506
+      "sha256": "dfe5395128ab38f2e06e8f0e48465d8bac519cc28287faa4d8ee0afff35a623a",
+      "bytes": 15648
     },
     "mods/item-colors.lua": {
-      "sha256": "e63617d5945a10a561f437e2c7d6271c8d0df474bd4a4f91375572282fa1b220",
-      "bytes": 25148
+      "sha256": "fd88247592f03d404975bb0439ce31edd16d5de52a66d324763f64766f30bcaa",
+      "bytes": 30350
     },
     "mods/loot-cursor.lua": {
-      "sha256": "ffa1b85ef37f1e159e93786071b9b2af2ef8e08b63bbe1ce52ccd2992853a9bc",
-      "bytes": 1781
+      "sha256": "423c3028640916dde871a8b0266638c6c12edaba428b255c471c3d01f86fc8a6",
+      "bytes": 1789
+    },
+    "mods/loot-frames-move.lua": {
+      "sha256": "91df5520c558a4dd8e6a3b06c01c11ea85e956948d966785ac13f037ef8c5633",
+      "bytes": 6169
     },
     "mods/loot-history.lua": {
-      "sha256": "4f69ddd77ab0a57ed0c465ddac1ae3476999a5dcfa2c3b4f5477abc41fb5ea06",
-      "bytes": 12429
+      "sha256": "f4ca07a3769986fc0e6b4b4038ff19b43df67e16ef06ec4c84a92398f905acec",
+      "bytes": 13489
     },
     "mods/loot-quality.lua": {
-      "sha256": "a68616b700492417777f2ce8bd63449fea26441f96558430ea60f9aacdb94ad7",
-      "bytes": 3962
+      "sha256": "1f0dd0f001712637bd3cb888f60308d0751e8c447a42609ca7988994ca139a90",
+      "bytes": 8452
     },
     "mods/loss-of-control.lua": {
-      "sha256": "1e5e8b51d7bc04dfb8796ea509a651b6886dcfd3752d4e4ba9d02c78054da053",
-      "bytes": 13659
+      "sha256": "de74f397132c3e041065b2e8f5ba7f2d5a598161d1a430e0ddf2cb37cb8a9b09",
+      "bytes": 11554
     },
     "mods/macro-icons.lua": {
-      "sha256": "f40166ac7aad2b45b4950f7d785e600e78846995e79a3d7f12a5bf16fe5bafc4",
-      "bytes": 8804
+      "sha256": "ebeb1893bd07ee90369ce58a6b8255e6c53b05b2e679982bdc2436cb7815a534",
+      "bytes": 4353
     },
     "mods/macro-tweaks.lua": {
-      "sha256": "5d99f2966356b2f1e4d2dd82b85674379eddb4201d2f01280f8ac7f7dbdb9ba1",
-      "bytes": 5798
+      "sha256": "5f33eab6c3c59489d213523c62770c2a6ffa36ecbf787aaa06dfdab28ffe3535",
+      "bytes": 2446
     },
     "mods/metric-range.lua": {
-      "sha256": "c6de4fcf89d8664e468507b929df03b0f3432a9761bf4a64ed2eca56c44308ef",
-      "bytes": 2433
+      "sha256": "56df71b803185f0584881dadd18fa845a27df4be9a3eac3c06ae07c410bdf85a",
+      "bytes": 2425
+    },
+    "mods/minimap-addon-panel.lua": {
+      "sha256": "3b3319ad0cd1f46a5c3204d4375b3fa5e46aafd209dfb74437c8f439a6a8938b",
+      "bytes": 21862
     },
     "mods/minimap-clean.lua": {
-      "sha256": "1385183749325a5048b650845dc9f6522d788bcdd59eb08792f9c609547b4011",
-      "bytes": 4934
+      "sha256": "25e5d925d79254e186811cca13463e73348dd45704611325a1856f910c128fa2",
+      "bytes": 5864
     },
     "mods/minimap-clock.lua": {
-      "sha256": "138336ee18aa473b1b5b4b47e816be82a431ad76e3eb89d38487a300efb01b44",
-      "bytes": 7258
+      "sha256": "e826a52479fbcbacb6a87dd878ff7dbb4a14c25f57a91a4bc7bd46d14ee8f233",
+      "bytes": 9384
+    },
+    "mods/minimap-farm.lua": {
+      "sha256": "bd810ca23bb6ff8b782966d34f5443f72d4edf40b0c9bc0dfc5da8a00f05425c",
+      "bytes": 11590
     },
     "mods/minimap-framerate-latency.lua": {
-      "sha256": "cc9db2584760aa1beb3c81de446b2ef19fb4b63a115802a01e31ade103f14b9b",
-      "bytes": 5126
+      "sha256": "1f0f58ff66ef3118121c5b48c8b2f6db491e3d3aac71b9596d5f45e4a386c6a9",
+      "bytes": 5023
     },
     "mods/minimap-square.lua": {
-      "sha256": "5f6d1da605ee40c027a959bb910df0a69feb0840dd7aba89116809f73ffb410c",
-      "bytes": 2716
+      "sha256": "c486bf6d1d5b96e98104be87071069ca66267e76b6d3cc94644005135802259f",
+      "bytes": 2955
     },
     "mods/minimap-tracking.lua": {
-      "sha256": "6d5cb9bffc99b2a9e041129de068407c4577dfd59ec81e7b2732d237af8cfc3c",
-      "bytes": 702
+      "sha256": "2ab3bb6be6d24d78fc108446e748e7432d8cd1e429d5d4163a197c32bb197f68",
+      "bytes": 728
     },
     "mods/minimap-tweaks.lua": {
-      "sha256": "26866794cf8915915c20ab071afc75f9f5a71927546a4c974418b6133139321f",
-      "bytes": 865
+      "sha256": "033fe83cc96f67f13025776e75d274e66a6bd1c4091292673ddd47860dfd567b",
+      "bytes": 891
     },
     "mods/minimap-zoom.lua": {
-      "sha256": "add00c4dd23dc8d820e18febb2d988313398f41c94a0842e0cdc821cd8e53175",
-      "bytes": 8223
+      "sha256": "1db886ffee15e7fb31024aac7a07a6e9d8a0250e6026224b262c13135f5ddf39",
+      "bytes": 8571
     },
     "mods/move-unitframes.lua": {
-      "sha256": "83e8837e6f145d100740ffc006761a5fb21736f80613e9d2b5869978fca3410a",
-      "bytes": 20842
+      "sha256": "5247f1c06ce1be838172a47c2d0d8c869d0918ee00cac603ea4a187d29acd885",
+      "bytes": 21741
     },
     "mods/no-toggle.lua": {
-      "sha256": "d71ec472708f46f158c9d84ebec940f414fb0ad0603783418e4ad5cdb8679949",
-      "bytes": 3145
+      "sha256": "79f0d9adf36d97c611110d6dd20041ab35ab1bf029fde30a92b0956c71096e97",
+      "bytes": 2948
     },
     "mods/reduced-actionbar-bags.lua": {
-      "sha256": "17616e73e72bc17eadf0e71bf69a12f764d4510d65b983ccd18029e3418d2b1b",
-      "bytes": 4231
+      "sha256": "606553f940e90124f08449755ba034a42b92661ddfa928af7c96f4c7738244e0",
+      "bytes": 3964
     },
     "mods/reduced-actionbar-micromenu.lua": {
-      "sha256": "b074ca25970b52c3c33abf43d0c1e60a58f56aa7b032d8e6aad5bf39fd7b0503",
-      "bytes": 4348
+      "sha256": "5d8666db5a671c68ac46b74bdd36787c14070d96410f22ce0353289dbba62563",
+      "bytes": 4081
     },
     "mods/reduced-actionbar.lua": {
-      "sha256": "633ea8656d685d9cf429a859b0dd1357f01143c95d2a1eb9f4fcb272b9bb90b8",
-      "bytes": 7500
+      "sha256": "70fcb386521b9610e1f5e2c14d7b49c32c47ab44457b59b0dfa48a8fd62d62c1",
+      "bytes": 7501
     },
     "mods/sell-junk.lua": {
-      "sha256": "8fd810ad78a01d3b59d27415ee9f9f844dbf5daf4c510a0581f22704eaaef9a4",
-      "bytes": 4838
+      "sha256": "c6edfa3567e0a363b111a0d8069959eb5ad90f19e15ea5920a816a9cc80f64a7",
+      "bytes": 4757
     },
     "mods/skip-gossip.lua": {
       "sha256": "3a5fa73420244817e8c57794afad310272bad883dc7b777bb5d2e00f2bc4a6d0",
       "bytes": 5425
     },
-    "mods/smaller-errors-frame.lua": {
-      "sha256": "62aedabd091ab65e92491698ab3455b32a483f28d8fced5d652d34bcaba49e42",
-      "bytes": 674
-    },
     "mods/social-colors.lua": {
-      "sha256": "f96d73f8bd1357bb12b1617c42cf61dfd1717f61ac14be229bf0a50c5eaf0c73",
-      "bytes": 12924
+      "sha256": "a7eed376ff0e8bc0c00b5114133a892c33da0884c64f0264e673b0c31ebdf022",
+      "bytes": 12037
     },
     "mods/superwow.lua": {
-      "sha256": "6ea62572625d75f999207ae8775522096f5f4aa14f8fa0f991fa91ae69d1e8ff",
-      "bytes": 4281
+      "sha256": "a20363d70210ecc68bafcdf7f04ec9731c462a6e0911f83adf3896fe97e10835",
+      "bytes": 3760
     },
     "mods/swing-timer.lua": {
-      "sha256": "42620bbe1ee444cca68393c638e33edf1511a8f77b8c4f1d3c6d9f59d603c126",
-      "bytes": 24243
+      "sha256": "dacb1ef18c074a4922db689d87b99d58a3aa7c40b3927fda954c05d02760e5cf",
+      "bytes": 20191
     },
     "mods/target-castbar.lua": {
-      "sha256": "dbeaf0a703f40a7fe144e7a1245117beaba670565322ca3be4d76459666519b6",
-      "bytes": 15922
+      "sha256": "5eeca739f0c33815a1a28467ed0506cee9e7b237e0bdc773919fef7cc95cad36",
+      "bytes": 15239
     },
     "mods/tooltip-details.lua": {
-      "sha256": "9b05fde3422bc403a355df02e284dbf6f1e3319b31ea3de87bd9c30e4bf85226",
-      "bytes": 11318
+      "sha256": "2be1188095c3a310d4ca763f8d9f97230aa10997e5d51f1cb45f5713d5b43645",
+      "bytes": 12719
     },
     "mods/totem-timers.lua": {
-      "sha256": "b2b116a7ea496648703c7d61fc43b572f84a63f2264fc5983a863c28377015a0",
-      "bytes": 10444
+      "sha256": "2a95f0fa58decb8a576b65d8fc8ca675694220dae6c7b0f0657c6af792adfede",
+      "bytes": 8632
     },
     "mods/turtle-wow.lua": {
-      "sha256": "89e9020dd5344793401cf9b1117a1d2d40c216f48092e74888d4ce76d4c61f1a",
-      "bytes": 3998
+      "sha256": "9dfdecfe1745423fe5e80ce3a1d70b812c25f90555b77a7dca17a9445645db53",
+      "bytes": 4262
     },
     "mods/unitframes-abbrev-names.lua": {
-      "sha256": "0172a65155266b375ae62a96f47e6b80f2ad26a60eb4effa3822b620e53e5e53",
-      "bytes": 4024
+      "sha256": "d94a356dfb2ab07d90bc98acba2173c00f9c6b8181e7ab84d455cdaf9a28eb8a",
+      "bytes": 3190
     },
     "mods/unitframes-bighealth.lua": {
-      "sha256": "085e33e817677723e4e9d68b121722ece0ba2f3bcf1cf6568a07c24207e13117",
-      "bytes": 7445
+      "sha256": "ed2541f3a2ec56f6dc824e2a4dec16d10333651e510a470aa2292bf245c6bb81",
+      "bytes": 7613
     },
     "mods/unitframes-classcolor.lua": {
-      "sha256": "868a7c5847697eca61073b6c5296ef198d780d6fac2660fc7722a196da3306da",
-      "bytes": 14261
+      "sha256": "e2ba6e3fd37992db2b07163147b6f353117068a9ab4e76cc7fa614cba1397d90",
+      "bytes": 16596
     },
     "mods/unitframes-classportrait.lua": {
-      "sha256": "78ccdc9daa0c4cf35a619ea2d5b003a2107ee07784458872aa458adbdfdce4cd",
-      "bytes": 5190
+      "sha256": "35669ff6e6fb6ce8faea93b8cb942d597463c516c0f8edc0e833b6f70e631b39",
+      "bytes": 10783
     },
     "mods/unitframes-energy-tick.lua": {
-      "sha256": "e778719b931db79d5050185ced1b475780fe48c6fecb8d58e9db34ef8430e38a",
-      "bytes": 10511
+      "sha256": "3dc387aeb0027571bf22e9a1c90163153cf4dc8383f689e8a6087497aa9a6fe3",
+      "bytes": 9389
+    },
+    "mods/unitframes-focus.lua": {
+      "sha256": "ef22526f8e9b9fbd5ba1b39c95477d1b2914ba81b1984047fb85e76bdeb00429",
+      "bytes": 10564
     },
     "mods/unitframes-healing-prediction.lua": {
       "sha256": "07d8641c2ec12d98bf9cb967f62539bd57d7c562ddcbe42cabd56b89f5044f0f",
@@ -592,36 +736,96 @@
       "bytes": 977
     },
     "mods/unitframes-hide-player-resources.lua": {
-      "sha256": "e79a0d4277bd9fbe410475291dead53fdf6120a16a36595189d839e9f423a25e",
-      "bytes": 11904
+      "sha256": "0c86543846b9ba9053e1e73332d391ba3b1eb45fffc34375d99193a720c7df75",
+      "bytes": 11949
     },
     "mods/unitframes-personal-resource-display.lua": {
-      "sha256": "4675605f988f5ff5329b738350a0f2978905c53e54f4f6a18b0fa2136806afd3",
-      "bytes": 9897
+      "sha256": "5c2c0c0053deafda975e37ae6b30941ca7d33ac28a82faa7af4f151a1571b4fb",
+      "bytes": 10396
+    },
+    "mods/unitframes-player-auras-list-window.lua": {
+      "sha256": "a0cdd8af4c0da019598bf1912e97c4df8669a6f591ae25c1044c7e990ae42211",
+      "bytes": 5855
+    },
+    "mods/unitframes-player-auras-lists.lua": {
+      "sha256": "64433d728230f0d8e71a63f2ca8dee1c6966fef2e278826439192774b404ee0f",
+      "bytes": 16562
+    },
+    "mods/unitframes-player-auras-requests.lua": {
+      "sha256": "549825635c9710a8685bad3a3f4c1b65144c004db6c9ec3c350df3bebb6d88d9",
+      "bytes": 4770
+    },
+    "mods/unitframes-player-auras.lua": {
+      "sha256": "79f378e15bebd1bcd85a032d0519d1d89fb55d1e36cae221764364c4853900e1",
+      "bytes": 30867
+    },
+    "mods/unitframes-target-auras.lua": {
+      "sha256": "6ca37a1c6cf0970f369d59bc186ac4a2ff41da9132c0e537939eeef157e527e4",
+      "bytes": 25795
+    },
+    "mods/unitframes-target-threat.lua": {
+      "sha256": "d1716e9b87f6a700d5525b8d02cefca63440e06181ecade792f5e8371d2f5a99",
+      "bytes": 2437
     },
     "mods/vendor-values.lua": {
-      "sha256": "99968e7208efe0936875c7b650e1367cc2aeca7e9b02f63c88f1c3f3ce348f7f",
-      "bytes": 10339
+      "sha256": "4fe149aaf8cffc830ad5baa3c77a503113565ee4d26b0b2513ed53d9b29ad741",
+      "bytes": 11990
     },
     "mods/world-chat-hider.lua": {
       "sha256": "f1bc7505a84fdba500303d7aa66c2279403a54545a4f189ce395c63b2c6c0730",
       "bytes": 1679
     },
+    "mods/worldmap-clean.lua": {
+      "sha256": "6d1796efbbe2d6b10f24e9a0e4f3d02a163f89360b94e09a31612aba9e6a59e9",
+      "bytes": 1864
+    },
     "mods/worldmap-colors.lua": {
-      "sha256": "f7d2f1f1d92e7b0f73f5238ab5842e06c87273d2a73290d0534d0687dcdd7002",
-      "bytes": 5054
+      "sha256": "c597f4112aa865598bd70ebbdfc4ece09475b2082c5a51cccea4a06ee17f8d39",
+      "bytes": 5385
     },
     "mods/worldmap-coordinates.lua": {
-      "sha256": "77c7c6c2f41168045b7369d73278eb69ea291682110b06a79778e247905c6fd0",
-      "bytes": 4206
+      "sha256": "688ec81317ea2715daf7af07081370ae90e361bf11ffd78c630758c7b2b7d038",
+      "bytes": 4342
+    },
+    "mods/worldmap-crossings.lua": {
+      "sha256": "feaa676eeeaa0b53df1388ec8ef544c2474012924c41699c32724f401740718f",
+      "bytes": 12110
+    },
+    "mods/worldmap-drawing.lua": {
+      "sha256": "332babf2247bdd977683c2add16bb62261a9f3d4a4d32bb905d486049ef36d22",
+      "bytes": 11983
+    },
+    "mods/worldmap-level-range-data.lua": {
+      "sha256": "43dfdfd9bf51f810462a0d2d056c14ba4f60ad7c4c763ddab42b1a138fe5e694",
+      "bytes": 30382
+    },
+    "mods/worldmap-level-range.lua": {
+      "sha256": "eecd7d1910a543599f861e1d708f9097279513b05a7fc238a440f84a65d4a6cd",
+      "bytes": 8127
+    },
+    "mods/worldmap-magnify.lua": {
+      "sha256": "60b7a6954a0cd84fe7032900140127781e2d446c47c36eb3d80381ba12948ca5",
+      "bytes": 10825
+    },
+    "mods/worldmap-notes.lua": {
+      "sha256": "2fe9de878f6d6613a4cb3480e036a1095c38ac9a4d897a17933c70a3ba8a230a",
+      "bytes": 14205
     },
     "mods/worldmap-reveal.lua": {
-      "sha256": "36905055fbda680208fec35aa0795e580dc55e5aeda752c88fc55d2822d522dd",
-      "bytes": 5309
+      "sha256": "182b4272e53d8380106a8dc1db9fec03b071ac2b37e6fd74ddc5ae2594a1dd31",
+      "bytes": 5734
+    },
+    "mods/worldmap-transports.lua": {
+      "sha256": "60514e6e6215df62cf6b3ebb2ce9d39af6d51fff4462f5f242ea05dc6a311f49",
+      "bytes": 4870
+    },
+    "mods/worldmap-tweaks.lua": {
+      "sha256": "262c5504037323aa7717b980dddb0c3e9c4adc4d65255befbe544717805869ec",
+      "bytes": 11981
     },
     "mods/worldmap-window.lua": {
-      "sha256": "8806cd5901a0ef0f05613e58bc15645a25f8ee2eba14473c3f72e2324ed99945",
-      "bytes": 8054
+      "sha256": "89b0abfb239410eb9b7eb4cba176250094227ebc00060d0760bb8e2a9aa13860",
+      "bytes": 9860
     },
     "mods/xpbar-text.lua": {
       "sha256": "1cf3ae6bf01696c7a9994e39071685f8f110e30b68d67b6c6a34562b61902f58",
@@ -632,124 +836,124 @@
       "bytes": 2263
     },
     "README.md": {
-      "sha256": "984e30fc27de94a97c9af910481d7e46c0811bb3343c4fe4dbf73e16b6eafb19",
-      "bytes": 22598
+      "sha256": "7b4d1261cd3b81cbcb9884b126fd499b296e8c7a8b5cc410060a63fc75bcd3e5",
+      "bytes": 26861
     },
-    "screenshots/advanced-options-3.8.5.png": {
-      "sha256": "85d1e565aaaaaedb3e5a82dc8fa82dcc0d4a945eb9995b3a12ab569fc4af82ee",
-      "bytes": 278119
+    "screenshots/animated-portraits.gif": {
+      "sha256": "7273c871a180aba83a95014bd2610e5665bb9330969ca2b4040250c4b44a7b4b",
+      "bytes": 1248022
     },
-    "screenshots/bighealthclass.jpg": {
-      "sha256": "7a232c536abbdb663c65697062fad51b2707d8e6036625a26d7e42544fe1e07e",
-      "bytes": 73617
+    "screenshots/movable-interface.jpg": {
+      "sha256": "1abd64946698b97b8ae1871223e667ed1c0fd8500e99ae376796490c7479d6a7",
+      "bytes": 663833
     },
-    "screenshots/castbars.jpg": {
-      "sha256": "c72549e6528f154de6ccd2ceae7e162696179cd7c95ed90ad46918746ed90829",
-      "bytes": 48685
+    "screenshots/player-auras.png": {
+      "sha256": "7fcedb94e50568964d07fd4279c47362d7c29affdcb4baa50466d9d6569ad457",
+      "bytes": 220867
     },
-    "screenshots/dark.jpg": {
-      "sha256": "c773276708229abf2ac691dc9631bd3115339e77a721633369a83c516d8118ef",
-      "bytes": 468218
+    "screenshots/settings-window.png": {
+      "sha256": "fbbc306e112fefcbb231a635556908543934b839bb8b640a4942d5fe0034e03e",
+      "bytes": 467953
     },
-    "screenshots/debufftimers.jpg": {
-      "sha256": "62ab5f838dae0221ddaf5516b07d1d586064f3de5a481459df29e8adc1fbcd0d",
-      "bytes": 27130
+    "screenshots/target-auras.png": {
+      "sha256": "0e7bf6760098736761c93cd1200b7af495d99651167ef22e5eaddcbb7cd3211b",
+      "bytes": 105430
     },
-    "screenshots/golden-world-map.png": {
-      "sha256": "8ebb828072cc8593fd934cb20d08194cf5514b251ff6ac07230134b4674a0521",
-      "bytes": 1145985
-    },
-    "screenshots/menu.jpg": {
-      "sha256": "3cf0797730da936ebe41422efb37b955b8c55f4ec6bd65d7ba48032d107dbfe9",
-      "bytes": 55654
-    },
-    "screenshots/movable-bars-preview.png": {
-      "sha256": "c1818ec8325e8270b95e16e240de0f0b1a34c6a0b61ad0a7b419a91f45f38a1c",
-      "bytes": 242907
-    },
-    "screenshots/personal-resource-display.png": {
-      "sha256": "965278b99c1149b065dddeff09b91e8810143fcad00b59def2a5118b5c424bff",
-      "bytes": 316272
-    },
-    "screenshots/settings.jpg": {
-      "sha256": "5f7aab3e270fbd61c47bf679d509ed5e96b0b0c7cfa06713b7d0a65bd57bb9ff",
-      "bytes": 333963
+    "screenshots/world-map.jpg": {
+      "sha256": "0be0e2b388fb18e2d44d035157c4942909cd8a959935e0a735e70c73b577a42f",
+      "bytes": 465324
     },
     "ShaguTweaks.toc": {
-      "sha256": "1a38d1413b103f44abbb63dff328d40222ad57b149712e39a9dbe4d6790b4c99",
-      "bytes": 3099
+      "sha256": "6341032c22618374e8cd46151a58db10666a447c4ec4820514c36157c7491bd6",
+      "bytes": 3727
     },
     "tests/fixtures/module_mock.lua": {
       "sha256": "5edc925dee92362c2930592ac2e3253692ced8caf3022efec4c05d0b4c234a4b",
       "bytes": 2431
     },
     "tests/README.md": {
-      "sha256": "9a76fa3c05f680c9cc1a5e3d3aa22d545279ad2c1e840f52c737a46c28da8d49",
-      "bytes": 8910
+      "sha256": "410d39336fb6038467fdfa58b51518c08cbe2a8595d29f247c2fdb8aff53f426",
+      "bytes": 8829
     },
     "tests/run_all.sh": {
       "sha256": "648acaa0400a1494078dba047b9956bc3b9b8336c21784583a629d304cd15cfd",
       "bytes": 735
     },
+    "tests/test_actionbar_cast_progress.lua": {
+      "sha256": "93047bd5f7b29828c839dca65e174da34259a698c7d180f95efa2db6bca416cd",
+      "bytes": 2315
+    },
     "tests/test_actionbar_extra.lua": {
-      "sha256": "d71af5929d6583ad53de4508c447ecb261a73d9e6b726e9772442879d9f34443",
-      "bytes": 11547
+      "sha256": "6d3003156d5e12641ed06db49eaac2edaf3e1e4a0680cff6acd6c48a5a9c267e",
+      "bytes": 27130
     },
     "tests/test_actionbar_grid.lua": {
       "sha256": "33b7ea31dc5fe2f118a48dde9c61401589f93d3248c5c46e10c66b806a6eea8b",
       "bytes": 3101
     },
     "tests/test_actionbar_movers.lua": {
-      "sha256": "2b51dec9c882b3c591ec47318f1b44b825a125882aefc72f679ab4396a91d9d3",
-      "bytes": 15510
+      "sha256": "31d089fdf487850ad616751090254cf63512e3c94d2261bba78e45eb41112228",
+      "bytes": 16406
     },
     "tests/test_bighealth_split.lua": {
-      "sha256": "5c626e8e6deb897d09f631fa0a7cdb50e1d529b8263fb79e09059ac8d14c9095",
-      "bytes": 3505
+      "sha256": "df8dd73dbef248936d1571e13da4b4bc03792a4ff71a03e3ea54d2c1ecba8429",
+      "bytes": 5369
     },
     "tests/test_buy_em_all_hooks.lua": {
       "sha256": "1aefb56fc3c6fc9643d6b4c7ddefc7e61825129cc2226432cc0b5755a1c206b4",
       "bytes": 2985
     },
     "tests/test_cast_tracking.lua": {
-      "sha256": "cc96e1260a0b48770983551fb04855008247be82c259a839de8aabd97cd43d52",
-      "bytes": 6623
+      "sha256": "d1293cdc446b840465bced4f01b19cc148c01621eafd85a2515fc13974cfaa38",
+      "bytes": 7142
     },
     "tests/test_castbar_mover.lua": {
-      "sha256": "64ccda7234d3908935b2bd4c45df89061641bb1f18036e6c41228dfee9d1f127",
-      "bytes": 2466
+      "sha256": "169cb34fad2e2924516c51194024905cb90f69b53ad7b62aa5e9583290c9b602",
+      "bytes": 3822
     },
     "tests/test_castbar_native.lua": {
-      "sha256": "21dd90b4538852bcfd344cb1c06f626ed5f98847a2f1325bb35e10462c9730b7",
-      "bytes": 10457
+      "sha256": "cbe909801353ca534acce60ba26e8030c8cbb0d74492a20f4f632fdba6ea7195",
+      "bytes": 10699
+    },
+    "tests/test_chat_copy.lua": {
+      "sha256": "cebed422d0fb1a1a69aeaed10da5703664eb6185500c0fdd0068d6e5262edf4c",
+      "bytes": 3315
+    },
+    "tests/test_chat_name_suggestions.lua": {
+      "sha256": "d13cd5666a44f5f0c60a95156ac2b7baecaeb11567c49a8c1b83f0147c7daf11",
+      "bytes": 1611
     },
     "tests/test_classicapi_runtime.lua": {
-      "sha256": "69f5ba5af7434c97bf80d080b338a4aa1ef66b149b502d11db9b21ebcd1d8141",
+      "sha256": "854b55d526fe8dc5d9640c7c458150ec08e215e96f9de11fa268ffb9bcb6ee63",
       "bytes": 2248
     },
     "tests/test_control_timers_native.lua": {
-      "sha256": "e51bcfd5cc33e90bf97dc2b19909f4f25e8784769f1c7d53c5b240d2c64184f5",
-      "bytes": 10214
+      "sha256": "f1202a413229df0ac549808870fdb2c97ba6793ff81658dbfd87e7a2dfa04df5",
+      "bytes": 9568
     },
     "tests/test_cooldown_native.lua": {
-      "sha256": "7606a481ffc95b78303caa908382bdfdb16355cc0a677032e19ad5bb142d3fb7",
-      "bytes": 8135
+      "sha256": "fc358b4a05d4c0acc318b4efc2e8add48dfa7e65e121f1321511b97369caaa3a",
+      "bytes": 7674
     },
     "tests/test_cosmetic_writes.lua": {
-      "sha256": "fa53a58df9a99e808dcdcedde84124ffd148a8710bcfc70902c48acf40204229",
-      "bytes": 4057
+      "sha256": "4ddd97feefc12378550e80d5b2df12da57b2740e0a6b2cae2f7d16f136df4f01",
+      "bytes": 4084
     },
     "tests/test_energy_tick.lua": {
-      "sha256": "f77c1ddec33668510ce50feaeff68ac978c280e76558fbe63772750842fa8e23",
-      "bytes": 6438
+      "sha256": "bd119ca079746d8ea88ba749968fff10da04a198964933ed541aac92f3aca4f4",
+      "bytes": 6416
     },
     "tests/test_equip_compare_native.lua": {
-      "sha256": "3a97ffde2a137cba9b8720e4bb63be634e928dd0055c1e284a177a6232617a63",
-      "bytes": 6950
+      "sha256": "60cbaa456b8918bfe6d035c6dcb66b3bf6ca30cc9bc8bf8acbcad9bd1193be59",
+      "bytes": 7082
+    },
+    "tests/test_focus_frame.lua": {
+      "sha256": "2dd56d7c936a4d35573d5a5b87fd2adaee0e19ae841d74ff11746b40fe84a3b0",
+      "bytes": 9094
     },
     "tests/test_golden_unit_names.lua": {
-      "sha256": "047efc3009e6b71a1116e2959814cf2a6e37b63801049e91fb7ddf145ed1d729",
-      "bytes": 4821
+      "sha256": "2f65a53b00aee6916244d37374138f63d7ae893331023c02fe3861602403fd9c",
+      "bytes": 1584
     },
     "tests/test_healing_prediction.lua": {
       "sha256": "aa8ee01a1fbc9ca9ea0908b506e79c7fb8c7ffac03fc810bb5dfd14f61141e19",
@@ -768,116 +972,192 @@
       "bytes": 1539
     },
     "tests/test_hide_player_resources.lua": {
-      "sha256": "3a16830e60aeea609be97c4fdd4b945c1b83212f9366eec861f37646ca9c990b",
-      "bytes": 11033
+      "sha256": "17ff8d7cb846d6552c798f9bf9319f59f1c06efe0081fd4ae20398f558bd8f29",
+      "bytes": 11237
     },
     "tests/test_initialization_hooks.lua": {
       "sha256": "14f257890a12022904616104f814df8c834c10913507795576b03bc305556537",
       "bytes": 3394
     },
+    "tests/test_item_bag_batch.lua": {
+      "sha256": "133e1dbe802a358efa31c310ea3b2f9e55e31d2ccb3304cd2405cbc61237421c",
+      "bytes": 5361
+    },
     "tests/test_item_cache_retry.lua": {
-      "sha256": "9618268ebbd61b72316bba137aed1f117fc3403fdcc43abaf95b4a407c34a086",
-      "bytes": 5497
+      "sha256": "0bb2279113b9007710e6d880802aa8976db6b83c68db79b52fb739cd3ec49f0e",
+      "bytes": 5188
     },
     "tests/test_lft_minimap_drag.lua": {
-      "sha256": "f0c9ee703fd01b8f3a5cb7ffedda896b484c3306771e72fd709733bf3bce6bbb",
-      "bytes": 2965
+      "sha256": "3c04be0865e1d2024a7f7c0ae277bcf1b1169f9d5cb524364d44f0dab84e85a4",
+      "bytes": 3607
     },
     "tests/test_locale_payload.lua": {
       "sha256": "20dda9e3019cd4269c0bdf3c3adbf71e5f05dc38b11992626b610647c96138f9",
       "bytes": 1005
     },
+    "tests/test_loot_frames_move.lua": {
+      "sha256": "45c11d09c26a4af0b680c7e7b79ebf1d8d0c6349b0e461dd7f15ef4a71c3cd07",
+      "bytes": 7478
+    },
+    "tests/test_loot_history_auto_open.lua": {
+      "sha256": "b11a43e431f76e1428eca3c53072b97d23b719d973bfef0c8da86137c9873740",
+      "bytes": 3425
+    },
     "tests/test_loss_of_control_style.lua": {
-      "sha256": "8a674ab4db4d542bb5bcf106a1182e09b0ecd71f5cae341cfecbb3653874f3ed",
-      "bytes": 3001
+      "sha256": "ef65643ce6247b8c33280b0ebd60388aa3bca7e93985f043a3bf83b7bb0cf316",
+      "bytes": 3369
     },
     "tests/test_macro_native.lua": {
-      "sha256": "c407ca663a6cffb51c840676de871b328210ff1296a952cafad5bbb46336f8b6",
-      "bytes": 5392
+      "sha256": "867077a04f27d8485a6f5704351a23e7a165ee81cebb050c2cada6084da994e6",
+      "bytes": 5317
+    },
+    "tests/test_minimap_addon_panel.lua": {
+      "sha256": "70259c84c4d3e254328f480939f98957db4339b92ecc2ea562c311d6150b2c73",
+      "bytes": 16546
     },
     "tests/test_minimap_clean_lifecycle.lua": {
-      "sha256": "6b1b71b2f86e13dc07476dc5b5eae4049fe6fd6f70b3567bfcd0e662eab099dc",
-      "bytes": 2005
+      "sha256": "6c0cf41ef0fd13cfe5a8c8e58112b43be28dfe1d717ce6918968530621ffc9a7",
+      "bytes": 2757
+    },
+    "tests/test_minimap_farm.lua": {
+      "sha256": "2055d39d6fb6e19e8827d8eede0dc1e7de2cdcd581f0a2a77f1288d22b88f97c",
+      "bytes": 11857
+    },
+    "tests/test_module_startup.lua": {
+      "sha256": "bb16aaf1453af118f391d373497bdce6981406c10dc208ea36eadad2127ea63e",
+      "bytes": 11314
     },
     "tests/test_options_search.lua": {
-      "sha256": "fd8dc8f7443861b63df2d8f7551cfa1435a11ecc9e68aa1f1d89711a60aecdca",
-      "bytes": 8152
+      "sha256": "95f2cf915c5ada47b6dac4ae8b51063df4c77c6fdf0a00c0aca407b2030ac887",
+      "bytes": 34158
     },
     "tests/test_personal_resource_display.lua": {
-      "sha256": "0fc0ffb1c2fd364e4824eee9a30696f1c19519aca15af3bcb1e238035e406125",
-      "bytes": 13842
+      "sha256": "166d37bea7f642b9a3f3442376f5bc1b9154de0eecaee54a83169ec7b36344eb",
+      "bytes": 14571
+    },
+    "tests/test_player_auras.lua": {
+      "sha256": "8f5fe4ca819332d9ac453679b455c9b25b372bbc55b20f3c11dcb128f1eec17d",
+      "bytes": 37566
     },
     "tests/test_player_frame_options.lua": {
-      "sha256": "072fa68b398b07c98501c0f836c0e531ee84fa9514a27dc1cc145e55c5c82606",
-      "bytes": 6431
+      "sha256": "cdd1695c53e1792c5db3e8c4f2820f3b00b3b2d2e42f8547fb7383caf778339f",
+      "bytes": 9654
     },
     "tests/test_proc_highlights.lua": {
-      "sha256": "7cd8150f4e9ab9090f0e2203f750408a0537d2beb776cb73e5183a8c1acea7ec",
-      "bytes": 3881
+      "sha256": "26cead938e31adb4e2897cd2f21e7af32a786cbad4056c8213a61ecc8ee73780",
+      "bytes": 4757
     },
     "tests/test_quest_parchment.lua": {
       "sha256": "eb93d4301d652377d1bdec8c490135594016c6b752b90b66e2c260edb0900154",
       "bytes": 4957
     },
     "tests/test_range_events.lua": {
-      "sha256": "176ec39a7d0bb50183de608a5006e45ec11678e188a9f379945712c2a59e636d",
-      "bytes": 3115
+      "sha256": "0c616cf64ee573bfd81a09833c9481f07e0650078790473a64cba2f412ec5e84",
+      "bytes": 4665
     },
     "tests/test_reagent_macro_changes.lua": {
-      "sha256": "98eb6d05cbb7f23d2a7948b4a900971992373c450823e9d7dadf03fdf59ef123",
-      "bytes": 2896
+      "sha256": "9bebe38f6ea1e4b53b52bbdda3124a7ed524516480756a43e1690e8e95cccb6c",
+      "bytes": 3282
     },
     "tests/test_recolor_audit_regressions.lua": {
-      "sha256": "7c5f35277b6ec1da122daa77a91850c8a1ab20e1efacf5a8b34f9fba996d8e33",
-      "bytes": 7134
+      "sha256": "2745a4ff8e28fbf995b9ed92f6685887c74596cc7677adfadc5ab8e465a8b8bc",
+      "bytes": 16604
     },
     "tests/test_recolor_profile.lua": {
       "sha256": "357b84dc4826d8e2b60341b05483b253bf1b5be672177515c83ef9f02269946d",
       "bytes": 1425
     },
     "tests/test_recolor_scheduling.lua": {
-      "sha256": "d0619da5ea850dfc736bda57a768e04403cd8b7b5e5b71dc19c6a1fc6a7318f5",
-      "bytes": 3645
+      "sha256": "977c88b9d0de3dbe4f64b1280206d747155d51912fac057411b3f813b6b9667d",
+      "bytes": 3738
     },
     "tests/test_removed_aoe_loot.lua": {
-      "sha256": "3899570628971a11f9154a06d80a625ff878396e3f4b118ed3dba7ce6f260f3c",
-      "bytes": 1247
+      "sha256": "853a1d8b376265f57cbbce61ce0b2c79fd44e5c4ccb0aee3cf1fe90b13a5aa24",
+      "bytes": 1302
+    },
+    "tests/test_roll_history_identity.lua": {
+      "sha256": "6ff4b4a6c72e096ea1ef40fcf9e5a3356704e3b525e3090a9869113cfd3d9774",
+      "bytes": 8413
     },
     "tests/test_runtime_helpers.lua": {
-      "sha256": "e075c6a383c499775736c8efd4e572ad1e4ef24e9067af7dc584d88c9b7cedb1",
-      "bytes": 2917
+      "sha256": "582ca364cef0481b48d8b76b6196ed54ee6f46ec27fda3a872e8cc8aaa1d2dbc",
+      "bytes": 2267
     },
     "tests/test_sell_junk_completion.lua": {
       "sha256": "5dda316f3658ca0f376f96d96c8dc61b6de0ddb03609e9971d652fea404ea8c8",
       "bytes": 2547
     },
     "tests/test_swing_native.lua": {
-      "sha256": "a445c4146f90e712c95592aa386de91683a0c506db34e1f9c5346b536db6953a",
-      "bytes": 8662
+      "sha256": "caf2c3be852b4f0a15ea40734ddce85c94106c00b567d71262f120d7087a43ae",
+      "bytes": 9435
+    },
+    "tests/test_target_auras.lua": {
+      "sha256": "f9f95b5d4a414def3612309061084adec2523f5693ad740f198b1d1434aadb60",
+      "bytes": 24166
+    },
+    "tests/test_target_threat.lua": {
+      "sha256": "2b8a036e57b8aff8f89981156c60d25019d08fcd0c7a300af6f7c9e1e03d1b13",
+      "bytes": 3580
+    },
+    "tests/test_tooltip_retarget.lua": {
+      "sha256": "470dc296fd0e895fc2f9d11e48e144532c86f22edc2b406a799146208627e893",
+      "bytes": 4226
     },
     "tests/test_turtle_clock_map.lua": {
       "sha256": "00fd21b9642b8063ae8ef562a7634aa5d79be45135978023d783c17ef5906667",
       "bytes": 1719
     },
     "tests/test_ui_palette.lua": {
-      "sha256": "18755bb3868907bef522325b4e3b53abeb7013f74c6140e036bcbbf212d72545",
-      "bytes": 5393
+      "sha256": "cacb0648b4691e2f1f8a728287a537029e044561153a21aea2ea693899ad1fce",
+      "bytes": 14499
     },
     "tests/test_ui_rarity.lua": {
-      "sha256": "6b74b3e09469d088c65bc7a80fa19c97d33fb8e616886ed07f805a9373c8b550",
-      "bytes": 8496
+      "sha256": "1a2d412142c4812fe1db1d2e4bc19b868151fd7aaad2dccfb11bbca814423038",
+      "bytes": 18417
     },
     "tests/test_ui_slot_edges.lua": {
       "sha256": "4f3e4a3dbb237c3218707f92a6c34f37fbb0a67fe67adc16311fc9eced3869e8",
       "bytes": 1924
     },
     "tests/test_unitframe_style_routing.lua": {
-      "sha256": "8783ee2e8f84d5079a514e63746b69515e1017213b5b56a1d7990b726b39e5e4",
-      "bytes": 6762
+      "sha256": "0b092d10cf4eff6c99b0b6e3e7a45965c1c108d7775914f57443b80c8bb49b4e",
+      "bytes": 15840
+    },
+    "tests/test_unitscan_roster.lua": {
+      "sha256": "a65bc49eb7e0dc4824bd1d6230a2a6a9ecd271bcdf87f8f3518f148796f3dc15",
+      "bytes": 1866
+    },
+    "tests/test_upstream_39.lua": {
+      "sha256": "cf2b00b408858c8364fc13e4d0fa28f5f4454d51d7b4811d9189645abba9730e",
+      "bytes": 7101
+    },
+    "tests/test_worldmap_clean.lua": {
+      "sha256": "3ff56bfe743d66256d63124dc2e250fe8d0d09fecb9c75e16845c5cd405521cf",
+      "bytes": 2957
+    },
+    "tests/test_worldmap_level_range.lua": {
+      "sha256": "0d7e64c33ef81a70f7bb995c635f155bb8d06b5993525bdf5c27bda390410028",
+      "bytes": 5744
+    },
+    "tests/test_worldmap_magnify.lua": {
+      "sha256": "6896bc0159ea631af4562bb9ea732fb0b201688f74a5afabef48cf8b2cba11c7",
+      "bytes": 15005
+    },
+    "tests/test_worldmap_notes.lua": {
+      "sha256": "8ce1ef65fd6a7786459f360624e034b25c0e5ff6ba9de8a616d68685f57fc0f3",
+      "bytes": 12603
+    },
+    "tests/test_worldmap_tweaks.lua": {
+      "sha256": "6084191b4da4fa93926f1aa68ea3ccd1ef5c2556853f84fa1865ee7a8edf6f7a",
+      "bytes": 14665
+    },
+    "tests/test_worldmap_window.lua": {
+      "sha256": "e71f7b79d83eeb16dc0404fd35150d748690413258c76388374b0220d501f138",
+      "bytes": 13815
     },
     "THIRD_PARTY_NOTICES.md": {
-      "sha256": "d71e1695c8716418f8f676282c3fd0aa3e66d0e7044b4e9b29d2170e370b5c69",
-      "bytes": 11123
+      "sha256": "b557f9f4b040c7bb01e60b2dcc026690c193df286d2e10c255821466c50a0458",
+      "bytes": 12587
     }
   },
   "symlinks": {},

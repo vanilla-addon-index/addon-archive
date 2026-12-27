@@ -7,7 +7,7 @@ local module = ShaguTweaks:register({
   title = T["Vendor Values"],
   description = T["Shows the vendor sell values on all item tooltips."],
   expansions = { ["vanilla"] = true },
-  category = T["Tooltip & Items"],
+  category = T["Tooltip"],
   enabled = true,
 })
 
@@ -72,13 +72,11 @@ local function AddVendorPrices(frame, id, count, ignoreMerchant)
   -- ClassicAPI warms uncached item records in the background. Remember the
   -- currently displayed item so GET_ITEM_INFO_RECEIVED can add its price once
   -- the record arrives, without polling or a permanent OnUpdate.
-  if API and API.itemprice then
-    pendingPrices[frame] = {
-      itemID = id,
-      count = count,
-      ignoreMerchant = ignoreMerchant,
-    }
-  end
+  pendingPrices[frame] = {
+    itemID = id,
+    count = count,
+    ignoreMerchant = ignoreMerchant,
+  }
 end
 
 local function AddVendorPriceFromLink(frame, link, count, ignoreMerchant)
@@ -90,21 +88,18 @@ module.enable = function(self)
   -- Refresh a still-visible tooltip when ClassicAPI finishes warming an item
   -- record. The handler does no work unless a tooltip actually has a pending
   -- uncached item.
-  if API and API.eventutils and _G.C_EventUtils
-    and _G.C_EventUtils.IsEventValid("GET_ITEM_INFO_RECEIVED") then
-    local priceEvents = CreateFrame("Frame")
-    priceEvents:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-    priceEvents:SetScript("OnEvent", function()
-      for frame, pending in pairs(pendingPrices) do
-        if not frame:IsShown() then
-          pendingPrices[frame] = nil
-        elseif pending.itemID == arg1 then
-          AddVendorPrices(frame, pending.itemID, pending.count,
-            pending.ignoreMerchant)
-        end
+  local priceEvents = CreateFrame("Frame")
+  priceEvents:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+  priceEvents:SetScript("OnEvent", function()
+    for frame, pending in pairs(pendingPrices) do
+      if not frame:IsShown() then
+        pendingPrices[frame] = nil
+      elseif pending.itemID == arg1 then
+        AddVendorPrices(frame, pending.itemID, pending.count,
+          pending.ignoreMerchant)
       end
-    end)
-  end
+    end
+  end)
 
   -- Every tooltip setter is described once here. Prefer ClassicAPI's direct
   -- item IDs; link parsing remains only as a cold compatibility path inside
@@ -127,15 +122,21 @@ module.enable = function(self)
     end,
 
     SetQuestLogItem = function(self, itemType, index)
-      return API.GetQuestLogItemID(itemType, index), 1, true
+      local info = itemType == "choice" and _G.GetQuestLogChoiceInfo or _G.GetQuestLogRewardInfo
+      local _, _, count
+      if info then _, _, count = info(index) end
+      return API.GetQuestLogItemID(itemType, index), count, true
     end,
 
     SetQuestItem = function(self, itemType, index)
-      return API.GetQuestItemID(itemType, index), 1, true
+      local _, _, count
+      if _G.GetQuestItemInfo then _, _, count = GetQuestItemInfo(itemType, index) end
+      return API.GetQuestItemID(itemType, index), count, true
     end,
 
     SetLootItem = function(self, slot)
-      return API.GetLootSlotItemID(slot), 1, true
+      local _, _, count = GetLootSlotInfo(slot)
+      return API.GetLootSlotItemID(slot), count, true
     end,
 
     SetInboxItem = function(self, mailID, attachmentIndex)
@@ -144,19 +145,30 @@ module.enable = function(self)
     end,
 
     SetInventoryItem = function(self, unit, slot)
-      return API.GetInventoryItemID(unit, slot), 1, true
+      return API.GetInventoryItemID(unit, slot), GetInventoryItemCount(unit, slot), true
     end,
 
     SetLootRollItem = function(self, rollID)
-      return API.GetLootRollItemID(rollID), 1, true
+      local _, _, count = GetLootRollItemInfo(rollID)
+      return API.GetLootRollItemID(rollID), count, true
     end,
 
     SetMerchantItem = function(self, merchantIndex)
       return API.GetMerchantItemID(merchantIndex), 1, false
     end,
 
+    SetBuybackItem = function(self, index)
+      return API.GetBuybackItemID(index), nil, true
+    end,
+
+    SetSendMailItem = function()
+      return nil, nil, true
+    end,
+
     SetCraftItem = function(self, skill, slot)
-      return API.GetCraftReagentItemID(skill, slot), 1, true
+      local _, _, count
+      if _G.GetCraftReagentInfo then _, _, count = GetCraftReagentInfo(skill, slot) end
+      return API.GetCraftReagentItemID(skill, slot), count, true
     end,
 
     SetCraftSpell = function(self, slot)
@@ -165,9 +177,12 @@ module.enable = function(self)
 
     SetTradeSkillItem = function(self, skillIndex, reagentIndex)
       if reagentIndex then
-        return API.GetTradeSkillReagentItemID(skillIndex, reagentIndex), 1, true
+        local _, _, count
+        if _G.GetTradeSkillReagentInfo then _, _, count = GetTradeSkillReagentInfo(skillIndex, reagentIndex) end
+        return API.GetTradeSkillReagentItemID(skillIndex, reagentIndex), count, true
       end
-      return API.GetTradeSkillItemID(skillIndex), 1, true
+      local count = _G.GetTradeSkillNumMade and GetTradeSkillNumMade(skillIndex)
+      return API.GetTradeSkillItemID(skillIndex), count, true
     end,
 
     SetAuctionItem = function(self, atype, index)
@@ -181,17 +196,28 @@ module.enable = function(self)
     end,
 
     SetTradePlayerItem = function(self, index)
-      return API.GetTradePlayerItemID(index), 1, true
+      local _, _, count
+      if _G.GetTradePlayerItemInfo then _, _, count = GetTradePlayerItemInfo(index) end
+      return API.GetTradePlayerItemID(index), count, true
     end,
 
     SetTradeTargetItem = function(self, index)
-      return API.GetTradeTargetItemID(index), 1, true
+      local _, _, count
+      if _G.GetTradeTargetItemInfo then _, _, count = GetTradeTargetItemInfo(index) end
+      return API.GetTradeTargetItemID(index), count, true
     end,
   }
 
   local installed = {}
   local fillDepth = 0
   local context
+  local getStack = _G.C_Item.GetStackCount
+  if GameTooltip.HookScript then
+    GameTooltip:HookScript("OnTooltipSetItem", function(tooltip, guid)
+      if not context or context.frame ~= (tooltip or this) then return end
+      context.guid = guid or arg1
+    end)
+  end
 
   local function Capture(prepare, frame, a1, a2, a3)
     local itemID, count, ignoreMerchant, link = prepare(frame, a1, a2, a3)
@@ -220,7 +246,7 @@ module.enable = function(self)
         local wrapper = function(frame, a1, a2, a3)
           local outer = fillDepth == 0
           if outer then
-            context = {}
+            context = { frame = frame }
             ClearPending(frame)
           end
 
@@ -239,12 +265,17 @@ module.enable = function(self)
             context = nil
 
             if ok and captured then
-              if captured.itemID then
-                AddVendorPrices(frame, captured.itemID, captured.count,
+              local count = captured.guid and getStack(captured.guid)
+              if not count or count <= 0 then count = captured.count end
+              local itemID = captured.guid and API.GetTooltipItemID(frame) or captured.itemID
+              if itemID then
+                AddVendorPrices(frame, itemID, count,
                   captured.ignoreMerchant)
               elseif captured.link then
-                AddVendorPriceFromLink(frame, captured.link, captured.count,
+                AddVendorPriceFromLink(frame, captured.link, count,
                   captured.ignoreMerchant)
+              elseif method == "SetBuybackItem" or method == "SetSendMailItem" then
+                AddVendorPrices(frame, API.GetTooltipItemID(frame), count, captured.ignoreMerchant)
               end
             end
           end

@@ -9,29 +9,138 @@
     "url": "https://github.com/ShikawaLePaladin/ShikaSwap",
     "api": "https://api.github.com/repos/ShikawaLePaladin/ShikaSwap"
   },
-  "commit": "fb28ae9bceac50fc75a7d70b732c1692d1fe0f86",
+  "commit": "aacc1fe5e4ec026ca5d72263b40ab2d22c8c0d70",
   "sourceFiles": {
-    ".gitignore.upstream": {
-      "sha256": "d113139af092d580c1dbbe3f0e633056999bc133fb7f794edafb2d101f64a796",
-      "bytes": 144
-    },
-    "LibramSwap_fixed.lua": {
-      "sha256": "0ce78a46504ab5f191bfb4f3408d78bd36623c845bf14e337ff35e2053b477dc",
-      "bytes": 27534
-    },
-    "LibramSwap.toc": {
-      "sha256": "06874d04ece05c2d738f341685795c3b6a8ae16dceb57f404e8ab10d212b2eb1",
-      "bytes": 245
-    },
-    "LibramSwapConfig.lua": {
-      "sha256": "7983a4296d13f8b2c7c5e3c0335d1610a0f7a50c8b8864e27d7d5de91093ab1c",
-      "bytes": 91722
-    },
     "README.md": {
-      "sha256": "a9996f957d165245dbeb54c39f87c2daeac79493d879c4b23251ab8314d79856",
-      "bytes": 8295
+      "sha256": "89f966c450c574f7d506ed102851680a34cdea7898e362e793af087f736af77a",
+      "bytes": 40867
+    },
+    "run_tests.sh": {
+      "sha256": "2b886b61933e98d86dd3a8eab8fb875997019109cc8c51ea7aeb68c94e2f88d5",
+      "bytes": 1554
+    },
+    "ShikaSwap/Bindings.xml": {
+      "sha256": "ec652a2bc5a6fa3575895255c984d6380f784534f62b1309c039dbcaca434ba2",
+      "bytes": 379
+    },
+    "ShikaSwap/ShikaSwap_Bindings.lua": {
+      "sha256": "106f008f454c0cb09b12f35db837796eecac43f0231b947221ff48fb0b8cc8f1",
+      "bytes": 1301
+    },
+    "ShikaSwap/ShikaSwap_Cmd.lua": {
+      "sha256": "984ac45b7dd6fe0894c79d43f99c54d624c2cb898c77b15c19aa2f7ddb7f804c",
+      "bytes": 28077
+    },
+    "ShikaSwap/ShikaSwap_Core.lua": {
+      "sha256": "0b0e90425dbbba54ba13abe1a262520630b8d6b3a9d1979283cdb45cf8521099",
+      "bytes": 41488
+    },
+    "ShikaSwap/ShikaSwap_Data.lua": {
+      "sha256": "37bc8d047cb76190b93391c1532f770dd5eff01b1b5690f4fcbc4eb2e7154c5e",
+      "bytes": 14827
+    },
+    "ShikaSwap/ShikaSwap_Display.lua": {
+      "sha256": "55260bff2e244465c4f5d9b554aba4df053f93384ea99687c93d4d6385c4beca",
+      "bytes": 19317
+    },
+    "ShikaSwap/ShikaSwap_Hooks.lua": {
+      "sha256": "17d5b05e80891d75e9a006249bd03d9eaf8eeda0cb8e3415dad3251eec3c6468",
+      "bytes": 9690
+    },
+    "ShikaSwap/ShikaSwap_Share.lua": {
+      "sha256": "0f175cb953fd8ece3cd737b837860b7192c91e47d17d0c1e850f78c094ca09a3",
+      "bytes": 9273
+    },
+    "ShikaSwap/ShikaSwap_Spec.lua": {
+      "sha256": "147e61e5e78b024f9a2d7c6031853b3f334850328af489fe86e2a37727ff5002",
+      "bytes": 15970
+    },
+    "ShikaSwap/ShikaSwap_Trace.lua": {
+      "sha256": "533e414799e04b45543c5f463b41c68f01073d71ebb1103a412a5a25f06b5972",
+      "bytes": 7872
+    },
+    "ShikaSwap/ShikaSwap_UI.lua": {
+      "sha256": "b11c06cb7c1630a5f5c27f467b294aeab586f211cb684c4bb0d44eb88480d980",
+      "bytes": 68782
+    },
+    "ShikaSwap/ShikaSwap.toc": {
+      "sha256": "d860a8483effe825a18443d3b39f7c712d833d2dabb27743056d068d57eefe0c",
+      "bytes": 646
+    },
+    "tests/audit_old_output.txt": {
+      "sha256": "478fc6b0caf7e61d119c562f349a7942c12b87a3758fc9aa84b10a9c94a067f5",
+      "bytes": 1352
+    },
+    "tests/audit_old.lua": {
+      "sha256": "1b58592cc4eb2e73221d47df3fb25ab008539bf4f993ec62ce2a869ae22db299",
+      "bytes": 2800
+    },
+    "tests/fixtures/LibramSwap_EMPTY.lua": {
+      "sha256": "5ce15f0d9bb4f17dedee1de19c7f611fabca834a490c4c28fb0e15acf21c4563",
+      "bytes": 298
+    },
+    "tests/fixtures/LibramSwap_SHIKAWA.lua": {
+      "sha256": "e57bc0a7126f9c3e8351d4c541160315f3da67d5bb8579e4da9f6e9d8604c722",
+      "bytes": 6879
+    },
+    "tests/harness_shikaswap.js": {
+      "sha256": "4dae168f96f725476dacf2ca1419c3f1f2b04147137115efdabd0c56be193115",
+      "bytes": 3556
+    },
+    "tests/sim_fj.lua": {
+      "sha256": "92768c99eb99ddaf401437a8f7c0db2fde5e2895b641da217384c61676657bf3",
+      "bytes": 2412
+    },
+    "tests/sim_necro.lua": {
+      "sha256": "cdd5a42611a775098a9b53af299526aa7b9ba3cc95249582b9ecc7427a13e148",
+      "bytes": 4846
+    },
+    "tests/tests_exec.lua": {
+      "sha256": "77d8ccaa003dc81631e849ed3e0683270b7484b292f9aba9c23e4f6530d91156",
+      "bytes": 7746
+    },
+    "tests/tests_shikaswap.lua": {
+      "sha256": "7738ab59201149a806aac9eb60b8bf1c749d55ef11d0784c206111fa65fe0901",
+      "bytes": 34930
+    },
+    "tests/tests_ui.lua": {
+      "sha256": "b087ffe7338b888a5f30fb2ab36295e6bfd14a24f48ef3c68a2659d97e60a243",
+      "bytes": 46397
+    },
+    "tests/tests_v12.lua": {
+      "sha256": "2937983da6ef046a7f131a2ca858cb16a77c6197ad5d7f49033c2fde12ae25e9",
+      "bytes": 34911
+    },
+    "tests/tests_v13.lua": {
+      "sha256": "66e3c0375dbcd2ba339adf52795696655254ce1cbe0a23cbb03907298e2e2f41",
+      "bytes": 24828
+    },
+    "tests/world.lua": {
+      "sha256": "d6e64e8477d59b54a09730982ef24fd7e107236068a21a2251d7daece3d9dd71",
+      "bytes": 20340
     }
   },
   "symlinks": {},
-  "releases": {}
+  "releases": {
+    "457430422": {
+      "tag": "v1.3.0",
+      "folder": "v1.3.0--457430422",
+      "assets": {
+        "789179970": {
+          "sha256": "ce2b9cff6a44b9150f00cd4b33030b5d2e4b84e7091ec7349a7225fef47fc28c",
+          "bytes": 64986,
+          "id": "789179970",
+          "name": "ShikaSwap-v1.3.0.zip",
+          "url": "https://github.com/ShikawaLePaladin/ShikaSwap/releases/download/v1.3.0/ShikaSwap-v1.3.0.zip",
+          "path": "releases/v1.3.0--457430422/assets/ShikaSwap-v1.3.0.zip"
+        }
+      },
+      "source": {
+        "sha256": "a33de0da706f8187bada2060ef96a8d215d58a37ffc64e1fb21c9ec506b0ced8",
+        "bytes": 124916,
+        "path": "releases/v1.3.0--457430422/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/ShikawaLePaladin/ShikaSwap/tarball/v1.3.0"
+      }
+    }
+  }
 }

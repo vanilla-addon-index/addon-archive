@@ -9,27 +9,31 @@
     "url": "https://octowow.st/git/Timeless/LazyWeirdo",
     "api": "https://octowow.st/git/api/v1/repos/Timeless/LazyWeirdo"
   },
-  "commit": "d1c3fadeb00c5e5cfbf2e34a76e1a4874943295c",
+  "commit": "6eda9c12209336ce4b81dccfadad2147b377133e",
   "sourceFiles": {
     ".gitignore.upstream": {
       "sha256": "7ada9ee9674dca61f043e9ac1f2c986e847e29b4022cbc532beeb9d9139baad1",
       "bytes": 24
     },
     "Bindings.xml": {
-      "sha256": "f08e3c4b525829ce16602c689afe28973dcdfe725c402a3014e4ff9682ef79b3",
-      "bytes": 731
+      "sha256": "c82c491c0ddf13d180402c0bca740839958a0b1df20bea97ceb0356e63eeaaad",
+      "bytes": 814
     },
     "LazyWeirdo.lua": {
-      "sha256": "8ac0475bc7fac55a1b23bc05c3a060a2a5770beab9670dcf2328d970fc820ffd",
-      "bytes": 89603
+      "sha256": "286e2c5e26fc8f3d1a02a03d610c5d04aaf2bc506e89d1bb05f6bb48f118b19d",
+      "bytes": 93331
     },
     "LazyWeirdo.toc": {
-      "sha256": "65b200c2c9e3c19507e0d0120a70a43d9bd1019ffc3a5e5f509472d843825d22",
-      "bytes": 370
+      "sha256": "e3a30b18fd1003e80ef2452fa558a0f16116b37f7deeac4d7902c0da4604baf9",
+      "bytes": 362
+    },
+    "Modules/API.lua": {
+      "sha256": "6187e5e5fdbe389bf9710d552dbce6c87ef4bdebf83a936dba0ca0523f725daa",
+      "bytes": 7007
     },
     "Modules/Automation.lua": {
-      "sha256": "3d69f934a99c396ff201d461e840a22efa7be14cc7636989faf701dbb7ed213c",
-      "bytes": 4003
+      "sha256": "240ea19a03d95594567a9913519fd7abdf5f6cad124d9f3b017489a5de1869c9",
+      "bytes": 10454
     },
     "Modules/Battlegrounds.lua": {
       "sha256": "e2ce00121a72b2fb4e349b91a607cc927639fbd696a43a3749c6fa6e141730ee",
@@ -44,16 +48,16 @@
       "bytes": 1885
     },
     "Modules/Keybindings.lua": {
-      "sha256": "48e6858f27e282610d4d86878fbe0de28565ceac381c4d2a924897c384871829",
-      "bytes": 3975
+      "sha256": "b5c2ba858232ef938f474170057137b66752f1d80f059b356950241a36a98ff9",
+      "bytes": 4085
     },
     "Modules/Quests.lua": {
-      "sha256": "e77b6409b78100fef83e3cf3fe37743e06fe15963f1f82640b2bb765dd5685d7",
-      "bytes": 9115
+      "sha256": "7334c2c1b8ab3c8ceb85e2decf90c0d946b1b31b998f2b47ab5e7e324f5518d0",
+      "bytes": 11817
     },
     "README.md": {
-      "sha256": "15eb594d828c97aaed38ce14832a09613730f2bdc209c1375970fc84492e1dd2",
-      "bytes": 4441
+      "sha256": "df35797f3458f3ac3003ed795afd1743ff6f962748607326445e0811b07645ae",
+      "bytes": 5571
     }
   },
   "symlinks": {},

@@ -99,7 +99,44 @@ with stock 1.12 widgets:
 - Copyright (c) 2016-2021 Eric Mauser (Shagu) and contributors
 - License: MIT
 
+The Animated option in `mods/unitframes-classportrait.lua` adapts pfUI's
+`PlayerModel` portrait setup and deferred camera refresh from `api/unitframes.lua`
+at commit `560343bd746e00898606cf756bdfe533a4823110`.
+
 The preserved license text is stored in `LICENSES/pfUI-MIT.txt`.
+
+## Magnify
+
+The cursor-centered zoom and panning in `mods/worldmap-magnify.lua` are
+adapted from Magnify 3.0.4 by lookino and paokkerkir.
+
+- Source: https://github.com/paokkerkir/Magnify
+- Copyright (c) 2026 Lookino
+- License: MIT, preserved in `LICENSES/Magnify-MIT.txt`
+
+## TargetFrameBuff
+
+`mods/unitframes-target-auras.lua` and parts of `mods/aura-common.lua` are
+adapted from OEVG's TargetFrameBuff 1.0.0, a modified version of the original
+addon by LumpN.
+
+- Source: https://octowow.st/git/OEVG/TargetFrameBuff
+- Original: https://www.curseforge.com/wow/addons/project-949
+
+The fork does not include a separate license file. This notice records the
+known provenance and does not infer additional licensing terms.
+
+## LevelRange-Octo
+
+The Level Range module and its zone data in `mods/worldmap-level-range*.lua`
+are adapted from Dusk-92's LevelRange-Octo 2.3.1. The original LevelRange was
+written by Philip Hughes (Bull3t), copyright 2006. Contributors include
+Tenyar97, rado-boy, blehz, rafacc87, Diginfotek and Spartelfant. The original
+project credits Dhask for FlightMap compatibility.
+
+- Source: https://octowow.st/git/Dusk/LevelRange-Octo
+- License and scope: `LICENSES/LevelRange-Octo.txt` and
+  `LICENSES/LevelRange-Original-License.txt`
 
 ## ClassicAPI
 

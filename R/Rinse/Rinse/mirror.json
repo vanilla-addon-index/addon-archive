@@ -9,8 +9,12 @@
     "url": "https://octowow.st/git/Hapto/Rinse",
     "api": "https://octowow.st/git/api/v1/repos/Hapto/Rinse"
   },
-  "commit": "377b632d84a3a613db0f07e017effda7e7f3f00a",
+  "commit": "21efb11c69af534d439f8cffcc4fe50084a48167",
   "sourceFiles": {
+    ".forgejo/workflows/copy-release.yml": {
+      "sha256": "67fa9cbb032432566b34a7d3f6c6dab677322c6e77fc9ada3e0ff838dfac9bbc",
+      "bytes": 3510
+    },
     "Bindings.xml": {
       "sha256": "0ab41adb46642301fb420410644e0a4500e207e31b6489dee65ecff95bdbe664",
       "bytes": 377
@@ -28,8 +32,8 @@
       "bytes": 892
     },
     "Rinse.lua": {
-      "sha256": "697770333c6fd59bf52e66ca68500a913bf0097d1f4f0d1962fba8887b6d08c4",
-      "bytes": 78617
+      "sha256": "7118d88ef455534925f087e05bdcbea573dde5099db76f06d3597834f55b2dd1",
+      "bytes": 84346
     },
     "Rinse.toc": {
       "sha256": "7027f97735c43293d77ff6a935f6753adbf00d0d693539877af755c6804a2019",

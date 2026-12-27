@@ -64,12 +64,12 @@ module.enable = function(self)
       -- run original function
       HookWorldMapFrame_Maximize()
 
-      -- Re-apply only when WorldMap Window really initialized.
+      -- Re-apply only when World Map Window really initialized.
       if ShaguTweaks.WorldMapWindowActive then
         WorldMapFrame:SetMovable(true)
         WorldMapFrame:EnableMouse(true)
 
-        -- Keep the size picked with Ctrl + Mousewheel (saved by WorldMap Window).
+        -- Keep the size picked with Ctrl + Mousewheel (saved by World Map Window).
         WorldMapFrame:SetScale(ShaguTweaks.GetWorldMapScale and ShaguTweaks.GetWorldMapScale() or .85)
         WorldMapFrame:ClearAllPoints()
         WorldMapFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 30)
@@ -85,18 +85,24 @@ module.enable = function(self)
         end
 
         BlackoutWorld:Hide()
+        if ShaguTweaks.UpdateWorldMapCleanLayout then ShaguTweaks.UpdateWorldMapCleanLayout() end
       end
     end
 
     -- Trigger once after every module has handled PLAYER_ENTERING_WORLD. A
     -- zero-delay ClassicAPI timer makes the result independent of event order.
+    ShaguTweaks.TurtleWorldMapStartup = true
     local worldmapInit = CreateFrame("Frame")
     worldmapInit:RegisterEvent("PLAYER_ENTERING_WORLD")
     worldmapInit:SetScript("OnEvent", function()
       this:UnregisterAllEvents()
       this:Hide()
       C_Timer.After(0, function()
-        WorldMapFrame_Maximize()
+        if ShaguTweaks.RestoreWorldMapMode then
+          ShaguTweaks.RestoreWorldMapMode()
+        else
+          WorldMapFrame_Maximize()
+        end
       end)
     end)
   end

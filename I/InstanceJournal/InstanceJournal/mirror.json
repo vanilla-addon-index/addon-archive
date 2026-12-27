@@ -9,163 +9,167 @@
     "url": "https://github.com/Arthur-Helias/InstanceJournal",
     "api": "https://api.github.com/repos/Arthur-Helias/InstanceJournal"
   },
-  "commit": "b58ebe0ffd9bd7bc1c18d0a7d009795d1c2a942c",
+  "commit": "4ff41de7320e8ff27b9c4c54bf33852dbf63aa02",
   "sourceFiles": {
+    ".gitignore.upstream": {
+      "sha256": "a4569831964dd9df5310c75f9bd26e70cd5da86be61f7bd2989260b98c884da3",
+      "bytes": 7
+    },
     "Bindings.xml": {
       "sha256": "2dcc1810b41d153893cae3fac9f62a97a4d63b8a1c3ae5e517032be58b19aa90",
       "bytes": 133
     },
     "CHANGELOG.md": {
-      "sha256": "454d7ecdfd8e5f481f435f84f75ce5d7dc602291d53fe40bc2a1738108035976",
-      "bytes": 6274
+      "sha256": "8e458d4b80dee7b1e6394111a68f8828a2e651a92c19c408680d41c7ea440d72",
+      "bytes": 20622
     },
     "db/dungeons/bfd.lua": {
-      "sha256": "45155a993795361253aab7586ea4c1c0e4888e9a781eb8135dd8b1c0e1526596",
-      "bytes": 5084
+      "sha256": "b264b5b0dd49039ba641cf1dbe885300c68c85d80334abe6b7d52d4e85939987",
+      "bytes": 11323
     },
     "db/dungeons/bm.lua": {
-      "sha256": "57546e90d43ab86f27befe614938f890acb6292372b0912daaac6c80b0ded8e8",
-      "bytes": 7914
+      "sha256": "b5ee310d57cf33131fda84fd62149df8c82f660b1e4ba1ee87ee4067f5b569d2",
+      "bytes": 21995
     },
     "db/dungeons/brd.lua": {
-      "sha256": "4326e90c4ab468bf4b5235d7bc9ff6efed99b4794972f60529694739ec18ce7a",
-      "bytes": 17991
+      "sha256": "e6cce75c08e272dc9ad9c3951024e71cf617f5b04c8c905c77b422b7058205f2",
+      "bytes": 67597
     },
     "db/dungeons/cg.lua": {
-      "sha256": "94b8137fd3506512d969a6acfadcb1d5543dc962c740db25230b31b57b38fe87",
-      "bytes": 4216
+      "sha256": "da6b0f9305833d23394205c74a83af20377f27d2800daffef3708f1fb0a9e593",
+      "bytes": 10429
     },
     "db/dungeons/deadmines.lua": {
-      "sha256": "a4c89f7c7ed978d0caeed342bf8b68a6c95c663e7913745ba4585f212294c07f",
-      "bytes": 9554
+      "sha256": "bd11e2de2fdf69fbaa1def9e4db2bd9ea5b1183fef84741836ef75d47dfbee27",
+      "bytes": 15061
     },
     "db/dungeons/dme.lua": {
-      "sha256": "6e5da5b98ff2b21437f94b60e59c76b24abd335dc71294bb766252a1cf666433",
-      "bytes": 7676
+      "sha256": "a123ab455bd02637dbb949781d4cb0824a4458a698a5dac0163d572c27219ad4",
+      "bytes": 21311
     },
     "db/dungeons/dmn.lua": {
-      "sha256": "58fad56f5725763d6896613efde9e726ea3260a3d3476d849e8a7bc012a1281d",
-      "bytes": 10089
+      "sha256": "eeca42912e0225cf664ab82bc4764640a8b2f79a603dc66ba60ef80db3a74c6b",
+      "bytes": 23734
     },
     "db/dungeons/dmr.lua": {
-      "sha256": "b5d3f738852d082832d2480d3caa1b79bbfe9563f29ed2de90cb0c395f27b756",
-      "bytes": 7491
+      "sha256": "48f25d3d66d1b3ab83026476955cb0a346a206a501fce123c8e1b653da004c02",
+      "bytes": 16458
     },
     "db/dungeons/dmw.lua": {
-      "sha256": "92b0e3ca7c85f5217f1286c7931632bf9e32f88c32053ff80f3bc0169229cc47",
-      "bytes": 8335
+      "sha256": "27690aa1285c6b59fdc2ac38c8c74895482f02d70b1e25736a1512c69d5f5392",
+      "bytes": 21006
     },
     "db/dungeons/fh.lua": {
-      "sha256": "9a71e6f25ff5e14ef9bfe4229ce32890c60a7b240c6132eb5faaf2723771f311",
-      "bytes": 6516
+      "sha256": "fb69f9dc3928748f4b5ddc7c25489c366bdede50d313c3d6aab12cacbfbad04f",
+      "bytes": 7969
     },
     "db/dungeons/gc.lua": {
-      "sha256": "8490f417233591d8f1c4aafbbbc62b96c3bf913f173ae071196eed0aa0118601",
-      "bytes": 6243
+      "sha256": "7d29665ffeba419e34b43f948197550d4994e9d5f2d2561164828b18ae60d98e",
+      "bytes": 14989
     },
     "db/dungeons/gnomeregan.lua": {
-      "sha256": "28b430b67b09a64d6889b5fd0a810fa4a3439b19dd167a0253e650529881f2ee",
-      "bytes": 4983
+      "sha256": "bc437065730eef6936507184a04a6e631794d1cd89562e3c8c32251f26232104",
+      "bytes": 11880
     },
     "db/dungeons/hq.lua": {
-      "sha256": "1ce2d9a95be320264907376841d8a027dd4d25ed07e16c026a3a1cfb5720dc91",
-      "bytes": 5091
+      "sha256": "22590e3cef8ff3f2d4d93468c4afd7c68d0dd6c62c42db134c34856b2c05068f",
+      "bytes": 5837
     },
     "db/dungeons/kc.lua": {
-      "sha256": "e24fcc02a1bf2d7e6b3789e455e5628f80c1cbd6d894f636c9f0223946acb5c8",
-      "bytes": 6950
+      "sha256": "27965f19c4d890b231f9e7f2eb7148eebdd7a01fa1314ddd2a200cf4c41e3a85",
+      "bytes": 12273
     },
     "db/dungeons/lbrs.lua": {
-      "sha256": "7aefc91e83d4d37eca0a5564b04e6e693167f71d86f51c64ccc49a662edc559f",
-      "bytes": 11487
+      "sha256": "04fc8af6b8849297c62fee63c02119ad897b32f079319029189ed2351c6a719c",
+      "bytes": 24961
     },
     "db/dungeons/mara.lua": {
-      "sha256": "4472ea0a6d21bbf851e9cdf2ef3c37f0ce0f92546950ae3f01901f07564cd220",
-      "bytes": 6702
+      "sha256": "f92a7f3b20724727c6ac0d948d44766f90a35de4eea5cd0b382e86fcc3a8ebe1",
+      "bytes": 13944
     },
     "db/dungeons/rfc.lua": {
-      "sha256": "e5f502e351a6e68bf656051889b2dfa5e0b4494e11ada0e4343568bbc7a9ab05",
-      "bytes": 4478
+      "sha256": "7d8f441ee7c01d7c5ae6e316465f3e98054123c559eb126acfb9eddee55dabce",
+      "bytes": 5725
     },
     "db/dungeons/rfd.lua": {
-      "sha256": "aec06a94f827d0e311fdf98be6b3c12c8b017e81e43a4dedc6d545f992d9665d",
-      "bytes": 4951
+      "sha256": "48e8ebdd2026d45bf59900f84f5bdf7145189572af90a14282c98679b16a055b",
+      "bytes": 8271
     },
     "db/dungeons/rfk.lua": {
-      "sha256": "23c7984e3dc758f6a8ca4fece2d76cdbeb64081cb239574d05bf06e4bf4765e8",
-      "bytes": 5175
+      "sha256": "d8b56cc261d5463e54683f2dc1c076b07ad7cb80c13946ba5111c7479b356be9",
+      "bytes": 13713
     },
     "db/dungeons/scholo.lua": {
-      "sha256": "4c6ff41d1052ef6172dc4c807b6659d0ff5abbe6513abef297975d496e3816fc",
-      "bytes": 20106
+      "sha256": "c282cf22056243f93ce21a3d797eb5d184cdd0e563e1601fc689b89a6049a44d",
+      "bytes": 37954
     },
     "db/dungeons/sfk.lua": {
-      "sha256": "9b313618de726580eec64088a13d4c99498b307ac8af357aa820383751a4b666",
-      "bytes": 6144
+      "sha256": "a7e857a4488cb51b983fe2530d638066d8d5deb6e35b43634f30c5e8eef713f4",
+      "bytes": 12363
     },
     "db/dungeons/smarm.lua": {
-      "sha256": "38779084fbc31e9ba655495a4932475b026d3c5e919b2f6f6a5487d6eaa4874a",
-      "bytes": 2187
+      "sha256": "e6fe9268b636b03b7f480957482cd2e8bf9e907d8e7da539d7b278a4a2cc3cc8",
+      "bytes": 4701
     },
     "db/dungeons/smcath.lua": {
-      "sha256": "0605161c31c7768afd0fd34f4a1d28247b4079806b2de83caa81e1f7561a9749",
-      "bytes": 2908
+      "sha256": "77a670e166d0291088fcfc08d76a4145b16f0518dd5ee2923d97d94b48b1df0d",
+      "bytes": 7074
     },
     "db/dungeons/smgy.lua": {
-      "sha256": "65ee989d1ea321284c7e917bbc9a96265d2a5d1b08667dfd7bda120d62571c51",
-      "bytes": 4460
+      "sha256": "7bef09f7eaeaaa06196ab739aeb9b9856d14537289130be59201fc9b7e28b447",
+      "bytes": 6282
     },
     "db/dungeons/smlib.lua": {
-      "sha256": "afb4ecafa781b80a547a51290e4e57e13f81354f798e38611ce62168bd54eb6f",
-      "bytes": 2805
+      "sha256": "6ea6671b58d40c6895b09a822375ef8bda6daa8bc0e532f8bd7ff0f35b962678",
+      "bytes": 5903
     },
     "db/dungeons/st.lua": {
-      "sha256": "9cf1744e01f1d96aa8a5755e0d3a991b4b7aa7e8ad670ddbbbabb28461516503",
-      "bytes": 13044
+      "sha256": "70771136df1e0c1eec97927ff42b57a1adc6db97b947d779f942a0bec864b411",
+      "bytes": 25315
     },
     "db/dungeons/stockades.lua": {
-      "sha256": "b3530fc16039445fbccf46189c923ef592a0f9c234ce174cc7a113c56df9b788",
-      "bytes": 6532
+      "sha256": "025402fd014847a51422f3418d1ebdc7fd879d1dd67b9deda41afc9f9570cdc5",
+      "bytes": 8043
     },
     "db/dungeons/strat.lua": {
-      "sha256": "9ed18285bff5cf97ce2dbc2f0d73a4881088e484c87830f9417afab8fab478e0",
-      "bytes": 16546
+      "sha256": "d18c27917c1a35c4fe3ea8c68c42148422a7da4b92023cebae6b73d5054de7d5",
+      "bytes": 38454
     },
     "db/dungeons/sv.lua": {
-      "sha256": "fef1295981e1a2bca1ce90928e96a2cfd7a01173b05b45a16b034c4f6f417f80",
-      "bytes": 9216
+      "sha256": "3cd68119e05cba7a8f0169d60df89b17e9e5a8a744623740878c685445492fab",
+      "bytes": 13999
     },
     "db/dungeons/swr.lua": {
-      "sha256": "f83bb7ec15e4e13943a28e13910057f4f39f2d73e0010d766376f98bee81ef7c",
-      "bytes": 8367
+      "sha256": "5e9e82c1145b625acfa2e7c6b6c8ac28b3651f7fbb6472718ee63be2fa665b65",
+      "bytes": 17799
     },
     "db/dungeons/ubrs.lua": {
-      "sha256": "789dbba2208bb8e5ad64c7f0c84e822da6bc5df23c2abe3a680f89ecb55784ef",
-      "bytes": 9266
+      "sha256": "c6cadae08d35d8b3b865145a2226dc4883aaf20ff64e2e6fef88a14f715c089a",
+      "bytes": 20892
     },
     "db/dungeons/ulda.lua": {
-      "sha256": "779d733c7a69db666f6cc26bd34409381aa91932e1bda405b971f196bfff6eb2",
-      "bytes": 5784
+      "sha256": "6477f1903ff7522fc7746c73a77cd9c99ac00bd2b2961685f834a162a8832c07",
+      "bytes": 14346
     },
     "db/dungeons/wc.lua": {
-      "sha256": "619ff1d98825e7d12404187ecdbd2da1da7b092f6f3553c217dc8589da989a0d",
-      "bytes": 6785
+      "sha256": "574337731f7b3ce4445bdeb6cb5e3cffd4cd50995e453017e817bb73928d5bb5",
+      "bytes": 14755
     },
     "db/dungeons/whc.lua": {
-      "sha256": "06760067971698554cbf489713ad748cf6a4c91a10e6cd1332ca5f2794182b4c",
-      "bytes": 6280
+      "sha256": "06a277e0bd67cb05f2351c991f29418afa23d55b31804b2695399bd285a77201",
+      "bytes": 11289
     },
     "db/dungeons/zf.lua": {
-      "sha256": "ec9ebcb58740f36bbc909d28c23a971f87c701e050192641c14eaf4d669963a1",
-      "bytes": 6237
+      "sha256": "579c444f0dece917df178260e66d33fccd9653ca5201af53411395890c596e56",
+      "bytes": 24680
     },
     "db/items.lua": {
-      "sha256": "5eb906be84b0db8b67acc807fa9835ea2f278285063d3d110b230dd323b4baa3",
-      "bytes": 507700
+      "sha256": "a04710461ff0163151e95a84500679ef8d4fd560cbdfa3ac32180bae413651e4",
+      "bytes": 525020
     },
     "db/npcs.lua": {
-      "sha256": "1fd3649a873eb40b174075b31d57f35bde68f5640e00b98211bb4a4775d715e2",
-      "bytes": 77765
+      "sha256": "58f25d5a4c4cf7ab630e1bc0e30e6690f329286d17b43dd45dd15413ed060af3",
+      "bytes": 79789
     },
     "db/pois/brm.lua": {
       "sha256": "9171c5ae985101f6c149d7ca78f0898d9b821552eb40f1f45b19a4e78b50360b",
@@ -220,72 +224,72 @@
       "bytes": 410
     },
     "db/quests.lua": {
-      "sha256": "24f1f34593a21c18d19d8cbbca7e0ff9d0fb0a18f8b69370114c031e5cf313a9",
-      "bytes": 333966
+      "sha256": "cc0e0338440d0e891e1571b155ad8c6576e32a41a0aa93543c80fed1100baf4d",
+      "bytes": 344471
     },
     "db/raids/aq20.lua": {
-      "sha256": "f448b49577a4df1e571c1c2767a22b9b62be32c8ae10ea6a9d73281de01911d7",
-      "bytes": 19505
+      "sha256": "f633f2918cde9c6bfacd6b2eb796abe8eee6bd3c29fb2fc3a155b9d7c1f82443",
+      "bytes": 31722
     },
     "db/raids/aq40.lua": {
-      "sha256": "6fa15b0b20943b34dc93723bc38a0de5ae33b891fcd2558651b064a22cca9c3e",
-      "bytes": 15781
+      "sha256": "448433722bf9d48c39c08119caab58e5134e895267f7deb793bd5e82263fa973",
+      "bytes": 38739
     },
     "db/raids/bwl.lua": {
-      "sha256": "037ccda5bd427b36d06f4dd44d73372116f6ebbe465b67125eeb26eb1455a3b4",
-      "bytes": 13539
+      "sha256": "6cf071070655184597e84e83a484aa14145efc91a9c81344f228b3830ad25e47",
+      "bytes": 59686
     },
     "db/raids/es.lua": {
-      "sha256": "4c56221248bd813042dafbe4adc4b185721c406a54597d8a06ebe8c718187613",
-      "bytes": 3734
+      "sha256": "bfefa28e10d438fe18912287a9c1344fd420d4bc5558b13f4242bb1db686dd81",
+      "bytes": 9862
     },
     "db/raids/kara10.lua": {
-      "sha256": "897d1724f0fab17065666c43a0dd1465d046eb17a46d4f8f29b251803ce27980",
-      "bytes": 11123
+      "sha256": "538c43ef0821c1990773879a45cc4dc4256da90c0cd02918bf680437c61871d4",
+      "bytes": 18595
     },
     "db/raids/kara40.lua": {
-      "sha256": "c0172b14c8264674190d6c1546fd3fa19997923c22d5129c634664e5d9771a70",
-      "bytes": 10891
+      "sha256": "17a8890a69fb66dda2213e87229e9f274f794b936be98ecb3fab2dd191f11eb0",
+      "bytes": 43006
     },
     "db/raids/mc.lua": {
-      "sha256": "a5948e0b986eaf4d01572c7c31b320031dfe56dd39d0b49fa96ad31cc4ed9cb6",
-      "bytes": 23244
+      "sha256": "c4e9cac85d0b3becc7f88fbfe2766f647d104e6a27b085beb3624cff52273494",
+      "bytes": 55221
     },
     "db/raids/naxx.lua": {
-      "sha256": "3b556fd278e649d32dc601fd426a648075f254ceb85be68fefea83b66d4c17b5",
-      "bytes": 16611
+      "sha256": "086c86b841bfc3117b712170383ca3d108971e8f09308abc91a2ab4a6be72350",
+      "bytes": 53907
     },
     "db/raids/ony.lua": {
-      "sha256": "2e68664eada3886c02e8a4f3f6c179bc813e6d1178cf599416f92ec52ba11c5d",
-      "bytes": 8173
+      "sha256": "43081e4781d99e8973a0af080014ddfd0b361a89aeff27b2dbab08b4f1e427d0",
+      "bytes": 18497
     },
     "db/raids/th.lua": {
-      "sha256": "62542a59b84705bf11a412a5993e79b43debb00248d575afd39a589bef2237cf",
-      "bytes": 11395
+      "sha256": "dc843f4423815b6f7933c4b32306b4b70b59eb3afdb952ed71ae171b3facf84d",
+      "bytes": 45835
     },
     "db/raids/world.lua": {
-      "sha256": "3628bb059355b57aa7dba19fe93d761cf4d60b6388230938318cd4b9845db9ea",
-      "bytes": 15179
+      "sha256": "455a515f7fd3b5f70ef24799b91b8bfc5961e4a2c80ccbe3549c547d0f382222",
+      "bytes": 33293
     },
     "db/raids/zg.lua": {
-      "sha256": "492219cd465d9450e9a927e96da571163a0ebe6bc377cd856386787b40ddf4bd",
-      "bytes": 40121
+      "sha256": "a28f7595ab84dfa82979112af24b98e5da7da4a3cf804d4a4ca664c15206930b",
+      "bytes": 59331
     },
     "frame/InstanceJournalFrame.lua": {
       "sha256": "e2e571983f6f18b1c0641fa7be85ac1dbe028a12e65c93c07bbef5642c77ae3c",
       "bytes": 23130
     },
     "frame/InstanceJournalFrameEncounter.lua": {
-      "sha256": "2f74c57a4d654f9cbc5c59bcbf67ce33b8a3615a4651297c153786cb50b2ce94",
-      "bytes": 13641
+      "sha256": "41000d86db1a5c8f14110a28e1e81777e5bc21f0b1ecbf70c70cae36b283c10f",
+      "bytes": 13792
     },
     "frame/InstanceJournalFrameFilters.lua": {
       "sha256": "ec05803deb2c34ec0ebb2aa6bf5eade63d8f01e8176aa365b7e2e8f4a8022ddc",
       "bytes": 7060
     },
     "frame/InstanceJournalFrameLoot.lua": {
-      "sha256": "83fca97785f73ab5e1a4d94ff22666ae0167cf50cb2a18e9d2280415885e1856",
-      "bytes": 21411
+      "sha256": "a615d74d4ad3e65474f2bab728b2f54f820df0f1888c6e5d4382a07742ac4ced",
+      "bytes": 22277
     },
     "frame/InstanceJournalFrameOverview.lua": {
       "sha256": "4c19e420eae9f76660c3727fc866e9bb41ef1c2d56d2b77b6d22c40fc5da8e83",
@@ -312,12 +316,12 @@
       "bytes": 9587
     },
     "InstanceJournal.lua": {
-      "sha256": "4d814ec706622920692fe6991693aaf72aa6b8e6b1fecb06fecf41fa8bfd6a15",
-      "bytes": 877
+      "sha256": "c280c9b7c2f3ca3ca6bef77e0a2fb1998784227ef3647935121d558a45854a6a",
+      "bytes": 878
     },
     "InstanceJournal.toc": {
-      "sha256": "0d9b377c019916fb7c82f9e3657082507e7d466e51b14c2b8ccb44ad52d3dc55",
-      "bytes": 3662
+      "sha256": "89355d1ad501470d9fe3745d6e1a3f31faee5432bcafcb493494518c463baf66",
+      "bytes": 3635
     },
     "InstanceJournal.xml": {
       "sha256": "f2ce91bca3cde6ae6d561658aeac03ceb01e671cefad9ed08360868c21905700",
@@ -336,8 +340,8 @@
       "bytes": 6870
     },
     "InstanceJournalMap.lua": {
-      "sha256": "6f7acc79bdecf5f8fe54abdeeb55e97c37a043ca478f4f89f594f5eb18841c58",
-      "bytes": 20018
+      "sha256": "bd748aea3180f6968770f4b9a8a3b5793e3cd8add1aa38c23a521de8aeefd74e",
+      "bytes": 20216
     },
     "InstanceJournalQuestHistory.lua": {
       "sha256": "67102b05852a14518ec9556ba52a6529068593c0e88809ca7e1f195d27604915",
@@ -348,32 +352,32 @@
       "bytes": 1211
     },
     "locale/InstanceJournal-deDE.lua": {
-      "sha256": "621c2029ce85f74cf039e2867bce7871e68834a285c99d956777d439fa06983f",
-      "bytes": 462718
+      "sha256": "0b2134a0ab031114d07142b4ec9f1952ce25837c6c7f40ff98d1ab8eb9117b1c",
+      "bytes": 915131
     },
     "locale/InstanceJournal-enUS.lua": {
-      "sha256": "f1b609a5038eaec79b3d36a05791546145ae6858b8f95dd5016507ee331bcffe",
-      "bytes": 554752
+      "sha256": "ce178367f8700cf3cf76bb0503002e748b4062a2cd1fee6c84c1d5e1dee75352",
+      "bytes": 949529
     },
     "locale/InstanceJournal-esES.lua": {
-      "sha256": "9fb4932d0d95e177473c370b1944b3652fb69ef2e3c87885f220f062f056a451",
-      "bytes": 452785
+      "sha256": "1839032b6186a9a11de14f2bcd0e3f6e95db085067ff57eadf02763effa7ed9c",
+      "bytes": 902194
     },
     "locale/InstanceJournal-frFR.lua": {
-      "sha256": "0f5f22b01f0345fdb99de7e35747857f4dfacb7cd87a2c404ee0136b7ce06c8d",
-      "bytes": 461118
+      "sha256": "d48dd42219323d11fb720655cdf29c048a945e9a1d2472a8d541e93d03a9eb82",
+      "bytes": 923146
     },
     "locale/InstanceJournal-ptBR.lua": {
-      "sha256": "f9d37ba363f60c1b74b0d3864db10256a36cbbc340f2f20d83412d3d37ea63c8",
-      "bytes": 441005
+      "sha256": "d282e73cf8d779846de02083e5d68344c777926d6c91a3ee145c343a3c3246eb",
+      "bytes": 875754
     },
     "locale/InstanceJournal-ruRU.lua": {
-      "sha256": "9e027807fd60f1b8e4f0a20ec517876148fc380e17663a88ad96317f6d28bd29",
-      "bytes": 661511
+      "sha256": "7a334c8526a53eae1714bebb9f19dee435f62b9fe5664d38f2a5a313edbeab78",
+      "bytes": 1265815
     },
     "locale/InstanceJournal-zhCN.lua": {
-      "sha256": "a3b4198a58939138b9062ebbdbda399f5e228495fc84cdbeed84f93fdfe1ab2d",
-      "bytes": 571472
+      "sha256": "6155b07e747bc8710d937e703c5f830e2b69fb81ce30b266512e13255f6c8fda",
+      "bytes": 980089
     },
     "media/dungeons/bfd/akumai-frame.blp": {
       "sha256": "772357bc201742e039de1ed697f874a5de27666d349663faf426951328b71b36",
@@ -679,6 +683,14 @@
       "sha256": "bba7a27249ba82830b1613aa6deee49a0c7b7c62033e3bca550750b69eb538c8",
       "bytes": 87556
     },
+    "media/dungeons/brd/theldren-frame.blp": {
+      "sha256": "d87e037d413e54e34ab7f8ac1d397a1df482519bc3e3b4b69ed6274b2f61e22b",
+      "bytes": 87556
+    },
+    "media/dungeons/brd/theldren-portrait.blp": {
+      "sha256": "e1024a5a99d4887528865be2c41ca3b1c4f4d9e53b201e581828bcaee592b21f",
+      "bytes": 87556
+    },
     "media/dungeons/brd/vault-frame.blp": {
       "sha256": "761eeecc45648a6181b35c64707df63272af7c47674e7123ad810feaef3f4806",
       "bytes": 87556
@@ -733,6 +745,14 @@
     },
     "media/dungeons/cg/raxxieth-portrait.blp": {
       "sha256": "4946bb528758eb8f73ae44f363c6b680adfd12b44deefd1c5e957cafd0ff2ef0",
+      "bytes": 87556
+    },
+    "media/dungeons/cg/wardens-frame.blp": {
+      "sha256": "9a05bbe949ee9cbd9d589bec18607d4f8dba6aabb7890bd57a48247adcf2d60c",
+      "bytes": 87556
+    },
+    "media/dungeons/cg/wardens-portrait.blp": {
+      "sha256": "6fb5abaee6bffea4fdadcef160a65baaac4569126791c3c1843c06401037d0d6",
       "bytes": 87556
     },
     "media/dungeons/deadmines/background.blp": {
@@ -845,6 +865,14 @@
     },
     "media/dungeons/dme/hydrospawn-portrait.blp": {
       "sha256": "ce09ab1a48f7f3e7b43672dc23d6c307aa493276dddb8e63d459568265ef1a8a",
+      "bytes": 87556
+    },
+    "media/dungeons/dme/isalien-frame.blp": {
+      "sha256": "28d5ed5bbfde9ce391c092ef2a7606a536b8af65044c946bd8f5d852758a82df",
+      "bytes": 87556
+    },
+    "media/dungeons/dme/isalien-portrait.blp": {
+      "sha256": "c0e211c495bbedc6718f8d1f208e03acde5ba7b890b61ed8144005b52c910921",
       "bytes": 87556
     },
     "media/dungeons/dme/lethtendris-frame.blp": {
@@ -1018,6 +1046,14 @@
     "media/dungeons/dmw/background.blp": {
       "sha256": "4a32c6712ad3a052a945f5a3ade347049b761e35f0d0b02cba5328a4911b0c79",
       "bytes": 349700
+    },
+    "media/dungeons/dmw/dreadsteed-frame.blp": {
+      "sha256": "12334407f31f6429b85c74df2f2929c22e22dafbc65b37950e4ae7ee532549d3",
+      "bytes": 87556
+    },
+    "media/dungeons/dmw/dreadsteed-portrait.blp": {
+      "sha256": "17421138440fda89f1323d77c1eaa703f5f5aa71ff4685c9c4d56a78685262cf",
+      "bytes": 87556
     },
     "media/dungeons/dmw/grid-background.blp": {
       "sha256": "40596dd1dc5e5edee296c6a4a7ec9fd464ec9a092a7e88cbce4754a74b5e4a39",
@@ -1423,6 +1459,14 @@
       "sha256": "e71481958911b21f4f7f4aca8ac31191538142d5012314da02383a9eb8dd3673",
       "bytes": 87556
     },
+    "media/dungeons/lbrs/morgrayhoof-frame.blp": {
+      "sha256": "d879d07afe4ee1833f2363783bd518cea3a20509df5690453bf771787f6d1e72",
+      "bytes": 87556
+    },
+    "media/dungeons/lbrs/morgrayhoof-portrait.blp": {
+      "sha256": "349eeb50b3b40a43163f4698068e178112be79a3b1d91d7a0e2ecf324e295f96",
+      "bytes": 87556
+    },
     "media/dungeons/lbrs/mother-frame.blp": {
       "sha256": "b8654ed1711968427cd61659f993a0a1de1abc4f89442e8d0ff42108518b2d37",
       "bytes": 87556
@@ -1727,12 +1771,28 @@
       "sha256": "4581ccc2771b4ea6baa9be265245bde7d2d78fcef6d8a73eaaaa94ef2ac66c19",
       "bytes": 87556
     },
+    "media/dungeons/rfk/roogug-frame.blp": {
+      "sha256": "1d2f1603c6a8ed703ee7784f1081863325669f055906bee64e0bd65b26f5857f",
+      "bytes": 87556
+    },
+    "media/dungeons/rfk/roogug-portrait.blp": {
+      "sha256": "a9fe68db2ad696c3d05c6dde743f4812554882d5197d03b7f9c9bb6beb6ae685",
+      "bytes": 87556
+    },
     "media/dungeons/rfk/rotthorn-frame.blp": {
       "sha256": "0394b7873888d9a07550e6c98cec7aed3e8a232eb4f603c3706a9da4d74943b1",
       "bytes": 87556
     },
     "media/dungeons/rfk/rotthorn-portrait.blp": {
       "sha256": "64139677cabfa7a06fb57a2ec612129ba20c85505254dcc736f7e8412df3f274",
+      "bytes": 87556
+    },
+    "media/dungeons/rfk/spearhide-frame.blp": {
+      "sha256": "cf7996cc661c1072eded3edc74a3470c081a753572679acccca2770e8e57a584",
+      "bytes": 87556
+    },
+    "media/dungeons/rfk/spearhide-portrait.blp": {
+      "sha256": "f63c0ce9cd19a8452aabb52504dd3195d272917d68650f2ae9d14aa9cb189186",
       "bytes": 87556
     },
     "media/dungeons/scholo/alexei-frame.blp": {
@@ -2335,6 +2395,14 @@
       "sha256": "3c49dee920731668ab116eb73f097fa3ca915f7ee963f1091630d19f501a5148",
       "bytes": 87556
     },
+    "media/dungeons/strat/jarienandsothos-frame.blp": {
+      "sha256": "aace813f9ef1fc879d49f889cd0ccd12824c14b22d8d8fcac7decc360cee7d34",
+      "bytes": 87556
+    },
+    "media/dungeons/strat/jarienandsothos-portrait.blp": {
+      "sha256": "8a1d8760642b744cbf3453ff109d2c5e4f5b3200f69026352a084d9598f332a9",
+      "bytes": 87556
+    },
     "media/dungeons/strat/maleki-frame.blp": {
       "sha256": "944fc280bfba490857f8a66ee304db71d1a6a3792c874c5047b037eb15a4ca0c",
       "bytes": 87556
@@ -2899,6 +2967,14 @@
       "sha256": "7f505d77ac840418221d2b0fbde2f7089de896f763cd0528497e0c1d58686bda",
       "bytes": 349700
     },
+    "media/dungeons/zf/dustwraith-frame.blp": {
+      "sha256": "e351ecc82525eb287be414aa6a10bcff45007a1f764b12f14829fd48bcfeecd0",
+      "bytes": 87556
+    },
+    "media/dungeons/zf/dustwraith-portrait.blp": {
+      "sha256": "fbff628aab468a6140ec90c46ce45c9a2364b7d8724ec8a7b7f35943c8e030c6",
+      "bytes": 87556
+    },
     "media/dungeons/zf/gahzrilla-frame.blp": {
       "sha256": "6fe115bb9fd9ebc9e95ad541d50490cb107868f5e722b85d67a8b25c69800a74",
       "bytes": 87556
@@ -2910,6 +2986,14 @@
     "media/dungeons/zf/grid-background.blp": {
       "sha256": "9ae5d9fdc0c611f6a4ef57ca0d2fc468416163695d92f2f1c3015276be4b5228",
       "bytes": 43876
+    },
+    "media/dungeons/zf/sandarr-frame.blp": {
+      "sha256": "06a1c04b68c07e6c7136be70f9332504a93d44cfb80659fee5af9a1325a1340b",
+      "bytes": 87556
+    },
+    "media/dungeons/zf/sandarr-portrait.blp": {
+      "sha256": "4bb6911e999ae41356402b970e64906a74a4970384da6c26322937c20d523465",
+      "bytes": 87556
     },
     "media/dungeons/zf/sezzziz-frame.blp": {
       "sha256": "4dd0f17faee2be058f2af3fa6ddfed1425dcbc76b193c92da3dee773518870a6",
@@ -2933,6 +3017,14 @@
     },
     "media/dungeons/zf/ukorz-portrait.blp": {
       "sha256": "4db4888d9813318bf4ba0a9d19b8f5b7e3e3c2fa2a5bcef7ee044eb135bac94c",
+      "bytes": 87556
+    },
+    "media/dungeons/zf/velratha-frame.blp": {
+      "sha256": "7e669da2d666942a3afce6bd7614fc85dd26481064fb2a6ffa62266e1fb03af0",
+      "bytes": 87556
+    },
+    "media/dungeons/zf/velratha-portrait.blp": {
+      "sha256": "1a107e5d7ee038b7ae1cfaef05a5271d5578081f1a860644e7b323c3945a8080",
       "bytes": 87556
     },
     "media/dungeons/zf/zeljeb-frame.blp": {
@@ -4280,8 +4372,8 @@
       "bytes": 516
     },
     "README.md": {
-      "sha256": "c80d3d5ffb2e79078b9ddea95270b81289b3014c71b9506063a780937da127fb",
-      "bytes": 7175
+      "sha256": "9481e58b297e03c7da26959a04f78fbd1aa8cf72571bac0bfb4960cfcc861bbc",
+      "bytes": 7256
     }
   },
   "symlinks": {},

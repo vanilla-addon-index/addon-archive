@@ -88,10 +88,17 @@ function ImportFromJSON(json)
             group = tonumber(g)
         end
 
-        -- extract name
+        -- Extract name
         local _, _, n = string.find(slotBlock, '"name"%s*:%s*"([^"]+)"')
         if n then
             name = n
+
+            -- Remove spaces around /
+            name = string.gsub(name, "%s*/%s*", "/")
+
+            -- Trim leading and trailing spaces
+            name = string.gsub(name, "^%s+", "")
+            name = string.gsub(name, "%s+$", "")
         end
 
         -- only insert valid entries (ignore non-slot objects)

@@ -10,7 +10,7 @@ local borderModule = ShaguTweaks:register({
   title = T["Item Rarity Borders"],
   description = T["Show item rarity as colored borders on bags, bank, character, inspect, merchant, quest, mail, trade, craft, tradeskill and loot frames."],
   expansions = { ["vanilla"] = true },
-  category = T["Tooltip & Items"],
+  category = T["Loot & Items"],
   enabled = true,
 })
 
@@ -18,7 +18,7 @@ local glowModule = ShaguTweaks:register({
   title = T["Item Rarity Glows"],
   description = T["Show a rarity-colored glow on item buttons independently from Item Rarity Borders."],
   expansions = { ["vanilla"] = true },
-  category = T["Tooltip & Items"],
+  category = T["Loot & Items"],
   enabled = nil,
 })
 
@@ -56,6 +56,7 @@ local equipmentOptions = {
 }
 local bagOptions = { borderMin = 0, glowMin = 2 }
 local bankOptions = { borderMin = 2, glowMin = 2 }
+local bankBagOptions = { borderMin = 0, borderOnly = true, defaultAlpha = 0, preserveRarity = true }
 local weaponOptions = {
   default = { r = .2, g = .2, b = .2 },
   borderMin = 0,
@@ -73,7 +74,17 @@ local icon12Options = {
   borderInset = 2, glowInset = 12, borderMin = 2, glowMin = 2,
   defaultAlpha = 0,
 }
-local lootOptions = { borderMin = 1, glowMin = 2, defaultAlpha = 0 }
+local lootOptions = { defaultAlpha = 0, quest = false, preserveRarity = true }
+local rollOptions = { borderInset = 4, defaultAlpha = 0, quest = false, preserveRarity = true, borderOnly = true }
+local rollForGlowOptions = { quest = false, glowOnly = true }
+
+local enchantingItems = {
+  [7421] = 6218, [7795] = 6339, [13628] = 11130, [13702] = 11145, [20051] = 16207,
+  [14293] = 11287, [14807] = 11288, [14809] = 11289, [14810] = 11290,
+  [15596] = 11811, [17180] = 12655, [17181] = 12810,
+  [25124] = 20744, [25125] = 20745, [25126] = 20746, [25127] = 20747,
+  [25128] = 20750, [25129] = 20749, [25130] = 20748,
+}
 
 local function Quality(itemID)
   if not itemID then return end
@@ -108,9 +119,6 @@ local function TrackColdItem(button, itemID, quality)
     end
     return
   end
-  if not API.eventutils or not _G.C_EventUtils
-    or not _G.C_EventUtils.IsEventValid("GET_ITEM_INFO_RECEIVED") then return end
-
   if not itemEvents then
     itemEvents = CreateFrame("Frame")
     itemEvents:SetScript("OnEvent", function()
@@ -126,8 +134,7 @@ local function TrackColdItem(button, itemID, quality)
       StopItemEventsIfIdle()
       if refresh and not itemRefreshQueued then
         itemRefreshQueued = true
-        if API.timer then API.Defer(RetryItemColors)
-        else ShaguTweaks.QueueFunction(RetryItemColors) end
+        API.Defer(RetryItemColors)
       end
     end)
   end
@@ -195,11 +202,11 @@ local function SetVisualColor(button, itemID, opts, knownQuality)
     hasRarity = true
   end
 
-  if Engine.borders then
+  if Engine.borders and not opts.glowOnly then
     local border = AddBorder(button, opts.borderInset or 3, default)
     if border then
       -- Common items must stay white even under a global UI palette.
-      border.stPreserveRarityColor = opts.mailTrade or nil
+      border.stPreserveRarityColor = opts.mailTrade or opts.preserveRarity or nil
       if hasRarity then
         border:SetBackdropBorderColor(r, g, b, 1)
       else
@@ -211,7 +218,7 @@ local function SetVisualColor(button, itemID, opts, knownQuality)
     button.ShaguTweaks_border:SetBackdropBorderColor(default.r, default.g, default.b, 0)
   end
 
-  if Engine.glows then
+  if Engine.glows and not opts.borderOnly then
     local glow = EnsureGlow(button, opts.glowInset or 14)
     if glow then
       local glowRarity = quest or (quality ~= nil and quality >= (opts.glowMin or 2))
@@ -249,6 +256,94 @@ local function ApplyIconButton(button, icon, itemID, opts)
   ReanchorToIcon(button, icon, opts and opts.borderInset or 2, opts and opts.glowInset or 14)
 end
 
+local function RefreshStockRollBorder()
+  if not Engine.borders or not this.rollID then return end
+  local icon = _G[this:GetName() .. "IconFrame"]
+  local _, _, _, quality = GetLootRollItemInfo(this.rollID)
+  SetVisualColor(icon, nil, rollOptions, quality)
+end
+
+local function CreateRollForSlotRim(icon)
+  -- The stock loot button's beveled slot texture has a transparent center.
+  -- RollFor gives its icon a flat backdrop instead, so use the actual slot art.
+  local stock = _G.LootButton1
+  local source = stock and stock:GetNormalTexture()
+  local rim = icon:CreateTexture(nil, "OVERLAY")
+  rim.stLootItemArtwork = true
+  rim:SetTexture(source and source:GetTexture() or "Interface\\Buttons\\UI-Quickslot2")
+  rim:SetWidth(source and source:GetWidth() or 64)
+  rim:SetHeight(source and source:GetHeight() or 64)
+  if source then
+    local point, _, relativePoint, x, y = source:GetPoint(1)
+    rim:SetPoint(point or "CENTER", icon, relativePoint or "CENTER", x or 0, y or -1)
+    rim:SetTexCoord(source:GetTexCoord())
+  else
+    rim:SetPoint("CENTER", icon, "CENTER", 0, -1)
+  end
+  icon.stRollForSlotRim = rim
+  return rim
+end
+
+local function RecolorRollForItem(row, item)
+  local icon = row.icon
+  if not icon then return end
+
+  local coin = item.slot and item.slot > 0 and LootSlotIsCoin and LootSlotIsCoin(item.slot)
+  local quality = tonumber(item.quality)
+  local isItem = (not coin or coin == 0) and (item.link or item.tooltip_link or (quality and quality > 0))
+  icon.stPreserveRarityColor = true
+  icon:SetBackdropBorderColor(0, 0, 0, 1)
+  if icon.texture then
+    icon.texture.stLootItemArtwork = true
+    icon.texture:SetVertexColor(1, 1, 1, 1)
+  end
+
+  local rim = icon.stRollForSlotRim
+  if Engine.borders then
+    rim = rim or CreateRollForSlotRim(icon)
+    local r, g, b = 1, 1, 1
+    if isItem and quality then r, g, b = GetItemQualityColor(quality) end
+    rim:SetVertexColor(r, g, b, 1)
+    rim:Show()
+  elseif rim then
+    rim:Hide()
+  end
+
+  SetVisualColor(icon, nil, rollForGlowOptions, isItem and quality or nil)
+  if not Engine.glows and icon.ShaguTweaks_itemRarityGlow then
+    icon.ShaguTweaks_itemRarityGlow:Hide()
+  end
+end
+
+local function HookRollForLootBody()
+  local body = _G.RollForLootFrame
+  if not body or body.stItemBorders or type(body.add_line) ~= "function" then return end
+  body.stItemBorders = true
+
+  local addLine = body.add_line
+  body.add_line = function(lineType, configure, padding)
+    if lineType ~= "dropped_item" or not (Engine.borders or Engine.glows) then
+      return addLine(lineType, configure, padding)
+    end
+    return addLine(lineType, function(kind, row, lines)
+      if not row.stItemBorders and type(row.SetItem) == "function" then
+        row.stItemBorders = true
+        hooksecurefunc(row, "SetItem", RecolorRollForItem)
+      end
+      return configure(kind, row, lines)
+    end, padding)
+  end
+end
+
+local function HookRollForLoot()
+  local loot = _G.RollFor and _G.RollFor.LootFrame
+  if loot and not loot.stItemBorders then
+    loot.stItemBorders = true
+    hooksecurefunc(loot, "new", HookRollForLootBody)
+  end
+  HookRollForLootBody()
+end
+
 function Engine:Install()
   if self.installed then return end
   self.installed = true
@@ -271,13 +366,12 @@ function Engine:Install()
     end
   end
 
-  local function RefreshBags(bagID)
-    bagID = bagID and tonumber(bagID) or nil
+  local function RefreshBags(bagID, dirtyBags)
     for frameIndex = 1, 12 do
       local frame = _G["ContainerFrame" .. frameIndex]
       if frame and frame:IsShown() then
         local id = frame:GetID()
-        if not bagID or id == bagID then
+        if (not bagID or id == bagID) and (not dirtyBags or dirtyBags[id]) then
           local name = frame:GetName()
           for slot = 1, MAX_CONTAINER_ITEMS do
             local button = _G[name .. "Item" .. slot]
@@ -299,10 +393,25 @@ function Engine:Install()
   end
 
   local function RefreshBank()
+    if not BankFrame or not BankFrame:IsVisible() then return end
     for slot = 1, 28 do
       local button = _G["BankFrameItem" .. slot]
       if button then
         SetVisualColor(button, API.GetContainerItemID(-1, slot), bankOptions)
+      end
+    end
+    if not Engine.borders then return end
+
+    local purchasedSlots = GetNumBankSlots()
+    for slot = 1, purchasedSlots do
+      local button = _G["BankFrameBag" .. slot]
+      if button then
+        -- The stock button's GetInventorySlot uses the active script's 'this'.
+        local inventorySlot = BankButtonIDToInvSlotID(button:GetID(), 1)
+        local itemID = inventorySlot and inventorySlot > 0 and API.GetInventoryItemID("player", inventorySlot)
+        if itemID or button.ShaguTweaks_border then
+          SetVisualColor(button, itemID, bankBagOptions)
+        end
       end
     end
   end
@@ -460,11 +569,7 @@ function Engine:Install()
   local function QueueSendMailRefresh()
     if sendMailRefreshPending then return end
     sendMailRefreshPending = true
-    if API.timer then
-      API.Defer(RunSendMailRefresh)
-    else
-      ShaguTweaks.QueueFunction(RunSendMailRefresh)
-    end
+    API.Defer(RunSendMailRefresh)
   end
 
   local function PaintTradeSlot(button, name, link)
@@ -550,10 +655,7 @@ function Engine:Install()
 
     local output = _G.CraftIcon
     if output then
-      local name = GetCraftInfo(id)
-      local link = name and ShaguTweaks.GetItemLinkByName and ShaguTweaks.GetItemLinkByName(name)
-      local itemID = link and API.GetItemIDFromLink(link)
-      SetVisualColor(output, itemID, transparentOptions)
+      SetVisualColor(output, enchantingItems[_G.GetCraftSpellID(id)], transparentOptions)
     end
 
     local num = GetCraftNumReagents(id) or 0
@@ -576,9 +678,14 @@ function Engine:Install()
     for buttonIndex = 1, 4 do
       local button = _G["LootButton" .. buttonIndex]
       local slot = startSlot + buttonIndex - 1
-      local itemID = slot <= numLoot and API.GetLootSlotItemID(slot) or nil
       if button then
-        SetVisualColor(button, itemID, lootOptions)
+        local itemID, quality
+        if buttonIndex <= perPage and slot <= numLoot and LootSlotIsItem(slot) then
+          itemID = API.GetLootSlotItemID(slot)
+          local _, _, _, slotQuality = GetLootSlotInfo(slot)
+          quality = slotQuality
+        end
+        SetVisualColor(button, itemID, lootOptions, quality)
       end
     end
   end
@@ -617,15 +724,31 @@ function Engine:Install()
     if InspectFrame then HookScript(InspectFrame, "OnShow", RefreshInspect) end
   end)
 
-  local bags = CreateFrame("Frame", nil, ContainerFrame1)
+  local bags = CreateFrame("Frame")
+  local dirtyBags = {}
+  local allBags, bagsPending
+  local function FlushBags()
+    if not bagsPending then return end
+    bagsPending = nil
+    RefreshBags(nil, not allBags and dirtyBags or nil)
+    allBags = nil
+    for id in pairs(dirtyBags) do dirtyBags[id] = nil end
+  end
   bags:RegisterEvent("BAG_UPDATE")
-  bags:SetScript("OnEvent", function() RefreshBags(arg1) end)
+  bags:RegisterEvent("BAG_UPDATE_DELAYED")
+  bags:SetScript("OnEvent", function()
+    if event == "BAG_UPDATE_DELAYED" then FlushBags(); return end
+    local id = tonumber(arg1)
+    if id then dirtyBags[id] = true else allBags = true end
+    bagsPending = true
+  end)
   hooksecurefunc("ContainerFrame_OnShow", function()
-    RefreshBags(this and this:GetID())
+    RefreshBags(this and tonumber(this:GetID()))
   end)
 
   local bank = CreateFrame("Frame", nil, BankFrame)
   bank:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
+  bank:RegisterEvent("PLAYERBANKBAGSLOTS_CHANGED")
   bank:SetScript("OnEvent", RefreshBank)
   bank:SetScript("OnShow", RefreshBank)
 
@@ -695,6 +818,7 @@ function Engine:Install()
   loot:RegisterEvent("LOOT_SLOT_CLEARED")
   loot:RegisterEvent("LOOT_CLOSED")
   loot:SetScript("OnEvent", function()
+    if event == "LOOT_OPENED" then HookRollForLootBody() end
     if event == "LOOT_CLOSED" then
       for i = 1, 4 do
         local button = _G["LootButton" .. i]
@@ -705,6 +829,15 @@ function Engine:Install()
     end
   end)
   hooksecurefunc("LootFrame_Update", RefreshLoot)
+  for index = 1, _G.NUM_GROUP_LOOT_FRAMES or 4 do
+    local frame = _G["GroupLootFrame" .. index]
+    if frame then HookScript(frame, "OnShow", RefreshStockRollBorder) end
+  end
+  if _G.RollForLootFrame or (_G.RollFor and _G.RollFor.LootFrame) then
+    HookRollForLoot()
+  elseif GetAddOnInfo and GetAddOnInfo("RollFor") then
+    HookAddonOrVariable("RollFor", HookRollForLoot)
+  end
 
   self:RefreshAll()
 end

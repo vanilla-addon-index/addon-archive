@@ -9,7 +9,7 @@ sh tests/run_all.sh ../tools/lua5.0/lua5.0
 The interpreter defaults to `lua5.0` if omitted. The runner discovers all
 `tests/test_*.lua` files, reports every failure, prints a final count, and exits
 unsuccessfully if any suite fails. It is developer tooling, is not loaded by the
-addon, and has no in-game overhead. The current suite contains 45 test files.
+addon, and has no in-game overhead.
 
 Individual checks can also be run from the addon root:
 
@@ -64,8 +64,8 @@ click forwarding, stopping a hidden drag and persistent raid group-number hiding
 
 Action-bar checks cover the Reduced Actionbar prerequisite, automatic movement integration, outline-only dragging,
 dependent bars, saved anchors, native relayout, reset, hidden progress bars and
-mouseover bars. Golden name-header checks cover the opaque texture, active
-palette, font/text updates and switching between NPC and player targets. Quest/gossip checks cover native parchment crops, tile dimensions, idempotence and removal of the stationery overlay. Actual action
+mouseover bars. Bronze checks verify that window-title shading leaves the
+target name bar to the unit frame. Quest/gossip checks cover native parchment crops, tile dimensions, idempotence and removal of the stationery overlay. Actual action
 execution, paging, stances, pet transitions and title-strip rendering need game QA.
 
 Cast-bar checks cover initialization despite an old disabled flag, checkbox removal, saved position protection and reset.
@@ -112,7 +112,7 @@ Proc-highlight checks cover capability detection, pre-existing procs, direct spe
 
 Initialization-hook checks exercise one deferred listener, duplicate dependency checks, callback ordering/context, nested registration, reentrant events, errors, teardown and reactivation using Lua 5.0.
 
-Recolor-audit regressions cover marked rarity preservation during recursive passes, formatted Golden titles, and partial/zero-size mail tile retries without duplicate crops.
+Recolor-audit regressions cover marked rarity preservation during recursive passes, formatted Bronze titles, and partial/zero-size mail tile retries without duplicate crops.
 
 Quest-log checks use the inspected Turtle native 512/256-pixel tiles, preserve list and parchment crops, exclude empty-page art, and reject replacement stationery overlays.
 

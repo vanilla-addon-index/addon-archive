@@ -522,10 +522,20 @@ local function PrunePlayers(realmdb)
     end
     table.sort(stamps)
 
-    local cutoff = stamps[n - MAX_CACHED_PLAYERS]
+    local excess = n - MAX_CACHED_PLAYERS
+    local cutoff = stamps[excess]
+    local ties = 0
+    for i = excess, 1, -1 do
+      if stamps[i] ~= cutoff then break end
+      ties = ties + 1
+    end
     for name, data in pairs(players) do
-      if (GetPlayerTimestamp(data) or 0) <= cutoff then
+      local seen = GetPlayerTimestamp(data) or 0
+      if seen < cutoff then
         players[name] = nil
+      elseif seen == cutoff and ties > 0 then
+        players[name] = nil
+        ties = ties - 1
       end
     end
   end
@@ -563,8 +573,7 @@ libunitscan:RegisterEvent("PLAYER_ENTERING_WORLD")
 libunitscan:RegisterEvent("PLAYER_LOGOUT")
 libunitscan:RegisterEvent("FRIENDLIST_UPDATE")
 libunitscan:RegisterEvent("GUILD_ROSTER_UPDATE")
-libunitscan:RegisterEvent("RAID_ROSTER_UPDATE")
-libunitscan:RegisterEvent("PARTY_MEMBERS_CHANGED")
+libunitscan:RegisterEvent("GROUP_ROSTER_UPDATE")
 libunitscan:RegisterEvent("PLAYER_TARGET_CHANGED")
 libunitscan:RegisterEvent("WHO_LIST_UPDATE")
 libunitscan:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
@@ -654,7 +663,7 @@ libunitscan:SetScript("OnEvent", function()
       end
     end
 
-  elseif event == "RAID_ROSTER_UPDATE" then
+  elseif event == "GROUP_ROSTER_UPDATE" and GetNumRaidMembers() > 0 then
     local name, class, SubGroup, level, _
     local now = time()
     for i = 1, GetNumRaidMembers() do
@@ -663,7 +672,7 @@ libunitscan:SetScript("OnEvent", function()
       AddData("players", name, class, level, nil, GUIDIfClassless("raid" .. i, class), now)
     end
 
-  elseif event == "PARTY_MEMBERS_CHANGED" then
+  elseif event == "GROUP_ROSTER_UPDATE" then
     local name, class, level, unit, _
     local now = time()
     for i = 1, GetNumPartyMembers() do

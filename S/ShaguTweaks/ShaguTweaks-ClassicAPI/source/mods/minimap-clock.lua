@@ -3,12 +3,71 @@ local T = ShaguTweaks.T
 local API = ShaguTweaks.API
 
 local module = ShaguTweaks:register({
-  title = T["MiniMap Clock"],
+  title = T["Minimap Clock"],
   description = T["Adds a small 24h clock to the mini map with an integrated timer. Left click the clock to toggle the timer. Left click the timer to start/pause or right click to reset."],
   expansions = { ["vanilla"] = true },
   category = T["Minimap & World Map"],
+  section = T["Minimap"],
   enabled = true,
 })
+
+local darkerBackdrops = ShaguTweaks:register({
+  title = T["Minimap Darker Backdrops"],
+  description = T["Use the Addon Button Panel's darker background for the minimap clock, timer, framerate, and latency."],
+  expansions = { vanilla = true },
+  category = T["Minimap & World Map"],
+  section = T["Minimap"],
+  enabled = false,
+  enable = function() end, -- The readouts apply the saved style when enabled.
+})
+
+local darkUI, bronzeUI = T["Dark"], T["Bronze"]
+local function SilverBorderUnavailable(config)
+  if config[darkUI] == 1 or config[bronzeUI] == 1 then
+    return T["Available with the Default UI theme."]
+  end
+  if config.uiBorder and config.uiBorder ~= "disabled" then
+    return T["Available when UI Border is Disabled."]
+  end
+end
+
+local silverBorder = ShaguTweaks:register({
+  title = T["Minimap Silver Border"],
+  description = T["Use the default tooltip's silver border on the minimap, clock, timer, framerate, and latency."],
+  expansions = { vanilla = true },
+  category = T["Minimap & World Map"],
+  section = T["Minimap"],
+  enabled = false,
+  unavailable = SilverBorderUnavailable,
+})
+
+local function GetSilverBorder()
+  if ShaguTweaks_config[silverBorder.title] == 1 and not SilverBorderUnavailable(ShaguTweaks_config) then
+    return TOOLTIP_DEFAULT_COLOR
+  end
+end
+
+silverBorder.enable = function()
+  local color = GetSilverBorder()
+  if not color or not MinimapBorder then return end
+  if MinimapBorder.SetDesaturated then MinimapBorder:SetDesaturated(true) end
+  MinimapBorder:SetVertexColor(color.r, color.g, color.b, 1)
+end
+
+function ShaguTweaks.ApplyMinimapSilverBorder(frame)
+  local color = GetSilverBorder()
+  if color then frame:SetBackdropBorderColor(color.r, color.g, color.b, 1) end
+end
+
+function ShaguTweaks.StyleMinimapReadout(frame)
+  if ShaguTweaks_config[darkerBackdrops.title] == 1 then
+    frame:SetBackdropColor(.05, .05, .05, .95)
+  else
+    frame:SetBackdropColor(.4, .4, .4, 1)
+  end
+  local color = ShaguTweaks.UIBorder or GetSilverBorder()
+  if color then frame:SetBackdropBorderColor(color.r, color.g, color.b, color.a or 1) end
+end
 
 MinimapClock = CreateFrame("Frame", "Clock", Minimap)
 MinimapClock:Hide()
@@ -24,7 +83,6 @@ MinimapClock:SetBackdrop({
   insets = { left = 3, right = 3, top = 3, bottom = 3 }
 })
 MinimapClock:SetBackdropBorderColor(.9,.8,.5,1)
-MinimapClock:SetBackdropColor(.4,.4,.4,1)
 
 MinimapTimer = CreateFrame("Button", "MinimapTimer", Minimap)
 MinimapTimer:Hide()
@@ -40,7 +98,6 @@ MinimapTimer:SetBackdrop({
   insets = { left = 3, right = 3, top = 3, bottom = 3 }
 })
 MinimapTimer:SetBackdropBorderColor(.9,.8,.5,1)
-MinimapTimer:SetBackdropColor(.4,.4,.4,1)
 MinimapTimer:SetMovable(true)
 MinimapTimer:SetClampedToScreen(true)
 MinimapTimer:SetUserPlaced(true)
@@ -49,6 +106,9 @@ MinimapTimer:RegisterForDrag("LeftButton")
 MinimapTimer:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
 module.enable = function(self)
+  ShaguTweaks.StyleMinimapReadout(MinimapClock)
+  ShaguTweaks.StyleMinimapReadout(MinimapTimer)
+
   local timermax = 99 * 3600 + 59 * 60 + 59 -- 99:59:59
   local timerstarted = nil
   local timerelapsed = 0

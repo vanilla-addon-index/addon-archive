@@ -13,5 +13,5 @@ assert(string.find(main,retired,1,true))
 local env={ShaguTweaks_config={['AoE Loot']=1,['Loot Quality']=1},ShaguTweaks={T=setmetatable({},{__index=function(_,k)return k end})}}
 local chunk=assert(loadstring(retired));setfenv(chunk,env);chunk()
 assert(env.ShaguTweaks_config['AoE Loot']==nil and env.ShaguTweaks_config['Loot Quality']==1)
-assert(string.find(read('Docs/EXTRAS_MERGE.md'),'https://github.com/rotaruandrei93/AutoAreaLoot',1,true))
-print('Removed AoE Loot: source/manifest/API cleanup, retired saved setting and migration replacement link passed')
+local guide=read('Docs/EXTRAS_MERGE.md');assert(string.find(guide,"ClassicAPI has its own **AoE Loot** key",1,true) and not string.find(guide,'AutoAreaLoot',1,true))
+print('Removed AoE Loot: source/manifest/API cleanup, retired saved setting and migration replacement passed')

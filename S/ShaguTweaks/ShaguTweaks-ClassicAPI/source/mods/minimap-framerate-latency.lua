@@ -5,10 +5,11 @@ local T = ShaguTweaks.T
 local floor = math.floor
 
 local module = ShaguTweaks:register({
-  title = T["MiniMap Framerate & Latency"],
+  title = T["Minimap Framerate & Latency"],
   description = T["Adds a small framerate & latency display to the mini map."],
   expansions = { ["vanilla"] = true, ["tbc"] = nil },
   category = T["Minimap & World Map"],
+  section = T["Minimap"],
   enabled = nil,
 })
 
@@ -16,8 +17,8 @@ local TARGET_FPS = 60
 local LOW_LATENCY = tonumber(_G.PERFORMANCEBAR_LOW_LATENCY) or 300
 local MEDIUM_LATENCY = tonumber(_G.PERFORMANCEBAR_MEDIUM_LATENCY) or 600
 
-local function CreateStatusFrame(width)
-  local frame = CreateFrame("Frame", nil, Minimap)
+local function CreateStatusFrame(name, width)
+  local frame = CreateFrame("Frame", name, Minimap)
   frame:SetFrameLevel(64)
   frame:SetWidth(width)
   frame:SetHeight(23)
@@ -32,7 +33,6 @@ local function CreateStatusFrame(width)
     insets = { left = 3, right = 3, top = 3, bottom = 3 },
   })
   frame:SetBackdropBorderColor(.9, .8, .5, 1)
-  frame:SetBackdropColor(.4, .4, .4, 1)
 
   frame.text = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   frame.text:SetFont(STANDARD_TEXT_FONT, 12, "OUTLINE")
@@ -74,24 +74,20 @@ module.enable = function(self)
     self.ticker = nil
   end
 
-  -- Extras is ClassicAPI-first. Do not restore the original permanent
-  -- OnUpdate implementation when the native scheduler is unavailable.
-  if type(_G.C_Timer) ~= "table" or type(_G.C_Timer.NewTicker) ~= "function" then
-    return
-  end
-
   if not self.fpsFrame then
-    self.fpsFrame = CreateStatusFrame(49)
-    self.latencyFrame = CreateStatusFrame(51)
+    self.fpsFrame = CreateStatusFrame("ShaguTweaksMinimapFPS", 49)
+    self.latencyFrame = CreateStatusFrame("ShaguTweaksMinimapLatency", 51)
   end
 
   local fpsFrame = self.fpsFrame
   local latencyFrame = self.latencyFrame
+  ShaguTweaks.StyleMinimapReadout(fpsFrame)
+  ShaguTweaks.StyleMinimapReadout(latencyFrame)
   local lowFPS, highFPS
   local lowMS, highMS
 
-  -- Follow the existing ShaguTweaks MiniMap Clock instead of independently
-  -- anchoring to MinimapCluster. MiniMap Square and mover integrations already
+  -- Follow the existing ShaguTweaks Minimap Clock instead of independently
+  -- anchoring to MinimapCluster. Minimap Square and mover integrations already
   -- reposition that clock, so these counters follow automatically regardless
   -- of module initialization order.
   fpsFrame:ClearAllPoints()

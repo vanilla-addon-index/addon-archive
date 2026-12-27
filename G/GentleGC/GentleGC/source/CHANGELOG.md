@@ -3,6 +3,20 @@
 All notable changes to this OctoWoW edition of Gentle GC. Versions follow
 `GentleGC.toc`. Dates are the commit dates (UTC).
 
+## 2.9.0 - 2026-12-10
+
+### Added
+- Optional DucielPerf support. GentleGC uses native collection counts and timings,
+  respects combat and loading deferrals, and skips companion measurements during
+  deferred loading.
+- ClassicAPI AddOn Options panel for all GentleGC settings and diagnostic actions.
+- `/ggc collect off` disables GentleGC's collections and combat headroom while
+  keeping diagnostics active. `/ggc collect on` restores scheduling.
+
+### Changed
+- Query ClassicAPI movement only when standstill scheduling can run. Query
+  falling state only while stationary.
+
 ## 2.8.2 - 2026-11-02
 
 ### Fixed

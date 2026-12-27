@@ -138,10 +138,6 @@ local function Check(native)
   local earth=env.ShaguTweaksTotem2;local pending=earth.expiry
   modules['Totem Timers']:disable();assert(pending.cancelled and not earth.binding.enabled)
   modules['Totem Timers']:enable();assert(earth.binding.enabled)
- else
-  assert(holder.scripts.OnUpdate and not totem.binding)
-  assert(totem.time.text=='29')
-  now=36;env.arg1=.1;holder.scripts.OnUpdate();assert(totem.time.text=='3' and totem.time.textColor[2]==.2)
  end
  modules['Totem Timers']:disable()
  effects={{kind='ROOT',finish=now+20,total=20},{kind='STUN',finish=now+4,total=4}}
@@ -164,10 +160,6 @@ local function Check(native)
   local oldEnd=alert.bar.timer.finish
   effects[1].finish=now+10;effects[1].total=10
   advance(.3);assert(alert.bar.timer.finish>oldEnd and effectReads>listReads)
-  local scalarQuery=env.C_LossOfControl.GetSchoolLockout
-  env.C_LossOfControl.GetSchoolLockout=nil
-  listReads=effectReads;advance(.3);assert(effectReads>listReads,'older scalar-less API must still detect extensions')
-  env.C_LossOfControl.GetSchoolLockout=scalarQuery
   advance(6);assert(alert.shown,'old expiry must not hide the extended lockout')
   local beforeDisable=effectReads
   modules['Loss of Control Alert']:disable();advance(20)
@@ -177,11 +169,8 @@ local function Check(native)
   effects={{kind='ROOT',finish=now+10,total=10}};emit('LOSS_OF_CONTROL_UPDATE')
   table.insert(effects,{kind='FEAR',finish=now+3,total=3});emit('LOSS_OF_CONTROL_ADDED')
   assert(alert.title.text=='Feared');advance(3.1);assert(alert.title.text=='Rooted')
- else
-  assert(alert.scripts.OnUpdate and alert.time.text=='4.0')
-  env.arg1=.05;alert.scripts.OnUpdate();assert(alert.title.text=='Stunned')
  end
  modules['Loss of Control Alert']:disable()
 end
-Check(true);Check(false)
-print('Control timers: native totem fill/text/expiry, replacements, preview/disable cleanup, loss-of-control priority/untimed effects, school extension scalar checks and older API fallback passed')
+Check(true)
+print('Control timers: native totem fill/text/expiry, replacements, preview/disable cleanup, loss-of-control priority/untimed effects, and school extension scalar checks passed')

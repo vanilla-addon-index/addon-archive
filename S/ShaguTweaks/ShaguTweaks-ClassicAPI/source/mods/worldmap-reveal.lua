@@ -4,10 +4,11 @@ local API = ShaguTweaks.API
 local hooksecurefunc = ShaguTweaks.hooksecurefunc
 
 local module = ShaguTweaks:register({
-  title = T["Reveal World Map"],
+  title = T["World Map Reveal"],
   description = T["Reveals unexplored world map areas and shows exploration hints."],
   expansions = { ["vanilla"] = true, ["tbc"] = false },
   category = T["Minimap & World Map"],
+  section = T["World Map"],
   maintainer = "@shagu (GitHub)",
   enabled = true,
   config = {
@@ -33,9 +34,20 @@ module.enable = function(self)
   mapreveal.onmap.text:SetPoint("LEFT", mapreveal.onmap, "RIGHT", 2, 0)
   mapreveal.onmap.text:SetText(T["Reveal Unexplored"])
 
+  local function UpdateRevealToggle()
+    if WORLDMAP_WINDOWED == 1 then
+      mapreveal.onmap:Hide()
+    else
+      mapreveal.onmap:SetChecked(enabled)
+      mapreveal.onmap:Show()
+    end
+  end
   mapreveal.onmap:SetScript("OnShow", function()
-    this:SetChecked(enabled)
+    if WORLDMAP_WINDOWED == 1 then this:Hide() else this:SetChecked(enabled) end
   end)
+  hooksecurefunc("WorldMapFrame_Minimize", UpdateRevealToggle)
+  hooksecurefunc("WorldMapFrame_Maximize", UpdateRevealToggle)
+  UpdateRevealToggle()
 
   mapreveal.onmap:SetScript("OnClick", function()
     enabled = this:GetChecked() and true or false

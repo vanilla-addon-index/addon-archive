@@ -41,9 +41,7 @@ local function SetPreview(on)
   if S.preview == on then return end
   S.preview = on
   if on then
-    local tint = ShaguTweaks.UITint
-    S.mover.border:SetVertexColor(tint and tint.r or 1, tint and tint.g or 1,
-      tint and tint.b or 1, tint and tint.a or 1)
+    ShaguTweaks.ThemeCastbar(S.mover)
     S.mover:Show()
   else
     CastingBarFrame:StopMovingOrSizing()
@@ -51,11 +49,31 @@ local function SetPreview(on)
   end
 end
 
--- Same look as the Swing Timer preview bars: the classic cast bar with its
--- border and spark, full, in the cast bar's gold.
+local function StylePlayerBar()
+  if not ShaguTweaks.UsesTooltipBorder() then return end
+  for _, region in ipairs({ CastingBarFrame:GetRegions() }) do
+    local path = region.GetTexture and region:GetTexture()
+    if type(path) == "string" and string.find(string.lower(path), "ui-castingbar-border", 1, true) then
+      region:Hide()
+    end
+  end
+  if _G.CastingBarSpark then
+    _G.CastingBarSpark:SetWidth(CastingBarFrame:GetHeight() * 2)
+    _G.CastingBarSpark:SetHeight(CastingBarFrame:GetHeight() * 2)
+  end
+  if _G.CastingBarFlash then _G.CastingBarFlash:SetTexture(nil) end
+  ShaguTweaks.StyleCastbar(CastingBarFrame)
+  ShaguTweaks.PlaceCastbarText(_G.CastingBarText, CastingBarFrame, 0)
+  ShaguTweaks.ThemeCastbar(CastingBarFrame)
+end
+
+-- Same look as the Swing Timer preview bars: the cast bar in the selected
+-- style with its spark, full, in the cast bar's gold.
 local function CreateMover()
   local m = CreateFrame("StatusBar", "ShaguTweaksCastBarMover", UIParent)
   m:SetFrameStrata("DIALOG")
+  m:SetWidth(CastingBarFrame:GetWidth())
+  m:SetHeight(CastingBarFrame:GetHeight())
   m:SetAllPoints(CastingBarFrame)
   m:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
   m:SetStatusBarColor(1, .7, 0)
@@ -68,22 +86,12 @@ local function CreateMover()
   m.bg:SetAllPoints(m)
   m.bg:SetTexture(0, 0, 0, .5)
 
-  -- Keep the rim above the StatusBar's ARTWORK fill during preview/dragging.
-  m.border = m:CreateTexture(nil, "OVERLAY")
-  m.border:SetTexture("Interface\\CastingBar\\UI-CastingBar-Border")
-  m.border:SetWidth(256)
-  m.border:SetHeight(64)
-  m.border:SetPoint("TOP", m, "TOP", 0, 28)
-
-  m.spark = m:CreateTexture(nil, "OVERLAY")
-  m.spark:SetTexture("Interface\\CastingBar\\UI-CastingBar-Spark")
-  m.spark:SetBlendMode("ADD")
-  m.spark:SetWidth(32)
-  m.spark:SetHeight(32)
-  m.spark:SetPoint("CENTER", m, "RIGHT", 0, 2)
+  ShaguTweaks.StyleCastbar(m)
+  m.spark = ShaguTweaks.CreateCastbarSpark(m)
+  m.spark:SetPoint("CENTER", m, "RIGHT", 0, m.sparkY)
 
   m.text = m:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  m.text:SetPoint("CENTER", m, "CENTER", 0, 3)
+  ShaguTweaks.PlaceCastbarText(m.text, m, 3)
   m.text:SetText(T["Cast Bar"])
 
   m:SetScript("OnMouseDown", function()
@@ -114,6 +122,7 @@ ShaguTweaks.EnableCastBarMover = function()
   if not S.mover then
     S.orig = CastingBarFrame.SetPoint
     CreateMover()
+    StylePlayerBar()
 
     CastingBarFrame:SetMovable(true)
     CastingBarFrame:SetClampedToScreen(true)

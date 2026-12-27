@@ -40,21 +40,13 @@ hashes.
 
 ## Screenshot manifest
 
-The following screenshots are also byte-identical to the files currently
-present in the canonical ShaguTweaks upstream repository:
-
-| Screenshot | Status | Git blob SHA-1 |
-| --- | --- | --- |
-| `screenshots/bighealthclass.jpg` | exact-upstream-git-blob-match | `e97227e5ebed5e3329861e3b215e627959c8daf1` |
-| `screenshots/castbars.jpg` | exact-upstream-git-blob-match | `d13825205dae12b20c36a964636fcdc1a8a06c92` |
-| `screenshots/dark.jpg` | exact-upstream-git-blob-match | `5ecdc53b81bb741f3332410ba154d5e5200f63a7` |
-| `screenshots/debufftimers.jpg` | exact-upstream-git-blob-match | `80e5ce75b50238722488c21d68054e95957313cf` |
-| `screenshots/menu.jpg` | exact-upstream-git-blob-match | `b433f7d819efcaa6440020932b8d4aaa289f4c60` |
-| `screenshots/settings.jpg` | exact-upstream-git-blob-match | `b196cf1d2d161f78de3f98ec070d87d358362371` |
+The files in `screenshots/` were taken in game for this fork's README. The
+screenshots inherited from the canonical ShaguTweaks repository are no longer
+included.
 
 These screenshots may depict World of Warcraft user-interface elements and
-other game assets. Recording an exact upstream match does not assert ownership
-of the underlying game content or grant additional rights in it.
+other game assets. Including them does not assert ownership of the underlying
+game content or grant additional rights in it.
 
 ## Important licensing boundary
 

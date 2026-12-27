@@ -1,6 +1,6 @@
 local root=(arg[1] or '.')..'/'
 local function read(path)local f=assert(io.open(root..path));local s=f:read('*a');f:close();return s end
-local function Check(native)
+local function Check(native,palette)
  local env=setmetatable({},{__index=getfenv(0)});env._G=env
  local frames,modules,timers,queue={},{},{},{}
  local now,cast,channel,selfTarget,queries=10,nil,nil,false,0
@@ -25,6 +25,7 @@ local function Check(native)
  function methods:SetWidth(w)self.width=w end
  function methods:GetWidth()return self.width end
  function methods:GetHeight()return 10 end
+ function methods:GetFrameLevel()return 1 end
  function methods:GetEffectiveScale()return 1 end
  function methods:SetTexture(t)self.path=t end
  function methods:SetText(t)self.text=t end
@@ -89,9 +90,16 @@ local function Check(native)
  local src=read('api.lua');local a=assert(string.find(src,'API.GetCastDuration = function',1,true));local b=assert(string.find(src,'API.IsSpellInRange =',a,true))
  local helper=assert(loadstring('local API=ShaguTweaks.API;local _G=ShaguTweaks.GetGlobalEnv();'..string.sub(src,a,b-1)));setfenv(helper,env);helper()
  local function load(path)local fn=assert(loadfile(root..path));setfenv(fn,env);fn()end
- load('mods/target-castbar.lua');modules['Enemy Castbars']:enable()
+ load('mods/castbar-style.lua');load('mods/target-castbar.lua');modules['Enemy Castbars']:enable()
+ env.ShaguTweaks.UIBorder=palette
  load('mods/improved-castbar.lua');modules['Improved Castbar']:enable()
  local target,player=env.ShaguTargetCastbar,env.STImprovedCastbar
+ local rim=player.texture.rim
+ if palette then
+  assert(rim[1]==palette.r and rim[2]==palette.g and rim[3]==palette.b and rim[4]==palette.a)
+ else
+  assert(not rim)
+ end
  assert(player.timerText.point[1]=='LEFT' and player.timerText.point[2]==env.CastingBarFrame
   and player.timerText.point[3]=='RIGHT' and player.timerText.point[4]>0,
   'player countdown is outside the right edge for both timer paths')
@@ -105,6 +113,7 @@ local function Check(native)
  suppliedDuration=env.C_DurationUtil.CreateDuration();suppliedDuration:SetTimeSpan(9,15)
  emit('UNIT_SPELLCAST_START','target');emit('UNIT_SPELLCAST_START','player')
  assert(target.shown and player.shown)
+ assert(player.texture.icon.path=='icon' and not player.texture.icon.tint)
  if native then
   assert(target.timer==suppliedDuration and target.direction==0 and not target.scripts.OnUpdate)
   assert(target.spark.point[2]==target:GetStatusBarTexture())
@@ -122,7 +131,7 @@ local function Check(native)
   channel.finish=16;emit('UNIT_SPELLCAST_CHANNEL_UPDATE','target');assert(target.timer.finish==16)
   -- Aura layout work coalesces; animation does not query casts or write values.
   emit('UNIT_AURA','target');emit('UNIT_AURA','target');assert(table.getn(queue)==1);runQueue()
-  env.TargetofTargetFrame:Show();env.TargetofTargetFrame.scripts.OnShow();runQueue();assert(target.positionY==-24)
+  env.TargetofTargetFrame:Show();env.TargetofTargetFrame.scripts.OnShow();runQueue();assert(target.positionY==-26)
   local activeTimer=target.timer
   env.ShaguTweaks.UITint={r=1,g=.78,b=.4,a=1};env.ShaguTweaks.UIBorder={r=.8,g=.62,b=.32,a=1}
   keys=true;emit('MODIFIER_STATE_CHANGED');assert(env.ShaguTweaksTargetCastBarMover.shown and target.timer==activeTimer)
@@ -148,11 +157,10 @@ local function Check(native)
   assert(target.shown and target.timer.finish==26 and target.text.text=='Remote')
   remote=nil;env.ShaguTweaks.libcast.db.guid=nil;env.ShaguTweaks.libcast.OnRemoteChanged('guid')
   assert(not target.shown)
- else
-  assert(target.scripts.OnUpdate and player.scripts.OnUpdate and not player.timerBinding)
-  env.this=target;target.scripts.OnUpdate();assert(target.value==1)
-  env.this=player;env.arg1=.1;player.scripts.OnUpdate();assert(player.timerText.text=='5.0s')
  end
 end
-Check(true);Check(false)
-print('Castbars: native snapshot/fallback durations, fill/spark/text ownership, delay/channel replacement, cancellation/expiry, player fade, self-target routing and older API animation passed')
+Check(true,{r=.95,g=.68,b=.35,a=1})
+Check(true,{r=.3,g=.3,b=.3,a=.9})
+Check(true)
+print('Improved Castbar: Bronze and Dark color the icon border and Default uses the native border')
+print('Castbars: native snapshot/fallback durations, fill/spark/text ownership, delay/channel replacement, cancellation/expiry, player fade and self-target routing passed')
