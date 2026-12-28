@@ -1,0 +1,17 @@
+{
+  "base": "9d781f8248d05620af5621e7dd281669be21da67",
+  "checks": "49 PASS; actual compatibility load and authored first-run Save & Close callback for all3modes",
+  "before": "native chat AddMessage overwritten by compatibility layer",
+  "after": "native chat frame AddMessage and send/parser identities preserved; opaque message identity retained",
+  "native_taint_engine_simulated": false,
+  "reported_all_slash_root_cause_proven": false,
+  "local_acceptance": "Pending fresh UI reload and first-run mode Save & Close /run + /cast comparison; do not clear owner settings",
+  "deployed_before": "LOCAL fourfilehashes identical to base; source identity established",
+  "sha256": {
+    "compat/forever.lua": "cdc23485bdf808738515d3ec3aa9775ce6c7617066620e6dfc9dbdcea95fe467",
+    "compat/client.lua": "10d7f25198849fa296f702d5c3e49fec4d0be04543b516e61c36079fc721ffeb",
+    "config.lua": "c026ffd0b73fec5c025e36ad2933f3432c7f63440004c32c1574c07c58150139",
+    "quest.lua": "4f35a8570754b5a0526e200f474563fe53d8454d669b95cb3a1900fe7bd555ad",
+    "tests/native_chat_ownership.lua": "e19006af9c059b7a1ec7be30a487999fb9a95852a5dd7586e1a6585c3ab20d70"
+  }
+}

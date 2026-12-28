@@ -1,0 +1,123 @@
+diff --git compat/pfUI.lua compat/pfUI.lua
+index a4732cb..9f2797b 100644
+--- compat/pfUI.lua
++++ compat/pfUI.lua
+@@ -197,4 +197,4 @@ pfUI.api.SkinButton = pfUI.api.SkinButton
+     b:SetDisabledTexture(nil)
+-    local funce = b:GetScript("OnEnter")
+-    local funcl = b:GetScript("OnLeave")
++    local funce = pfQuestGetFrameScript(b, "OnEnter")
++    local funcl = pfQuestGetFrameScript(b, "OnLeave")
+     b:SetScript("OnEnter", function()
+diff --git config.lua config.lua
+index 26716d8..5d7baaf 100644
+--- config.lua
++++ config.lua
+@@ -1049,3 +1049,3 @@ do -- welcome/init popup dialog
+
+-    local OnEnter = pfQuestInit[i]:GetScript("OnEnter")
++    local OnEnter = pfQuestGetFrameScript(pfQuestInit[i], "OnEnter")
+     pfQuestInit[i]:SetScript("OnEnter", function()
+@@ -1062,3 +1062,3 @@ do -- welcome/init popup dialog
+
+-    local OnLeave = pfQuestInit[i]:GetScript("OnLeave")
++    local OnLeave = pfQuestGetFrameScript(pfQuestInit[i], "OnLeave")
+     pfQuestInit[i]:SetScript("OnLeave", function()
+diff --git map.lua map.lua
+index 85a7c1a..6c1740a 100644
+--- map.lua
++++ map.lua
+@@ -594,10 +594,5 @@ function pfMap:ShowMapID(map)
+     local wasShown = WorldMapFrame:IsShown()
+-    if ToggleWorldMap then
+-      -- vanilla & tbc
+-      if not wasShown then
+-        ToggleWorldMap()
+-      end
+-    else
+-      -- wotlk
+-      WorldMapFrame:Show()
++    if not wasShown then
++      pfQuestOpenWorldMap()
++      if not WorldMapFrame:IsShown() then return end
+     end
+@@ -615,2 +610,3 @@ function pfMap:ShowMapID(map)
+         this:SetScript("OnUpdate", nil)
++        if not WorldMapFrame:IsShown() then return end
+         pfMap:SetMapByID(map)
+diff --git menu.lua menu.lua
+index 9bf1999..34b65d3 100644
+--- menu.lua
++++ menu.lua
+@@ -255,3 +255,3 @@ do -- tracking menu
+     local shown = pfQuestMenu:IsShown()
+-    local onShow = pfQuestMenu:GetScript("OnShow")
++    local onShow = pfQuestGetFrameScript(pfQuestMenu, "OnShow")
+     pfQuestMenu:Hide()
+diff --git quest.lua quest.lua
+index 5864f08..476c956 100644
+--- quest.lua
++++ quest.lua
+@@ -760,3 +760,3 @@ function pfQuest:AddQuestLogIntegration()
+       -- Preserve the existing script and append ours directly instead.
+-      local previous = frame:GetScript(script)
++      local previous = pfQuestGetFrameScript(frame, script)
+       frame:SetScript(script, function()
+@@ -1070,5 +1070,5 @@ function pfQuest:AddWorldMapIntegration()
+   if levelToggle and not levelToggle.pfQuestLevelMenuHook then
+-    local previous = levelToggle:GetScript("OnClick")
+-    local previousEnter = levelToggle:GetScript("OnEnter")
+-    local previousLeave = levelToggle:GetScript("OnLeave")
++    local previous = pfQuestGetFrameScript(levelToggle, "OnClick")
++    local previousEnter = pfQuestGetFrameScript(levelToggle, "OnEnter")
++    local previousLeave = pfQuestGetFrameScript(levelToggle, "OnLeave")
+     levelToggle:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+diff --git tracker.lua tracker.lua
+index 470b378..6239408 100644
+--- tracker.lua
++++ tracker.lua
+@@ -500,4 +500,3 @@ function tracker.ButtonClick()
+     if tracker.mode == "QUEST_TRACKING" then
+-      C_QuestLog.SetSelectedQuest(this.questid)
+-      ShowUIPanel(QuestLogFrame)
++      pfQuestOpenQuest(this.questid)
+       return
+@@ -507,5 +506,3 @@ function tracker.ButtonClick()
+         -- show questlog
+-        HideUIPanel(QuestLogFrame)
+-        SelectQuestLogEntry(data.qlogid)
+-        ShowUIPanel(QuestLogFrame)
++        pfQuestOpenQuest(C_QuestLog.GetQuestIDForLogIndex(data.qlogid))
+         break
+@@ -533,9 +530,3 @@ function tracker.ButtonClick()
+     -- show world map
+-    if ToggleWorldMap then
+-      -- vanilla & tbc
+-      ToggleWorldMap()
+-    else
+-      -- wotlk
+-      WorldMapFrame:Show()
+-    end
++    pfQuestOpenWorldMap()
+   elseif IsControlKeyDown() and pfQuest_config["spawncolors"] == "0" then
+--- quest.lua
++++ quest.lua
+@@ -613,12 +613,15 @@ function pfQuest:AddQuestLogIntegration()
+     return
+   end
+ 
+-  local dockFrame = EQL3_QuestLogDetailScrollChildFrame
+-    or ShaguQuest_QuestLogDetailScrollChildFrame
+-    or QuestLogDetailScrollChildFrame
+   local dockTitle = EQL3_QuestLogDescriptionTitle
+     or ShaguQuest_QuestLogDescriptionTitle
+     or pfQuestCompat.QuestLogDescriptionTitle
++  -- 70334 has no QuestLogDetailScrollChildFrame: a nil parent left Show/Hide/Clean/Reset floating on screen
++  -- (report 152648). Dock on the frame that owns the description header so the buttons hide with it.
++  local dockFrame = EQL3_QuestLogDetailScrollChildFrame
++    or ShaguQuest_QuestLogDetailScrollChildFrame
++    or QuestLogDetailScrollChildFrame
++    or (dockTitle and dockTitle:GetParent())
+ 
+   dockTitle:SetHeight(dockTitle:GetHeight() + 30)
+   dockTitle:SetJustifyV("BOTTOM")

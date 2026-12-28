@@ -86,3 +86,4 @@
 | [pfUI-ThreatPlates](pfUI-ThreatPlates--1145/) | Unit Frames | 1 | mirrored |
 | [pfUI-TotemBar](pfUI-TotemBar/) | Class | 1 | mirrored |
 | [PriestCompanion](PriestCompanion/) | Class | 1 | mirrored |
+| [pfQuest-Octoforever](pfQuest-Octoforever/) | Quests & Leveling | 1 | mirrored |

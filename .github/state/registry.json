@@ -32450,6 +32450,33 @@
       "active": true,
       "kind": "Class",
       "site": "https://vanilla-addon-index.github.io/addon/uber"
+    },
+    {
+      "id": 1214,
+      "name": "pfQuest-Octoforever",
+      "folder": "P/pfQuest-Octoforever",
+      "components": [
+        {
+          "originalUrl": "https://github.com/gtmahmoud/pfQuest-Octoforever",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "gtmahmoud",
+            "repo": "pfQuest-Octoforever",
+            "name": "pfQuest-Octoforever",
+            "url": "https://github.com/gtmahmoud/pfQuest-Octoforever",
+            "api": "https://api.github.com/repos/gtmahmoud/pfQuest-Octoforever"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Apache-2.0"
+        }
+      ],
+      "active": true,
+      "kind": "Quests & Leveling",
+      "site": "https://vanilla-addon-index.github.io/addon/pfquest-octoforever"
     }
   ],
   "archiveTitle": "Addon archive",

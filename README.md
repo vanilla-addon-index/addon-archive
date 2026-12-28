@@ -1099,5 +1099,6 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [OctoRaidCost](O/OctoRaidCost/) | Raid & Party | 1 | mirrored |
 | [PriestCompanion](P/PriestCompanion/) | Class | 1 | mirrored |
 | [UBER](U/UBER/) | Class | 2 | mirrored |
+| [pfQuest-Octoforever](P/pfQuest-Octoforever/) | Quests & Leveling | 1 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.

@@ -1,0 +1,6 @@
+## Interface: 16001
+## Title: |cff33ffccpf|cffffffffQuest |cffccccccLoader
+## Notes: Loads pfQuest and pfQuest-turtle right after you enter the world, so their large quest database no longer lengthens the loading screen.
+## Author: Praxis
+## Version: 1.0.0
+loader.lua
