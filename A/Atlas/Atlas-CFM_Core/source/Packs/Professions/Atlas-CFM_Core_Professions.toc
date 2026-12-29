@@ -1,0 +1,11 @@
+## Interface: 11200
+## Title: Atlas-CFM |cff999999Professions data|r
+## Notes: Spell, crafting and profession trainer tables for Atlas-CFM. Loaded on demand by Atlas-CFM_Core (nested pack, needs DucielPerf 'Nested addon folders'); leave it enabled.
+## Version: 1.87
+## Author: CFM, etc
+## Dependencies: Atlas-CFM_Core
+## LoadOnDemand: 1
+
+Spells.lua
+Crafting.lua
+ProfessionTrainers.lua
