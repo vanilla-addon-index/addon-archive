@@ -1,0 +1,9 @@
+{
+  "id": "455978454",
+  "tag": "1.2",
+  "name": "",
+  "body": "CHANGELOG:\r\n\r\n  - added Teleport: Moonglade to the list of spell sources for druids\r\n  - fixed Bear Form re-appearing as an unlearned spell once Dire Bear Form is learned",
+  "published": "2026-11-23T20:47:48Z",
+  "prerelease": false,
+  "url": "https://github.com/Drakensangs/ModernSpellBookEnhanced/releases/tag/1.2"
+}

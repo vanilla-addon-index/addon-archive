@@ -1,0 +1,94 @@
+{
+  "upstream": "https://github.com/Drakensangs/EquipmentManager-Vanilla",
+  "source": {
+    "kind": "repository",
+    "host": "github.com",
+    "owner": "Drakensangs",
+    "repo": "EquipmentManager-Vanilla",
+    "name": "EquipmentManager-Vanilla",
+    "url": "https://github.com/Drakensangs/EquipmentManager-Vanilla",
+    "api": "https://api.github.com/repos/Drakensangs/EquipmentManager-Vanilla"
+  },
+  "commit": "9e08748527f2c22c2008d09db2450eefe40e2e1f",
+  "sourceFiles": {
+    "assets/Gear_64Grey.blp": {
+      "sha256": "2796be0743436633ee3a8e7bc6bb5a4da9bfed545e7d9b87851db49f9161e942",
+      "bytes": 6660
+    },
+    "assets/Search.blp": {
+      "sha256": "8270b39613bf56c7cf779da1affb38a6dcaa677d5a2ef58efd8cce37436cc528",
+      "bytes": 1556
+    },
+    "assets/UI-GearManager-Button-Pushed.blp": {
+      "sha256": "0ec55904834a2d7df2b2a8127cf854c68e8d01eb58dd169af3f1aae143a74fac",
+      "bytes": 6660
+    },
+    "assets/UI-GearManager-Button.blp": {
+      "sha256": "84811125b1b47c2d9f069ef5521a3d93113207a52b62f9c91b101942d5d7ef28",
+      "bytes": 6660
+    },
+    "assets/UI-GearManager-Flyout.blp": {
+      "sha256": "ed6fb794146073521072e20184eca425e58e1945a6e2f227ab2b19ea7a06f450",
+      "bytes": 88580
+    },
+    "assets/UI-GearManager-FlyoutButton.blp": {
+      "sha256": "314000ef1727fd8c4d794332ab3f2cc8d80d3ff1b5375526f7f57492decda20a",
+      "bytes": 3940
+    },
+    "assets/UI-GearManager-ItemButton-Highlight.blp": {
+      "sha256": "683e6e661852fdb651ef0f65f06dbfb365b489fd5b1470eeb7e72adc104d42e4",
+      "bytes": 6660
+    },
+    "assets/UI-GearManager-ItemIntoBag.blp": {
+      "sha256": "7abacbac77927be025df2473a718a3c4f5e0080cd7de53af6bc2e260e5d4d081",
+      "bytes": 3916
+    },
+    "assets/UI-GearManager-LeaveItem-Opaque.blp": {
+      "sha256": "070e826a1374e57f4c49cb93b6167d4ea56441893f9008230eef9720c71cd455",
+      "bytes": 3916
+    },
+    "assets/UI-GearManager-LeaveItem-Transparent.blp": {
+      "sha256": "9c1878ec6a5fbb8355cf88a057d97712b45e31bf7d41e704729d921ddf240bc6",
+      "bytes": 6660
+    },
+    "assets/UI-GearManager-Undo.blp": {
+      "sha256": "6e025105802af59882d6273315a8b5fc44933a611d991830653e598ca4913567",
+      "bytes": 3916
+    },
+    "EquipmentManager.lua": {
+      "sha256": "3ed845769da2b7ac049a2553fb9e1b4f5e0b247d4d1b79fe6db4f626e7f24bf5",
+      "bytes": 107131
+    },
+    "EquipmentManager.toc": {
+      "sha256": "39088562a1f1cc870b244ffd50f991a7ee4c942f1795d839bb55cb3b59f24685",
+      "bytes": 261
+    },
+    "README.md": {
+      "sha256": "148255d307ae4f37c6b31c4d192657cb4f668becd2e7d3425398eb29b8a6c16f",
+      "bytes": 2162
+    }
+  },
+  "symlinks": {},
+  "releases": {
+    "456279238": {
+      "tag": "1.5",
+      "folder": "1.5--456279238",
+      "assets": {
+        "785572052": {
+          "sha256": "3a8247759e06d1b72c8f1a0b096de122c6178102b04ffdd9b7014e117bfe405c",
+          "bytes": 51170,
+          "id": "785572052",
+          "name": "EquipmentManager.7z",
+          "url": "https://github.com/Drakensangs/EquipmentManager-Vanilla/releases/download/1.5/EquipmentManager.7z",
+          "path": "releases/1.5--456279238/assets/EquipmentManager.7z"
+        }
+      },
+      "source": {
+        "sha256": "c67e96372c834e70c1a6f0028749e8bea22ab8e748c37a1978c454f6aee49e70",
+        "bytes": 61809,
+        "path": "releases/1.5--456279238/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/Drakensangs/EquipmentManager-Vanilla/tarball/1.5"
+      }
+    }
+  }
+}

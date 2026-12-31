@@ -30,3 +30,4 @@
 | [WowLuaVanilla](WowLuaVanilla/) | Libraries | 1 | mirrored |
 | [WorldChatFilter](WorldChatFilter/) | Chat & Social | 1 | mirrored |
 | [WoodAndSeedsGather](WoodAndSeedsGather/) | Professions | 1 | mirrored |
+| [WhyCantIHoldAllTheseMacroIcons-Vanilla](WhyCantIHoldAllTheseMacroIcons-Vanilla/) | Macros | 1 | mirrored |

@@ -1,0 +1,21 @@
+{
+  "upstream": "https://octowow.st/git/Hapto/pfUI-BuffList",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Hapto",
+    "repo": "pfUI-BuffList",
+    "name": "pfUI-BuffList",
+    "url": "https://octowow.st/git/Hapto/pfUI-BuffList",
+    "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-BuffList"
+  },
+  "commit": "639858894e77933f8ce5ace1ad6f0a0651dd4722",
+  "sourceFiles": {
+    "README.md": {
+      "sha256": "b21363c3b2204264304c9007b16abaaf0224c1a57ddb1a6e12cffd16276b278c",
+      "bytes": 98
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

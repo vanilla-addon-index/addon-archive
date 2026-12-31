@@ -1,0 +1,174 @@
+{
+  "upstream": "https://github.com/Drakensangs/MobInfo2Enhanced-Vanilla",
+  "source": {
+    "kind": "repository",
+    "host": "github.com",
+    "owner": "Drakensangs",
+    "repo": "MobInfo2Enhanced-Vanilla",
+    "name": "MobInfo2Enhanced-Vanilla",
+    "url": "https://github.com/Drakensangs/MobInfo2Enhanced-Vanilla",
+    "api": "https://api.github.com/repos/Drakensangs/MobInfo2Enhanced-Vanilla"
+  },
+  "commit": "ebddc86b6dd75b26aa1bc791016ffff6be378cbe",
+  "sourceFiles": {
+    "MobInfo2/Bindings.xml": {
+      "sha256": "4bff9a80679ab6f30ea7cb83c5d4c462b05b9ca2f32b45330fbb483009149600",
+      "bytes": 103
+    },
+    "MobInfo2/localization.cn.lua": {
+      "sha256": "5113ff1a60fabb1663953f6e63dbbb45f69714cffb31033fe73dd12c0cd977ed",
+      "bytes": 19022
+    },
+    "MobInfo2/localization.de.lua": {
+      "sha256": "b9af0a149dc2d21cf5e526d4a2a5b867dbc31ae4d3da6c8b6dae136bb08ce9d6",
+      "bytes": 21804
+    },
+    "MobInfo2/localization.es.lua": {
+      "sha256": "bb73b4d672132d84cb8927e7c4361e3fdfbc7217cebfc4b815a86618c17325f1",
+      "bytes": 22624
+    },
+    "MobInfo2/localization.fr.lua": {
+      "sha256": "e8c45b0f5295be92dbac1ae0800d5755e5422631e45f4402b339cda2e5070c03",
+      "bytes": 23009
+    },
+    "MobInfo2/localization.ko.lua": {
+      "sha256": "94bebd08198bac8dc077208ca9743ae7bd49fc590607a00a1f9f050e44c894fb",
+      "bytes": 21987
+    },
+    "MobInfo2/localization.lua": {
+      "sha256": "ba5acfd17daa8d46b10e58306f5ccfb5f29b40726ce08cce1cf36eea6d9a0c4f",
+      "bytes": 20144
+    },
+    "MobInfo2/localization.tw.lua": {
+      "sha256": "c8e88ece5358bf6456dfd836045fd151ca3e99b51f5b25cda180d142fbc5b6fb",
+      "bytes": 19027
+    },
+    "MobInfo2/MI2_Events.lua": {
+      "sha256": "fb1f5168f141c0d5f4905b3f972bf0093f60a6cd3da3fd3452ef9663b772af7a",
+      "bytes": 31572
+    },
+    "MobInfo2/MI2_Health.lua": {
+      "sha256": "54236982104cf82b22be62429d56057b7556f52f8c72e54fd3bf1507f36510d8",
+      "bytes": 13869
+    },
+    "MobInfo2/MI2_IDLoader.lua": {
+      "sha256": "841579f01a7a9fd59c3523674bd0ba784a7024c82707e42efbd783ea2827f933",
+      "bytes": 9486
+    },
+    "MobInfo2/MI2_Import.lua": {
+      "sha256": "31ea52416883f9b297d6a5f1bb4e7011497d9c6687e2633d084d82656cff65db",
+      "bytes": 234668
+    },
+    "MobInfo2/MI2_Options.lua": {
+      "sha256": "4503a89925b9ab2cb0b918cd013764bba367b7bb1c4771d30f74721d0c5432c2",
+      "bytes": 36624
+    },
+    "MobInfo2/MI2_Search.lua": {
+      "sha256": "4f4e030d2c701fae5d9477179969a0b4785ae4ac1709c3f48e4eb89e761340a1",
+      "bytes": 13666
+    },
+    "MobInfo2/MI2_Slash.lua": {
+      "sha256": "9ca4ae77368e52da4dd684a7fd2074b2ed39ae7ec4f8c75561bbfa93e879c25b",
+      "bytes": 10137
+    },
+    "MobInfo2/MI2_Tooltip.lua": {
+      "sha256": "c128823e67b6939f6162e2bb1b6c8b2ab2ba5bae837ebadc97e66379441e5ec4",
+      "bytes": 29655
+    },
+    "MobInfo2/MobInfo2.lua": {
+      "sha256": "11ee29f11db986b55099c1f9499e2df0b1b969841bde76869d39121c710e4447",
+      "bytes": 69996
+    },
+    "MobInfo2/MobInfo2.toc": {
+      "sha256": "cd78200fd69360d110f3eb9a3062dc8df71573cba8e7aca7439239c542a084fe",
+      "bytes": 1580
+    },
+    "MobInfo2/MobInfo2.xml": {
+      "sha256": "45e598f6e0ac118cba135e1919353f1a477abc730ada3911d7ec42414be49f25",
+      "bytes": 3156
+    },
+    "MobInfo2_Browser/Bindings.xml": {
+      "sha256": "c9e7bab781ecf54efad629395733d643d9dc1aa794985424ac0024928f43a4f0",
+      "bytes": 195
+    },
+    "MobInfo2_Browser/localization.cn.lua": {
+      "sha256": "1b31dbe54120c3bd70d7dfaf2cdacf47263661f770be53a9b2faff2fad050890",
+      "bytes": 1212
+    },
+    "MobInfo2_Browser/localization.de.lua": {
+      "sha256": "a1df6f4f8aed5a6c8bace711a53cce1739173894c9858812e5b12531b38df004",
+      "bytes": 1254
+    },
+    "MobInfo2_Browser/localization.es.lua": {
+      "sha256": "d9f1a9d5aae3ce2e10ff46d41c350554859ca83d54bc74a17bbf36418bf807b6",
+      "bytes": 1283
+    },
+    "MobInfo2_Browser/localization.fr.lua": {
+      "sha256": "0ebd467546af471d091c3490e420e2eda4140560dba4797408a900aad686b5e8",
+      "bytes": 1310
+    },
+    "MobInfo2_Browser/localization.ko.lua": {
+      "sha256": "a4ed11f9a41856feeb334ac941a072c880f590c63e674973497fab614921d2f2",
+      "bytes": 1301
+    },
+    "MobInfo2_Browser/localization.lua": {
+      "sha256": "67baf68754fcedd780b64d8673909a42d0edd0b6046b929d17785589cf2fed8f",
+      "bytes": 1199
+    },
+    "MobInfo2_Browser/localization.tw.lua": {
+      "sha256": "8ab6d12fd2ece48b47232170a297a0d0ae56b90bd6549c0ebb925e2133e2379a",
+      "bytes": 1213
+    },
+    "MobInfo2_Browser/MI2B_pfUI.lua": {
+      "sha256": "db254fc8b1b77f985b033db4c6ed5731c6a1fa22e9817477119468ba3f95d130",
+      "bytes": 4949
+    },
+    "MobInfo2_Browser/MobInfo2_Browser.lua": {
+      "sha256": "9a2b41e5b8621cbd6ea57d772d46083e264c842146dbca1324e8a10d06bccfa8",
+      "bytes": 37666
+    },
+    "MobInfo2_Browser/MobInfo2_Browser.toc": {
+      "sha256": "a3426b82728feb145e15cc03b4afbe7b5ff2a9ca803d384c02969ffdef1a2cf9",
+      "bytes": 1292
+    },
+    "MobInfo2_Browser/MobInfo2_Browser.xml": {
+      "sha256": "8e16e410461954bf4bd6872392c758279d7c15791dfcf8fc26cf81efa08fed2b",
+      "bytes": 53265
+    },
+    "README.md": {
+      "sha256": "6bbe11eb5f598d74d1f929b274e0c89265c6a8361dc29f51cd75c7c08dc60ddb",
+      "bytes": 5553
+    }
+  },
+  "symlinks": {},
+  "releases": {
+    "478871200": {
+      "tag": "3.35",
+      "folder": "3.35--478871200",
+      "assets": {
+        "867383379": {
+          "sha256": "62e6f135d14349694f15c689d6495556894a7b43344b70191c9068e82f96c884",
+          "bytes": 127496,
+          "id": "867383379",
+          "name": "MobInfo2.7z",
+          "url": "https://github.com/Drakensangs/MobInfo2Enhanced-Vanilla/releases/download/3.35/MobInfo2.7z",
+          "path": "releases/3.35--478871200/assets/MobInfo2.7z"
+        },
+        "867383536": {
+          "sha256": "b9a13d2c3aecafeb0eb23626c34f156f2cc781d864fcece12b2043660ab5a5ef",
+          "bytes": 18430,
+          "id": "867383536",
+          "name": "MobInfo2_Browser.7z",
+          "url": "https://github.com/Drakensangs/MobInfo2Enhanced-Vanilla/releases/download/3.35/MobInfo2_Browser.7z",
+          "path": "releases/3.35--478871200/assets/MobInfo2_Browser.7z"
+        }
+      },
+      "source": {
+        "sha256": "a65977527e7e8b693510de5f53430c4e186faf7b55a087063ff8c1616e5b857c",
+        "bytes": 177661,
+        "path": "releases/3.35--478871200/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/Drakensangs/MobInfo2Enhanced-Vanilla/tarball/3.35"
+      }
+    }
+  }
+}

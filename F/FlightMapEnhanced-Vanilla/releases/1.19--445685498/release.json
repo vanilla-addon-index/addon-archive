@@ -1,0 +1,9 @@
+{
+  "id": "445685498",
+  "tag": "1.19",
+  "name": "",
+  "body": "CHANGELOG:\r\n\r\n - fixed world map tooltips being misaligned when DungeonMapsVanilla & Magnify are used together",
+  "published": "2026-11-14T23:54:41Z",
+  "prerelease": false,
+  "url": "https://github.com/Drakensangs/FlightMapEnhanced-Vanilla/releases/tag/1.19"
+}

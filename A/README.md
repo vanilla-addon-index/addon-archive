@@ -87,3 +87,4 @@
 | [AdeChatFix](AdeChatFix/) | Chat & Social | 1 | mirrored |
 | [AdeLazyBuffs](AdeLazyBuffs/) | Buffs & Debuffs | 1 | mirrored |
 | [AutoTradeSand](AutoTradeSand/) | Loot Distribution | 1 | mirrored |
+| [AutoEngage](AutoEngage/) | Combat | 1 | mirrored |

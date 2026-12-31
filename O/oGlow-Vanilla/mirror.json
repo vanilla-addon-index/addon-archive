@@ -1,0 +1,102 @@
+{
+  "upstream": "https://github.com/Drakensangs/oGlow-Vanilla",
+  "source": {
+    "kind": "repository",
+    "host": "github.com",
+    "owner": "Drakensangs",
+    "repo": "oGlow-Vanilla",
+    "name": "oGlow-Vanilla",
+    "url": "https://github.com/Drakensangs/oGlow-Vanilla",
+    "api": "https://api.github.com/repos/Drakensangs/oGlow-Vanilla"
+  },
+  "commit": "eee9dbf2b0cdc5a7e3b4d5c91c478890b2035eee",
+  "sourceFiles": {
+    "core/bags.lua": {
+      "sha256": "a81819738b5d1a181a298458b78fa368aef61f7f3f37669b615ab88f38e031ee",
+      "bytes": 2208
+    },
+    "core/bank.lua": {
+      "sha256": "3ded731850706b26fa1ff833783b9ec37bcef56a17760b759593bccabac44985",
+      "bytes": 1096
+    },
+    "core/char.lua": {
+      "sha256": "df7730430b695cf3b786f37676097023124d47779d46543f86db09ef99b26a7c",
+      "bytes": 3354
+    },
+    "core/craft.lua": {
+      "sha256": "094b22f1b8309ff73ed45e120409447233161b5f2a4c10206fd81c420d80fc23",
+      "bytes": 2145
+    },
+    "core/glow.lua": {
+      "sha256": "811f5cd95722dd2fa252e63ba5a5552d786b8c13f0ce5c14f2c38294836b28f4",
+      "bytes": 2704
+    },
+    "core/inspect.lua": {
+      "sha256": "9606a392d8e2300ffc3f01630588b6272d75ae227ed54d5137fa9cde1e11fe3c",
+      "bytes": 1777
+    },
+    "core/keyring.lua": {
+      "sha256": "7f57386d53c0b29848a3593955afcd49a8ccc8821fc9b381384181be55b5393f",
+      "bytes": 2038
+    },
+    "core/loot.lua": {
+      "sha256": "1f281261676b1e6aa5e9c70743aacfdff8eeca965dbcc60d3f1857a27fdabd07",
+      "bytes": 1457
+    },
+    "core/mail.lua": {
+      "sha256": "da12050d0dd2e02d432ad9cae30070ab63b923969e4084b78103102c7b4af836",
+      "bytes": 3653
+    },
+    "core/merchant.lua": {
+      "sha256": "d0e43e65a66204c9a778c37c73254f053d5d8b4f027626379c14fd89cbd20507",
+      "bytes": 3427
+    },
+    "core/options.lua": {
+      "sha256": "742bfad1db10ca2dbdb2b35e8d6ac89ca79429c80b4a14d7a1e6544e2438a067",
+      "bytes": 10948
+    },
+    "core/quest.lua": {
+      "sha256": "650d903dd8274a7ac6db37867f6bbbb8262c26e002caa2ffc826cdd93d3c47a1",
+      "bytes": 3113
+    },
+    "core/trade.lua": {
+      "sha256": "216ea9cc3846644651f55ab2a935fa31107f6e2f0d2664c0db3c67cf4d7f8379",
+      "bytes": 2034
+    },
+    "core/tradeskill.lua": {
+      "sha256": "1d36f4be9a207c4db7800a37b6301a7a261a6f7c26f830e60a234e496bb59773",
+      "bytes": 3988
+    },
+    "oGlow.toc": {
+      "sha256": "905efb23fcedda20256e3b5af34ee4bc5243cff9df6e06624f3e2574f7a62f2e",
+      "bytes": 535
+    },
+    "README.md": {
+      "sha256": "387aaccd0718e9cfa6097b986d25daebc499e19f6a9b1545c542ca02f82e5330",
+      "bytes": 3493
+    }
+  },
+  "symlinks": {},
+  "releases": {
+    "481042928": {
+      "tag": "1.19",
+      "folder": "1.19--481042928",
+      "assets": {
+        "877520209": {
+          "sha256": "bb2415e20e9609a9fab7d98edcfd0bc1c54a357f4d3d898b6258c0fac8f50434",
+          "bytes": 10230,
+          "id": "877520209",
+          "name": "oGlow.7z",
+          "url": "https://github.com/Drakensangs/oGlow-Vanilla/releases/download/1.19/oGlow.7z",
+          "path": "releases/1.19--481042928/assets/oGlow.7z"
+        }
+      },
+      "source": {
+        "sha256": "102f1ed0c19c6d4bd42f1f040334928ba85acec30857602d18e212a72a57476c",
+        "bytes": 12850,
+        "path": "releases/1.19--481042928/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/Drakensangs/oGlow-Vanilla/tarball/1.19"
+      }
+    }
+  }
+}

@@ -971,7 +971,7 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [MinimapButtonBag](M/MinimapButtonBag/) | Map & Minimap | 2 | mirrored |
 | [NotGrid](N/NotGrid/) | Unit Frames | 3 | mirrored |
 | [oRA2](O/oRA2/) | Raid & Party | 1 | mirrored |
-| [PallyPower](P/PallyPower-Turtle/) | Class | 3 | mirrored |
+| [PallyPower](P/PallyPower-Turtle/) | Class | 4 | mirrored |
 | [PostalReturned](P/PostalReturned/) | Auction & Economy | 1 | mirrored |
 | [PowerAuras](P/PowerAuras/) | Buffs & Debuffs | 1 | mirrored |
 | [Quickcall](Q/Quickcall/) | PvP | 1 | mirrored |
@@ -1100,5 +1100,18 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [PriestCompanion](P/PriestCompanion/) | Class | 1 | mirrored |
 | [UBER](U/UBER/) | Class | 2 | mirrored |
 | [pfQuest-Octoforever](P/pfQuest-Octoforever/) | Quests & Leveling | 1 | mirrored |
+| [OpulentCastingBars-Vanilla](O/OpulentCastingBars-Vanilla/) | Combat | 1 | mirrored |
+| [ModernSpellBookEnhanced](M/ModernSpellBookEnhanced/) | UI & Appearance | 1 | mirrored |
+| [oGlow-Vanilla](O/oGlow-Vanilla/) | Bags & Inventory | 1 | mirrored |
+| [MobInfo2Enhanced-Vanilla](M/MobInfo2Enhanced-Vanilla/) | Tooltip | 1 | mirrored |
+| [EquipmentManager-Vanilla](E/EquipmentManager-Vanilla/) | Bags & Inventory | 1 | mirrored |
+| [WhyCantIHoldAllTheseMacroIcons-Vanilla](W/WhyCantIHoldAllTheseMacroIcons-Vanilla/) | Macros | 1 | mirrored |
+| [pretty_lootalert-Vanilla](P/pretty_lootalert-Vanilla/) | Miscellaneous | 1 | mirrored |
+| [FlightMapEnhanced-Vanilla](F/FlightMapEnhanced-Vanilla/) | Map & Minimap | 1 | mirrored |
+| [Molinari-Vanilla](M/Molinari-Vanilla/) | Professions | 1 | mirrored |
+| [ExtendedVendorUI-Vanilla](E/ExtendedVendorUI-Vanilla/) | UI & Appearance | 1 | mirrored |
+| [AutoEngage](A/AutoEngage/) | Combat | 1 | mirrored |
+| [pfUI-BuffList](P/pfUI-BuffList/) | UI & Appearance | 1 | mirrored |
+| [SunderLord](S/SunderLord/) | Class | 1 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.

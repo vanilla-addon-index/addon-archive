@@ -40,3 +40,5 @@
 | [EasyRoute](EasyRoute/) | Quests & Leveling | 1 | mirrored |
 | [EquipMate](EquipMate/) | Bags & Inventory | 1 | mirrored |
 | [EGM](EGM/) | Auction & Economy | 1 | mirrored |
+| [EquipmentManager-Vanilla](EquipmentManager-Vanilla/) | Bags & Inventory | 1 | mirrored |
+| [ExtendedVendorUI-Vanilla](ExtendedVendorUI-Vanilla/) | UI & Appearance | 1 | mirrored |

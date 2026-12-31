@@ -28761,6 +28761,23 @@
           "error": null,
           "active": true,
           "license": "Unspecified"
+        },
+        {
+          "originalUrl": "https://octowow.st/git/shaga/PallyPower",
+          "folder": "PallyPower--shaga",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "shaga",
+            "repo": "PallyPower",
+            "name": "PallyPower",
+            "url": "https://octowow.st/git/shaga/PallyPower",
+            "api": "https://octowow.st/git/api/v1/repos/shaga/PallyPower"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
         }
       ],
       "active": true,
@@ -32362,11 +32379,11 @@
           },
           "status": "mirrored",
           "error": null,
-          "active": true,
+          "active": false,
           "license": "Unspecified"
         }
       ],
-      "active": true,
+      "active": false,
       "kind": "Unit Frames",
       "site": "https://vanilla-addon-index.github.io/addon/octofadf"
     },
@@ -32487,13 +32504,364 @@
           },
           "status": "mirrored",
           "error": null,
-          "active": true,
+          "active": false,
           "license": "Apache-2.0"
         }
       ],
-      "active": true,
+      "active": false,
       "kind": "Quests & Leveling",
       "site": "https://vanilla-addon-index.github.io/addon/pfquest-octoforever"
+    },
+    {
+      "id": 1220,
+      "name": "OpulentCastingBars-Vanilla",
+      "folder": "O/OpulentCastingBars-Vanilla",
+      "components": [
+        {
+          "originalUrl": "https://github.com/Drakensangs/OpulentCastingBars-Vanilla",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Drakensangs",
+            "repo": "OpulentCastingBars-Vanilla",
+            "name": "OpulentCastingBars-Vanilla",
+            "url": "https://github.com/Drakensangs/OpulentCastingBars-Vanilla",
+            "api": "https://api.github.com/repos/Drakensangs/OpulentCastingBars-Vanilla"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Combat",
+      "site": "https://vanilla-addon-index.github.io/addon/opulentcastingbars-vanilla"
+    },
+    {
+      "id": 1221,
+      "name": "ModernSpellBookEnhanced",
+      "folder": "M/ModernSpellBookEnhanced",
+      "components": [
+        {
+          "originalUrl": "https://github.com/Drakensangs/ModernSpellBookEnhanced",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Drakensangs",
+            "repo": "ModernSpellBookEnhanced",
+            "name": "ModernSpellBookEnhanced",
+            "url": "https://github.com/Drakensangs/ModernSpellBookEnhanced",
+            "api": "https://api.github.com/repos/Drakensangs/ModernSpellBookEnhanced"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "UI & Appearance",
+      "site": "https://vanilla-addon-index.github.io/addon/modernspellbookenhanced"
+    },
+    {
+      "id": 1222,
+      "name": "oGlow-Vanilla",
+      "folder": "O/oGlow-Vanilla",
+      "components": [
+        {
+          "originalUrl": "https://github.com/Drakensangs/oGlow-Vanilla",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Drakensangs",
+            "repo": "oGlow-Vanilla",
+            "name": "oGlow-Vanilla",
+            "url": "https://github.com/Drakensangs/oGlow-Vanilla",
+            "api": "https://api.github.com/repos/Drakensangs/oGlow-Vanilla"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Bags & Inventory",
+      "site": "https://vanilla-addon-index.github.io/addon/oglow-vanilla"
+    },
+    {
+      "id": 1223,
+      "name": "MobInfo2Enhanced-Vanilla",
+      "folder": "M/MobInfo2Enhanced-Vanilla",
+      "components": [
+        {
+          "originalUrl": "https://github.com/Drakensangs/MobInfo2Enhanced-Vanilla",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Drakensangs",
+            "repo": "MobInfo2Enhanced-Vanilla",
+            "name": "MobInfo2Enhanced-Vanilla",
+            "url": "https://github.com/Drakensangs/MobInfo2Enhanced-Vanilla",
+            "api": "https://api.github.com/repos/Drakensangs/MobInfo2Enhanced-Vanilla"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Tooltip",
+      "site": "https://vanilla-addon-index.github.io/addon/mobinfo2enhanced-vanilla"
+    },
+    {
+      "id": 1224,
+      "name": "EquipmentManager-Vanilla",
+      "folder": "E/EquipmentManager-Vanilla",
+      "components": [
+        {
+          "originalUrl": "https://github.com/Drakensangs/EquipmentManager-Vanilla",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Drakensangs",
+            "repo": "EquipmentManager-Vanilla",
+            "name": "EquipmentManager-Vanilla",
+            "url": "https://github.com/Drakensangs/EquipmentManager-Vanilla",
+            "api": "https://api.github.com/repos/Drakensangs/EquipmentManager-Vanilla"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Bags & Inventory",
+      "site": "https://vanilla-addon-index.github.io/addon/equipmentmanager-vanilla"
+    },
+    {
+      "id": 1225,
+      "name": "WhyCantIHoldAllTheseMacroIcons-Vanilla",
+      "folder": "W/WhyCantIHoldAllTheseMacroIcons-Vanilla",
+      "components": [
+        {
+          "originalUrl": "https://github.com/Drakensangs/WhyCantIHoldAllTheseMacroIcons-Vanilla",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Drakensangs",
+            "repo": "WhyCantIHoldAllTheseMacroIcons-Vanilla",
+            "name": "WhyCantIHoldAllTheseMacroIcons-Vanilla",
+            "url": "https://github.com/Drakensangs/WhyCantIHoldAllTheseMacroIcons-Vanilla",
+            "api": "https://api.github.com/repos/Drakensangs/WhyCantIHoldAllTheseMacroIcons-Vanilla"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Macros",
+      "site": "https://vanilla-addon-index.github.io/addon/whycantiholdallthesemacroicons-vanilla"
+    },
+    {
+      "id": 1226,
+      "name": "pretty_lootalert-Vanilla",
+      "folder": "P/pretty_lootalert-Vanilla",
+      "components": [
+        {
+          "originalUrl": "https://github.com/Drakensangs/pretty_lootalert-Vanilla",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Drakensangs",
+            "repo": "pretty_lootalert-Vanilla",
+            "name": "pretty_lootalert-Vanilla",
+            "url": "https://github.com/Drakensangs/pretty_lootalert-Vanilla",
+            "api": "https://api.github.com/repos/Drakensangs/pretty_lootalert-Vanilla"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Miscellaneous",
+      "site": "https://vanilla-addon-index.github.io/addon/pretty-lootalert-vanilla"
+    },
+    {
+      "id": 1227,
+      "name": "FlightMapEnhanced-Vanilla",
+      "folder": "F/FlightMapEnhanced-Vanilla",
+      "components": [
+        {
+          "originalUrl": "https://github.com/Drakensangs/FlightMapEnhanced-Vanilla",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Drakensangs",
+            "repo": "FlightMapEnhanced-Vanilla",
+            "name": "FlightMapEnhanced-Vanilla",
+            "url": "https://github.com/Drakensangs/FlightMapEnhanced-Vanilla",
+            "api": "https://api.github.com/repos/Drakensangs/FlightMapEnhanced-Vanilla"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Map & Minimap",
+      "site": "https://vanilla-addon-index.github.io/addon/flightmapenhanced-vanilla"
+    },
+    {
+      "id": 1228,
+      "name": "Molinari-Vanilla",
+      "folder": "M/Molinari-Vanilla",
+      "components": [
+        {
+          "originalUrl": "https://github.com/Drakensangs/Molinari-Vanilla",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Drakensangs",
+            "repo": "Molinari-Vanilla",
+            "name": "Molinari-Vanilla",
+            "url": "https://github.com/Drakensangs/Molinari-Vanilla",
+            "api": "https://api.github.com/repos/Drakensangs/Molinari-Vanilla"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Professions",
+      "site": "https://vanilla-addon-index.github.io/addon/molinari-vanilla"
+    },
+    {
+      "id": 1229,
+      "name": "ExtendedVendorUI-Vanilla",
+      "folder": "E/ExtendedVendorUI-Vanilla",
+      "components": [
+        {
+          "originalUrl": "https://github.com/Drakensangs/ExtendedVendorUI-Vanilla",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Drakensangs",
+            "repo": "ExtendedVendorUI-Vanilla",
+            "name": "ExtendedVendorUI-Vanilla",
+            "url": "https://github.com/Drakensangs/ExtendedVendorUI-Vanilla",
+            "api": "https://api.github.com/repos/Drakensangs/ExtendedVendorUI-Vanilla"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "UI & Appearance",
+      "site": "https://vanilla-addon-index.github.io/addon/extendedvendorui-vanilla"
+    },
+    {
+      "id": 1231,
+      "name": "AutoEngage",
+      "folder": "A/AutoEngage",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Tinman/AutoEngage",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Tinman",
+            "repo": "AutoEngage",
+            "name": "AutoEngage",
+            "url": "https://octowow.st/git/Tinman/AutoEngage",
+            "api": "https://octowow.st/git/api/v1/repos/Tinman/AutoEngage"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Combat",
+      "site": "https://vanilla-addon-index.github.io/addon/autoengage"
+    },
+    {
+      "id": 1233,
+      "name": "pfUI-BuffList",
+      "folder": "P/pfUI-BuffList",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Hapto/pfUI-BuffList",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Hapto",
+            "repo": "pfUI-BuffList",
+            "name": "pfUI-BuffList",
+            "url": "https://octowow.st/git/Hapto/pfUI-BuffList",
+            "api": "https://octowow.st/git/api/v1/repos/Hapto/pfUI-BuffList"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "UI & Appearance",
+      "site": "https://vanilla-addon-index.github.io/addon/pfui-bufflist"
+    },
+    {
+      "id": 1235,
+      "name": "SunderLord",
+      "folder": "S/SunderLord",
+      "components": [
+        {
+          "originalUrl": "https://octowow.st/git/Tinman/SunderLord",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "octowow.st",
+            "owner": "Tinman",
+            "repo": "SunderLord",
+            "name": "SunderLord",
+            "url": "https://octowow.st/git/Tinman/SunderLord",
+            "api": "https://octowow.st/git/api/v1/repos/Tinman/SunderLord"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Class",
+      "site": "https://vanilla-addon-index.github.io/addon/sunderlord"
     }
   ],
   "archiveTitle": "Addon archive",

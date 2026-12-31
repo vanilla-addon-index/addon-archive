@@ -1,0 +1,23 @@
+## Interface: 11200
+## Title: oGlow
+## Author: Original addon: Haste; Vanilla 1.12.1 version: Drakensangs
+## Version: 1.19
+## IconTexture: Interface\Icons\Inv_enchant_shardglowingsmall
+## Notes: Make your shiny items... glow in the dark! /oglow for options.
+## OptionalDeps: !!!ClassicAPI
+## SavedVariables: oGlowDB
+
+core\glow.lua
+core\options.lua
+core\char.lua
+core\inspect.lua
+core\mail.lua
+core\bags.lua
+core\bank.lua
+core\merchant.lua
+core\trade.lua
+core\craft.lua
+core\tradeskill.lua
+core\loot.lua
+core\keyring.lua
+core\quest.lua

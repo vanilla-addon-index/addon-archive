@@ -142,3 +142,4 @@
 | [Spamurai](Spamurai/) | Chat & Social | 1 | mirrored |
 | [ShotTimer](ShotTimer/) | Class | 1 | mirrored |
 | [SHRaidOrganizer](SHRaidOrganizer/) | Raid & Party | 1 | mirrored |
+| [SunderLord](SunderLord/) | Class | 1 | mirrored |

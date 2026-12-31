@@ -1,0 +1,7 @@
+## Interface: 11200
+## Title: Why Can't I Hold All These Macro Icons?
+## Notes: Expands the Macro frame, allows using all item icons and adds a search bar and icon filter.
+## Author: Drakensangs
+## Version: 1.1
+
+WhyCantIHoldAllTheseMacroIcons.lua

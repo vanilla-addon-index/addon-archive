@@ -1,0 +1,7 @@
+## Interface: 11200
+## Title: AutoEngage
+## Notes: Press a chosen melee ability with no enemy targeted: targets the closest enemy (UnitXP if installed, else Tab) and starts auto-attack. No macros. /ae opens the window.
+## Author: Tin
+## Version: 2.2.0
+## SavedVariables: AutoEngageDB
+AutoEngage.lua

@@ -1,0 +1,1506 @@
+{
+  "upstream": "https://github.com/Drakensangs/OpulentCastingBars-Vanilla",
+  "source": {
+    "kind": "repository",
+    "host": "github.com",
+    "owner": "Drakensangs",
+    "repo": "OpulentCastingBars-Vanilla",
+    "name": "OpulentCastingBars-Vanilla",
+    "url": "https://github.com/Drakensangs/OpulentCastingBars-Vanilla",
+    "api": "https://api.github.com/repos/Drakensangs/OpulentCastingBars-Vanilla"
+  },
+  "commit": "7978e96e92f88c35b1e8cdacf87d047e329e9571",
+  "sourceFiles": {
+    "Animations.lua": {
+      "sha256": "ed18f6a0872ec75e01e7b3ade59d9347a497889c423a0a68528371fca3e18ede",
+      "bytes": 19818
+    },
+    "Bar.lua": {
+      "sha256": "4a97a5597ce1611f0146d302dfd222e00a6f2b4c9be3c7e33b1c4b79183d9bfd",
+      "bytes": 82537
+    },
+    "Clip.lua": {
+      "sha256": "2f4c2e0bf7acec2e23c195cfc0c85c8d149159024692a1befffe7e765d6ea8e2",
+      "bytes": 3955
+    },
+    "Commands.lua": {
+      "sha256": "42990c956bde6832a323f4b165515b2bd4e81fba3c8f90daa9a2ae47fef82d0c",
+      "bytes": 3733
+    },
+    "Compat.lua": {
+      "sha256": "246148b177d77f40ef09b7c5ea8506aec1166bda28806270b5f58f773d8cf35f",
+      "bytes": 13486
+    },
+    "Core.lua": {
+      "sha256": "b86336e273e36c6473c20c03f3fa8180f4ae42272d4b685e6378fd5c96c46bf0",
+      "bytes": 27975
+    },
+    "fonts/AlteHaasGroteskBold.ttf": {
+      "sha256": "178f01eac93e97cb1a32b614075b94fc4c16274571f9a6bc20eef336bd4f03bd",
+      "bytes": 144556
+    },
+    "fonts/CasualMemoriesBold.ttf": {
+      "sha256": "1b7350b43732b69cdc2a2c3b8da40e5cf56b71552621a9183677db5540f43459",
+      "bytes": 116180
+    },
+    "fonts/expressway.ttf": {
+      "sha256": "b803b99067d88c8ad039fa6335078d9e26dd3b68bead556e2278c3a599d8e44c",
+      "bytes": 95276
+    },
+    "fonts/Gaegu-Bold.ttf": {
+      "sha256": "e48f58ff3e4163f5a8163de982556b0c4343e4e3b5584df2d14f79737fca60ae",
+      "bytes": 2961780
+    },
+    "fonts/KenyanCoffee.ttf": {
+      "sha256": "0e2ddb328a7e2167c9cb000fd576a104f1d9ae4005327303f2102f0d57fef2a1",
+      "bytes": 86432
+    },
+    "fonts/Nexa-Heavy.ttf": {
+      "sha256": "8bd502de7aa8a568f62ef694969949fcdd5a7a60265607381da31328c61bddfe",
+      "bytes": 152248
+    },
+    "fonts/Steelfish.ttf": {
+      "sha256": "86f7bb56c27000739192c91c99e46bf37030707f96cdbbf62d9c381b8b48f072",
+      "bytes": 82500
+    },
+    "fonts/Teko-Bold.ttf": {
+      "sha256": "e3b69ddcde7175aa3b5b9b36f15af41e01b8ffea812f315e6a397748cec9341d",
+      "bytes": 154864
+    },
+    "fonts/TitanOne-Regular.ttf": {
+      "sha256": "bcac194b2c80941682789e854d0515855a41dfa0d3f209fbf1725b15cd9fd063",
+      "bytes": 52708
+    },
+    "fonts/YanoneKaffeesatz-Bold.ttf": {
+      "sha256": "ffa693ed8cf1b9544057d7280ed75dcd4862a4fcec143cf20dd55465c302c9ee",
+      "bytes": 78900
+    },
+    "localization/localization.cn.lua": {
+      "sha256": "a0b905915b86987f99b97d0c05b24d717af452adc15e97524a77478b08de2139",
+      "bytes": 8611
+    },
+    "localization/localization.de.lua": {
+      "sha256": "142afc02842e4a4fb011078a2486c95f646bae47277d78b838d1eb6f1836ba35",
+      "bytes": 8989
+    },
+    "localization/localization.es.lua": {
+      "sha256": "e6381f8cdf37464418ae4f48c818ac8b9c81ced25c59fecb20950fb99f98d6e6",
+      "bytes": 9257
+    },
+    "localization/localization.fr.lua": {
+      "sha256": "e100472bc0d00ec571fe9064b8c9e8509c2421d18ed8f851f4084f70bfd4e4cb",
+      "bytes": 9168
+    },
+    "localization/localization.ko.lua": {
+      "sha256": "66acbee48cbf1f314ca6203b300bbf94bf36aabc983ce9fc2b6e6d3aa8aa02f4",
+      "bytes": 9364
+    },
+    "localization/localization.lua": {
+      "sha256": "f5006c698fc65122c8b357ba92961a430d9fee3eeddd628864abb20f4966f25b",
+      "bytes": 8939
+    },
+    "localization/localization.tw.lua": {
+      "sha256": "a27c28879e31d3f88c641a15311195d2e4de12903e9a3917460585a0419a99e4",
+      "bytes": 8573
+    },
+    "Options.lua": {
+      "sha256": "c35a93ff64028cc832aae379f431a4066853a1e9736a3265a011a47ddef14880",
+      "bytes": 42596
+    },
+    "OpulentCastingBars.toc": {
+      "sha256": "4ae9d87e715bae2e38bf844a45784cbad4cd15a074c72e81a2c062a83bec3b64",
+      "bytes": 3284
+    },
+    "OpulentCastingBars.xml": {
+      "sha256": "a6d365bd0880455d4ff05e1b8374a38c3f7ebe4c87f70d4d66450f6113113951",
+      "bytes": 1894
+    },
+    "Particles_Aim.lua": {
+      "sha256": "b86b39398af474a3e44c8d8d3f402eb021b94115a21fb5213a631b4f248e6fcb",
+      "bytes": 16667
+    },
+    "Particles_Arcane.lua": {
+      "sha256": "ee80d952e8a27996a5627e031fdbc25f4f3b31dbe29916ab8432dd8b99aea2d1",
+      "bytes": 21495
+    },
+    "Particles_Arcaneum.lua": {
+      "sha256": "705fcde12bcd054ec5005035b51b1b3e315dd343f7fb5f1b341339172ed75273",
+      "bytes": 16620
+    },
+    "Particles_Arctic.lua": {
+      "sha256": "8b56b937865e84b5aebff65c484fabbc379318a14ee3d81ef8be93978246a487",
+      "bytes": 13934
+    },
+    "Particles_Bronze.lua": {
+      "sha256": "9a7d80e3e54d73549cb6ad5960732c468fb10967816aefdc5b1ed427641cb77e",
+      "bytes": 12145
+    },
+    "Particles_Chaos.lua": {
+      "sha256": "92d280b08b8d421b5bf9a00e4a9056c4b70c07055035eeef1cf89f362b7878db",
+      "bytes": 8330
+    },
+    "Particles_Chiji.lua": {
+      "sha256": "2006db75ef7188f8e6b1cd22b24e02a7c3aaa8135bf9c30ac295734b8145a86f",
+      "bytes": 15892
+    },
+    "Particles_Earth.lua": {
+      "sha256": "314295c67a361439b2282d36b7710772c329f15be111c95e501cd379e3e1fe53",
+      "bytes": 7827
+    },
+    "Particles_Felfire.lua": {
+      "sha256": "c7c6daa3089094a475981a4a35d9e5c84a8ad4e3949f346e5553bf112f8f920a",
+      "bytes": 16458
+    },
+    "Particles_Fire.lua": {
+      "sha256": "15500e9d818726b0147d44d9a6d280147dfe6f31955434ac44e4331f49337b92",
+      "bytes": 20682
+    },
+    "Particles_Fishing.lua": {
+      "sha256": "7323e5bfbd17716f634ed9517bf2eb4834c3c3e750a1911f8869891172669dd9",
+      "bytes": 9818
+    },
+    "Particles_Fists.lua": {
+      "sha256": "c64097e415ad4b0959e903d9654fc39781f2925454dafef69dee4070cbccdc55",
+      "bytes": 16560
+    },
+    "Particles_Frost.lua": {
+      "sha256": "307a11c3fcaef5160aba281e74cd1724945c7ed1c97c54586826fbfbcd54e414",
+      "bytes": 10419
+    },
+    "Particles_Frostfire.lua": {
+      "sha256": "7268f0aa33ba6d89f8dd47c19ca0831fe65515e3378e3e59ae07bd851c3e3c1e",
+      "bytes": 17165
+    },
+    "Particles_Gears.lua": {
+      "sha256": "f1320bdd44ae76b41889b422a1042cee4eb2687e89c7b8be7f91a2962c44df5b",
+      "bytes": 19048
+    },
+    "Particles_Herbalism.lua": {
+      "sha256": "5abf57f88cb5272f230d7ba79bf46bf9cc8540724061f9f59fc63b2f38508d8f",
+      "bytes": 14323
+    },
+    "Particles_Holy.lua": {
+      "sha256": "312a4c8a67dae4cc99e24c916ebe80943002dd6393d38bca44afc0192eca60ba",
+      "bytes": 9858
+    },
+    "Particles_HoneyIcon.lua": {
+      "sha256": "de6918834afee426f7153882697130147a54b6f7aad7fb36676eed14996bc8e1",
+      "bytes": 12271
+    },
+    "Particles_Horde.lua": {
+      "sha256": "10419abe0cef16d04df0bf48631d5829c4a7ea1fd92e60c2ccbd3c8ee82a55bb",
+      "bytes": 6943
+    },
+    "Particles_Inferno.lua": {
+      "sha256": "816bb6ebf6623d2aaa98d34a5efb59043e2bd8a8a326d8952dac11d45b4e011e",
+      "bytes": 30325
+    },
+    "Particles_Lava.lua": {
+      "sha256": "6e37688cc088a2198627810780a33f4aeee053bcf7689c92119ac486e633fbec",
+      "bytes": 16931
+    },
+    "Particles_Lumber.lua": {
+      "sha256": "07cf9acfdfb66f17ab0d0b403562d941cd3c47aa7ef3f12f5d9c429af16975fb",
+      "bytes": 12755
+    },
+    "Particles_Metal.lua": {
+      "sha256": "ef990d55ef8423a22f4fb5a314b418feedacee0a475bd2b0f6fdd7e8916dd317",
+      "bytes": 8884
+    },
+    "Particles_MetalIcon.lua": {
+      "sha256": "db71cfa96b3fa790a3726cceb844e66345dfe9f2ab2d297f878d41a8bb3ff510",
+      "bytes": 9640
+    },
+    "Particles_Mining.lua": {
+      "sha256": "9e511d9813ca1f929b407634baa45d51d79e1e4a360957318eef21af6fc9f224",
+      "bytes": 5733
+    },
+    "Particles_Mistweaver.lua": {
+      "sha256": "f0dd1d9b263aa469dd04746f97dde262194e39fb550c6688e2063b330adafdb3",
+      "bytes": 19006
+    },
+    "Particles_Moon.lua": {
+      "sha256": "293d99ddb406a8884bae93e2e21c48880268db0f24c889c844f4175484ce844b",
+      "bytes": 9873
+    },
+    "Particles_Mossystone.lua": {
+      "sha256": "7819be19c84ac51aa725478e41f67a5cc513f66ade3224a9b68774a038da5a4f",
+      "bytes": 9627
+    },
+    "Particles_MossystoneIcon.lua": {
+      "sha256": "f3f01686a5eb0034fdaec4a36ee91627eb47db9b5aeb2e00694618e124e9ff0b",
+      "bytes": 10505
+    },
+    "Particles_Nature.lua": {
+      "sha256": "df61fae7dff66592637ae744c9c102540d3c77a3aaa59d400656bc6538bd3c1e",
+      "bytes": 14802
+    },
+    "Particles_Neutral.lua": {
+      "sha256": "8ecde2c79d6c4654e380f4ae84852f08fbe9a0be3c603a6c0df6b63831e9828f",
+      "bytes": 11399
+    },
+    "Particles_Neutral2.lua": {
+      "sha256": "5b1d454d1884ba6367de6dd31fdb84887a2b5a1040ac87f4db11102fe0a1d8eb",
+      "bytes": 4507
+    },
+    "Particles_Neutral3.lua": {
+      "sha256": "e99d6eb30e67f19fde89e6b60c4f105c22d2b7598f48dafa6c4fc088d2277036",
+      "bytes": 8884
+    },
+    "Particles_Paladin.lua": {
+      "sha256": "abbf96297ab231052fc2d27b23fe4d33d8b87f2fdcfe21cb4a1e2d8bd4886bff",
+      "bytes": 16227
+    },
+    "Particles_Sacred.lua": {
+      "sha256": "e6799ee7c97c5e7ce4ffdb82f7f907b2fd28de362691f3baf1f41068451e55cb",
+      "bytes": 15277
+    },
+    "Particles_Shadow.lua": {
+      "sha256": "3a69a3a23f8a87649d22b088f7ae9a1d1b059ecef6d822d7fd0e1e74620c0935",
+      "bytes": 19857
+    },
+    "Particles_Skinning.lua": {
+      "sha256": "a9a13bbf1ac106caa38901abc21c154caec4f22a225d1aeb01e5889dd48b2863",
+      "bytes": 5712
+    },
+    "Particles_Thunder.lua": {
+      "sha256": "9e88d66a584c70bcd6cdc47491fcc431cd4e12b0827568e8a678c2f5d00b6ee0",
+      "bytes": 6898
+    },
+    "Particles_Viking.lua": {
+      "sha256": "ee2a9dec16378d423cf1a521f17b6dd90d1c5fb315a060aced1c329357dedb5b",
+      "bytes": 12441
+    },
+    "Particles_Void.lua": {
+      "sha256": "ae92f518a4ab4170f95ef39a7436ae3c2f31e2bb489e801f8354a536040766ff",
+      "bytes": 28598
+    },
+    "Particles_Water.lua": {
+      "sha256": "561ea4b63b61b8f2474c4dd4989bfdd3ab7d98820455be229a816d5211ace808",
+      "bytes": 17110
+    },
+    "Particles.lua": {
+      "sha256": "97a0daf4a31e0e96cfcf0e2ed5981105600ce8bbe50d05702664134c3ab0daaf",
+      "bytes": 13187
+    },
+    "Precache.lua": {
+      "sha256": "84712217f3f3d0d98a023dcc25a72e4e4039672093d02d23cd4e23d0ee18db92",
+      "bytes": 4780
+    },
+    "Profiles.lua": {
+      "sha256": "3e66d00a9d15cf405a72c2e03723fbe050b014fbb16caa9a30940de41941d3a3",
+      "bytes": 18258
+    },
+    "README.md": {
+      "sha256": "7eeb7090dd966da4de6a7bfe9e8b130159443c3607f520ccc7b2cbb8196d7020",
+      "bytes": 2956
+    },
+    "Schools.lua": {
+      "sha256": "3f25fd837d6477425dab19381ee3455ff71276b8b3f1bbc66bbe52de010e28d2",
+      "bytes": 50769
+    },
+    "SettingsTemplates.xml": {
+      "sha256": "159ede3495218815ac95f75c1fb3bc62f76a6c78cd90d5722b5a9ae257a60785",
+      "bytes": 7413
+    },
+    "SettingsUI.lua": {
+      "sha256": "5646ea8387f641568db1521a05d81cf96f6150eb18fe6996adbf80e8d864708e",
+      "bytes": 40489
+    },
+    "textures/aim/BG_Aim.blp": {
+      "sha256": "2371d1556c440b2d83246b9fe759efcc5795dc9a3560e72a177831ff28d9398d",
+      "bytes": 700260
+    },
+    "textures/aim/Fill_Aim_Ending.blp": {
+      "sha256": "1e30bbc2b403236cea8435cc7ce1974a6bea99ffbe7ed68d41ad12a5dfe7dd9e",
+      "bytes": 700260
+    },
+    "textures/aim/Fill_Left_Aim.blp": {
+      "sha256": "32586b3450551db159bbdd8d383d751ed3aa90e476011ca8451f075b4eeb6a79",
+      "bytes": 700260
+    },
+    "textures/aim/Fill_Right_Aim.blp": {
+      "sha256": "c91d4c64bbfde18b1704da18369058ce059b4e2a28ba4aced10305edf068b87f",
+      "bytes": 700260
+    },
+    "textures/aim/Frame_Aim.blp": {
+      "sha256": "08e978d267b5ce8f8e08f32deb25e9abb02f79de0ae4a444913af68067758ed5",
+      "bytes": 700260
+    },
+    "textures/alliance/BG_Alliance_Light.blp": {
+      "sha256": "2ddb7e3e32928e4e9e1d19e4a6e50ac56026fbc3772fe900fbcab4cc80544b0c",
+      "bytes": 700260
+    },
+    "textures/alliance/BG_Alliance.blp": {
+      "sha256": "c55a919a530ed8bfaf23463c6979261368709cd236c6c0bc6ab524337c73bbaa",
+      "bytes": 700260
+    },
+    "textures/alliance/Fill_Alliance.blp": {
+      "sha256": "f3df96ac7ed203fe061208ae7f3aa38d762f2aed68c4f749171ab9b772ec8b51",
+      "bytes": 700260
+    },
+    "textures/alliance/Frame_Alliance.blp": {
+      "sha256": "aa8c6dfd82f4046c17f2d5f5e9504b4500ec1dd17d3c1dc779dc8e41748d6be9",
+      "bytes": 700260
+    },
+    "textures/alliance/Saphir_Alliance.blp": {
+      "sha256": "ec640e851815cf7c53ef54e7effed27ebe903ae6ef5d73e6e104652ab7dbb863",
+      "bytes": 700244
+    },
+    "textures/arcane/BG_Arcane.blp": {
+      "sha256": "e4af9e1be49b51afe13707153e63849d124315b1a1d8e5aaacc4c577b6f36dbf",
+      "bytes": 700260
+    },
+    "textures/arcane/Fill_Arcane.blp": {
+      "sha256": "f0881286c5381378938d5d9c54477986f53c8aa2fbcc19420b66ed45b05fc87f",
+      "bytes": 350836
+    },
+    "textures/arcane/Fill_Bar_Arcane.blp": {
+      "sha256": "a440b8ff459e126b52234f55e514bce97b0d84213b61b59d00d3a91f86dd0058",
+      "bytes": 700260
+    },
+    "textures/arcane/Fill_Mask.blp": {
+      "sha256": "fc7a998f3528b2e33bb729a95aef9adf58d031f5cebc33ff09fe1e4c1850a35f",
+      "bytes": 700260
+    },
+    "textures/arcane/Frame_Arcane.blp": {
+      "sha256": "1c22ab0f37195bc1d692bbaac78e1318e1eee5998e78926a901913e5456160b0",
+      "bytes": 700260
+    },
+    "textures/arcane/Rune_01.blp": {
+      "sha256": "25c3afaea0970b6a0b798e8a750f34e498eb6cbfa93a0c3e81f701abbee70f8a",
+      "bytes": 88596
+    },
+    "textures/arcane/Rune_02.blp": {
+      "sha256": "fe9a2754d6953d76351a417781e6304b9794cb3796cb637032acbf0122f09faf",
+      "bytes": 88596
+    },
+    "textures/arcane/Rune_Back.blp": {
+      "sha256": "71828a457aec5c1820871749c888b71cf3671fd3e7ec17a350d8a5fca0b64adf",
+      "bytes": 350740
+    },
+    "textures/arcaneum/Fill_Arcaneum.blp": {
+      "sha256": "1fb1bf4fbe9317d7539ff4202ec3224a9c12f46d53ab031982271887433bf866",
+      "bytes": 700260
+    },
+    "textures/arcaneum/Frame_Arcaneum_Light.blp": {
+      "sha256": "ed6897392f47c090cc44b04093f86ec216e231d9af7517e40764fe6173b5cee3",
+      "bytes": 700260
+    },
+    "textures/arcaneum/Misc_Arcaneum_01.blp": {
+      "sha256": "c456ff1ad01584f0fbec8ac04de4f839baee40ff1a85564e91f1951dcb6c05fe",
+      "bytes": 6676
+    },
+    "textures/arcaneum/Misc_Arcaneum_02.blp": {
+      "sha256": "5f58060cf1d81d1031631966f881c0c89e4045eba439e293117362471f1aed99",
+      "bytes": 6676
+    },
+    "textures/arcaneum/Misc_Arcaneum_03.blp": {
+      "sha256": "b9e2d5ac1729cf2db815aa715f7f5a88dc8886bd91690a38a45f5208d7f8be6c",
+      "bytes": 6676
+    },
+    "textures/arcaneum/Misc_Arcaneum_04.blp": {
+      "sha256": "61376bc39a25618024012a036d37092e44ab5f7d1a5da9dd7960dd45f51cbcbf",
+      "bytes": 6676
+    },
+    "textures/arcaneum/Misc_Arcaneum_05.blp": {
+      "sha256": "db67266ba09740b1e427ce8220c4e4b63b3a88514cce432dc3e2e4799243b0f8",
+      "bytes": 6676
+    },
+    "textures/arcaneum/Misc_Arcaneum_06.blp": {
+      "sha256": "05e57a25e737b13162fe9341ee67eea8d85bed00dee29690ee80ef46c68e48e1",
+      "bytes": 6676
+    },
+    "textures/arcaneum/Misc_Arcaneum_07.blp": {
+      "sha256": "e68559121cb2c681772b7e2662621fa47764bc54b82944944bcc4c9d61a34bc5",
+      "bytes": 6676
+    },
+    "textures/arcaneum/Misc_Arcaneum_08.blp": {
+      "sha256": "42ecf078c77871a91e604a373bd77c63711dadc82ada8b2e58c4688f47aa47e3",
+      "bytes": 6676
+    },
+    "textures/arcaneum/Misc_Arcaneum_Big_01.blp": {
+      "sha256": "c60c0978f03cad0c1a9bd3f0e9cb9274c15ebc0698dfd2ef839db0edbf89a87f",
+      "bytes": 88596
+    },
+    "textures/arcaneum/Misc_Arcaneum_Big_02.blp": {
+      "sha256": "7df28d26c42c1ed3e95c165432811175e6cb02de642b1d343eff4263b3091333",
+      "bytes": 88596
+    },
+    "textures/arcaneum/Misc_Arcaneum_Medium_01.blp": {
+      "sha256": "7c4d12d439838bc8233ed386c9c91ffdd7961c48663524e0036cc6d4362f1e2c",
+      "bytes": 23060
+    },
+    "textures/arcaneum/Misc_Arcaneum_Medium_02.blp": {
+      "sha256": "75a249ec1c1be55b30bb6114ac83431a9782cdca82ad445ae200614393a130a0",
+      "bytes": 23060
+    },
+    "textures/arctic/BG_Arctic.blp": {
+      "sha256": "4e18344122bc93a4419f3fe6897bdc9851b66474120c778d70e86c61959861cb",
+      "bytes": 700260
+    },
+    "textures/arctic/Fill_Arctic.blp": {
+      "sha256": "2172a842158c6d3ae8d6fd64220431de5ce7095b5d662607e0084356ec80ea45",
+      "bytes": 700260
+    },
+    "textures/arctic/Frame_Arctic_Light.blp": {
+      "sha256": "941d5a0a96cb5b0799be2aa492e6abd38775c84a2ff9df903ddea22936fedf89",
+      "bytes": 700260
+    },
+    "textures/arctic/Frame_Arctic.blp": {
+      "sha256": "93ce36165b7c1c3afb2f7c5892006fde869d7f6b7960895f071700b914c2f41b",
+      "bytes": 700260
+    },
+    "textures/arctic/FrostBG_Arctic.blp": {
+      "sha256": "30c3e01fa95c854aadcaccc7b5570a8789716518b5de7712b81148f99be49753",
+      "bytes": 700260
+    },
+    "textures/arctic/Misc_Arctic_01.blp": {
+      "sha256": "6c57762e73c0eaee13376717c48abaad7c050077dce4abf574295b1032b75b09",
+      "bytes": 6676
+    },
+    "textures/arctic/Misc_Arctic_02.blp": {
+      "sha256": "52b195d874f349ba45314fc40008d49fdfd8fb8c424341a95859b8a1f187a98b",
+      "bytes": 6676
+    },
+    "textures/arctic/Misc_Arctic_03.blp": {
+      "sha256": "3ea00b6bbd1e8a1ea7f3c93a6918f5d5c6cf35d36c8b72265f2cc7bb8d31bfa6",
+      "bytes": 6676
+    },
+    "textures/arctic/Misc_Arctic_04.blp": {
+      "sha256": "b63460991bf2c1d6f4fe8bd0c4580f79f53b3d95dd2c11f6335e26736b568826",
+      "bytes": 6676
+    },
+    "textures/arctic/Misc_Arctic_05.blp": {
+      "sha256": "e01908a026641ae5d0aa74e129272655408f8d1bc321c5bbaa2e7cc24b393318",
+      "bytes": 6676
+    },
+    "textures/arctic/Misc_Arctic_06.blp": {
+      "sha256": "8b3e5dd1d76773fa21501f5f0206480ccd2dcf31dcd865c8a510b0556a10da0a",
+      "bytes": 6676
+    },
+    "textures/arctic/Misc_Arctic_07.blp": {
+      "sha256": "584612393ace9ca332f5a2e6c94e809324b493ee81e71b73c846f0cd344ca564",
+      "bytes": 6676
+    },
+    "textures/arctic/Misc_Arctic_08.blp": {
+      "sha256": "02528460cf84666f89704322bf5e4d3a948c4ab794e3e35f790a0bf6d81627bb",
+      "bytes": 6676
+    },
+    "textures/arctic/Misc_Arctic_Big_01.blp": {
+      "sha256": "bd3a58be8671440a5868610df22b4cfe75a6529e8d0587ee688a6433b85bde63",
+      "bytes": 88596
+    },
+    "textures/arctic/Misc_Arctic_Big_02.blp": {
+      "sha256": "9d4a595ef9ec74c26387a54e53d193a8a6930b221249b57b1ab836ce8b3a2764",
+      "bytes": 88596
+    },
+    "textures/arctic/Misc_Arctic_Medium_01.blp": {
+      "sha256": "93c4d6b281f7efe47d49473e3d61fddb389a7411af037f20546640c5f5988e8e",
+      "bytes": 23060
+    },
+    "textures/arctic/Misc_Arctic_Medium_02.blp": {
+      "sha256": "569d9eec936d8bd371931eaa1a446a6b9a0f5c5d1cb6b0348f0635f6a67402d6",
+      "bytes": 23060
+    },
+    "textures/bronze/BG_Bronze.blp": {
+      "sha256": "b67abbc3caf3f30ff7916c5cce7ed9e5c59769472b1283ef3044cafd7295545c",
+      "bytes": 700260
+    },
+    "textures/bronze/Fill_Bronze.blp": {
+      "sha256": "fed46577abff90129d2dc1c8319c0c7de4e9d910419cb86b95e7bb67134619db",
+      "bytes": 700260
+    },
+    "textures/bronze/Frame_Bronze.blp": {
+      "sha256": "8786a2897e52330f209294b579cc2af54791b792a4e3961b06c7ce62f8bcfbc1",
+      "bytes": 700260
+    },
+    "textures/bronze/Sable_Bronze.blp": {
+      "sha256": "f10deadcf0874444086a77853db2570255aaa838f71204c84f41cda6bb686078",
+      "bytes": 700260
+    },
+    "textures/chaos/BG_Chaos.blp": {
+      "sha256": "e6e793a80c2a42c979acada59f9041a555bd4a655e34b62097bb21d5aedd8074",
+      "bytes": 700260
+    },
+    "textures/chaos/Fill_Chaos.blp": {
+      "sha256": "de5bc18118cb2eecd5e2717990967ad5a2ae91d49a5a8ed8bd0f6f6a2d435cda",
+      "bytes": 700260
+    },
+    "textures/chaos/Frame_Chaos.blp": {
+      "sha256": "943628aa875ccd7b10badfa882ed8158b632240c7a8f377c52bfc3efac701d32",
+      "bytes": 700260
+    },
+    "textures/chaos/Spike_BG_01.blp": {
+      "sha256": "c70588fe3766ac4e4766571f7c69e6a4a03403b96333a17718346b50185f9515",
+      "bytes": 700260
+    },
+    "textures/chaos/Spike_BG_02.blp": {
+      "sha256": "58a45d8e0236426c85b3ef0702d084a0ac7d0ab4e2ead5ed3e9f397318ab1510",
+      "bytes": 700260
+    },
+    "textures/chaos/Spike_BG_03.blp": {
+      "sha256": "61453e8b7ad0439b2ce4d857e6648487644a01cad3253bb476ce24694a1a6922",
+      "bytes": 700260
+    },
+    "textures/chaos/Spike_BG_04.blp": {
+      "sha256": "b3b9bf0871e31d37df0b19c0b444d69cae4da97802fb70d6573e38dbf359ee13",
+      "bytes": 700260
+    },
+    "textures/chiji/BG_Chiji.blp": {
+      "sha256": "90e49a13ff8e94a357db4d06e4532727c4ad8c47379ed2b76a6a22be78f2bfc6",
+      "bytes": 700260
+    },
+    "textures/chiji/Fill_Chiji.blp": {
+      "sha256": "9c4991a9b796a1ad2deba810f43edee4ab67c610eb923807bf710591eb0c9119",
+      "bytes": 700260
+    },
+    "textures/chiji/Frame_Chiji_Light.blp": {
+      "sha256": "c48763d9e173fbd41d9363f5a57cbae33e7a5739f0b0f8f10824b7f46226f09e",
+      "bytes": 700260
+    },
+    "textures/chiji/Frame_Chiji.blp": {
+      "sha256": "0ea902c903cc0dc09dc62460e82d3e1ad2d4f7cc144f205b97d9813e9f70b08e",
+      "bytes": 700260
+    },
+    "textures/earth/BG_Earth.blp": {
+      "sha256": "caa1fc207f8c0b764f2b8976306f3a3780e2b71135183631348273e740ca2de5",
+      "bytes": 700260
+    },
+    "textures/earth/Fill_Earth.blp": {
+      "sha256": "0378b86bbaf9831cfae3277e58741b76e2b181863b1a6472678dea0508a56235",
+      "bytes": 700260
+    },
+    "textures/earth/Frame_Earth.blp": {
+      "sha256": "eac15a1efa305a139b55f8f39fc5a3ed67e2d1a9bee2c174509513cda8f39dd4",
+      "bytes": 700260
+    },
+    "textures/earth/Misc_Earth_01.blp": {
+      "sha256": "e12c3d8f0372dd06282b383e990b00ddba56aec437bc2036934e810fe7858fe4",
+      "bytes": 6676
+    },
+    "textures/earth/Misc_Earth_02.blp": {
+      "sha256": "5db3afc72c20e9550c1054271650b7bf8fd2fef837dd5e78f6084ae86e1004f2",
+      "bytes": 6676
+    },
+    "textures/earth/Misc_Earth_03.blp": {
+      "sha256": "25015e5a8ced1dd092fdb3c11e46c1d264be4f706b57b62afe2c93a326cebd12",
+      "bytes": 6676
+    },
+    "textures/earth/Misc_Earth_04.blp": {
+      "sha256": "99fe35e025c3e6b831236e543e72a5576b13cd037808ee3649c82a62fd8c849e",
+      "bytes": 6676
+    },
+    "textures/earth/Misc_Earth_05.blp": {
+      "sha256": "07b63bcacab45d5b7c04f2028747a59c72328eef3b52bfdf742d2971e5a55605",
+      "bytes": 2580
+    },
+    "textures/earth/Misc_Earth_06.blp": {
+      "sha256": "fcbd5e21138c7e46f27c73bc5075f30e82940ba031c288b4214e9f03d510dc07",
+      "bytes": 2580
+    },
+    "textures/earth/Misc_Earth_07.blp": {
+      "sha256": "9258cc633e1ddd3a714a01ece4ff748c56a4b1270ab92602fadcf27a0495fe19",
+      "bytes": 2580
+    },
+    "textures/earth/Misc_Earth_08.blp": {
+      "sha256": "ca4dbe124d23333913804c17073b98ff09330c6e2959761f4dd38e66171b87ec",
+      "bytes": 2580
+    },
+    "textures/earth/Misc_Earth_09.blp": {
+      "sha256": "08fbf96aeb62bf4b6cdcbfd690b717164b60640cc4edbcafcade55f64b135cb7",
+      "bytes": 2580
+    },
+    "textures/earth/Misc_Earth_10.blp": {
+      "sha256": "70bf8c95501e36445fc32b7fb975479dec902bc60851aa8101bfc29cd22676d0",
+      "bytes": 2580
+    },
+    "textures/earth/Misc_Earth_11.blp": {
+      "sha256": "fb59fe44927c67186360d43a7a39aeb5d1d3471bd32bd602fbb91ebef0a0a4d2",
+      "bytes": 2580
+    },
+    "textures/felfire/BG_Felfire.blp": {
+      "sha256": "bef31ab1312f8ee61df5a294eb793c123dac17a570488f687fe9267c91d1cd61",
+      "bytes": 700260
+    },
+    "textures/felfire/Fill_Felfire.blp": {
+      "sha256": "e22ad17decba545e6b363dabb2f42af2cdc5626622139e4fd642c4831759e1c4",
+      "bytes": 700260
+    },
+    "textures/felfire/Frame_Felfire_Light.blp": {
+      "sha256": "ac56a40fdc0c4603db6956e70ac34287032992f28f97cb0ee0642b67d81e9aba",
+      "bytes": 700260
+    },
+    "textures/felfire/Frame_Felfire.blp": {
+      "sha256": "af0aa567b24f149f2561573353324d0291313d4f83be1c6cc1eb19da0f49edf7",
+      "bytes": 700260
+    },
+    "textures/fire/BG_Fire_Red.blp": {
+      "sha256": "00803d6953e1218bea0cac297fc7adee34ec43e1d3cc202a5ce1a3f6e0557382",
+      "bytes": 700260
+    },
+    "textures/fire/BG_Fire.blp": {
+      "sha256": "5214645dd01a17b7a894566017070ebab83d69775ec91c78f3fd9daf3e8ce865",
+      "bytes": 700260
+    },
+    "textures/fire/Contour_Fire_01.blp": {
+      "sha256": "f9cf0606c8bdf9f2ba101569300368ab079fdabb84098ff8f12f9fc46c807c89",
+      "bytes": 700260
+    },
+    "textures/fire/Contour_Fire_02.blp": {
+      "sha256": "66d257824cc47e926579d6de4df0c39b78ef828207acbb3e52527065a6f3c685",
+      "bytes": 700260
+    },
+    "textures/fire/Contour_Fire_03.blp": {
+      "sha256": "65c078e4954f95fa01e3dcd598a386f297a34f72e7d49f66b1687509c8b47c28",
+      "bytes": 700260
+    },
+    "textures/fire/Contour_Fire_04.blp": {
+      "sha256": "1a8e46adf2a56ef468437e2549c99f8aca9ef7ca2640393cdc6ec4ecddb9be9a",
+      "bytes": 700260
+    },
+    "textures/fire/Contour_Fire_05.blp": {
+      "sha256": "25b58975ca959247dbedfbfb1451971e2d06288f7e7a375495b5aa9928f60e26",
+      "bytes": 700260
+    },
+    "textures/fire/Fill_Fire_Effect_01.blp": {
+      "sha256": "7c08af6d2f0962c27f132e43071ebf83aa15324449727db6b3771432368cb078",
+      "bytes": 700260
+    },
+    "textures/fire/Fill_Fire_Effect_02.blp": {
+      "sha256": "e92501f8f4ff97d2bd02d3adffc5b4c2d23ef88b3e735c79b4d31ba205c81488",
+      "bytes": 700260
+    },
+    "textures/fire/Fill_Fire_Effect_03.blp": {
+      "sha256": "5d6eff9e64db7666af1fd4dc0fbb81c336ae66cfac502269cebf0371b762f617",
+      "bytes": 700260
+    },
+    "textures/fire/Fill_Fire_Effect_04.blp": {
+      "sha256": "f610766d7dc92e854e95e584c4033015c8ea7a2e2d1e28a7ef83265679e8757c",
+      "bytes": 700260
+    },
+    "textures/fire/Fill_Fire_Effect_05.blp": {
+      "sha256": "0a55d3217d75255cd7cd06f92f1ba7bcaef18f82517d265ba6931576c0fff631",
+      "bytes": 700260
+    },
+    "textures/fire/Fill_Fire_Effect_06.blp": {
+      "sha256": "6235e6aaaedd7050da0b3fcb53c69310f4f9e08bd4ae15292b3b31a5d89e5058",
+      "bytes": 700260
+    },
+    "textures/fire/Fill_Fire.blp": {
+      "sha256": "43efd6809bc58a280eacb54571b188c1b21fd48a4e58486c2297f162ecf1273e",
+      "bytes": 700260
+    },
+    "textures/fire/Frame_Fire_Red.blp": {
+      "sha256": "b3a8f03c57d823ee001c847299c1cc37dd72702f5426ccc6cf942d8d8acaa6f7",
+      "bytes": 700260
+    },
+    "textures/fire/Frame_Fire.blp": {
+      "sha256": "6214a064edbe48153cddc1c9f159fcda702af4fe1fb486ec765b8da3100a2d99",
+      "bytes": 700260
+    },
+    "textures/fire/Particle_Fire_01.blp": {
+      "sha256": "4198c3358c82f7fcb8858a9d57c8260ffe05ec97cd73055a50ca368bf73181d3",
+      "bytes": 2580
+    },
+    "textures/fire/Particle_Fire_02.blp": {
+      "sha256": "0853c8b228b84cec83f7caac1d596adc4c117a6af412a23aba038ef216224a04",
+      "bytes": 2580
+    },
+    "textures/fire/Particle_Fire_03.blp": {
+      "sha256": "81152c24df0e5133b357b81a36df9456de0f3ac025e3688032196f41c081fed2",
+      "bytes": 2580
+    },
+    "textures/fire2/BG_Fire2.blp": {
+      "sha256": "953815021d2ec94b619c65954e4facbd6cc04a2cd44a31b639590e303c4883aa",
+      "bytes": 700260
+    },
+    "textures/fire2/Fill_Fire2.blp": {
+      "sha256": "8684896b760a668ca58fdb70d3f9baa2b02f987f485a0d04262b1c3faaf4edda",
+      "bytes": 700260
+    },
+    "textures/fire2/Frame_Fire2_Light.blp": {
+      "sha256": "53f0ed496b002df132c364a5698d510837689d021120d0a8ddaca51c248fb836",
+      "bytes": 700260
+    },
+    "textures/fire2/Frame_Fire2.blp": {
+      "sha256": "4c758bf521f0afb9fbf8ad916ca2f4e9f87200e569466d3709915dd9e67fd42d",
+      "bytes": 700260
+    },
+    "textures/fishing/BG_Fishing.blp": {
+      "sha256": "b50ec75991226a9c2334a498bb1cc7f7910885108cee1aa0702d7eed86b95d26",
+      "bytes": 700260
+    },
+    "textures/fishing/Fill_Fishing.blp": {
+      "sha256": "7855ee10b52b8f60ac802ccfbc1b8544d81c7e1c024f23cb5fb5c7e06426ad80",
+      "bytes": 700260
+    },
+    "textures/fishing/Frame_Fishing.blp": {
+      "sha256": "d2033cad31645da507182180ec9c7dde7f6cfc19d9f6b575a9440a7282aa5acf",
+      "bytes": 700260
+    },
+    "textures/fists/BG_Fists.blp": {
+      "sha256": "b913320a1704694602c54f975a01d465ff84640099a5a3b85604bc4941a4f656",
+      "bytes": 700260
+    },
+    "textures/fists/Fill_Fists.blp": {
+      "sha256": "60550b14b245d75d4675e4efaf03a8c535f56098f69eac90aac7130c2f813e26",
+      "bytes": 700260
+    },
+    "textures/fists/Fists_01.blp": {
+      "sha256": "0692454079381c5cbf7982c5a65375e3c4ad328e9169459e2da7116dc2ffc0ef",
+      "bytes": 88596
+    },
+    "textures/fists/Fists_02.blp": {
+      "sha256": "ecea557be442e56149dda9836228cf6bb6d67e7b72bbbeafcb37ab21584496e6",
+      "bytes": 88596
+    },
+    "textures/fists/Fists_03.blp": {
+      "sha256": "d284c6978e2df06b5e153d0fe3ae948660f56a4e12cb97a5b16ac30360100d44",
+      "bytes": 88596
+    },
+    "textures/fists/Fists_04.blp": {
+      "sha256": "85d2bc6c83ab603504d8efcaa8d31dafe6e81f352650ef8b5f5468b446401a72",
+      "bytes": 88596
+    },
+    "textures/fists/Fists_Small.blp": {
+      "sha256": "e48ed5b0c28175655bc834933efc7d7ff00603646a29c0494df4b3ad77e46811",
+      "bytes": 23060
+    },
+    "textures/fists/Frame_Fists_Light.blp": {
+      "sha256": "40788439523f21fe62247f420ed92c2f63f3853f922f6436883e97bd01898d6b",
+      "bytes": 700260
+    },
+    "textures/fists/Frame_Fists.blp": {
+      "sha256": "f0d5030ee9ee132e7c1d094cadefd2f7ca7944dfe59697f6f546a8de5566b7c2",
+      "bytes": 700260
+    },
+    "textures/fists/Leafpink_01.blp": {
+      "sha256": "4beb45b4c6a42af3594e0eefd2f3afd831ee5ddd87359e0a9f8c54338b1c1c77",
+      "bytes": 2580
+    },
+    "textures/fists/Leafpink_02.blp": {
+      "sha256": "46c2fba6f1c7a603603ae5ee524b0b008e0cdd20d5a71dad02c5947c3f7562ad",
+      "bytes": 2580
+    },
+    "textures/fists/Leafpink_03.blp": {
+      "sha256": "60ea9f49b988d7820959cf30eeda8967a612ccd30fe36b1ad4aca04c14a1dba7",
+      "bytes": 2580
+    },
+    "textures/fists/Leafpink_04.blp": {
+      "sha256": "333be2e51c69d5fac148214f8fdff0bbb2c19f97628e9873fc49838221381615",
+      "bytes": 2580
+    },
+    "textures/fists/Leafpink_05.blp": {
+      "sha256": "966656e1434e2d7f53898e170332150bf0741f7958c77f89fc44666cf8c209b8",
+      "bytes": 2580
+    },
+    "textures/frost/BG_Frost.blp": {
+      "sha256": "7c602ded55aa52e6caa7e4fa48aaf9ef9ad0656689dcd9b49034f992b8abddbe",
+      "bytes": 700260
+    },
+    "textures/frost/Contour_Frost.blp": {
+      "sha256": "1d85cc0bb42ad21292e28a7518bc35f55bf253780abb22886c25614e600b06f2",
+      "bytes": 700260
+    },
+    "textures/frost/Fill_Frost.blp": {
+      "sha256": "c469f8cc3bd7dfa4a522dde1aab2e784a415cf15fae027f4070e19b422c4aab6",
+      "bytes": 700260
+    },
+    "textures/frost/Frame_Frost.blp": {
+      "sha256": "59a9b0ae84a6ff925e1b1d9cb28e29ac017751c17976631f9bafe12e5dc0644c",
+      "bytes": 700260
+    },
+    "textures/frost/FrostBG_Frost.blp": {
+      "sha256": "097a4019b8e36f9cd12da5e0bc8c48b25ef5380d42f1de53596e52b6b2811232",
+      "bytes": 700260
+    },
+    "textures/frost/Mist_Frost_01.blp": {
+      "sha256": "e548d1b6ed3bd7599534ebf0b446fba1f349a41ef9078e9a9635dbfa250d9ff9",
+      "bytes": 23060
+    },
+    "textures/frost/Particle_Frost_01.blp": {
+      "sha256": "4198c3358c82f7fcb8858a9d57c8260ffe05ec97cd73055a50ca368bf73181d3",
+      "bytes": 2580
+    },
+    "textures/frost/Particle_Frost_02.blp": {
+      "sha256": "d3e9a28e2bf04b4e8d0266e7efbb4cefabf5f6999008f34eb68a58a9ca89f469",
+      "bytes": 2580
+    },
+    "textures/frostfire/BG_Frostfire.blp": {
+      "sha256": "f7595cc924dbe3fa6c413ff0cc2abc52050b5680b4c68e2311061f835aef717e",
+      "bytes": 700260
+    },
+    "textures/frostfire/Effect_Frostfire_01.blp": {
+      "sha256": "b51e423211d272c8dae17253c9c2f04deaf698474604b0eefcd502942fbbfde1",
+      "bytes": 700260
+    },
+    "textures/frostfire/Effect_Frostfire_02.blp": {
+      "sha256": "a7126b518cd0866890a21504d0e054732106cee63b4001df095c47fe013d1d96",
+      "bytes": 700260
+    },
+    "textures/frostfire/Effect_Frostfire_03.blp": {
+      "sha256": "dcf3bd85126014560f4ba499e1f2a912f0de16ed061995ed4f65541781353cc8",
+      "bytes": 700260
+    },
+    "textures/frostfire/Effect_Frostfire_04.blp": {
+      "sha256": "ff021d39cb238bd6d31a5d448115a90ecc41ccc1ac8ebf867119dbfd7ab490b1",
+      "bytes": 700260
+    },
+    "textures/frostfire/Effect_Frostfire_05.blp": {
+      "sha256": "1ae24396550f7719b9786cbfcbf6b40417e051420d64b400f16aa65d93d72134",
+      "bytes": 700260
+    },
+    "textures/frostfire/Fill_Frostfire.blp": {
+      "sha256": "dbaaa1f9eb90f80678f55a1dd1baed3f58578760492066afd48fc6d7cd930319",
+      "bytes": 700260
+    },
+    "textures/frostfire/Frame_Frostfire.blp": {
+      "sha256": "4fcdaa1dd3b7c322589fd6bbda0e9c2814ee2b4e7f2dd6360b4bb4e87d1681a3",
+      "bytes": 700260
+    },
+    "textures/frostfire/Texture_Givre_Frostfire.blp": {
+      "sha256": "8c0c23f50780911331ceb3262dbb2b744e408ee061a70096a067ce44497a1295",
+      "bytes": 700260
+    },
+    "textures/gears/BG_Gears.blp": {
+      "sha256": "8461e076e39094d8ab0f371a65768522a0a0a6467ef7cae67d45f4eda2b097b1",
+      "bytes": 700244
+    },
+    "textures/gears/Circle_Gears.blp": {
+      "sha256": "d779bba721ab6cb55eed80eaa47eee5a72ea3e8de90e230c1453187b948479af",
+      "bytes": 700260
+    },
+    "textures/gears/Fill_Gears.blp": {
+      "sha256": "d72bb15752297fe65217a5d4371bef40480758fe133abe0d62b7fc8f0df093b1",
+      "bytes": 700260
+    },
+    "textures/gears/Fork_Gears.blp": {
+      "sha256": "4a4f87bbe426d9429193dfd01bb57da472030631df15a52ae0c8e5ab481e0c4d",
+      "bytes": 700260
+    },
+    "textures/gears/Frame_Gears.blp": {
+      "sha256": "454d90649e1e58f1a16d9b063c5431a4c7aa68779ea082f7a5ef0755c49dfbc9",
+      "bytes": 700260
+    },
+    "textures/gears/Mask_Icon_Gears.blp": {
+      "sha256": "37205408ad2c95e5d59fd09b3502954a4ad6337569e157528dd16f83354c7146",
+      "bytes": 175934
+    },
+    "textures/gears/Misc_Gears.blp": {
+      "sha256": "fc8ced113fdb46bdaee4523915b518e260169e1cf0218d6a196fd7344ef04ef3",
+      "bytes": 350740
+    },
+    "textures/herbalism/BG_Herbalism.blp": {
+      "sha256": "aaf2ecfa4fb790f9ec7e81eeae72dbf88db249da713eb19f153881463ea4d6c8",
+      "bytes": 700260
+    },
+    "textures/herbalism/Fill_Herbalism.blp": {
+      "sha256": "8a18685757307704ad7607b05e4ac304ccb6e2a5731d65d6298aa6b30c9f0e66",
+      "bytes": 700260
+    },
+    "textures/herbalism/Frame_Herbalism_01.blp": {
+      "sha256": "198a6b4801fffc2ad8ee3ed1e33c2d824fc6c64b33fdc42a343c8dec0376798a",
+      "bytes": 700260
+    },
+    "textures/herbalism/Frame_Herbalism_02.blp": {
+      "sha256": "dad8e0608a972521d78a53bca7323de2dddcc321d8907216b898a36279fe736d",
+      "bytes": 700260
+    },
+    "textures/herbalism/Frame_Herbalism_03.blp": {
+      "sha256": "09727b416da994bc1e702fe687e86ee481e31f649c22731ad1fee1391f2adb78",
+      "bytes": 700260
+    },
+    "textures/holy/BG_Holy.blp": {
+      "sha256": "f6b52a2d28078ca4c6ab307507cba814d14e2b2f465038d321e5c4f1057eeb0e",
+      "bytes": 700260
+    },
+    "textures/holy/Fill_Holy.blp": {
+      "sha256": "4b76308d4ce2d6d5ff2ec369b9e61fd412df2d94b2ba5a97d9410723a6889c1f",
+      "bytes": 700260
+    },
+    "textures/holy/Frame_Holy.blp": {
+      "sha256": "72f39008ab228b730d2ce7e142b17f9cf0c7d0b5f4785eb22d1d727956032bec",
+      "bytes": 700260
+    },
+    "textures/holy/Light_Holy.blp": {
+      "sha256": "2fe4872b7cb555e9365f5495a6a2806ab9afa7db77ef15a1af2e74774e406f29",
+      "bytes": 700260
+    },
+    "textures/holy/Misc_Holy_01.blp": {
+      "sha256": "8f58d357c3608696522e75dbb45a05a5d118445f5c200f07e9fb3ae920e1e0d2",
+      "bytes": 6676
+    },
+    "textures/holy/Misc_Holy_02.blp": {
+      "sha256": "f97527e61f21ae78c5ee618bf71b35e52688e82968310c57a78f646d638f23dd",
+      "bytes": 6676
+    },
+    "textures/honey/BG_Honey_Icon.blp": {
+      "sha256": "64d45a0a58dcc0b28ceb0d572464d7fc878adff7142a8f76508059fc947c8d79",
+      "bytes": 700260
+    },
+    "textures/honey/Fill_Honey_Icon.blp": {
+      "sha256": "95ccf828f04a6ac7664db90cc8b5e62b2efb84f5314aca28cda110a4bd60aa0e",
+      "bytes": 700260
+    },
+    "textures/honey/Frame_Honey_Icon.blp": {
+      "sha256": "df5aa8bdf912b7cdf57bc789da215d68328be16efd5ca29838bc2eac4b1c8aba",
+      "bytes": 700260
+    },
+    "textures/honey/Mask_Icon_Honey_Icon.blp": {
+      "sha256": "fb0f377ce16a1a62f051a1dc86854444b8b909a5db3594fc9834923a0816f559",
+      "bytes": 175934
+    },
+    "textures/horde/BG_Horde.blp": {
+      "sha256": "3f1087a9705dd774ba848a8df3bc798d4d2c1f32048d8893d809cf0f30850bb5",
+      "bytes": 700260
+    },
+    "textures/horde/BG_Light_Horde.blp": {
+      "sha256": "87f09ac109861ba8230d4a1d73dbdba6680fdfc1247e296d109f6cf44cc4f0c5",
+      "bytes": 700260
+    },
+    "textures/horde/Fill_Horde.blp": {
+      "sha256": "c851d6bed5313ebb5d0e8ebfc3b32a076816cb080162d4d3af0a0e387fc469e1",
+      "bytes": 700260
+    },
+    "textures/horde/Frame_Horde.blp": {
+      "sha256": "f176fbb6ec18c47ad8c5a4d3aa3665a823a836cf50c2fe96448ac3af7aaa5741",
+      "bytes": 700260
+    },
+    "textures/inferno/BG_Inferno.blp": {
+      "sha256": "7a18c2e1e2d2d4d579748a26026fa8dbe13b068f8c826d1aa0c7e198154ea94a",
+      "bytes": 700260
+    },
+    "textures/inferno/Fill_Inferno.blp": {
+      "sha256": "3f864a468f8c4c5b5825ed4501499b1eda8d8b84021b8f2d408ea37bfb5ed59e",
+      "bytes": 700260
+    },
+    "textures/inferno/Fire_Inferno_01.blp": {
+      "sha256": "ee934e0ed6301f1a5e82a77722e47078a123b762c8187eccd90faf7d4fc16109",
+      "bytes": 700260
+    },
+    "textures/inferno/Fire_Inferno_02.blp": {
+      "sha256": "9d998218ea28b037631e3d191cca5e075d602fde457baa24c40ea89299104bdd",
+      "bytes": 700260
+    },
+    "textures/inferno/Fire_Inferno_03.blp": {
+      "sha256": "11e6dc87cfdb6d6b1a1362abcda1bcec6eb2d0023db955d83e569f8d67339d55",
+      "bytes": 700260
+    },
+    "textures/inferno/Fire_Inferno_04.blp": {
+      "sha256": "40550685017b44425715b55e37bf8cf1ab13c35e5da0c189ac3c7a3271949455",
+      "bytes": 700260
+    },
+    "textures/inferno/Fire_Inferno_05.blp": {
+      "sha256": "f2b191b58371ddb2d86e6427d750a304ee8684a85f66131fd36907e3ac844247",
+      "bytes": 700260
+    },
+    "textures/inferno/Fire_Inferno_06.blp": {
+      "sha256": "157abf30374414de264900695aed6d3248b9bd8d832b5a17db73c09cc1aede4e",
+      "bytes": 700260
+    },
+    "textures/inferno/Fire_Inferno_07.blp": {
+      "sha256": "be01f2f1cb63ae580b826cf4dbd04a54a5dffe2c26f243784be0fbdbfb7d2f10",
+      "bytes": 700260
+    },
+    "textures/inferno/Fire_Inferno_08.blp": {
+      "sha256": "a0ae218ee59784c2aaec35fd6aaa2a752920619c265c79ae30a5642c5b566e97",
+      "bytes": 700260
+    },
+    "textures/inferno/Fire_Inferno_09.blp": {
+      "sha256": "d6fc06363e574d24495ed12e8732b6d3e11baff36196d7bd3172d4baae73d1fd",
+      "bytes": 700260
+    },
+    "textures/inferno/Fire_Inferno_10.blp": {
+      "sha256": "161472d5457667baec7c245d973b084919ae3c56fcb82ef41b003ca388842a10",
+      "bytes": 700260
+    },
+    "textures/inferno/Fire_Inferno_11.blp": {
+      "sha256": "469c620e9e74ecc7a44b7b70880e31513b948a3e5d4c1f5a832819a1802c5bfb",
+      "bytes": 700260
+    },
+    "textures/inferno/Fire_Inferno_12.blp": {
+      "sha256": "de07290fef6a3833132d76036209268d96f0def9f9e5704c0ec4b806df9e4e4b",
+      "bytes": 700260
+    },
+    "textures/inferno/Frame_Inferno_Light.blp": {
+      "sha256": "8b644348839c22f4ddc802071eee311ce2b87bc434b66fa44aa4d8f363a10591",
+      "bytes": 700260
+    },
+    "textures/inferno/Frame_Inferno.blp": {
+      "sha256": "caa5329fb635f5f7301212951ba0e1e2f7aac6ccfed6f90bbf9e8d131d612f64",
+      "bytes": 700260
+    },
+    "textures/lumber/Lumber_01.blp": {
+      "sha256": "508972ad6da79a69b27e301db9177e21aa41569770ea2ce47c90072c5d286e3f",
+      "bytes": 700244
+    },
+    "textures/lumber/Lumber_02.blp": {
+      "sha256": "c2002a676d86faea0a6352fdbba1352af35897ffaaeffd7859dd828534b0b33f",
+      "bytes": 700244
+    },
+    "textures/lumber/Lumber_03.blp": {
+      "sha256": "1847bfc3611a960477509ea6d68e1acfc06a3db28a82fb68ea34a57e7aaa73e5",
+      "bytes": 700244
+    },
+    "textures/lumber/Lumber_04.blp": {
+      "sha256": "4c1e6b71f2b689f337d50279956f5c498b792a2da56aa5073e79f7c46f3a3252",
+      "bytes": 700244
+    },
+    "textures/lumber/Lumber_05.blp": {
+      "sha256": "93dd50f393b8d3882954901954291ace94b37ed1103afc1c68101664aa18de52",
+      "bytes": 700244
+    },
+    "textures/lumber/Lumber_Left.blp": {
+      "sha256": "5e154225c8945aeaa054339fcdb79f4abec01464bec2bde77194a85b90e8bfba",
+      "bytes": 350724
+    },
+    "textures/lumber/Lumber_Misc_01.blp": {
+      "sha256": "274f5bc5810fed69a478d4f0b923063d98fa41f244ff382ab5570af50f4b6b62",
+      "bytes": 6660
+    },
+    "textures/lumber/Lumber_Misc_02.blp": {
+      "sha256": "afaa1fde71eb1a5492820861d4256c3fadfc61a523e88e1523ef5ad4981a08e8",
+      "bytes": 6660
+    },
+    "textures/lumber/Lumber_Misc_03.blp": {
+      "sha256": "06fe3bfce92c2c7786584980a64db7327cdaadd759f51a476de75f4a6a1be869",
+      "bytes": 6660
+    },
+    "textures/lumber/Lumber_Misc_04.blp": {
+      "sha256": "321099866029875cc01b17beac99543239032ac2610a6216b238e3f53327cb62",
+      "bytes": 6660
+    },
+    "textures/lumber/Lumber_Misc_05.blp": {
+      "sha256": "b59bbe3feeac012307c52fa9eb6b942de94adf30a1cc4426e78c99d77726c583",
+      "bytes": 6660
+    },
+    "textures/lumber/Lumber_Right.blp": {
+      "sha256": "ead28b7ec85083dd998a0fe012f77ebd8b21e3a8ee6c0dfdd2398dce68c00c01",
+      "bytes": 350724
+    },
+    "textures/masks/RevealMaskEdge.blp": {
+      "sha256": "0c6d4afad688aaa3a8377adef3349600c2aa6551ed2ab58df866bda0818c5003",
+      "bytes": 1874
+    },
+    "textures/masks/RevealMaskFull.blp": {
+      "sha256": "e6397d1aa00f5d5323a3efd9a65d0abc01ca101a614b3f5ded9c32d4f265d69f",
+      "bytes": 175934
+    },
+    "textures/metal/BG_Metal.blp": {
+      "sha256": "539c4e3f3217d8c721c2f63458c578bda7b29e98d011e348f3b2af5288767948",
+      "bytes": 700244
+    },
+    "textures/metal/Fill_Metal.blp": {
+      "sha256": "2436e19050917f8ecc4163fc4eecad779f47c57ad57c72cd13f90b4a55d8da30",
+      "bytes": 700260
+    },
+    "textures/metal/Frame_Metal.blp": {
+      "sha256": "7882dbe9c2d30642941610048216a85569d2d397e4b3465db71f72c23d466187",
+      "bytes": 700260
+    },
+    "textures/metal_Icon/BG_Metalicon.blp": {
+      "sha256": "53b85c60c2f0397a66275be5a0c19800651fe61ebdb1690925927c2c59c0c489",
+      "bytes": 700244
+    },
+    "textures/metal_Icon/Fill_Metalicon.blp": {
+      "sha256": "8ff66887dfa2f8e270eade5ccccefd1defadfd3e5014e04d959e6b0f9372ee8c",
+      "bytes": 700260
+    },
+    "textures/metal_Icon/Frame_Metalicon.blp": {
+      "sha256": "1f08e9ad0c2d623bc7321755343e7e4f7dbdc622f3e2c7984746de414e8ba504",
+      "bytes": 700260
+    },
+    "textures/metal_Icon/Mask_Icon_Metalicon.blp": {
+      "sha256": "af618448f1bfa8121b5879465a9b5cfe3a577ecade6307465a22945bf054adaa",
+      "bytes": 175934
+    },
+    "textures/mining/BG_Mining.blp": {
+      "sha256": "9b3a40e5c145fd4facc8e0e4a1cdcb98023e07654e2163507045c82dd4d49b23",
+      "bytes": 700260
+    },
+    "textures/mining/Fill_Mining.blp": {
+      "sha256": "cbf57ed6ac7becc85216b215bb1c91a6df01faeab906bc74b482bb5fcc5d2257",
+      "bytes": 700260
+    },
+    "textures/mining/Frame_Mining.blp": {
+      "sha256": "ad7c62d78ffeaac76c05356a461cedb7420772ef11a64b08efca98bb57f22141",
+      "bytes": 700260
+    },
+    "textures/mining/Stone_01.blp": {
+      "sha256": "f498ff9c01035437a0b80a8cb9a6f653c4376b91a981e8c461b336b4712af2c2",
+      "bytes": 6676
+    },
+    "textures/mining/Stone_02.blp": {
+      "sha256": "bf26869f5e14ef310d603528806a83be125b9b3719d638df5f1dd2d425117efc",
+      "bytes": 6676
+    },
+    "textures/mining/Stone_03.blp": {
+      "sha256": "3bf07c6e41e176b057dd2ba4a0f4a63776523f08da90222f16a6aede6e98ef5f",
+      "bytes": 6676
+    },
+    "textures/mining/Stone_04.blp": {
+      "sha256": "58e1737e355d6c224d52eff3e4e01f1a1d521d16ba69641769abab04ce87965b",
+      "bytes": 6676
+    },
+    "textures/mining/Stone_05.blp": {
+      "sha256": "734e3f8006561358928bdce0e6de0543de3665424d031c029bc5551e66a62541",
+      "bytes": 6676
+    },
+    "textures/mining/Stone_06.blp": {
+      "sha256": "45c5bdc111a3884601fa3095017c8f18e9b155786c5633a087f1403e28031b20",
+      "bytes": 6676
+    },
+    "textures/mistweaver/BG_Mistweaver.blp": {
+      "sha256": "348b7543df2588b15e6d2543aad27c259ad36ea03196cf05f7de4528efd7294c",
+      "bytes": 700260
+    },
+    "textures/mistweaver/Fill_Mistweaver.blp": {
+      "sha256": "37102a943bbf82f0c3013ee50cd3785c666879ecbad1eb369dfa6e2e76cb0e27",
+      "bytes": 700260
+    },
+    "textures/mistweaver/Frame_Mistweaver_Light.blp": {
+      "sha256": "8ce1f1c778c6744f6be261d20b6b5d111978c134da93a6eda82ec8955f464878",
+      "bytes": 700260
+    },
+    "textures/mistweaver/Frame_Mistweaver.blp": {
+      "sha256": "57303333d62fa9ecea96391a72ce410e811896f641cdcff327f64215e9121d83",
+      "bytes": 700260
+    },
+    "textures/moon/BG_Moon.blp": {
+      "sha256": "a88193432ea8536941bcd00a7ee94ea753f9a0b02406627029598e49f92ff952",
+      "bytes": 700260
+    },
+    "textures/moon/Fill_Moon.blp": {
+      "sha256": "0fd94e6eeb3bd0d2c1d08af70723de3fb94778517af9cd51657ab29424156ec3",
+      "bytes": 700260
+    },
+    "textures/moon/Frame_Moon_Light.blp": {
+      "sha256": "99a9f1dc94a875b4276475a67bdeabeed420f017208a2ed38b9581cda8c55365",
+      "bytes": 700260
+    },
+    "textures/moon/Frame_Moon.blp": {
+      "sha256": "7814561c9f08d8ec7d494ef798d3a1d9519a85c404678aa6e820e3e304e1cf00",
+      "bytes": 700260
+    },
+    "textures/mossystone/BG_Mossystone_Icon.blp": {
+      "sha256": "248d0693da268a14e652a2e2a4753d296c38da95e380c65bf08d6350c32b4a34",
+      "bytes": 700244
+    },
+    "textures/mossystone/BG_Mossystone.blp": {
+      "sha256": "4973996c236ebb1651ab5f0ad3562f03cb5d819d8d5b171dfb44e81f4efb3d3c",
+      "bytes": 700260
+    },
+    "textures/mossystone/Fill_Mossystone_Icon.blp": {
+      "sha256": "c0c884f7871c56cf75d93bb7d397c20ce432c8362e2ff2278a97047c9457a02d",
+      "bytes": 700260
+    },
+    "textures/mossystone/Fill_Mossystone.blp": {
+      "sha256": "aabd92dbbbe4f95b2563a78896c3be39dcd9af2980437bbfc4462af8dae36e75",
+      "bytes": 700260
+    },
+    "textures/mossystone/Frame_Mossystone_Icon_Light.blp": {
+      "sha256": "9932f361907727205211c4acc520c9c88efeda1a8da038dee528c1e768950e13",
+      "bytes": 700260
+    },
+    "textures/mossystone/Frame_Mossystone_Icon.blp": {
+      "sha256": "4d4a51f2f330c1cc98b9680c425fc384e30977621b15e601eaa10ed0a3d43e2d",
+      "bytes": 700260
+    },
+    "textures/mossystone/Frame_Mossystone_Light.blp": {
+      "sha256": "0b9cd5e4290cf8a9275ab8f6537cff2a403d68e8c0751e842d02e04da2816263",
+      "bytes": 700260
+    },
+    "textures/mossystone/Frame_Mossystone.blp": {
+      "sha256": "028972a3f3d348efdf391dea1114437b6d4613fa893a7c12f1ff4ebbb73e5c4f",
+      "bytes": 700260
+    },
+    "textures/mossystone/Mask_Icon_Mossystone_Icon.blp": {
+      "sha256": "625d63f7b4104b45f945e4111c77b58516cd50373dfef7e0f261e6e4bc8da75e",
+      "bytes": 175934
+    },
+    "textures/nature/BG_Nature.blp": {
+      "sha256": "ca281c6dccb0ac35c07d6957f6b2fb7cb3b652f5b1386b56dc451abf913980df",
+      "bytes": 700260
+    },
+    "textures/nature/Fill_Nature.blp": {
+      "sha256": "42e6590c778c57809646631e2a937cbbcffe9d7e4798d911633696f26dff52b8",
+      "bytes": 700260
+    },
+    "textures/nature/Frame_Nature_01.blp": {
+      "sha256": "7f4ec11ea28de7f2874ad7905b44f01ee23849d21700975c3a9b482d14f8f86e",
+      "bytes": 700260
+    },
+    "textures/nature/Frame_Nature_02.blp": {
+      "sha256": "8c288eaee7c0607bf18b80e1c0977082cc2d210b1923a66914d9c62397fcf40a",
+      "bytes": 700260
+    },
+    "textures/nature/Frame_Nature_03.blp": {
+      "sha256": "fda281480a128c84f9e0e71a8977e68241f80fbba7750afa7a0889ed08d4261c",
+      "bytes": 700260
+    },
+    "textures/nature/Leaf_01.blp": {
+      "sha256": "0e3987936451255d1206e01d93160c61c2547aa406d0bcd5a4b7e81900c82381",
+      "bytes": 2580
+    },
+    "textures/nature/Leaf_02.blp": {
+      "sha256": "0f19be24a581058f1d078f3271f541d7badd8cd11ae10aef3427c8e264da1a79",
+      "bytes": 2580
+    },
+    "textures/nature/Leaf_03.blp": {
+      "sha256": "010dc1b1a9c3e19feab04eae3b4656fbfb5dc64eb626d6e35d62f5fb258b8894",
+      "bytes": 2580
+    },
+    "textures/nature/Leaf_04.blp": {
+      "sha256": "5b13998972412cba0eea57b5032fd1d7dfc84f539741ad66d0714731ee5e3e4c",
+      "bytes": 2580
+    },
+    "textures/nature/Leaf_05.blp": {
+      "sha256": "01aa0c0126ff5267f6a18fa7d33caa5f967cadfdb8a9d4a05196bfd63a0d71b0",
+      "bytes": 2580
+    },
+    "textures/neutral/BG_Neutral.blp": {
+      "sha256": "dbc66b62fbbbcf4cd3f6911786675d6e36d5328693dedd72d95ca8b494d3ca50",
+      "bytes": 700260
+    },
+    "textures/neutral/Fill_Neutral.blp": {
+      "sha256": "e429aef9103abfb249c183434ce15a94deaebfc6c217acfbd994b35b66d4dad6",
+      "bytes": 700260
+    },
+    "textures/neutral/Frame_Neutral.blp": {
+      "sha256": "1d7bef7311bf4123d1b1204022ab75fad078e9682919665d1f84c0228d39f2b7",
+      "bytes": 700260
+    },
+    "textures/neutral2/BG_Neutral2.blp": {
+      "sha256": "e3c1041259389ab2404be8bc50bab515071c7e057fe5aa33b06e92336d4e4f80",
+      "bytes": 700260
+    },
+    "textures/neutral2/Fill_Neutral2.blp": {
+      "sha256": "bece423f106204ca38b24289a01f7654ef3c0b981a2f6f751f131a6f2f459a70",
+      "bytes": 700260
+    },
+    "textures/neutral2/Frame_Neutral2.blp": {
+      "sha256": "8c8b431de47c635211a0a4a5b6a700a0c96df093d18849a85ee97fa253576f1b",
+      "bytes": 700260
+    },
+    "textures/neutral3/BG_Neutral3.blp": {
+      "sha256": "3c2bc55b243031ac0b8aa9536fe942293d02078d5e5542a9bf191b7fdcf3937e",
+      "bytes": 700260
+    },
+    "textures/neutral3/Fill_Neutral3.blp": {
+      "sha256": "52b47b660dc7a8999d2ebcc7235c05bf7d15bfc33433e6dbb86cfaaf3d94769e",
+      "bytes": 700260
+    },
+    "textures/neutral3/Frame_Neutral3.blp": {
+      "sha256": "06711a1a8d52bd6127f80e74d2660ef1d846bddcc0df03bf8cbd32840913bd23",
+      "bytes": 700260
+    },
+    "textures/paladin/BG_Paladin.blp": {
+      "sha256": "1b370fbcb427b9c9ed76c0f4a16bdee3cdee69b9afbea645d190a3cef7d6ba70",
+      "bytes": 700260
+    },
+    "textures/paladin/Fill_Paladin.blp": {
+      "sha256": "2ac3b82f136c54f67290a0b0ca212c027ffc80253ee19480c3bbd6ba436d1be3",
+      "bytes": 700260
+    },
+    "textures/paladin/Frame_Paladin_Light.blp": {
+      "sha256": "fce011ddea65c415efd2bbfc32d890d7b292feba672669dc40abadfac3f0e6dd",
+      "bytes": 700260
+    },
+    "textures/paladin/Frame_Paladin.blp": {
+      "sha256": "dacd94928a2e465920a59f253aa64900958762c486af673197314e4157102743",
+      "bytes": 700244
+    },
+    "textures/sacred/BG_Sacred.blp": {
+      "sha256": "5c2f02ad9cf5b6fbb75fdd216928bced1c7b8884296be189e019ce5e0426a548",
+      "bytes": 700260
+    },
+    "textures/sacred/Fill_Sacred.blp": {
+      "sha256": "f4b135a794228aab9e11940279fec83ab86b30c414b860077c31dea3f3c2d5d5",
+      "bytes": 700260
+    },
+    "textures/sacred/Frame_Sacred_Light.blp": {
+      "sha256": "6e0ee8db9ee66636eeea41f0364dac26e0ea410680ef662ed415704674854618",
+      "bytes": 700260
+    },
+    "textures/sacred/Frame_Sacred.blp": {
+      "sha256": "c1e14af8153484777065940a435b15c9ae9a2524fba4451af615b1d8f74e920e",
+      "bytes": 700260
+    },
+    "textures/shadow/BG_Shadow.blp": {
+      "sha256": "fcf416cf2182277b7dce07312e174716ce4e1cc1dd87de516dcee8d2485cf8f5",
+      "bytes": 700260
+    },
+    "textures/shadow/Circle_Shadow.blp": {
+      "sha256": "6ae4ddef2e803a8a9936a0dc98be522d04aa057375a89c18df64a58636f10576",
+      "bytes": 350740
+    },
+    "textures/shadow/Fill_Shadow.blp": {
+      "sha256": "0a2ab3cddba2eaa892fbf0d48f9f9caafa83612e8b3036029cdb6b046a4f9709",
+      "bytes": 700260
+    },
+    "textures/shadow/Flame_Shadow_01.blp": {
+      "sha256": "d684af49b0e0272683db12f9518110ca128c58ab5858dc51e44c980b80083c60",
+      "bytes": 700260
+    },
+    "textures/shadow/Flame_Shadow_02.blp": {
+      "sha256": "0885c11075bae810f420c116537af4424f64d04ed9fc5702ce5216bf393092c2",
+      "bytes": 700260
+    },
+    "textures/shadow/Flame_Shadow_03.blp": {
+      "sha256": "f042ca9d52d5f1b4547859120333d6eb3ea6aa3b6fa01915085e6ae16f74c740",
+      "bytes": 700260
+    },
+    "textures/shadow/Flame_Shadow_04.blp": {
+      "sha256": "75fadb5c4fd69817999182facd0f949beda5a62d35ced45ced7bf647ef6247bd",
+      "bytes": 700260
+    },
+    "textures/shadow/Flame_Shadow_05.blp": {
+      "sha256": "303e4eab40b1bf788cac173f4c8c74a53af7c8e49d425df9b00aa1b7ac612b0b",
+      "bytes": 700260
+    },
+    "textures/shadow/Frame_Shadow.blp": {
+      "sha256": "3e5d79fd847e3ef359f23d0553c46251ae7e3964e1fba9e1f59086acce57673b",
+      "bytes": 700260
+    },
+    "textures/skinning/BG_Skinning.blp": {
+      "sha256": "4a0adfcb164ef53b5194d4cea0d356a7c3002152d37188339972fb698bc868e4",
+      "bytes": 700260
+    },
+    "textures/skinning/Fill_Skinning.blp": {
+      "sha256": "934a1d3c824aafdebbc70be713539fb11369a2f7eff410a2345e5b3ba03e6bc6",
+      "bytes": 700260
+    },
+    "textures/skinning/Frame_Skinning.blp": {
+      "sha256": "d687756a2d08edc00b17eb91c1910e10df437ce755560a58b8a330b4cd0704ce",
+      "bytes": 700260
+    },
+    "textures/skinning/Misc_Skinning_01.blp": {
+      "sha256": "e5305f0dba0117b370ccd6215b4dd6146a31e335e4f62184140b04dd509d18fd",
+      "bytes": 2580
+    },
+    "textures/skinning/Misc_Skinning_02.blp": {
+      "sha256": "e522a70ce27630d0cb97c751a846fdae62d7c115140564c0f23b6371db23ceac",
+      "bytes": 2580
+    },
+    "textures/thunder/BG_Thunder.blp": {
+      "sha256": "c188d31db9f4abed532d9f2b70cb3c414832bfeccd766fd938de32fc3c2f9aa7",
+      "bytes": 700260
+    },
+    "textures/thunder/Fill_Thunder.blp": {
+      "sha256": "de8b0b2eac34fe64d7e210a6accfdee9f074cd1a0e8754174cd1c18a5db4405b",
+      "bytes": 700260
+    },
+    "textures/thunder/Frame_Thunder.blp": {
+      "sha256": "86618230785f7ac9426ac38fb572e20d749ca4590766fffdd16c37e1b3486120",
+      "bytes": 700260
+    },
+    "textures/thunder/Light_Thunder.blp": {
+      "sha256": "cd078b2119d0abbd7bad9754d685e4c5cdeabfe0d311d190fe688a3d01f04937",
+      "bytes": 700260
+    },
+    "textures/thunder/Lightning_01.blp": {
+      "sha256": "c3c71f27fa1f62a943637f5213fa3dbdbadf4931f6cb893423d3aab5ca6d787b",
+      "bytes": 700260
+    },
+    "textures/thunder/Lightning_02.blp": {
+      "sha256": "de372284a7ff8ff723a87a6fd8134919880d7ca7e4c6cb3144654a5109ce9f2a",
+      "bytes": 700260
+    },
+    "textures/thunder/Lightning_03.blp": {
+      "sha256": "495132d03718883f5b38c32f047a2a8df81934fcc1c2898151b2994ea8a36814",
+      "bytes": 700260
+    },
+    "textures/viking/BG_Neutral2_Ennemy.blp": {
+      "sha256": "01bf62da5816af585ee7190475e9f30e00a178c4564564b251b616426db34216",
+      "bytes": 700260
+    },
+    "textures/viking/Bulle_Neutral2_Ennemy.blp": {
+      "sha256": "a026294dd3b2fc33487ab3ca98ae2bc9c73afacdd38cff25d8c8040bb462a858",
+      "bytes": 700260
+    },
+    "textures/viking/Circle_Neutral2_Ennemy.blp": {
+      "sha256": "52fa709b9e95693c964e2f6053288586a81188e853286a6d1a86190b70e004ab",
+      "bytes": 88596
+    },
+    "textures/viking/Fill_Neutral2_Ennemy.blp": {
+      "sha256": "e93a8e7f51cff9b34f5ffd69c99fb7b3d2585b51f77d2a43fbb90b4d97a533c2",
+      "bytes": 700260
+    },
+    "textures/viking/Frame_Neutral2_Ennemy.blp": {
+      "sha256": "17cfae17ec531074c7901a4c530ee6a47ea04bca1a815ff7f75b225b3f949c54",
+      "bytes": 700260
+    },
+    "textures/viking/Mask_Icon_Viking.blp": {
+      "sha256": "fa6a16a3cbefa4999da12dc1edb1233945f1305267aaed813ec14ddf5ec7af6c",
+      "bytes": 175934
+    },
+    "textures/void/BG_Void.blp": {
+      "sha256": "4e474ed8150ab0d614b05ade49e8611c7b54b2e67e80c2a03ad1a4c8fbe4c6e0",
+      "bytes": 700260
+    },
+    "textures/void/Fill_Void.blp": {
+      "sha256": "8350a18a456eff539c6561d96b118f0de9febef31e84f7c0823ed4414e2a690e",
+      "bytes": 700260
+    },
+    "textures/void/Frame_Void_Light.blp": {
+      "sha256": "9cbbe7c81ce589bd4dbde62324a2d7e21d5aab0cc89cf6d77109bb4160feb3ce",
+      "bytes": 700260
+    },
+    "textures/void/Frame_Void.blp": {
+      "sha256": "d1fe6d203d474a5a4a164ecf0440687bff1bfed59707e9e1166b298f31cbeeac",
+      "bytes": 700260
+    },
+    "textures/void/Vortex_Small.blp": {
+      "sha256": "152c904658080f0da0cc2175986c414f6b8e785a18fb30363e1955cd006bedd6",
+      "bytes": 6676
+    },
+    "textures/void/Vortex.blp": {
+      "sha256": "eaeb54e0f72f08b3e7ec115c32b89c5e6f8bb1bf2cdb8474884cf1956d5d00b1",
+      "bytes": 88596
+    },
+    "textures/water/BG_Water.blp": {
+      "sha256": "74b1e77e9e14678b1e1781ef198c73bb966975604a2d5c38685eb58066bdd34c",
+      "bytes": 700260
+    },
+    "textures/water/Fill_Water.blp": {
+      "sha256": "5028cef79c23b559ad088022815c0c5632d2834469b7313f8658caabac08f411",
+      "bytes": 700260
+    },
+    "textures/water/Frame_Water_Light.blp": {
+      "sha256": "0b9eda935736973f38c39be69288003bbc6a149647b88b6b449c25ec435c1c6a",
+      "bytes": 700260
+    },
+    "textures/water/Frame_Water.blp": {
+      "sha256": "782aca5fc9586bc4d8625ed8077d500f58b63148e232cf9dde84776ff9d054b9",
+      "bytes": 700260
+    },
+    "textures/water/Water_Circle.blp": {
+      "sha256": "7db131981a0a0d62d9182b9958e86a449caf5fb5b59f28ca485a41c2e29a0474",
+      "bytes": 1399316
+    }
+  },
+  "symlinks": {},
+  "releases": {
+    "470721033": {
+      "tag": "1.1",
+      "folder": "1.1--470721033",
+      "assets": {
+        "838572808": {
+          "sha256": "640e7a837db617ce876682212412c4b13da4d2dd2cd364ad1b49407aef5819b6",
+          "bytes": 13740161,
+          "id": "838572808",
+          "name": "OpulentCastingBars.7z",
+          "url": "https://github.com/Drakensangs/OpulentCastingBars-Vanilla/releases/download/1.1/OpulentCastingBars.7z",
+          "path": "releases/1.1--470721033/assets/OpulentCastingBars.7z"
+        }
+      },
+      "source": {
+        "sha256": "f69589ffbf58e5b0ecac4dd6a8aab1200a9536a9f909f6a58a30f70d45b5f99e",
+        "bytes": 18764969,
+        "path": "releases/1.1--470721033/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/Drakensangs/OpulentCastingBars-Vanilla/tarball/1.1"
+      }
+    }
+  }
+}

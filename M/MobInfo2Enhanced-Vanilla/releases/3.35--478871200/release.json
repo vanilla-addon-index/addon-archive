@@ -1,0 +1,9 @@
+{
+  "id": "478871200",
+  "tag": "3.35",
+  "name": "",
+  "body": "CHANGELOG:\r\n\r\n - updated addon to make use of ClassicAPI's newer functions\r\n - replaced gold, copper and silver abbreviations with their respective icons in mob tooltips and on the mob list\r\n - replaced excalamation marks for quest items and items that start quests with the quest icon\r\n - creature ID and item ID resolution no longer has a chance to prevent tooltips from being shown\r\n - integrated the addon's menu into ClassicAPI's options menu\r\n - replaced the option to limit the addon's tooltips to 30 lines with a slider that goes from 30 to 80 lines\r\n - fixed resistances & immunities not being properly updated\r\n - localized more of the addon's strings\r\n - some localization fixes",
+  "published": "2026-12-11T21:43:21Z",
+  "prerelease": false,
+  "url": "https://github.com/Drakensangs/MobInfo2Enhanced-Vanilla/releases/tag/3.35"
+}

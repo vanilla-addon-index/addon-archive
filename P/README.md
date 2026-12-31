@@ -55,7 +55,7 @@
 | [PorkNotes](PorkNotes/) | Miscellaneous | 1 | mirrored |
 | [PPBuddy](PPBuddy/) | Class | 1 | mirrored |
 | [Professionquery](Professionquery/) | Professions | 1 | mirrored |
-| [PallyPower](PallyPower-Turtle/) | Class | 3 | mirrored |
+| [PallyPower](PallyPower-Turtle/) | Class | 4 | mirrored |
 | [PostalReturned](PostalReturned/) | Auction & Economy | 1 | mirrored |
 | [PowerAuras](PowerAuras/) | Buffs & Debuffs | 1 | mirrored |
 | [pfQuest-HDB](pfQuest-HDB/) | Quests & Leveling | 2 | mirrored |
@@ -87,3 +87,5 @@
 | [pfUI-TotemBar](pfUI-TotemBar/) | Class | 1 | mirrored |
 | [PriestCompanion](PriestCompanion/) | Class | 1 | mirrored |
 | [pfQuest-Octoforever](pfQuest-Octoforever/) | Quests & Leveling | 1 | mirrored |
+| [pretty_lootalert-Vanilla](pretty_lootalert-Vanilla/) | Miscellaneous | 1 | mirrored |
+| [pfUI-BuffList](pfUI-BuffList/) | UI & Appearance | 1 | mirrored |

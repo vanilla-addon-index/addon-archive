@@ -1,0 +1,9 @@
+{
+  "id": "481042928",
+  "tag": "1.19",
+  "name": "",
+  "body": "CHANGELOG:\r\n\r\n - addon now adds its rarity borders to items in the quest frame\r\n - fixed error on login for players without ClassicAPI installed",
+  "published": "2026-12-14T02:55:31Z",
+  "prerelease": false,
+  "url": "https://github.com/Drakensangs/oGlow-Vanilla/releases/tag/1.19"
+}

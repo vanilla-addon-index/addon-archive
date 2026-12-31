@@ -1,0 +1,276 @@
+<?xml-stylesheet type="text/xsl" href="/css/wowui.xsl"?>
+<Ui xmlns="http://www.blizzard.com/wow/ui/"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.blizzard.com/wow/ui/">
+  <Script file="localisation.en.lua"/>
+  <Script file="localisation.cn.lua"/>
+  <Script file="localisation.de.lua"/>
+  <Script file="localisation.fr.lua"/>
+  <Script file="localisation.ko.lua"/>
+  <Script file="localisation.tw.lua"/>
+  <Script file="Defaults.lua"/>
+  <Script file="FlightMap.lua"/>
+
+  <Frame name="FlightMapFrame" parent="UIParent" hidden="true">
+    <Scripts>
+      <OnLoad>FlightMap_OnLoad();</OnLoad>
+      <OnEvent>FlightMap_OnEvent(event);</OnEvent>
+    </Scripts>
+  </Frame>
+
+  <GameTooltip name="FlightMapTooltip" parent="WorldMapFrame" hidden="true"
+               frameStrata="TOOLTIP" inherits="GameTooltipTemplate">
+    <Scripts>
+      <OnLoad>
+          this:SetBackdropBorderColor(TOOLTIP_DEFAULT_COLOR.r,TOOLTIP_DEFAULT_COLOR.g,TOOLTIP_DEFAULT_COLOR.b,0);
+          this:SetBackdropColor(TOOLTIP_DEFAULT_BACKGROUND_COLOR.r,TOOLTIP_DEFAULT_BACKGROUND_COLOR.g,TOOLTIP_DEFAULT_BACKGROUND_COLOR.b,0);
+      </OnLoad>
+    </Scripts>
+  </GameTooltip>
+
+  <Texture name="FlightMapPathTemplate" hidden="true" virtual="true"
+           file="Interface\AddOns\FlightMap\FlightMapUp">
+    <Size><AbsDimension x="512" y="512"/></Size>
+    <Anchors><Anchor point="TOPLEFT"/></Anchors>
+  </Texture>
+
+  <Button name="FlightMapPOITemplate" hidden="true" virtual="true">
+    <Size><AbsDimension x="16" y="16"/></Size>
+    <NormalTexture file="Interface\TaxiFrame\UI-Taxi-Icon-Green"/>
+    <HighlightTexture file="Interface\TaxiFrame\UI-Taxi-Icon-Highlight">
+      <Size x="32" y="32"/>
+      <Anchors><Anchor point="CENTER"><Offset><AbsDimension x="0" y="0"/></Offset></Anchor></Anchors>
+    </HighlightTexture>
+    <Scripts>
+      <OnEnter>FlightMapPOIButton_OnEnter();</OnEnter>
+      <OnLeave>WorldMapTooltip:Hide();</OnLeave>
+    </Scripts>
+  </Button>
+
+  <Texture name="FlightMapIconTemplate" hidden="true" virtual="true"
+           file="Interface\TaxiFrame\UI-Taxi-Icon-Green">
+    <Size><AbsDimension x="16" y="16"/></Size>
+    <Anchors><Anchor point="CENTER"/></Anchors>
+  </Texture>
+
+  <Frame name="FlightMapPathFrame" parent="WorldMapDetailFrame" hidden="false">
+    <Layers><Layer level="ARTWORK">
+      <Texture name="FlightMapPath1"  inherits="FlightMapPathTemplate"/>
+      <Texture name="FlightMapPath2"  inherits="FlightMapPathTemplate"/>
+      <Texture name="FlightMapPath3"  inherits="FlightMapPathTemplate"/>
+      <Texture name="FlightMapPath4"  inherits="FlightMapPathTemplate"/>
+      <Texture name="FlightMapPath5"  inherits="FlightMapPathTemplate"/>
+      <Texture name="FlightMapPath6"  inherits="FlightMapPathTemplate"/>
+      <Texture name="FlightMapPath7"  inherits="FlightMapPathTemplate"/>
+      <Texture name="FlightMapPath8"  inherits="FlightMapPathTemplate"/>
+      <Texture name="FlightMapPath9"  inherits="FlightMapPathTemplate"/>
+      <Texture name="FlightMapPath10"  inherits="FlightMapPathTemplate"/>
+      <Texture name="FlightMapPath11"  inherits="FlightMapPathTemplate"/>
+      <Texture name="FlightMapPath12"  inherits="FlightMapPathTemplate"/>
+      <Texture name="FlightMapPath13"  inherits="FlightMapPathTemplate"/>
+      <Texture name="FlightMapPath14"  inherits="FlightMapPathTemplate"/>
+      <Texture name="FlightMapPath15"  inherits="FlightMapPathTemplate"/>
+    </Layer></Layers>
+    <Frames>
+      <Button name="FlightMapPOI1"  inherits="FlightMapPOITemplate"/>
+      <Button name="FlightMapPOI2"  inherits="FlightMapPOITemplate"/>
+      <Button name="FlightMapPOI3"  inherits="FlightMapPOITemplate"/>
+      <Button name="FlightMapPOI4"  inherits="FlightMapPOITemplate"/>
+      <Button name="FlightMapPOI5"  inherits="FlightMapPOITemplate"/>
+      <Button name="FlightMapPOI6"  inherits="FlightMapPOITemplate"/>
+      <Button name="FlightMapPOI7"  inherits="FlightMapPOITemplate"/>
+      <Button name="FlightMapPOI8"  inherits="FlightMapPOITemplate"/>
+      <Button name="FlightMapPOI9"  inherits="FlightMapPOITemplate"/>
+      <Button name="FlightMapPOI10"  inherits="FlightMapPOITemplate"/>
+      <Button name="FlightMapPOI11"  inherits="FlightMapPOITemplate"/>
+      <Button name="FlightMapPOI12"  inherits="FlightMapPOITemplate"/>
+      <Button name="FlightMapPOI13"  inherits="FlightMapPOITemplate"/>
+      <Button name="FlightMapPOI14"  inherits="FlightMapPOITemplate"/>
+      <Button name="FlightMapPOI15"  inherits="FlightMapPOITemplate"/>
+    </Frames>
+  </Frame>
+
+  <CheckButton name="FlightMapOptionsCheckButtonTemplate"
+               inherits="UICheckButtonTemplate" virtual="true">
+    <Scripts>
+      <OnClick>
+        if (this:GetChecked()) then
+            PlaySound("igMainMenuOptionCheckBoxOff");
+        else
+            PlaySound("igMainMenuOptionCheckBoxOn");
+        end
+        FlightMapOptionsCheckButton_OnClick();
+      </OnClick>
+      <OnEnter>
+        if (this.tooltipText) then
+            GameTooltip_AddNewbieTip(this.tooltipText, 1, 1, 1);
+        end
+      </OnEnter>
+      <OnLeave>GameTooltip:Hide();</OnLeave>
+    </Scripts>
+  </CheckButton>
+
+  <Frame name="FlightMapOptionsFrame" toplevel="true" frameStrata="DIALOG"
+         movable="true" enableMouse="true" hidden="true" parent="UIParent"
+         enableKeyboard="true">
+    <Size><AbsDimension x="420" y="420"/></Size>
+    <Anchors><Anchor point="CENTER"/></Anchors>
+    <Backdrop bgFile="Interface\DialogFrame\UI-DialogBox-Background"
+              edgeFile="Interface\DialogFrame\UI-DialogBox-Border" tile="true">
+      <BackgroundInsets><AbsInset left="11" right="12" top="12" bottom="11"/></BackgroundInsets>
+      <TileSize><AbsValue val="32"/></TileSize>
+      <EdgeSize><AbsValue val="32"/></EdgeSize>
+    </Backdrop>
+    <Layers><Layer level="ARTWORK">
+      <FontString inherits="GameFontNormalLarge" name="FlightMapOptionsFrameTitle"
+                  text="FlightMap Options">
+        <Anchors>
+          <Anchor point="TOP"><Offset><AbsDimension x="0" y="-16"/></Offset></Anchor>
+        </Anchors>
+      </FontString>
+    </Layer></Layers>
+    <Frames>
+
+      <!-- LEFT COLUMN (x=20) -->
+      <!-- Opt1:  Flight path lines -->
+      <CheckButton name="$parentOpt1" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="20" y="-40"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt2:  Flight master icons -->
+      <CheckButton name="$parentOpt2" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="20" y="-68"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt12: Flight master continent icons (child of 2) -->
+      <CheckButton name="$parentOpt12" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="30" y="-92"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt13: Flight master tooltip (child of 2) -->
+      <CheckButton name="$parentOpt13" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="30" y="-116"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt3:  Show unknown flights -->
+      <CheckButton name="$parentOpt3" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="20" y="-144"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt4:  Auto dismount -->
+      <CheckButton name="$parentOpt4" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="20" y="-172"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt5:  In-flight timers -->
+      <CheckButton name="$parentOpt5" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="20" y="-200"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt11: Confirm flights -->
+      <CheckButton name="$parentOpt11" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="20" y="-228"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt10: Enhanced flight window -->
+      <CheckButton name="$parentOpt10" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="20" y="-256"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt18: Minimap button -->
+      <CheckButton name="$parentOpt18" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="20" y="-284"/></Offset></Anchor></Anchors>
+      </CheckButton>
+
+      <!-- RIGHT COLUMN (x=220) -->
+      <!-- Opt6:  Show destinations -->
+      <CheckButton name="$parentOpt6" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="220" y="-40"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt7:  Including multi-hop (child of 6) -->
+      <CheckButton name="$parentOpt7" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="230" y="-68"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt8:  With flight times (child of 6) -->
+      <CheckButton name="$parentOpt8" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="230" y="-92"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt9:  With flight costs (child of 6) -->
+      <CheckButton name="$parentOpt9" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="230" y="-116"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt14: Show zone tooltip -->
+      <CheckButton name="$parentOpt14" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="220" y="-144"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt15: Show zone level ranges -->
+      <CheckButton name="$parentOpt15" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="230" y="-172"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt16: Notify taskbar icon (UnitXP SP3) -->
+      <CheckButton name="$parentOpt16" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="230" y="-228"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt17: Notify system sound (UnitXP SP3) -->
+      <CheckButton name="$parentOpt17" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="230" y="-256"/></Offset></Anchor></Anchors>
+      </CheckButton>
+      <!-- Opt19: Lock flight times -->
+      <CheckButton name="$parentOpt19" inherits="FlightMapOptionsCheckButtonTemplate">
+        <Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="220" y="-284"/></Offset></Anchor></Anchors>
+      </CheckButton>
+
+      <!-- Close button -->
+      <Button name="FlightMapOptionsFrameClose"
+              inherits="OptionsButtonTemplate" text="Close">
+        <Anchors>
+          <Anchor point="BOTTOM"><Offset><AbsDimension x="0" y="16"/></Offset></Anchor>
+        </Anchors>
+        <Scripts>
+          <OnClick>
+            HideUIPanel(FlightMapOptionsFrame);
+          </OnClick>
+        </Scripts>
+      </Button>
+
+    </Frames>
+    <Scripts>
+      <OnShow>FlightMapOptionsFrame_OnShow();</OnShow>
+      <OnHide>FlightMapOptionsFrame_OnHide();</OnHide>
+    </Scripts>
+  </Frame>
+
+
+<Frame name="FlightMapMinimapButtonFrame" parent="Minimap" hidden="true" frameStrata="MEDIUM">
+  <Size><AbsDimension x="33" y="33"/></Size>
+  <Anchors>
+    <Anchor point="CENTER" relativeTo="Minimap" relativePoint="CENTER">
+      <Offset><AbsDimension x="-57" y="-57"/></Offset>
+    </Anchor>
+  </Anchors>
+  <Frames>
+    <Button name="FlightMapMinimapButton" enableMouse="true" movable="false">
+      <HighlightTexture alphaMode="ADD" file="Interface\Buttons\ButtonHilight-Round"/>
+      <Size><AbsDimension x="33" y="33"/></Size>
+      <Anchors><Anchor point="TOPLEFT"/></Anchors>
+      <Layers>
+        <Layer level="BACKGROUND">
+          <Texture name="$parentIcon" file="Interface\Icons\spell_magic_featherfall">
+            <Size><AbsDimension x="19" y="19"/></Size>
+            <Anchors>
+              <Anchor point="CENTER">
+                <Offset><AbsDimension x="-1" y="2"/></Offset>
+              </Anchor>
+            </Anchors>
+            <TexCoords left="0.075" right="0.925" top="0.075" bottom="0.925"/>
+          </Texture>
+        </Layer>
+        <Layer level="OVERLAY">
+          <Texture name="$parentBorder" file="Interface\Minimap\MiniMap-TrackingBorder">
+            <Size><AbsDimension x="52" y="52"/></Size>
+            <Anchors><Anchor point="TOPLEFT"/></Anchors>
+          </Texture>
+        </Layer>
+      </Layers>
+      <Scripts>
+        <OnMouseDown>FlightMapMinimapButton_OnMouseDown(arg1);</OnMouseDown>
+        <OnMouseUp>FlightMapMinimapButton_OnMouseUp(arg1);</OnMouseUp>
+        <OnEnter>FlightMapMinimapButton_OnEnter();</OnEnter>
+        <OnLeave>FlightMapMinimapButton_OnLeave();</OnLeave>
+      </Scripts>
+    </Button>
+  </Frames>
+</Frame>
+
+</Ui>

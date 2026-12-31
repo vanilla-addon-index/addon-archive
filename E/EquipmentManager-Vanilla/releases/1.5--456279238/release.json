@@ -1,0 +1,9 @@
+{
+  "id": "456279238",
+  "tag": "1.5",
+  "name": "",
+  "body": "CHANGELOG:\r\n\r\n - removed background texture from the equipment manager, unused & triggers frames that were revealed by the latest version of ClassicAPI",
+  "published": "2026-11-24T03:43:19Z",
+  "prerelease": false,
+  "url": "https://github.com/Drakensangs/EquipmentManager-Vanilla/releases/tag/1.5"
+}

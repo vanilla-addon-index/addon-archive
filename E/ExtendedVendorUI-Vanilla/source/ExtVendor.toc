@@ -1,0 +1,13 @@
+## Interface: 11200
+## Title: Extended Vendor UI
+## Notes: Extends the merchant interface for easier browsing.
+## Author: Original addon: Germbread; Vanilla 1.12.1 version: Drakensangs
+## Version: 1.01
+## SavedVariablesPerCharacter: EXTVENDOR_DATA
+## OptionalDeps: pfUI
+lib\LibStub\LibStub.lua
+lib\AceLocale-3.0\AceLocale-3.0.lua
+locale\enUS.lua
+ExtVendor.lua
+ExtVendor.xml
+compatibility.lua

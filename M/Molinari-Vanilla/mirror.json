@@ -1,0 +1,58 @@
+{
+  "upstream": "https://github.com/Drakensangs/Molinari-Vanilla",
+  "source": {
+    "kind": "repository",
+    "host": "github.com",
+    "owner": "Drakensangs",
+    "repo": "Molinari-Vanilla",
+    "name": "Molinari-Vanilla",
+    "url": "https://github.com/Drakensangs/Molinari-Vanilla",
+    "api": "https://api.github.com/repos/Drakensangs/Molinari-Vanilla"
+  },
+  "commit": "887eba1a0df1f848568d9f42978bb312dff9d59a",
+  "sourceFiles": {
+    "Molinari.lua": {
+      "sha256": "37b2c7e79bd404068e8bbeb353f06295b9c29cc34ee3a1b460f4d5972a982e64",
+      "bytes": 27724
+    },
+    "Molinari.toc": {
+      "sha256": "8a6b7333fd338c62870ae445c4750b83c73b50833183c924d2dc5792179e77b4",
+      "bytes": 200
+    },
+    "README.md": {
+      "sha256": "9fbffc14623772d6dd18ee44aa17595c702cc91729be5dae9a398005387fc941",
+      "bytes": 1914
+    },
+    "Textures/IconAlert.tga": {
+      "sha256": "7405c34a77a983fbb79d7d835f5abe970e5e127002078d447d195c46330b0435",
+      "bytes": 24247
+    },
+    "Textures/IconAlertAnts.tga": {
+      "sha256": "dd5c9c0a4b31e99701cf300ab031e3fa1bb72142e200d22c703678a513063918",
+      "bytes": 58207
+    }
+  },
+  "symlinks": {},
+  "releases": {
+    "435843648": {
+      "tag": "1.0",
+      "folder": "1.0--435843648",
+      "assets": {
+        "715074867": {
+          "sha256": "d16beffb6749750f84ed714a736f723ae8c3729947a12ddd7b3edc3eaeb82996",
+          "bytes": 34394,
+          "id": "715074867",
+          "name": "Molinari.7z",
+          "url": "https://github.com/Drakensangs/Molinari-Vanilla/releases/download/1.0/Molinari.7z",
+          "path": "releases/1.0--435843648/assets/Molinari.7z"
+        }
+      },
+      "source": {
+        "sha256": "cab35fdc170d9270f259d54a957e55c1b065cd544a72eb8d1d025dba4f203537",
+        "bytes": 41498,
+        "path": "releases/1.0--435843648/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/Drakensangs/Molinari-Vanilla/tarball/1.0"
+      }
+    }
+  }
+}

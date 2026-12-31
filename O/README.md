@@ -24,3 +24,5 @@
 | [Octo-Details](Octo-Details/) | Combat | 1 | mirrored |
 | [OctoFaDF](OctoFaDF/) | Unit Frames | 1 | mirrored |
 | [OctoRaidCost](OctoRaidCost/) | Raid & Party | 1 | mirrored |
+| [OpulentCastingBars-Vanilla](OpulentCastingBars-Vanilla/) | Combat | 1 | mirrored |
+| [oGlow-Vanilla](oGlow-Vanilla/) | Bags & Inventory | 1 | mirrored |

@@ -65,3 +65,6 @@
 | [MacroMaker](MacroMaker/) | Macros | 1 | mirrored |
 | [Misspelled](Misspelled/) | Chat & Social | 1 | mirrored |
 | [Microchip-chat](Microchip-chat/) | Chat & Social | 1 | mirrored |
+| [ModernSpellBookEnhanced](ModernSpellBookEnhanced/) | UI & Appearance | 1 | mirrored |
+| [MobInfo2Enhanced-Vanilla](MobInfo2Enhanced-Vanilla/) | Tooltip | 1 | mirrored |
+| [Molinari-Vanilla](Molinari-Vanilla/) | Professions | 1 | mirrored |

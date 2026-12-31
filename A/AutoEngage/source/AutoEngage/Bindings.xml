@@ -1,0 +1,8 @@
+<Bindings>
+  <Binding name="AUTOENGAGE_TW_OVERRIDE" runOnUp="true" header="AUTOENGAGE">
+    AutoEngage_TWOverride(keystate)
+  </Binding>
+  <Binding name="AUTOENGAGE_TW_TOGGLE">
+    AutoEngage_TWToggle()
+  </Binding>
+</Bindings>

@@ -1,0 +1,9 @@
+{
+  "id": "470721033",
+  "tag": "1.1",
+  "name": "",
+  "body": "CHANGELOG:\r\n\r\n - mend pet now uses the Aim bar\r\n - font preview on the Text page is now affected by the \"Center both name and timer\" & \"Name & timer color\" options\r\n - end of cast, cancel/interrupt and spell pushback flashes now apply to the Vortex texture on the Void fill bar\r\n - updated Chi'ji light texture so it doesn't end abruptly anymore\r\n - the Sable_Bronze texture on the Bronze bar fades out after the cast is finished/interrupted and can no longer be seen clipping through other textures as they fade out\r\n - Bronze sand particles & Nature leaves now animate from right to left during channeled casts\r\n - fixed Shadow bar particles appearing later than usual during channeled casts\r\n - a few layout changes in the options menu",
+  "published": "2026-12-05T22:58:06Z",
+  "prerelease": false,
+  "url": "https://github.com/Drakensangs/OpulentCastingBars-Vanilla/releases/tag/1.1"
+}

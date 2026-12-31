@@ -1,6 +1,6 @@
 # pfQuest-Octoforever
 
-[Original listing](https://vanilla-addon-index.github.io/addon/pfquest-octoforever) · Quests & Leveling · Listed
+[Original listing](https://vanilla-addon-index.github.io/addon/pfquest-octoforever) · Quests & Leveling · No longer listed; archive retained
 
 | Component | Upstream | Status |
 |---|---|---|

@@ -1,0 +1,134 @@
+{
+  "upstream": "https://github.com/Drakensangs/ExtendedVendorUI-Vanilla",
+  "source": {
+    "kind": "repository",
+    "host": "github.com",
+    "owner": "Drakensangs",
+    "repo": "ExtendedVendorUI-Vanilla",
+    "name": "ExtendedVendorUI-Vanilla",
+    "url": "https://github.com/Drakensangs/ExtendedVendorUI-Vanilla",
+    "api": "https://api.github.com/repos/Drakensangs/ExtendedVendorUI-Vanilla"
+  },
+  "commit": "c01b87811c1ef971bbce0c17e9ddad2d8fa0f5bc",
+  "sourceFiles": {
+    "compatibility.lua": {
+      "sha256": "ebbc107abf56386af42395e014789f10d25128b4d8bf6d6acc0ec27bfae83f62",
+      "bytes": 3608
+    },
+    "ExtVendor.lua": {
+      "sha256": "0d8feaa6ae68ef7eb2123657a4b0e2e6923dca1136e230a98609016eb18fa685",
+      "bytes": 35846
+    },
+    "ExtVendor.toc": {
+      "sha256": "4630f18bd925c7b42f431b8912633ac457579144972e294832b94f3662ccae4c",
+      "bytes": 392
+    },
+    "ExtVendor.xml": {
+      "sha256": "c4a95093436426749f95984f6f902c97979e2b5e5c8880bebcd83f6c7addbaa0",
+      "bytes": 421
+    },
+    "lib/AceLocale-3.0/AceLocale-3.0.lua": {
+      "sha256": "d458bbbcbcdd55930c750f0784a4bdcd838b0ef792710c60507e367885f60f48",
+      "bytes": 5641
+    },
+    "lib/AceLocale-3.0/AceLocale-3.0.xml": {
+      "sha256": "ad70df709b297effd04410ddf242188fd3811793ae55814a482ac41f5895eaef",
+      "bytes": 212
+    },
+    "lib/LibStub/LibStub.lua": {
+      "sha256": "d024dc95604e228e94a4406c2582a0ae571d829be78cd81658dcd5d44ad0eaef",
+      "bytes": 1462
+    },
+    "locale/enUS.lua": {
+      "sha256": "9cbbced0f30b6485dc873fec341edacaac0645aa0fa3de4418666a039be8993d",
+      "bytes": 902
+    },
+    "README.md": {
+      "sha256": "15e3e78c35bebfec66088b745df2d9e105c4eaa9cc8ee88b10e88fadf9c938ae",
+      "bytes": 1812
+    },
+    "textures/bg-bottom-left.blp": {
+      "sha256": "2bbbf6197a25d064dbd328c92409892411dd968f1ae13a8bf31436c178ac130f",
+      "bytes": 88580
+    },
+    "textures/bg-bottom-mid.blp": {
+      "sha256": "b16fa839d3fa9f00b7fca0ff5b8dd0eedaf76db93c95e4a70f1abfad96a6788f",
+      "bytes": 88580
+    },
+    "textures/bg-bottom-right.blp": {
+      "sha256": "3390c897e9f84ba29ec35538aa9b0f9baad0c520dbbbd433f035fd8305638f54",
+      "bytes": 88580
+    },
+    "textures/bg-top-left.blp": {
+      "sha256": "3719d8d087fdbad0e76cb00e80bf8a2e855f3be2780b3fce096587168318f8aa",
+      "bytes": 88580
+    },
+    "textures/bg-top-mid.blp": {
+      "sha256": "c2db87a55605086ada19230e985e9c9157a44e48e914956d3caa0cd7f0187a16",
+      "bytes": 88580
+    },
+    "textures/bg-top-right.blp": {
+      "sha256": "ddd6d9db4d46eec6362ec70c42044a277bd6d571051cf2d666b4f40233042c7a",
+      "bytes": 88580
+    },
+    "textures/botleft-currency.blp": {
+      "sha256": "79073830def51857d90d6795b90141e76ba0404909b1a75623b39f28f89e7fc1",
+      "bytes": 12196
+    },
+    "textures/bottomborder.tga": {
+      "sha256": "fea7d718c215a4b4135bda14b5d6f290ebe7a522c3bed79f93c01282bc6109ec",
+      "bytes": 131116
+    },
+    "textures/buyback-bottomleft.blp": {
+      "sha256": "81213b103f34db86168b7ca7f2f8d293d8391a8474124825d65fc891b758d136",
+      "bytes": 44900
+    },
+    "textures/buyback-bottommid.blp": {
+      "sha256": "9476299623e443df09dfb305131a0d26a3515df34cba7c7d7b42cd7e6d74b5ba",
+      "bytes": 23036
+    },
+    "textures/buyback-bottomright.blp": {
+      "sha256": "ded176f69900d95a32e4f7aa760c271764a97f25049f7cccf4817690f2d4c501",
+      "bytes": 23036
+    },
+    "textures/buyback-topleft.blp": {
+      "sha256": "604f2ee78176cd1911e12d5d811df6470a5de133510b68835fe11394790e43b1",
+      "bytes": 44876
+    },
+    "textures/buyback-topmid.blp": {
+      "sha256": "2ec3ef6e802ff4815230e9e1f5e8740040bcf104e3e99f85e38315c9bfb3a342",
+      "bytes": 44876
+    },
+    "textures/buyback-topright.blp": {
+      "sha256": "156ee89bec1ba36a7aac8a4d9a7f68d8526e663454ddfe75d5f5185728693b8a",
+      "bytes": 44876
+    },
+    "textures/Search.blp": {
+      "sha256": "8270b39613bf56c7cf779da1affb38a6dcaa677d5a2ef58efd8cce37436cc528",
+      "bytes": 1556
+    }
+  },
+  "symlinks": {},
+  "releases": {
+    "342055307": {
+      "tag": "1.01",
+      "folder": "1.01--342055307",
+      "assets": {
+        "452357381": {
+          "sha256": "b1106bf99446080ac3c398a8b154e89bc9f30070c6934200c6a0154807efa9ff",
+          "bytes": 134888,
+          "id": "452357381",
+          "name": "ExtVendor.7z",
+          "url": "https://github.com/Drakensangs/ExtendedVendorUI-Vanilla/releases/download/1.01/ExtVendor.7z",
+          "path": "releases/1.01--342055307/assets/ExtVendor.7z"
+        }
+      },
+      "source": {
+        "sha256": "116b03c5801b5df95aa0a2a0410e83a827ddde0bacfa562f74518b4551bd326a",
+        "bytes": 211336,
+        "path": "releases/1.01--342055307/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/Drakensangs/ExtendedVendorUI-Vanilla/tarball/1.01"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+## Interface: 11200
+## Title: PallyPower
+## Notes: Paladin blessing assignments and casting (OctoWoW edition)
+## Author: Aznamir
+## Version: 1.066-octo1
+## DefaultState: Enabled
+## LoadOnDemand: 0
+## SavedVariablesPerCharacter: PP_PerUser,PallyPower_Assignments
+PallyPower.xml

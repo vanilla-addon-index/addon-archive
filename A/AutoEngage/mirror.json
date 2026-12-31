@@ -1,0 +1,33 @@
+{
+  "upstream": "https://octowow.st/git/Tinman/AutoEngage",
+  "source": {
+    "kind": "repository",
+    "host": "octowow.st",
+    "owner": "Tinman",
+    "repo": "AutoEngage",
+    "name": "AutoEngage",
+    "url": "https://octowow.st/git/Tinman/AutoEngage",
+    "api": "https://octowow.st/git/api/v1/repos/Tinman/AutoEngage"
+  },
+  "commit": "f077137813d4218d9561d2db577f5f507b109d34",
+  "sourceFiles": {
+    "AutoEngage/AutoEngage.lua": {
+      "sha256": "89c8352f01082b658fbdcb58ccb8bda00213c0e7939559d4b20c2b78799e2372",
+      "bytes": 51687
+    },
+    "AutoEngage/AutoEngage.toc": {
+      "sha256": "fc9da3080240371b28e521b43a4cb9352672e08052ef944324964a41fb5c725e",
+      "bytes": 299
+    },
+    "AutoEngage/Bindings.xml": {
+      "sha256": "c552fd6737fdd1fa1346238f248e3097e595a0bc86601d58900a83216cfb6186",
+      "bytes": 228
+    },
+    "README.md": {
+      "sha256": "f51430d72d3dc9f07e45baee85de9da7fb9e64b32e53446e100d8c2b4ef8ee3c",
+      "bytes": 8244
+    }
+  },
+  "symlinks": {},
+  "releases": {}
+}

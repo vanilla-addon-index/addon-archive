@@ -1,0 +1,12 @@
+## Interface: 11200
+## Title: FlightMap
+## Notes: Adds a tooltip to the world map showing flightpaths into and out of regions, and region level ranges.
+## Author: Original addon: Dhask; Enhanced version: Drakensangs
+## Version: 1.19
+## SavedVariables: FlightMap
+## SavedVariablesPerCharacter: FlightMapChar
+## OptionalDeps: myAddOns, Sea, UnitXP_SP3_Addon, Cartographer, Magnify, ShaguTweaks, DungeonMapsVanilla
+FlightMapUtil.lua
+FlightMap.xml
+FlightMapTimes.xml
+FlightMapTaxi.xml

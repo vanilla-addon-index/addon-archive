@@ -56,3 +56,4 @@
 | [Freewood-OctoWoW-Vendor](Freewood-OctoWoW-Vendor/) | Auction & Economy | 1 | mirrored |
 | [Freewood-OctoWoW-Mail](Freewood-OctoWoW-Mail/) | Auction & Economy | 1 | mirrored |
 | [FriendHostile](FriendHostile/) | Action Bars | 1 | mirrored |
+| [FlightMapEnhanced-Vanilla](FlightMapEnhanced-Vanilla/) | Map & Minimap | 1 | mirrored |
