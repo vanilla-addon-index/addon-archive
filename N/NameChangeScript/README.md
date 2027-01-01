@@ -1,6 +1,6 @@
 # NameChangeScript
 
-[Original listing](https://vanilla-addon-index.github.io/addon/namechangescript) · Miscellaneous · Listed
+[Original listing](https://vanilla-addon-index.github.io/addon/namechangescript) · Miscellaneous · No longer listed; archive retained
 
 | Component | Upstream | Status |
 |---|---|---|

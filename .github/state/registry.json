@@ -4076,11 +4076,11 @@
           },
           "status": "mirrored",
           "error": null,
-          "active": true,
+          "active": false,
           "license": "Unspecified"
         }
       ],
-      "active": true,
+      "active": false,
       "kind": "Unit Frames",
       "site": "https://vanilla-addon-index.github.io/addon/combat"
     },
@@ -13042,11 +13042,11 @@
           },
           "status": "mirrored",
           "error": null,
-          "active": true,
+          "active": false,
           "license": "Unspecified"
         }
       ],
-      "active": true,
+      "active": false,
       "kind": "UI & Appearance",
       "site": "https://vanilla-addon-index.github.io/addon/modui"
     },
@@ -15345,11 +15345,11 @@
           },
           "status": "mirrored",
           "error": null,
-          "active": true,
+          "active": false,
           "license": "Unspecified"
         }
       ],
-      "active": true,
+      "active": false,
       "kind": "Map & Minimap",
       "site": "https://vanilla-addon-index.github.io/addon/showchests"
     },
@@ -22884,11 +22884,11 @@
           },
           "status": "error",
           "error": "HTTP 404: https://api.github.com/repos/zirtox1992/HideErrorFrame",
-          "active": true,
+          "active": false,
           "license": "Unspecified"
         }
       ],
-      "active": true,
+      "active": false,
       "kind": "Miscellaneous",
       "site": "https://vanilla-addon-index.github.io/addon/hideerrorframe"
     },
@@ -24305,11 +24305,11 @@
           },
           "status": "error",
           "error": "HTTP 404: https://api.github.com/repos/zirtox1992/NameChangeScript",
-          "active": true,
+          "active": false,
           "license": "Unspecified"
         }
       ],
-      "active": true,
+      "active": false,
       "kind": "Miscellaneous",
       "site": "https://vanilla-addon-index.github.io/addon/namechangescript"
     },

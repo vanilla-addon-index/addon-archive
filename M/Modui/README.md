@@ -1,6 +1,6 @@
 # Modui
 
-[Original listing](https://vanilla-addon-index.github.io/addon/modui) · UI & Appearance · Listed
+[Original listing](https://vanilla-addon-index.github.io/addon/modui) · UI & Appearance · No longer listed; archive retained
 
 | Component | Upstream | Status |
 |---|---|---|

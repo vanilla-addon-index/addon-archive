@@ -1,6 +1,6 @@
 # ShowChests
 
-[Original listing](https://vanilla-addon-index.github.io/addon/showchests) · Map & Minimap · Listed
+[Original listing](https://vanilla-addon-index.github.io/addon/showchests) · Map & Minimap · No longer listed; archive retained
 
 | Component | Upstream | Status |
 |---|---|---|

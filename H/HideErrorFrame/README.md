@@ -1,6 +1,6 @@
 # HideErrorFrame
 
-[Original listing](https://vanilla-addon-index.github.io/addon/hideerrorframe) · Miscellaneous · Listed
+[Original listing](https://vanilla-addon-index.github.io/addon/hideerrorframe) · Miscellaneous · No longer listed; archive retained
 
 | Component | Upstream | Status |
 |---|---|---|
