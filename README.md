@@ -1113,5 +1113,8 @@ See [OPERATIONS.md](OPERATIONS.md) for backup, schedules and recovery.
 | [AutoEngage](A/AutoEngage/) | Combat | 1 | mirrored |
 | [pfUI-BuffList](P/pfUI-BuffList/) | UI & Appearance | 1 | mirrored |
 | [SunderLord](S/SunderLord/) | Class | 1 | mirrored |
+| [RecipeColor-Vanilla](R/RecipeColor-Vanilla/) | Professions | 1 | mirrored |
+| [Chromatic-Vanilla](C/Chromatic-Vanilla/) | UI & Appearance | 1 | mirrored |
+| [Pivot-Vanilla](P/Pivot-Vanilla/) | UI & Appearance | 1 | mirrored |
 
 This repository’s automation is MIT licensed. Mirrored source and release files retain their upstream license notices when provided.

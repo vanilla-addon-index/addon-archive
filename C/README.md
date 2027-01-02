@@ -88,3 +88,4 @@
 | [ClassToolkit](ClassToolkit/) | Class | 1 | mirrored |
 | [CraftRoute](CraftRoute/) | Professions | 1 | mirrored |
 | [CombatLog112](CombatLog112/) | Combat | 1 | mirrored |
+| [Chromatic-Vanilla](Chromatic-Vanilla/) | UI & Appearance | 1 | mirrored |

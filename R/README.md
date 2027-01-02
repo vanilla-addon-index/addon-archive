@@ -56,3 +56,4 @@
 | [RightClickModifier](RightClickModifier/) | Miscellaneous | 1 | mirrored |
 | [Rinse](Rinse/) | Buffs & Debuffs | 2 | mirrored |
 | [RangeMelee](RangeMelee/) | Action Bars | 1 | mirrored |
+| [RecipeColor-Vanilla](RecipeColor-Vanilla/) | Professions | 1 | mirrored |

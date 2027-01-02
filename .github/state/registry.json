@@ -32862,6 +32862,87 @@
       "active": true,
       "kind": "Class",
       "site": "https://vanilla-addon-index.github.io/addon/sunderlord"
+    },
+    {
+      "id": 1236,
+      "name": "RecipeColor-Vanilla",
+      "folder": "R/RecipeColor-Vanilla",
+      "components": [
+        {
+          "originalUrl": "https://github.com/Drakensangs/RecipeColor-Vanilla",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Drakensangs",
+            "repo": "RecipeColor-Vanilla",
+            "name": "RecipeColor-Vanilla",
+            "url": "https://github.com/Drakensangs/RecipeColor-Vanilla",
+            "api": "https://api.github.com/repos/Drakensangs/RecipeColor-Vanilla"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "Professions",
+      "site": "https://vanilla-addon-index.github.io/addon/recipecolor-vanilla"
+    },
+    {
+      "id": 1237,
+      "name": "Chromatic-Vanilla",
+      "folder": "C/Chromatic-Vanilla",
+      "components": [
+        {
+          "originalUrl": "https://github.com/Drakensangs/Chromatic-Vanilla",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Drakensangs",
+            "repo": "Chromatic-Vanilla",
+            "name": "Chromatic-Vanilla",
+            "url": "https://github.com/Drakensangs/Chromatic-Vanilla",
+            "api": "https://api.github.com/repos/Drakensangs/Chromatic-Vanilla"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "UI & Appearance",
+      "site": "https://vanilla-addon-index.github.io/addon/chromatic-vanilla"
+    },
+    {
+      "id": 1238,
+      "name": "Pivot-Vanilla",
+      "folder": "P/Pivot-Vanilla",
+      "components": [
+        {
+          "originalUrl": "https://github.com/Drakensangs/Pivot-Vanilla",
+          "folder": "",
+          "source": {
+            "kind": "repository",
+            "host": "github.com",
+            "owner": "Drakensangs",
+            "repo": "Pivot-Vanilla",
+            "name": "Pivot-Vanilla",
+            "url": "https://github.com/Drakensangs/Pivot-Vanilla",
+            "api": "https://api.github.com/repos/Drakensangs/Pivot-Vanilla"
+          },
+          "status": "mirrored",
+          "error": null,
+          "active": true,
+          "license": "Unspecified"
+        }
+      ],
+      "active": true,
+      "kind": "UI & Appearance",
+      "site": "https://vanilla-addon-index.github.io/addon/pivot-vanilla"
     }
   ],
   "archiveTitle": "Addon archive",

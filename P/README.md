@@ -89,3 +89,4 @@
 | [pfQuest-Octoforever](pfQuest-Octoforever/) | Quests & Leveling | 1 | mirrored |
 | [pretty_lootalert-Vanilla](pretty_lootalert-Vanilla/) | Miscellaneous | 1 | mirrored |
 | [pfUI-BuffList](pfUI-BuffList/) | UI & Appearance | 1 | mirrored |
+| [Pivot-Vanilla](Pivot-Vanilla/) | UI & Appearance | 1 | mirrored |

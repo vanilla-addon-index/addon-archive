@@ -1,0 +1,58 @@
+{
+  "upstream": "https://github.com/Drakensangs/Chromatic-Vanilla",
+  "source": {
+    "kind": "repository",
+    "host": "github.com",
+    "owner": "Drakensangs",
+    "repo": "Chromatic-Vanilla",
+    "name": "Chromatic-Vanilla",
+    "url": "https://github.com/Drakensangs/Chromatic-Vanilla",
+    "api": "https://api.github.com/repos/Drakensangs/Chromatic-Vanilla"
+  },
+  "commit": "4c493f8c5c568235d609b07a007cdb7fc43087ac",
+  "sourceFiles": {
+    "Chromatic.lua": {
+      "sha256": "6344fdb03e8a969585f4a0f635d76bf09ce40cbbe5aca69174462400c1b9c545",
+      "bytes": 67493
+    },
+    "Chromatic.toc": {
+      "sha256": "39fa7acc06f02fdc8052ca1ee9e4769307fc5a486ee4683de5bfd2a5f7976e2e",
+      "bytes": 621
+    },
+    "Chromatic.xml": {
+      "sha256": "ee8d447490fdf3543b1d6f255be77d65d045112a0ce2cb531342cf80ab0ecf24",
+      "bytes": 419
+    },
+    "Exceptions.lua": {
+      "sha256": "1426c83b69bb0547c6b12db92fa965aebef0e298865a8abaa931cc5d934c2603",
+      "bytes": 2036
+    },
+    "README.md": {
+      "sha256": "76cd655965f0eb2ea3ae1f5f699ca63b0f167d501a884f91de947d1039c082d9",
+      "bytes": 2939
+    }
+  },
+  "symlinks": {},
+  "releases": {
+    "474118349": {
+      "tag": "1.7",
+      "folder": "1.7--474118349",
+      "assets": {
+        "851599211": {
+          "sha256": "56c83b27e80fc00be13916b88d502fb9a5955b4ab930d4fbca83abfcb705a5ac",
+          "bytes": 17249,
+          "id": "851599211",
+          "name": "Chromatic.7z",
+          "url": "https://github.com/Drakensangs/Chromatic-Vanilla/releases/download/1.7/Chromatic.7z",
+          "path": "releases/1.7--474118349/assets/Chromatic.7z"
+        }
+      },
+      "source": {
+        "sha256": "45390f7c5e674bb3f6b93ce55a4ff4ef29837e833f2d0e7f2447c099b6a863db",
+        "bytes": 20049,
+        "path": "releases/1.7--474118349/upstream-source.tar.gz",
+        "url": "https://api.github.com/repos/Drakensangs/Chromatic-Vanilla/tarball/1.7"
+      }
+    }
+  }
+}

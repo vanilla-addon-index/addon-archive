@@ -1,0 +1,9 @@
+{
+  "id": "474118349",
+  "tag": "1.7",
+  "name": "",
+  "body": "CHANGELOG:\r\n\r\n - updated addon to work with the latest version of ClassicAPI\r\n - added spell school based damage number color coding (disabled by default)\r\n - updated the options menu to be skinned for ClassicAPI\r\n\r\nRemember to update ClassicAPI when using this version of Chromatic.",
+  "published": "2026-12-08T17:52:29Z",
+  "prerelease": false,
+  "url": "https://github.com/Drakensangs/Chromatic-Vanilla/releases/tag/1.7"
+}
